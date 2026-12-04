@@ -1,0 +1,38 @@
+{% set x = F.executive_compensation %}
+# Executive Compensation Policy
+
+| Field | Value |
+|---|---|
+| Policy ID | POL-EXE-COMP |
+| Version | 1 (current) |
+| Effective from | 1 April 2026 (2026-04-01) |
+| Approved by | {{ x.approval }} |
+| Classification | Restricted - CEO, Chief Human Resources Officer and Chief Financial Officer only |
+
+## 1. Scope
+
+This policy covers the Chief Executive Officer, the other members of Executive Leadership and department heads at grade L5.
+
+## 2. Annual bonus targets
+
+| Role | Target bonus (% of annual base pay) |
+|---|---|
+| Chief Executive Officer | {{ x.annual_bonus_target_pct.CEO }}% |
+| Other CXO roles | {{ x.annual_bonus_target_pct.CXO }}% |
+| L4 executive roles | {{ x.annual_bonus_target_pct.L4_executive }}% |
+
+## 3. Bonus scorecard
+
+| Measure | Weight |
+|---|---|
+| Company revenue | {{ x.bonus_weighting.company_revenue }}% |
+| Operating margin | {{ x.bonus_weighting.operating_margin }}% |
+| Individual goals | {{ x.bonus_weighting.individual_goals }}% |
+
+## 4. Long-term incentive plan
+
+Long-term incentive awards vest in equal annual instalments over {{ x.ltip_vesting_years }} years.
+
+## 5. Clawback
+
+Bonuses and incentive awards may be recovered for up to {{ x.clawback_period_years }} years after payment if results are restated or misconduct is found.

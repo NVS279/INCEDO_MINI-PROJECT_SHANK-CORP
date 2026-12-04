@@ -127,6 +127,11 @@ def experiment(a: list[str]) -> int:
     return _uvrun("python", "scripts/run_experiment.py", *a)
 
 
+def cleanup(a: list[str]) -> int:
+    """Prune old production collections (+ --workspaces); dry run unless --apply."""
+    return _uvrun("python", "scripts/cleanup.py", *a)
+
+
 def evaluate(a: list[str]) -> int:
     """Retrieval-only evaluation of the Phase 1 dev set (fast, no LLM)."""
     return _uvrun(
@@ -169,6 +174,7 @@ TASKS = {
     "run-local": ask,
     "eval": evaluate,
     "experiment": experiment,
+    "cleanup": cleanup,
     "run": _not_yet("Phase 4 (API + chat UI)"),
 }
 

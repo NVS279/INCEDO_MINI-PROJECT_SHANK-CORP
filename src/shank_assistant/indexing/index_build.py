@@ -51,14 +51,22 @@ def payload_for(doc: DocumentRecord, chunk: ChunkRecord) -> dict[str, object]:
     }
 
 
-def embed_input(doc: DocumentRecord, chunk: ChunkRecord) -> str:
-    """Contextual prefix (title + section) for the embedding only; cited text stays unchanged."""
+def embed_input(doc: DocumentRecord, chunk: ChunkRecord, contextual: bool = True) -> str:
+    """Contextual prefix (title + section) for the embedding only; cited text stays unchanged.
+    `contextual=False` embeds the chunk text alone (Phase 2 ablation)."""
+    if not contextual:
+        return chunk.text
     section = chunk.section_path.split(" > ")[1:] if chunk.section_path else []
     return " > ".join([doc.title, *section]) + "\n" + chunk.text
 
 
-def compute_revision(items: list[tuple[DocumentRecord, ChunkRecord]], embedder: Embedder) -> str:
-    h = hashlib.sha256(f"{embedder.model_id}|{embedder.dim}".encode())
+def compute_revision(
+    items: list[tuple[DocumentRecord, ChunkRecord]], embedder: Embedder, contextual: bool = True
+) -> str:
+    # The embedding-input policy is part of the vector-space identity: the same chunks embedded
+    # differently must never share a collection.
+    space = f"{embedder.model_id}|{embedder.dim}" + ("" if contextual else "|ctx=off")
+    h = hashlib.sha256(space.encode())
     for doc, c in items:
         h.update(
             json.dumps(
@@ -74,11 +82,15 @@ def get_active(catalog: Catalog) -> ActiveIndex | None:
 
 
 def build_and_activate(
-    catalog: Catalog, embedder: Embedder, qdrant_path: Path, batch: int = 64
+    catalog: Catalog,
+    embedder: Embedder,
+    qdrant_path: Path,
+    batch: int = 64,
+    contextual: bool = True,
 ) -> tuple[ActiveIndex, bool]:
     """Returns (active index, built_new). Idempotent: unchanged corpus => no re-embedding."""
     items = catalog.published_chunks()
-    rev = compute_revision(items, embedder)
+    rev = compute_revision(items, embedder, contextual)
     collection = f"chunks_{rev}"
     current = get_active(catalog)
     if current is not None and current.revision == rev:
@@ -88,7 +100,7 @@ def build_and_activate(
             store.create(collection, embedder.dim)
             for i in range(0, len(items), batch):
                 part = items[i : i + batch]
-                vectors = embedder.embed_documents([embed_input(d, c) for d, c in part])
+                vectors = embedder.embed_documents([embed_input(d, c, contextual) for d, c in part])
                 store.upsert(
                     collection,
                     [c.chunk_id for _, c in part],

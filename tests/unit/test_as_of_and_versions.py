@@ -13,6 +13,15 @@ from shank_assistant.retrieval.dense import Evidence, select_versions, version_f
 TODAY = date(2026, 12, 1)
 
 
+def test_fiscal_year_is_a_range() -> None:
+    """Phase 2 fix: a fiscal year is [1 Apr, 31 Mar], so a mid-year policy change keeps BOTH
+    versions (Phase 1 used 1 Apr only and missed the later version)."""
+    scope = parse_temporal("How many WFH days in FY2026-27?", TODAY)
+    assert (scope.range_start, scope.as_of) == (date(2026, 4, 1), date(2027, 3, 31))
+    assert "2026-04-01" in scope.label() and "2027-03-31" in scope.label()
+    assert parse_temporal("in FY2026-28", TODAY).range_start is None  # malformed: not guessed
+
+
 @pytest.mark.parametrize(
     ("question", "expected", "explicit"),
     [
@@ -20,7 +29,7 @@ TODAY = date(2026, 12, 1)
         ("What was it on 1 June 2025?", date(2025, 6, 1), True),
         ("What was it on June 3, 2025?", date(2025, 6, 3), True),
         ("per diem in March 2025", date(2025, 3, 1), True),
-        ("per diem in FY2025-26", date(2025, 4, 1), True),
+        ("per diem in FY2025-26", date(2026, 3, 31), True),  # range end; start below
         ("What is the per diem?", TODAY, False),
         ("What happened on 2026-02-31?", TODAY, False),  # impossible date ignored, not guessed
     ],

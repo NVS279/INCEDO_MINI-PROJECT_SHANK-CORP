@@ -1,0 +1,24 @@
+{% set e = F.expenses %}{% set v1 = ver('expenses.submission_window_days', 1) %}
+# Expense Reimbursement Policy (Version 1)
+
+Policy ID: POL-FIN-EXPENSE. Version 1. Effective 1 April 2024 to 31 March 2026. Owner: Finance.
+
+## 1. Purpose
+
+This version sets the rules for submitting and approving business expense claims in fiscal years FY2024-25 and FY2025-26.
+
+## 2. Submission window
+
+Claims must be submitted within {{ v1.value }} days of the expense date.
+
+## 3. Receipts
+
+An itemised receipt is required for every expense above INR {{ inr(e.receipt_required_above_inr) }}.
+
+## 4. Client meals
+
+Client meals are reimbursed up to INR {{ inr(e.client_meal_cap_per_person_inr) }} per person.
+
+## 5. Approval
+
+Claims up to INR {{ inr(e.approval_thresholds_inr[0].up_to) }} are approved by the reporting manager. Larger claims need the department head.

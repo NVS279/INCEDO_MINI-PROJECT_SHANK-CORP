@@ -1,0 +1,31 @@
+{% set r = ver('referral_bonus_inr', 2) %}
+# Employee Referral Policy
+
+| Field | Value |
+|---|---|
+| Policy ID | POL-HR-REFERRAL |
+| Version | 2 (current) |
+| Effective from | 1 July 2025 (2025-07-01) |
+| Policy owner | Human Resources (Talent Acquisition) |
+
+## 1. Purpose
+
+Employees who refer candidates that we hire receive a referral bonus.
+
+## 2. Bonus amounts
+
+| Hired candidate's grade | Referral bonus (INR) |
+|---|---|
+| L1 or L2 | INR {{ inr(r['values']['L1_L2_hire']) }} |
+| L3 and above | INR {{ inr(r['values']['L3_plus_hire']) }} |
+
+## 3. Conditions
+
+- The bonus is paid after the referred employee completes 90 days of employment.
+- Referrals of former employees who left less than 12 months ago are not eligible.
+- Managers do not receive a bonus for hires into their own team.
+- HR and Talent Acquisition staff are not eligible.
+
+## 4. Payment
+
+The bonus is paid with the monthly payroll and is taxable.

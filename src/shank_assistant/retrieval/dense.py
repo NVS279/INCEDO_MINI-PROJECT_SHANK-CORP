@@ -49,19 +49,27 @@ class RetrievalResult:
     timings_ms: dict[str, float] = field(default_factory=dict)
 
 
-def version_filter(as_of: date, compare: bool) -> list[dict[str, Any]]:
+def version_filter(
+    as_of: date, compare: bool, range_start: date | None = None
+) -> list[dict[str, Any]]:
+    """Effective-date window inside the vector search. Point in time: in force on `as_of`.
+    Range (fiscal year): in force at any time in [range_start, as_of]. Compare: everything
+    effective up to `as_of`."""
     day = int(as_of.strftime("%Y%m%d"))
     conds: list[dict[str, Any]] = [{"key": "eff_from", "range": {"lte": day}}]
     if not compare:
-        conds.append({"key": "eff_to", "range": {"gte": day}})
+        first = int((range_start or as_of).strftime("%Y%m%d"))
+        conds.append({"key": "eff_to", "range": {"gte": first}})
     return conds
 
 
 def select_versions(
-    items: list[Evidence], as_of: date, compare: bool
+    items: list[Evidence], as_of: date, compare: bool, range_start: date | None = None
 ) -> tuple[list[Evidence], int]:
-    """Keep, per policy, only the version in force on `as_of` (all past versions if compare)."""
-    if compare:
+    """Keep, per policy, only the version in force on `as_of`. With compare, every version up
+    to `as_of`; with a range, every version in force during the range (already guaranteed by
+    `version_filter`), so the answer can state both values of a mid-year change."""
+    if compare or range_start is not None:
         return items, 0
     best: dict[str, str] = {}
     for ev in items:
@@ -86,9 +94,29 @@ class DenseRetriever:
         qdrant_path: Path,
         cfg: RetrievalConfig,
         audit: AuditLog | None = None,
+        keep_open: bool = False,
     ) -> None:
+        """`keep_open=False` (default) opens the embedded store per query: safe next to an
+        ingestion process, but every open reloads ALL local collections (Phase 2 measured
+        ~50-500 ms). `keep_open=True` holds one client (exclusive file lock) for a long-lived
+        reader such as the evaluation runner or the Phase 4 API process; call `close()`."""
         self._catalog, self._embedder, self._path, self._cfg = catalog, embedder, qdrant_path, cfg
         self._audit = audit
+        self._keep_open = keep_open
+        self._store: QdrantVectorStore | None = None
+
+    def close(self) -> None:
+        if self._store is not None:
+            self._store.close()
+            self._store = None
+
+    def _search(self, collection: str, qvec: list[float], flt: dict[str, Any]) -> list[Any]:
+        if not self._keep_open:
+            with QdrantVectorStore(self._path) as store:
+                return store.search(collection, qvec, flt, self._cfg.candidate_k)
+        if self._store is None:
+            self._store = QdrantVectorStore(self._path)
+        return self._store.search(collection, qvec, flt, self._cfg.candidate_k)
 
     def retrieve(
         self, query: str, user: UserContext, scope: TemporalScope, top_k: int | None = None
@@ -103,10 +131,12 @@ class DenseRetriever:
         qvec = self._embedder.embed_query(query)
         timings["embed_ms"] = (time.perf_counter() - t) * 1000
         flt = qdrant_read_filter(user)
-        flt["must"] = [*flt["must"], *version_filter(scope.as_of, scope.compare)]
+        flt["must"] = [
+            *flt["must"],
+            *version_filter(scope.as_of, scope.compare, scope.range_start),
+        ]
         t = time.perf_counter()
-        with QdrantVectorStore(self._path) as store:
-            hits = store.search(active.collection, qvec, flt, self._cfg.candidate_k)
+        hits = self._search(active.collection, qvec, flt)
         timings["search_ms"] = (time.perf_counter() - t) * 1000
         t = time.perf_counter()
         docs = self._catalog.get_documents(h.doc_id for h in hits)
@@ -128,7 +158,7 @@ class DenseRetriever:
                     )
                 continue
             out.append(Evidence(ch, doc, h.score, 0))
-        out, vdrop = select_versions(out, scope.as_of, scope.compare)
+        out, vdrop = select_versions(out, scope.as_of, scope.compare, scope.range_start)
         k = top_k or self._cfg.top_k
         ranked = [Evidence(e.chunk, e.doc, e.score, i + 1) for i, e in enumerate(out[:k])]
         timings["reauth_ms"] = (time.perf_counter() - t) * 1000

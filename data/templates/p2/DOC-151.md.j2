@@ -1,0 +1,96 @@
+{% set m = F.msa_northwind %}
+# Master Services Agreement
+
+| Field | Value |
+|---|---|
+| Agreement ID | {{ m.contract_id }} |
+| Parties | {{ F.company.legal_name }} ("Supplier") and {{ m.client }} ("Client") |
+| Effective date | 1 August 2025 ({{ m.effective_from }}) |
+| Initial term | {{ m.term_years }} years |
+| Classification | Restricted - Legal & Compliance and the Head of Services & Operations only |
+
+## 1. Definitions and interpretation
+
+### 1.1 Definitions
+
+"Services" means the application support and managed IT services described in each Statement of Work. "Fees" means the charges set out in a Statement of Work. "Service Levels" means the response and resolution targets in Schedule 2.
+
+### 1.2 Order of precedence
+
+If documents conflict, this Agreement prevails over a Statement of Work, and a Statement of Work prevails over any purchase order terms of the Client.
+
+## 2. Services
+
+### 2.1 Statements of Work
+
+The Supplier provides the Services described in Statements of Work signed by both parties. Each Statement of Work names the delivery manager, the scope, the fees and the Service Levels.
+
+### 2.2 Personnel
+
+The Supplier assigns qualified personnel and may replace them with equally qualified staff after giving the Client reasonable notice.
+
+## 3. Fees and payment
+
+### 3.1 Invoicing
+
+The Supplier invoices monthly in arrears.
+
+### 3.2 Payment terms
+
+The Client pays each undisputed invoice within {{ m.payment_terms_days }} days of receipt. Disputed amounts are notified in writing within 15 days of receipt; the undisputed part is paid on time.
+
+### 3.3 Late payment
+
+Overdue amounts carry simple interest of 1 percent per month until paid.
+
+## 4. Service levels and service credits
+
+### 4.1 Service Levels
+
+Service Levels for priority 1 incidents are a response within 15 minutes and resolution within 4 hours, as stated in Schedule 2.
+
+### 4.2 Service credits
+
+If the Supplier misses a Service Level in a month, the Client receives the service credits in Schedule 2. Total service credits in any month are capped at {{ m.service_credit_cap_pct }} percent of the monthly Fees and are the Client's sole financial remedy for missed Service Levels.
+
+## 5. Confidentiality and data protection
+
+### 5.1 Confidentiality
+
+Each party keeps the other's confidential information secret, uses it only to perform this Agreement and discloses it only to staff who need it.
+
+### 5.2 Personal data
+
+The Supplier processes Client personal data only on the Client's documented instructions and notifies the Client of a personal data breach without undue delay and in any case within 24 hours.
+
+## 6. Intellectual property
+
+Pre-existing intellectual property remains with its owner. Deliverables created specifically for the Client under a Statement of Work belong to the Client after full payment.
+
+## 7. Liability
+
+### 7.1 Cap
+
+Each party's total liability under this Agreement in any contract year is limited to the fees paid under this Agreement in the twelve months before the claim ({{ m.liability_cap }}).
+
+### 7.2 Exclusions from the cap
+
+The cap does not apply to breach of confidentiality, data protection breaches caused by wilful misconduct, or fraud.
+
+## 8. Term and termination
+
+### 8.1 Term
+
+This Agreement starts on the effective date and continues for the initial term of {{ m.term_years }} years, then renews for successive one-year periods unless either party gives notice.
+
+### 8.2 Termination for convenience
+
+Either party may terminate this Agreement for convenience by giving {{ m.termination_notice_days }} days' written notice.
+
+### 8.3 Termination for breach
+
+Either party may terminate immediately if the other party commits a material breach and does not remedy it within 30 days of written notice.
+
+## 9. Governing law and disputes
+
+This Agreement is governed by the {{ m.governing_law }}. The parties first try to resolve disputes through their executive sponsors within 30 days.

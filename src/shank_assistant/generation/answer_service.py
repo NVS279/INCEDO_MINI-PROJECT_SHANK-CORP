@@ -156,7 +156,7 @@ class AnswerService:
             rid,
             "refused",
             REFUSAL,
-            as_of=scope.as_of.isoformat(),
+            as_of=scope.label(),
             retrieved=[
                 (e.chunk.chunk_id, e.doc.doc_id, round(e.score, 4)) for e in retrieval.evidence
             ],
@@ -178,9 +178,7 @@ class AnswerService:
             ),
             ChatMessage(
                 role=Role.USER,
-                content=render_user(
-                    self.prompt, ev_text, question, retrieval.scope.as_of.isoformat()
-                ),
+                content=render_user(self.prompt, ev_text, question, retrieval.scope.label()),
                 classification=level,
             ),
         )

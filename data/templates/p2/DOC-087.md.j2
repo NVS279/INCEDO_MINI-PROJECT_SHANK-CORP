@@ -1,0 +1,36 @@
+{% set v = ver('travel.per_diem_domestic_inr', 3) %}
+# Business Travel Essentials
+
+## About this deck
+
+A short Finance training deck for new joiners and travel coordinators. It summarises the Travel and Per Diem Policy (POL-FIN-TRAVEL, Version 3) and the Expense Reimbursement Policy (POL-FIN-EXPENSE, Version 2). The policies are the authority; if this deck and a policy differ, follow the policy.
+
+## Before you book
+
+- Get manager pre-approval for every trip; international trips also need department head approval.
+- Book through the company travel desk so that hotel caps and air class are applied automatically.
+- Leave taken around a trip is recorded in the HR leave system, not in the travel request.
+
+## Daily allowance at a glance
+
+- The domestic per diem depends on your grade and is paid per day of approved travel.
+- Example: an L3 manager receives INR {{ inr(v['values']['L3']) }} per day on domestic trips.
+- International per diem is paid in US dollars; see section 5 of the Travel and Per Diem Policy.
+- No receipts are needed for the per diem itself.
+
+## Hotels and flights
+
+- Metro hotel caps are per night including taxes and depend on grade.
+- L1 to L3 fly economy; L4 and L5 may upgrade only on flights longer than 6 hours.
+
+## After the trip
+
+- Submit the claim within {{ ver('expenses.submission_window_days', 2).value }} days of the expense date.
+- Attach itemised receipts for anything above INR {{ inr(F.expenses.receipt_required_above_inr) }}.
+- Claims are paid with the next monthly payroll.
+
+## Common mistakes
+
+- Booking before approval: the trip is not reimbursed without a written exception.
+- Using last year's per diem table: FY2025-26 amounts no longer apply after 1 April 2026.
+- Claiming hotel amounts above the cap: the excess is deducted.

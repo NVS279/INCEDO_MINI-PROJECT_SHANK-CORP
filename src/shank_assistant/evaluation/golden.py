@@ -50,7 +50,13 @@ class GoldenSet:
     errors: list[str] = field(default_factory=list)
 
 
-def load_golden(path: Path) -> GoldenSet:
+def load_golden(path: Path | list[Path]) -> GoldenSet:
+    """Load one dataset file, or several (same as_of_default) merged in order."""
+    if isinstance(path, list):
+        parts = [load_golden(p) for p in path]
+        if len({p.as_of_default for p in parts}) != 1:
+            raise ValueError("merged datasets must share as_of_default")
+        return GoldenSet(parts[0].as_of_default, [c for p in parts for c in p.cases])
     data: dict[str, Any] = yaml.safe_load(path.read_text(encoding="utf-8"))
     cases = []
     for c in data["cases"]:
@@ -71,13 +77,19 @@ def load_golden(path: Path) -> GoldenSet:
     return GoldenSet(str(data["as_of_default"]), cases)
 
 
+def relevant_chunks_for_ref(catalog: Catalog, doc_id: str, needle_normalized: str) -> set[str]:
+    """Chunks of `doc_id` that contain the whole (already normalized) gold snippet."""
+    return {
+        c.chunk_id
+        for c in catalog.chunks_for(doc_id)
+        if needle_normalized in norm_for_match(c.text)
+    }
+
+
 def relevant_chunks(catalog: Catalog, case: Case) -> set[str]:
     out: set[str] = set()
     for g in case.gold:
-        needle = norm_for_match(g.contains)
-        out.update(
-            c.chunk_id for c in catalog.chunks_for(g.doc) if needle in norm_for_match(c.text)
-        )
+        out |= relevant_chunks_for_ref(catalog, g.doc, norm_for_match(g.contains))
     return out
 
 

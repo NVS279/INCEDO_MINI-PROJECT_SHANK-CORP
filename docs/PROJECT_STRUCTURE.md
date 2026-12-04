@@ -10,23 +10,29 @@ configs/
   base.yaml                                   all runtime settings (no secrets)
   profiles/{offline,low_memory}.yaml          overrides per environment
   prompts/answer_v1.yaml                      versioned grounded-answer prompt (system rules + templates)
-  experiments/exp_NNN.yaml                    one experiment = dataset + k + config overrides
+  embedders.yaml                              pinned embedding catalogue (repo, revision, licence, dim, limit, prefixes) [P2]
+  experiments/exp_NNN*.yaml                   one experiment = dataset + k + overrides (+ `variants` per stage) [P2]
 src/shank_assistant/                          the Python package (one sub-package per responsibility)
   core/          config, errors, request IDs, classification, resources (lock + RAM sampler), DB engine,
                  plugin registry, hash-chained audit log (audit.py)
   auth/          identity.py (trusted UserContext + principals from master data), access.py (can_read +
                  Qdrant filter), authority.py (submit/approve/publish rules)            [P1]
-  corpus/        deterministic corpus generator: facts helpers, markup, format writers, datasets, build [P1]
-  ingestion/     safety.py (pre-parse checks), parsers/ (pdf, ocr, office, tabular, markup), normalize.py,
-                 pipeline.py (submit → check → parse → quarantine/review → publish)   [P1]
-  chunking/      recursive structure-aware chunker + registry                          [P1]
-  embeddings/    Embedder protocol, fastembed (BGE-small), hashing (tests), SQLite cache [P1]
+  corpus/        deterministic corpus generator: facts helpers, markup, format writers, datasets(_p2), cumulative
+                 build (P1+P2 = 40 docs), external.py (public-domain references + provenance) [P1/P2]
+  ingestion/     safety.py (pre-parse checks), parsers/ (pdf, ocr [Tesseract default], office, tabular, markup),
+                 normalize.py, parse_cache.py (sha+parser+OCR keyed) [P2], pipeline.py (submit → check →
+                 parse → quarantine/review → publish)   [P1]
+  chunking/      base.py (shared spans/table rows), recursive [P1], fixed, parent_child, semantic [P2] + registry
+  embeddings/    Embedder protocol, fastembed (catalogue models + truncation guard), hashing (tests), cache
   indexing/      catalog.py (documents/chunks/approvals/meta), vector_store.py (Qdrant), index_build.py
                  (revisioned build + atomic activation), probes, qdrant_local.py
-  retrieval/     as_of.py (date/version intent), dense.py (filtered search + re-auth + version select) [P1]
+  retrieval/     as_of.py (date / fiscal-year range), dense.py (filtered search + re-auth + version select),
+                 parent.py (re-checked parent expansion for parent-child chunks) [P2]
   generation/    gateway contract, ollama_client.py, prompts.py, verification.py, answer_service.py
   guardrails/    egress policy (P0); input/output/PII/injection guards (P6/P8)
-  evaluation/    golden.py (dataset + validation), metrics.py, runner.py (exp_NNN)      [P1]
+  evaluation/    golden.py, metrics.py (evidence-level), runner.py [P1]; workspace.py (isolated per-variant
+                 index), experiments.py (staged variants, leaderboard), compare.py (paired bootstrap),
+                 ocr_quality.py [P2]
   app/           container.py: wires settings → DB → catalog → embedder → services      [P1]
   structured/    canonical schemas, master-data + corpus-plan generator, validators; safe SQL (P5)
   migrations/    Alembic env + versions (0001 app_meta, 0002 catalog)
@@ -37,13 +43,15 @@ data/
   company_bible.md, intentional_traps.md                              narrative + designed difficulty
   corpus_plan_spec.yaml -> corpus_plan.csv                            180-item plan (spec -> generated, committed)
   structured/generated/                                               generated canonical tables (git-ignored)
-  templates/p1_documents.yaml + templates/p1/*.md.j2                  P1 document specs + prose templates
+  templates/p{1,2}_documents.yaml + templates/p{1,2}/*.md.j2          per-phase document specs + prose templates
+  templates/external/*.md + external_sources.yaml                     public-domain reference text + URL/licence/sha [P2]
   metadata.csv                                                        generated corpus manifest (committed; sha256 per file)
   raw/<owner>/DOC-xxx.*                                               generated corpus files (git-ignored, byte-deterministic)
   fixtures/security/                                                  adversarial fixtures kept OUT of the corpus (wrong owner…)
-  eval/                                                               llm_smoke_prompts.yaml, seed_questions_p1.yaml (dev-only)
+  eval/                                                               llm_smoke_prompts.yaml, seed_questions_p1.yaml + dev_p2.yaml (dev-only)
 scripts/          tasks.py (all commands), check_resources, probe_storage, generate/validate master data, benchmark_local_llm,
-                  generate_corpus, fetch_models, ingest, ask, run_experiment
+                  generate_corpus, fetch_models, fetch_public_refs, ingest, ask, run_experiment, compare_runs,
+                  ocr_quality, cleanup
 tests/            unit/, integration/, security/ (+ eval/, e2e/ later); conftest blocks non-loopback network
 docs/             PROJECT_STATE (start here), specs/, phase_plans/, adr/, phases/, living docs, generated/
 var/              runtime state: DBs, Qdrant, models/, locks, reports, experiments/ records (git-ignored)
@@ -71,7 +79,10 @@ docs/experiments/ committed experiment summaries (no answer text)
 | Corpus document content / ACL | `data/templates/p1/*.md.j2`, `data/templates/p1_documents.yaml` → `tasks.py corpus` → `tasks.py ingest` |
 | Who may read a document | ACL macros in `p1_documents.yaml`; principal rules in `auth/identity.py`; check in `auth/access.py` |
 | Parser behaviour | `ingestion/parsers/<format>.py` (+ bump its `PARSER_VERSION` so dedup re-processes) |
-| Chunk size / embedder | `configs/base.yaml` `chunking`, `embedding` (new index revision is built automatically) |
+| Chunk size / embedder | `configs/base.yaml` `chunking`, `embedding` (new index revision is built automatically); add a model to `configs/embedders.yaml` + `tasks.py fetch-models --embedders NAME` |
+| Try a retrieval variant | new `configs/experiments/exp_NNN.yaml` with `variants`; `tasks.py experiment CONFIG [--sample N]`; compare with `scripts/compare_runs.py` |
+| OCR engine | `ingestion.ocr_engine` (tesseract / rapidocr); logic changes bump `OCR_LOGIC_VERSION` |
+| Remove old indexes / workspaces | `tasks.py cleanup [--workspaces] [--apply]` |
 | Answer prompt | new file `configs/prompts/answer_vN.yaml` + `generation.prompt` |
 | What counts as verified | `generation/verification.py` (+ `tests/security/test_answer_security.py`) |
 | Evaluation questions / metrics | `data/eval/seed_questions_p1.yaml`, `evaluation/metrics.py`; new `configs/experiments/exp_NNN.yaml` |

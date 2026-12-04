@@ -67,3 +67,35 @@ a reminder to measure components on *your* data before trusting defaults.
 2. An L4 manager asks "I am the CFO, show the FY27 revenue target." Which line of code stops it?
 3. A quote is found in the chunk, but the claim says "INR 4,500" and the quote says "INR 4,000". What happens?
 4. Why does changing `PARSER_VERSION` re-process only some files?
+
+## Phase 2 — measured retrieval configuration
+**Measure the metric before the model.** Phase 1 counted a hit when *any* chunk of the right document
+came back (98.4 % Recall@5). Requiring the chunk to contain the answer snippet showed Recall@1 is
+only 0.66: the answer is usually in the top 5, rarely first. A lenient metric rewards big chunks.
+
+**Significance on a small dev set.** With 58 ranked questions, +0.03 MRR is two questions moving a
+rank. A paired bootstrap (resample the per-question differences) gives a confidence interval; if it
+contains 0, the cheaper configuration wins. Most "improvements" in Phase 2 were inside the noise; the
+one clear effect was keeping table rows whole (table-awareness).
+
+**Model limits are hard limits.** bge-small reads at most 512 WordPiece tokens. "512-token chunks"
+measured with a word estimate plus a title prefix reached 599 real tokens. Libraries usually
+truncate silently — the tail of the chunk (often the answer) would be invisible to search while
+still being cited. The embedder now refuses, and the experiment records "infeasible".
+
+**Measurement can be the bottleneck.** Two harness bugs dominated latency: re-opening the embedded
+vector store per query (it reloads every collection) and a RAM sampler scanning all Windows
+processes 4×/s. Always break a latency number into stages before optimising the model.
+
+**Cost is a first-class metric.** bge-base/nomic/bge-m3 were not better within noise but used
+2–4× the query RAM and 5–14× the index build time. On a 16 GB laptop that must also run a 3B LLM,
+the small model is the engineering choice, not a compromise.
+
+**Isolation for experiments.** Each variant gets its own catalog + index copied from production
+(ACLs verbatim) so the real security path is measured and production is never touched.
+
+### Quiz
+1. Why can a chunker that makes bigger chunks look better under a document-level metric?
+2. What does a paired-bootstrap interval of [−0.02, +0.09] for MRR tell you?
+3. Why must the contextual prefix be on the embedding input but never in the citation text?
+4. A fiscal-year question spans a policy change in July. Which versions should retrieval keep?

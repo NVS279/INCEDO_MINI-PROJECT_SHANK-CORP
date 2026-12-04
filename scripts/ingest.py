@@ -29,7 +29,7 @@ def main() -> int:
     try:
         with open(PROJECT_ROOT / "data" / "metadata.csv", encoding="utf-8", newline="") as fh:
             rows = [r for r in csv.DictReader(fh) if not only or r["doc_id"] in only]
-        ing = Ingestor(app.settings, app.catalog, app.audit, app.directory)
+        ing = Ingestor(app.settings, app.catalog, app.audit, app.directory, embedder=app.embedder)
         results = []
         t0 = time.perf_counter()
         with request_scope():
@@ -42,7 +42,12 @@ def main() -> int:
                 )
             t_ingest = time.perf_counter() - t0
             t1 = time.perf_counter()
-            active, built = build_and_activate(app.catalog, app.embedder, app.settings.qdrant_path)
+            active, built = build_and_activate(
+                app.catalog,
+                app.embedder,
+                app.settings.qdrant_path,
+                contextual=app.settings.embedding.contextual_prefix,
+            )
             t_index = time.perf_counter() - t1
             app.audit.record(
                 "svc-ingestion-worker",

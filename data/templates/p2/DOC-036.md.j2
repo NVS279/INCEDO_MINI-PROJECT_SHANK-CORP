@@ -1,0 +1,27 @@
+{% set s = F.engineering_standard %}
+# Engineering Standard: Code Review and Release
+
+Owner: IT & Engineering. Applies to every repository that ships software to clients or internal users.
+
+## 1. Pull requests
+
+- Every change is merged through a pull request; direct pushes to main branches are blocked.
+- Keep pull requests small: up to {{ s.max_pr_lines_recommended }} changed lines is recommended.
+- The description states what changed, why, and how it was tested.
+
+## 2. Reviews
+
+- At least {{ s.code_review_approvals_min }} approvals are required, one of them from a code owner.
+- Authors never approve their own changes.
+- Emergency hotfixes may be merged with one approval but must receive the full review within {{ s.hotfix_review_within_hours }} hours.
+
+## 3. Tests
+
+- Unit test coverage must stay at or above {{ s.unit_test_coverage_min_pct }}% for every service.
+- The build fails if tests fail or coverage drops below the threshold.
+
+## 4. Releases
+
+- Production releases happen through the deployment pipeline only.
+- A release freeze applies in the {{ s.release_freeze }}, except for approved fixes.
+- Every release has a rollback plan.

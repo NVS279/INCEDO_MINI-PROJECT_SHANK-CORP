@@ -1,0 +1,55 @@
+# Embedding model catalogue (Phase 2). The single place for model identity and model-specific
+# input handling. `embedding.model` in base.yaml / an experiment picks an entry; dim, prefixes and
+# limits are filled from here unless explicitly overridden. Verified 2026-12-04 on Hugging Face
+# (model card licence, repo revision, file sizes); `revision` is checked by `tasks.py fetch-models`
+# after download (a different upstream revision fails the fetch instead of being used silently).
+#
+# max_tokens: the model's own input limit. The embedder refuses (never truncates) longer inputs.
+# Primary candidates: bge-small (baseline), bge-base, nomic v1.5, bge-m3 (quality reference).
+# Optional (not fetched unless a need is identified): all-MiniLM-L6-v2, multilingual-e5-small.
+models:
+  BAAI/bge-small-en-v1.5:
+    hf_repo: Qdrant/bge-small-en-v1.5-onnx-Q
+    revision: aa8f8b060edb00e03bfdd08813a2949946c8ba55
+    license: MIT
+    dim: 384
+    max_tokens: 512
+    quantization: int8 (fastembed ONNX)
+    disk_mb: 67
+    query_prefix: "Represent this sentence for searching relevant passages: "
+    doc_prefix: ""
+  BAAI/bge-base-en-v1.5:
+    hf_repo: Qdrant/bge-base-en-v1.5-onnx-Q
+    revision: 199291fdd1aa89faf9c20b722dc72ad5e17aa0d0
+    license: MIT
+    dim: 768
+    max_tokens: 512
+    quantization: int8 (fastembed ONNX)
+    disk_mb: 218
+    query_prefix: "Represent this sentence for searching relevant passages: "
+    doc_prefix: ""
+  nomic-ai/nomic-embed-text-v1.5-Q:
+    hf_repo: nomic-ai/nomic-embed-text-v1.5
+    revision: e9b6763023c676ca8431644204f50c2b100d9aab
+    license: Apache-2.0
+    dim: 768
+    max_tokens: 8192
+    quantization: int8 (onnx/model_quantized.onnx)
+    disk_mb: 138
+    # Nomic is trained with task prefixes; omitting them degrades retrieval.
+    query_prefix: "search_query: "
+    doc_prefix: "search_document: "
+  Xenova/bge-m3-int8:
+    hf_repo: Xenova/bge-m3
+    revision: 4de13258303883538bd53b696b452bf8099f0858
+    license: MIT
+    dim: 1024
+    max_tokens: 8192
+    quantization: int8 (onnx/model_int8.onnx, Xenova export of BAAI/bge-m3)
+    disk_mb: 590
+    query_prefix: ""      # BGE-M3 dense retrieval needs no instruction prefix
+    doc_prefix: ""
+    custom:               # not in fastembed's built-in list: registered at load time
+      model_file: onnx/model_int8.onnx
+      pooling: CLS
+      normalization: true

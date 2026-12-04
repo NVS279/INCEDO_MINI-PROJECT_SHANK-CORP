@@ -3,8 +3,11 @@
 The 3B model mis-applied a future-effective policy version when both versions were in its
 context. So the *code* decides which policy version is in force, before the LLM sees anything:
 
-  * an explicit date in the question ("as of 2026-12-01", "on 1 June 2025", "June 2025")
-    or a fiscal year ("FY2025-26" -> its first day) sets the as-of date;
+  * an explicit date in the question ("as of 2026-12-01", "on 1 June 2025", "June 2025") sets
+    the as-of date;
+  * a fiscal year without a date ("in FY2026-27") is a RANGE (1 April to 31 March): every
+    version in force at any time in that year is kept and labelled (Phase 2 fix: P1 used the
+    FY's first day, which picked only the old version when a policy changed mid-year);
   * otherwise the as-of date is "today" (or a fixed date injected by evaluation);
   * comparison words ("changed", "previous", "compare", "vs", "old", "difference") switch on
     compare mode: every version effective on or before the as-of date is kept and labelled.
@@ -60,10 +63,20 @@ class TemporalScope:
     as_of: date
     explicit: bool
     compare: bool
+    # Set for a fiscal-year question: the range is [range_start, as_of].
+    range_start: date | None = None
+
+    def label(self) -> str:
+        """How the scope is shown to the model and the user."""
+        if self.range_start is not None:
+            fy = f"FY{self.range_start.year}-{str(self.as_of.year)[2:]}"
+            return f"{fy} ({self.range_start.isoformat()} to {self.as_of.isoformat()})"
+        return self.as_of.isoformat()
 
 
 def parse_temporal(question: str, default: date) -> TemporalScope:
     found: date | None = None
+    start: date | None = None
     try:
         if m := ISO.search(question):
             found = date(int(m[1]), int(m[2]), int(m[3]))
@@ -72,9 +85,14 @@ def parse_temporal(question: str, default: date) -> TemporalScope:
         elif m := MDY.search(question):
             found = date(int(m[3]), _month(m[1]), int(m[2]))
         elif m := FY.search(question):
-            found = date(int(m[1]), 4, 1)  # fiscal year starts 1 April (facts.company.fiscal_year)
+            # Fiscal year 1 April - 31 March (facts.company.fiscal_year). Two-digit end year must
+            # follow the start year, otherwise the label is malformed and ignored.
+            y = int(m[1])
+            end = int(m[2]) if len(m[2]) == 4 else (y // 100) * 100 + int(m[2])
+            if end == y + 1:
+                start, found = date(y, 4, 1), date(y + 1, 3, 31)
         elif m := MY.search(question):
             found = date(int(m[2]), _month(m[1]), 1)
     except ValueError:
         found = None  # impossible date like 2026-02-31: ignore rather than guess
-    return TemporalScope(found or default, found is not None, bool(COMPARE.search(question)))
+    return TemporalScope(found or default, found is not None, bool(COMPARE.search(question)), start)

@@ -1,0 +1,27 @@
+# exp_008 - Stage H: final integrated comparison + focused end-to-end answer evaluation.
+#   baseline   = Phase 1 configuration (recursive 300/380/30, bge-small, prefix on, table-aware)
+#   challenger = best mean-MRR row that fits the laptop budget (fixed 256/26, bge-small, prefix on)
+# Retrieval mode: full dev set. Full mode (local qwen2.5:3b through Ollama): a 30-case evenly
+# spaced sample per config, sequential, one model loaded (CPU, ~minutes per config).
+id: exp_008
+description: "Stage H: baseline vs challenger, retrieval + focused end-to-end answers"
+dataset: [data/eval/seed_questions_p1.yaml, data/eval/dev_p2.yaml]
+k: 5
+keep_alive: "10m"
+overrides: {}
+variants:
+  baseline: {}
+  challenger_fixed_256:
+    chunking: {name: fixed, params: {size: 256, overlap: 26}}
+reference: exp_008/baseline
+conclusion: |
+  Retrieval (76 cases): the challenger (fixed 256) has the higher mean MRR/hit@1 but loses 2 cases
+  at Recall@5 and no difference is significant. End to end (30-case sample, local qwen2.5:3b,
+  `docs/experiments/exp_008/*_s30_full.json`): baseline 17/23 correct answers, 7/7 correct
+  refusals, quote verification 27/35; challenger 15/23, 6/7, 22/31; 0 leaks for both. The
+  challenger's extra rank-1 hits did not turn into better answers, while its Recall@5 losses
+  removed evidence the model needed, and it answered the unanswerable P1-044 with a verified but
+  off-target quote (internet, not mobile, reimbursement). Decision: keep the baseline retrieval
+  configuration (recursive 300/380/30, bge-small, contextual prefix on, table-aware) in production.
+  Retrieval latency inside full runs (p50 ~175 ms) includes the Ollama process-tree sampler and is
+  not comparable with retrieval-only rows.

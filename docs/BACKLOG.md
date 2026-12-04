@@ -10,16 +10,24 @@
 - [ ] Public URL decision deferred by user until core app is complete (DEPLOYMENT_DECISION.md).
 - [ ] gitleaks runs only in CI (not installed locally); run once the repo has a remote or install a portable binary (approval needed).
 - [ ] Re-verify hosted providers (Gemini quotas in AI Studio, Groq services agreement/free plan, OpenRouter credit requirement) in Phase 6; none permanently excluded.
-- [ ] Old Qdrant collections accumulate (never deleted in place) → add an offline compaction/rebuild task (P3/P9).
+- [x] Old Qdrant collections accumulate → `tasks.py cleanup [--workspaces] --apply` keeps active + 1 previous (P2; run with no client open).
 - [ ] Parser timeouts + isolated worker process; optional ClamAV hook (P2/P10A).
-- [ ] OCR artefacts (`L1INR2,000`, `iNR.12,000`) → post-OCR normalisation or table-aware OCR experiment (P2).
+- [x] OCR artefacts → Tesseract 5.5 default (measured WER 1.7–5.9 % vs 7–24 %; ADR 0010). Residual 1–4 glued words per scan.
 - [ ] Answers often copy the quoted table row verbatim → prompt/answer-style experiment (P7).
 - [ ] Answer latency ~15–80 s on CPU (prompt eval dominates; long dataset chunks) → reduce evidence tokens / top_k, reranker (P3), model bakeoff (P7).
-- [ ] Replace 4 synthetic external stand-ins (SF-EXT-P1) with licensed public references if the user approves fetching them.
+- [x] External stand-ins replaced by 6 public-domain U.S. government pages with provenance (P2).
 - [ ] Golden set is assistant-labelled and dev-only → human review + held-out set (P5).
 - [ ] Let `generate_master_data.py` reuse `structured.master_data.write_master_csvs` (small duplication).
-- [ ] Temporal parser treats "FY2026-27" in a question as an as-of date (FY start) even when it names a plan, not a date → revisit in P3 with labelled cases.
+- [x] Fiscal year = date range (ADR 0012). Open: a FY that names a *plan* ("FY2026-27 strategic plan") still sets a range → harmless (plans are in force during it) but revisit with labelled cases (P3).
 - [ ] Coverage 85% (P0 91%): add unit tests for `evaluation/runner.py`, `evaluation/golden.py`, real fastembed adapter (integration marker).
 - [ ] Verify `py_rust_stemmers` licence (metadata UNKNOWN; fastembed transitive dependency).
 - [ ] Answer duplication (same claim twice) and run-to-run instability of the 3B model on CPU (P1-008) → P7.
 - [x] RAM estimate for the answer model measured (3.58 GB peak at 2.4k-token prompts); `est_ram_gb` 3.6; admission counts warm model via measured RSS.
+- [ ] **Re-test fixed_256 chunking and bge-base/nomic on the P3 corpus (~60 docs) with a larger dev set**: Phase 2 gains (+0.03–0.04 MRR) were not significant on 58 ranked cases (P3).
+- [ ] Serving retriever must hold one Qdrant client (`keep_open`) in the Phase 4 API process; embedded Qdrant's exclusive lock then blocks out-of-process ingestion → ingest through the API process or pause/resume (P4/P6).
+- [ ] Per-query store open cost (~50–500 ms, grows with number of collections) remains for CLI `ask` (default `keep_open=False`).
+- [ ] Latency of identical configurations varies 15–34 ms p50 between runs on this laptop → compare latency only within one run; repeat runs for final numbers (P9).
+- [ ] bge-m3 measured only as the INT8 Xenova dense export; parity with FP32 BGE-M3 (and its sparse head for hybrid) unverified (P3 hybrid).
+- [ ] Parent expansion (`retrieval/parent.py`) implemented and tested but not wired: parent-child chunking was not selected. Wire only if a later phase selects it.
+- [ ] Dev set: acl (2 ranked), ocr (1) and external (3) categories too small for per-category conclusions → add cases in P3/P5 (never tune on test).
+- [ ] Tesseract is a system binary outside `uv.lock`; document install in RUNBOOK and check version at start-up (done per document) (P10).

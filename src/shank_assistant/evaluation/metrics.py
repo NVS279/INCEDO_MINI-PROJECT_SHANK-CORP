@@ -60,3 +60,42 @@ def mean(values: Iterable[float]) -> float:
 
 def rate(num: int, den: int) -> dict[str, Any]:
     return {"value": round(num / den, 4) if den else None, "num": num, "den": den}
+
+
+# ---- Phase 2: evidence-level retrieval metrics (comparable across chunkers) -----------------
+# A gold reference is (document, snippet). It is "retrieved at rank r" when the chunk at rank r
+# is from that document and contains the whole snippet. Counting gold references instead of
+# chunks keeps scores comparable when chunkers cut the same text into different numbers of
+# chunks (chunk-level recall rewards splitting evidence into many overlapping chunks).
+
+
+def satisfied_refs(
+    retrieved: Sequence[tuple[str, str]], gold: Sequence[tuple[str, str]]
+) -> list[set[int]]:
+    """For each retrieved (doc_id, normalized text), the indexes of gold refs it contains.
+    Gold snippets must already be normalized the same way as the texts."""
+    return [
+        {i for i, (gd, snip) in enumerate(gold) if d == gd and snip in txt} for d, txt in retrieved
+    ]
+
+
+def evidence_metrics(sat: Sequence[set[int]], n_gold: int, ks: Sequence[int]) -> dict[str, float]:
+    import math
+
+    out: dict[str, float] = {}
+    first = next((r for r, s in enumerate(sat, start=1) if s), None)
+    out["rr"] = 1.0 / first if first else 0.0
+    for k in ks:
+        got = set().union(*sat[:k]) if sat[:k] else set()
+        out[f"recall@{k}"] = len(got) / n_gold if n_gold else 0.0
+        out[f"hit@{k}"] = 1.0 if got else 0.0
+    kmax = max(ks)
+    seen: set[int] = set()
+    dcg = 0.0
+    for r, s in enumerate(sat[:kmax], start=1):
+        new = s - seen
+        seen |= s
+        dcg += len(new) / math.log2(r + 1)
+    ideal = sum(1 / math.log2(i + 1) for i in range(1, min(n_gold, kmax) + 1))
+    out[f"ndcg@{kmax}"] = dcg / ideal if ideal else 0.0
+    return out

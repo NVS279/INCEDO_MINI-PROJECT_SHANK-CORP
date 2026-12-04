@@ -1,0 +1,54 @@
+{
+ "dpi": 200,
+ "logic": "ocr-2.1",
+ "scans": [
+  {
+   "doc_id": "DOC-069",
+   "ref_words": 314,
+   "rapidocr_wer": 0.0701,
+   "rapidocr_glued": 9,
+   "rapidocr_conf": 0.961,
+   "rapidocr_seconds": 17.1,
+   "tesseract_wer": 0.035,
+   "tesseract_glued": 2,
+   "tesseract_conf": 0.922,
+   "tesseract_seconds": 2.7
+  },
+  {
+   "doc_id": "DOC-088",
+   "ref_words": 187,
+   "rapidocr_wer": 0.2406,
+   "rapidocr_glued": 24,
+   "rapidocr_conf": 0.953,
+   "rapidocr_seconds": 15.2,
+   "tesseract_wer": 0.0588,
+   "tesseract_glued": 4,
+   "tesseract_conf": 0.78,
+   "tesseract_seconds": 2.1
+  },
+  {
+   "doc_id": "DOC-095",
+   "ref_words": 117,
+   "rapidocr_wer": 0.2051,
+   "rapidocr_glued": 3,
+   "rapidocr_conf": 0.961,
+   "rapidocr_seconds": 10.0,
+   "tesseract_wer": 0.0171,
+   "tesseract_glued": 1,
+   "tesseract_conf": 0.887,
+   "tesseract_seconds": 1.2
+  },
+  {
+   "doc_id": "DOC-135",
+   "ref_words": 108,
+   "rapidocr_wer": 0.1019,
+   "rapidocr_glued": 5,
+   "rapidocr_conf": 0.973,
+   "rapidocr_seconds": 9.4,
+   "tesseract_wer": 0.0278,
+   "tesseract_glued": 1,
+   "tesseract_conf": 0.948,
+   "tesseract_seconds": 1.1
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{% set w = ver('work_from_home.days_per_week_max', 2) %}{% set w1 = ver('work_from_home.days_per_week_max', 1) %}
+# Work from Home Policy
+
+| Field | Value |
+|---|---|
+| Policy ID | POL-HR-WFH |
+| Version | 2 (current) |
+| Effective from | 1 July 2026 (2026-07-01) |
+| Supersedes | Version 1, effective 1 April 2023 to 30 June 2026 |
+| Policy owner | Human Resources (Chief Human Resources Officer) |
+| Classification | Internal - all employees |
+
+## 1. Purpose
+
+{{ F.company.name }} supports hybrid work. This policy sets how many days employees may work from home, how to request it and what equipment and security rules apply.
+
+## 2. Eligibility
+
+Employees who have completed their probation period and whose role does not require daily on-site presence are eligible. Client-site roles follow the client's rules.
+
+## 3. Number of days
+
+Eligible employees may work from home up to {{ w.value }} days per week, agreed in advance with their manager. The limit was reduced from {{ w1.value }} days per week (Version 1) to {{ w.value }} days per week from 1 July 2026 to support team collaboration in the offices. Days cannot be carried over to the next week.
+
+## 4. Requesting work from home
+
+Employees record planned home-working days in the HR system by Friday for the following week. Managers may decline a day for business reasons, such as client visits, team events or training.
+
+## 5. Equipment and costs
+
+- Employees use their company laptop; personal laptops are not permitted.
+- An internet reimbursement of INR {{ inr(F.expenses.wfh_internet_monthly_inr) }} per month is paid under the Expense Reimbursement Policy.
+- Furniture is not reimbursed.
+
+## 6. Security
+
+The Information Security Handbook applies at home: the VPN must be on, screens lock automatically, and confidential documents must not be printed at home.
+
+## 7. Health and safety
+
+Employees keep a safe workspace and report any work-related injury to HR within 24 hours.

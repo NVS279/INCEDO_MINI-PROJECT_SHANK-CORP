@@ -1,30 +1,53 @@
 """Explicit, operator-run download of the small local models (the ONLY step that downloads).
 
 Runtime code loads models with `local_files_only=True`, so the app never fetches anything on its
-own. This script fetches pinned, permissively licensed assets (all well under the 1 GB approval
-threshold):
-  * BAAI/bge-small-en-v1.5 (fastembed ONNX, ~65 MB, MIT) -> var/models/fastembed
-  * RapidOCR English PP-OCRv3 recogniser (~9 MB, Apache-2.0, pinned revision) -> var/models/rapidocr
+own. This script fetches permissively licensed assets listed in configs/embedders.yaml (each
+well under the 1 GB approval threshold) and the RapidOCR recogniser (pinned revision):
+  * default: the configured embedder (BAAI/bge-small-en-v1.5, ~67 MB) + RapidOCR (~9 MB)
+  * --embedders all | name[,name]: Phase 2 experiment candidates (bge-base 218 MB, nomic 138 MB,
+    bge-m3 int8 590 MB)
+After each download the resolved Hugging Face revision is compared with the catalogue pin; a
+different upstream revision fails the fetch (review before use) instead of being used silently.
 The Ollama answer model is pulled separately with `ollama pull` (see docs/RUNBOOK.md).
 
-Usage: python scripts/fetch_models.py [--dry-run]
+Usage: python scripts/fetch_models.py [--dry-run] [--embedders all|model[,model]]
 """
 
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 
-from shank_assistant.core.config import load_settings
+from shank_assistant.core.config import embedder_catalogue, load_settings
+from shank_assistant.embeddings.fastembed_embedder import register_custom
+
+
+def resolved_revision(cache_dir: Path, hf_repo: str) -> str | None:
+    ref = cache_dir / f"models--{hf_repo.replace('/', '--')}" / "refs" / "main"
+    return ref.read_text(encoding="utf-8").strip() if ref.is_file() else None
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true", help="print what would be fetched")
+    ap.add_argument("--embedders", default="", help="'all' or comma-separated catalogue names")
     ns = ap.parse_args()
     s = load_settings()
-    ing, emb = s.ingestion, s.embedding
+    ing = s.ingestion
+    catalogue = embedder_catalogue()
+    if ns.embedders == "all":
+        names = list(catalogue)
+    elif ns.embedders:
+        names = [n.strip() for n in ns.embedders.split(",")]
+    else:
+        names = [s.embedding.model]
     ocr_dir = s.data_path / ing.ocr_cache_dir
-    print(f"embedder : {emb.model} -> {s.embedding_cache_path}")
+    for n in names:
+        e = catalogue[n]
+        print(
+            f"embedder : {n} <- {e['hf_repo']}@{e['revision'][:12]} "
+            f"({e['disk_mb']} MB, {e['license']})"
+        )
     print(
         f"ocr rec  : {ing.ocr_rec_repo}@{ing.ocr_rec_revision[:12]}/{ing.ocr_rec_file} -> {ocr_dir}"
     )
@@ -33,12 +56,20 @@ def main() -> int:
     from fastembed import TextEmbedding
     from huggingface_hub import hf_hub_download
 
-    TextEmbedding(emb.model, cache_dir=str(s.embedding_cache_path))
+    failed = 0
+    for n in names:
+        e = catalogue[n]
+        register_custom(n)
+        TextEmbedding(n, cache_dir=str(s.embedding_cache_path))
+        got = resolved_revision(s.embedding_cache_path, e["hf_repo"])
+        ok = got == e["revision"]
+        failed += not ok
+        print(f"{'ok' if ok else 'REVISION MISMATCH'}: {n} revision {got}")
     path = hf_hub_download(
         ing.ocr_rec_repo, ing.ocr_rec_file, revision=ing.ocr_rec_revision, cache_dir=str(ocr_dir)
     )
     print("ok:", path)
-    return 0
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

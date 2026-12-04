@@ -10,6 +10,7 @@ audit event only, no raw bytes retained).
 from __future__ import annotations
 
 import json
+import subprocess
 import time
 from dataclasses import dataclass, field
 from datetime import date
@@ -23,16 +24,18 @@ from shank_assistant.auth.authority import (
     required_scopes,
 )
 from shank_assistant.auth.identity import Directory, UserContext
-from shank_assistant.chunking import CHUNKERS
+from shank_assistant.chunking import Chunk, make_chunker
 from shank_assistant.core.audit import AuditLog
 from shank_assistant.core.classification import Classification
 from shank_assistant.core.config import PROJECT_ROOT, Settings
 from shank_assistant.core.errors import AccessDenied
 from shank_assistant.core.resources import HeavyModelLock
+from shank_assistant.embeddings.base import Embedder
 from shank_assistant.indexing.catalog import Catalog, ChunkRecord, DocumentRecord
 from shank_assistant.ingestion import safety
-from shank_assistant.ingestion.models import Block, QuarantineError
+from shank_assistant.ingestion.models import Block, ParsedDocument, QuarantineError
 from shank_assistant.ingestion.normalize import normalize
+from shank_assistant.ingestion.parse_cache import ParseCache
 from shank_assistant.ingestion.parsers import ocr as ocr_mod
 from shank_assistant.ingestion.parsers import parse_file, parser_version
 
@@ -56,19 +59,40 @@ class Ingestor:
     directory: Directory
     root: Path = PROJECT_ROOT
     today: date = field(default_factory=date.today)
+    embedder: Embedder | None = None  # only needed by chunkers that embed (semantic)
 
     def __post_init__(self) -> None:
         c = self.settings.chunking
-        self.chunker = CHUNKERS.create(c.name, **c.params)
+        self.chunker = make_chunker(c.name, c.params, self.embedder)
         r = self.settings.resources
         self.lock = HeavyModelLock(
             self.settings.lock_path, r.min_free_ram_gb, r.heavy_lock_timeout_s
         )
         self._ocr_ready = False
+        ing = self.settings.ingestion
+        self._tesseract: str | None = None
+        if ing.ocr_engine == "tesseract":
+            try:
+                self._tesseract = ocr_mod.tesseract_version()
+            except (OSError, subprocess.SubprocessError):
+                self._tesseract = None
+        # OCR engine + model identity: part of the parse-cache key and the idempotence key.
+        engine = (
+            f"tesseract-{self._tesseract}"
+            if ing.ocr_engine == "tesseract"
+            else f"rapidocr-{ing.ocr_rec_revision[:12]}"
+        )
+        self.ocr_id = f"{engine}|{ing.ocr_dpi}|{ocr_mod.OCR_LOGIC_VERSION}"
+        self.parse_cache = ParseCache(self.settings.data_path / "cache" / "parsed", self.ocr_id)
 
     # -- OCR inside the admission lock ---------------------------------------------------------
     def _ocr(self, path: Path, page_index: int) -> tuple[list[Block], float]:
         ing = self.settings.ingestion
+        if ing.ocr_engine == "tesseract":
+            if self._tesseract is None:  # binary missing: quarantine, never invent text
+                raise QuarantineError("ocr_unavailable", "tesseract not installed")
+            with self.lock.admit("tesseract", ing.ocr_est_ram_gb):
+                return ocr_mod.ocr_pdf_page(path, page_index, ing.ocr_dpi, "tesseract")
         if not self._ocr_ready:
             try:
                 model = ocr_mod.resolve_rec_model(
@@ -84,9 +108,23 @@ class Ingestor:
         with self.lock.admit("rapidocr", ing.ocr_est_ram_gb):
             return ocr_mod.ocr_pdf_page(path, page_index, ing.ocr_dpi)
 
+    def parse(self, path: Path, sha256: str) -> ParsedDocument:
+        """Parse a (safety-checked) file, re-using cached parser output when available."""
+        pv = parser_version(path.suffix)
+        cached = self.parse_cache.get(sha256, pv)
+        if cached is not None:
+            return cached
+        try:
+            doc = parse_file(path, self.settings.ingestion, self._ocr)
+        finally:
+            ocr_mod.release_engine()
+        self.parse_cache.put(sha256, pv, doc)
+        return doc
+
     def _version_key(self, ext: str) -> str:
         """Parser + chunker versions: changing either forces re-processing (idempotence key)."""
-        return f"{parser_version(ext)}|{self.chunker.version}"
+        ocr = f"|ocr:{self.ocr_id}" if ext.lower() == ".pdf" else ""
+        return f"{parser_version(ext)}{ocr}|{self.chunker.version}"
 
     # -- steps ----------------------------------------------------------------------------------
     def submit(self, uploader: UserContext, meta: dict[str, str]) -> None:
@@ -132,7 +170,7 @@ class Ingestor:
             self.audit.record(uploader.employee_id, "kb_ingest", "unchanged", doc_id)
             return ItemResult(doc_id, "unchanged", seconds=time.perf_counter() - t0)
         try:
-            parsed = normalize(parse_file(path, self.settings.ingestion, self._ocr))
+            parsed = normalize(self.parse(path, check.sha256))
             ing = self.settings.ingestion
             if len(parsed.text) < ing.min_text_chars:
                 raise QuarantineError("empty", f"{len(parsed.text)} chars")
@@ -153,30 +191,12 @@ class Ingestor:
             "in_review",
             parsed_text=parsed.text,
             parser=parsed.parser,
-            parser_version=parsed.parser_version,
+            parser_version=self._version_key(check.extension),
             pages=parsed.page_count,
             warnings=tuple(parsed.warnings),
         )
         self.catalog.upsert_document(doc)
-        self.catalog.replace_chunks(
-            doc_id,
-            [
-                ChunkRecord(
-                    c.chunk_id,
-                    doc_id,
-                    c.ordinal,
-                    c.text,
-                    " > ".join(c.section_path),
-                    c.locator,
-                    c.start,
-                    c.end,
-                    c.token_count,
-                    c.content_hash,
-                    c.chunker,
-                )
-                for c in chunks
-            ],
-        )
+        self.catalog.replace_chunks(doc_id, [chunk_record(c) for c in chunks])
         self.audit.record(
             uploader.employee_id,
             "kb_ingest",
@@ -301,7 +321,7 @@ class Ingestor:
             supersedes=opt("supersedes"),
             page_count=pages,
             parser=parser,
-            parser_version=f"{parser_version}|{self.chunker.version}" if parser_version else None,
+            parser_version=parser_version,  # full idempotence key (parser|ocr|chunker)
             normalized_text=parsed_text,
             quality_warnings=warnings,
             lifecycle_reason=reason,
@@ -312,6 +332,23 @@ def _replace(doc: DocumentRecord, **changes: Any) -> DocumentRecord:
     from dataclasses import replace
 
     return replace(doc, **changes)
+
+
+def chunk_record(c: Chunk) -> ChunkRecord:
+    """Catalog row for a chunk (section path stored as 'A > B')."""
+    return ChunkRecord(
+        c.chunk_id,
+        c.doc_id,
+        c.ordinal,
+        c.text,
+        " > ".join(c.section_path),
+        c.locator,
+        c.start,
+        c.end,
+        c.token_count,
+        c.content_hash,
+        c.chunker,
+    )
 
 
 def default_uploader(directory: Directory, owner: str) -> str:

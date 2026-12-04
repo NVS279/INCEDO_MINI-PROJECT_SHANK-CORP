@@ -1,4 +1,5 @@
-"""Build the Phase 1 corpus: plan rows + document specs -> files in data/raw + data/metadata.csv.
+"""Build the cumulative corpus (P1 + P2): plan rows + document specs -> files in data/raw
+and data/metadata.csv.
 
 Steps per item: render (template or dataset) -> write native format -> hash -> metadata row.
 Then validate: every P1 plan row produced exactly one file, plan/spec fields agree, every fact
@@ -20,8 +21,10 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from shank_assistant.auth.identity import GENERATED_DIR, Directory
 from shank_assistant.corpus import writers
 from shank_assistant.corpus.datasets import DATASETS, load_employees
+from shank_assistant.corpus.datasets_p2 import p2_datasets
+from shank_assistant.corpus.external import notice
 from shank_assistant.corpus.facts import DATA_DIR, fact, inr, load_facts, version
-from shank_assistant.corpus.markup import parse_markup, plain_lines
+from shank_assistant.corpus.markup import Element, parse_markup, plain_lines
 
 TEMPLATES = DATA_DIR / "templates"
 EXT = {
@@ -129,93 +132,127 @@ def extracted_text_for_check(path: Path, fmt: str) -> str:
     return ""
 
 
+# Cumulative delivery: each phase adds a spec file; P2 items are drawn from later plan batches.
+PHASE_SPECS: dict[str, tuple[str, tuple[str, ...]]] = {
+    "P1": ("p1_documents.yaml", ("P1",)),
+    "P2": ("p2_documents.yaml", ("P3", "P5")),
+}
+
+
+def _phase_items(
+    phase: str, plan_all: list[dict[str, str]]
+) -> tuple[dict[str, Any], list[dict[str, str]], list[str]]:
+    """Spec + plan rows for one delivery phase, with plan/spec agreement errors."""
+    spec_file, plan_phases = PHASE_SPECS[phase]
+    spec = yaml.safe_load((TEMPLATES / spec_file).read_text(encoding="utf-8"))
+    docs = set(spec["documents"])
+    errors: list[str] = []
+    if phase == "P1":
+        plan = [r for r in plan_all if r["target_phase"] == "P1"]
+        if docs != {r["item_id"] for r in plan}:
+            errors.append("spec documents != corpus plan rows for P1")
+    else:
+        pulled = set(spec.get("pull_forward", []))
+        plan = [r for r in plan_all if r["item_id"] in docs]
+        if len(plan) != len(docs):
+            errors.append(f"{phase}: spec documents missing from corpus plan")
+        for r in plan:
+            allowed = r["target_phase"] == plan_phases[0] or r["item_id"] in pulled
+            if not allowed or r["target_phase"] not in plan_phases:
+                errors.append(
+                    f"{r['item_id']}: plan target {r['target_phase']} not deliverable in {phase}"
+                )
+    return spec, plan, errors
+
+
+def _render(
+    s: dict[str, Any], env: Environment, fmt: str, path: Path, doc_id: str, seed: int
+) -> tuple[str, str | None]:
+    """Write one template/external document; returns (check text, error)."""
+    if "source_file" in s:  # reviewed external text: rendered verbatim, never through Jinja
+        body = (TEMPLATES / s["source_file"]).read_text(encoding="utf-8")
+        source_text = notice(doc_id) + body
+    else:
+        source_text = env.get_template(s["template"]).render()
+    els = parse_markup(source_text)
+    title = s["title"]
+    if fmt == "pdf":
+        writers.write_pdf(els, path, title, doc_id)
+    elif fmt == "docx":
+        writers.write_docx(els, path, title, doc_id)
+    elif fmt == "pptx":
+        writers.write_pptx(els, path, title, doc_id)
+    elif fmt == "html":
+        writers.write_html(els, path, title, doc_id)
+    elif fmt == "text":
+        writers.write_markdown(source_text, path, doc_id)
+    elif fmt == "scan":
+        writers.write_scan(els, path, doc_id, seed + int(doc_id[4:]))
+    else:
+        return "", f"{doc_id}: template docs cannot be {fmt}"
+    return "\n".join(plain_lines(els)), None
+
+
+def source_elements(doc_id: str) -> list[Element]:
+    """Rendered source elements of a template/external document (ground truth for OCR checks)."""
+    facts = load_facts()
+    env = _jinja(facts)
+    for spec_file, _ in PHASE_SPECS.values():
+        spec = yaml.safe_load((TEMPLATES / spec_file).read_text(encoding="utf-8"))
+        s = spec["documents"].get(doc_id)
+        if s is None:
+            continue
+        if "source_file" in s:
+            text = notice(doc_id) + (TEMPLATES / s["source_file"]).read_text(encoding="utf-8")
+        else:
+            text = env.get_template(s["template"]).render()
+        return parse_markup(text)
+    raise KeyError(f"{doc_id} is not a template/external document")
+
+
 def build_corpus(
-    phase: str = "P1",
+    phase: str = "P2",
     out_root: Path = DATA_DIR / "raw",
     metadata_path: Path = DATA_DIR / "metadata.csv",
     generated_dir: Path = GENERATED_DIR,
     rel_root: Path = DATA_DIR.parent,
 ) -> BuildResult:
-    """`rel_root`: file paths in metadata are stored relative to it (project root by default)."""
+    """Build every delivery phase up to and including `phase` (cumulative corpus).
+    `rel_root`: file paths in metadata are stored relative to it (project root by default)."""
     facts = load_facts()
     env = _jinja(facts)
-    spec = yaml.safe_load((TEMPLATES / "p1_documents.yaml").read_text(encoding="utf-8"))
     directory = Directory(generated_dir)
     emps = load_employees(generated_dir / "employees.csv")
+    datasets = {**DATASETS, **p2_datasets(generated_dir)}
     with open(DATA_DIR / "corpus_plan.csv", encoding="utf-8", newline="") as fh:
-        plan = [r for r in csv.DictReader(fh) if r["target_phase"] == phase]
+        plan_all = list(csv.DictReader(fh))
+    phases = list(PHASE_SPECS)[: list(PHASE_SPECS).index(phase) + 1]
     errors: list[str] = []
     rows: list[dict[str, str]] = []
-    if set(spec["documents"]) != {r["item_id"] for r in plan}:
-        errors.append("spec documents != corpus plan rows for " + phase)
     seed = int(facts["meta"]["seed"])
-    for p in plan:
-        doc_id = p["item_id"]
-        s = spec["documents"].get(doc_id)
-        if s is None:
-            continue
-        fmt = p["format"]
-        out_dir = out_root / p["owner"]
-        out_dir.mkdir(parents=True, exist_ok=True)
-        path = out_dir / f"{doc_id}{EXT[fmt]}"
-        if "template" in s:
-            source_text = env.get_template(s["template"]).render()
-            els = parse_markup(source_text)
-            title = s["title"]
-            if fmt == "pdf":
-                writers.write_pdf(els, path, title, doc_id)
-            elif fmt == "docx":
-                writers.write_docx(els, path, title, doc_id)
-            elif fmt == "pptx":
-                writers.write_pptx(els, path, title, doc_id)
-            elif fmt == "html":
-                writers.write_html(els, path, title, doc_id)
-            elif fmt == "text":
-                writers.write_markdown(source_text, path, doc_id)
-            elif fmt == "scan":
-                writers.write_scan(els, path, doc_id, seed + int(doc_id[4:]))
+    for ph in phases:
+        spec, plan, errs = _phase_items(ph, plan_all)
+        errors.extend(errs)
+        for p in plan:
+            doc_id = p["item_id"]
+            s = spec["documents"][doc_id]
+            fmt = p["format"]
+            out_dir = out_root / p["owner"]
+            out_dir.mkdir(parents=True, exist_ok=True)
+            path = out_dir / f"{doc_id}{EXT[fmt]}"
+            if "dataset" in s:
+                datasets[s["dataset"]](facts, emps, doc_id, s["title"], path)
+                check_text = extracted_text_for_check(path, fmt)
             else:
-                errors.append(f"{doc_id}: template docs cannot be {fmt}")
-                continue
-            check_text = "\n".join(plain_lines(els))
-        else:
-            DATASETS[s["dataset"]](facts, emps, doc_id, s["title"], path)
-            check_text = extracted_text_for_check(path, fmt)
-        for a in s.get("asserts", []):
-            expected = env.from_string(a).render()
-            if expected not in check_text:
-                errors.append(f"{doc_id}: asserted fact '{expected}' missing from content")
-        eff_from = eff_to = ""
-        if p["policy_id"]:
-            eff_from, eff_to = _policy_dates(p["policy_id"], int(p["policy_version"]))
-        data = path.read_bytes()
-        rows.append(
-            {
-                "doc_id": doc_id,
-                "title": s["title"],
-                "owner": p["owner"],
-                "co_owners": ";".join(_co_owners(p["doc_type"])),
-                "source_type": p["source_type"],
-                "format": fmt,
-                "doc_type": p["doc_type"],
-                "access_scope": p["access_scope"],
-                "classification": p["classification"],
-                "authority": s["authority"],
-                "read_principals": ";".join(resolve_acl(s["acl"], directory)),
-                "policy_id": p["policy_id"],
-                "policy_version": p["policy_version"],
-                "effective_from": eff_from,
-                "effective_to": eff_to,
-                "version_status": p["version_status"],
-                "supersedes": s.get("supersedes", ""),
-                "phase": phase,
-                "file": path.relative_to(rel_root).as_posix(),
-                "sha256": hashlib.sha256(data).hexdigest(),
-                "size_bytes": str(len(data)),
-                "synthetic": "true",
-                "provenance": s["provenance"],
-            }
-        )
+                check_text, err = _render(s, env, fmt, path, doc_id, seed)
+                if err:
+                    errors.append(err)
+                    continue
+            for a in s.get("asserts", []):
+                expected = env.from_string(a).render()
+                if expected not in check_text:
+                    errors.append(f"{doc_id}: asserted fact '{expected}' missing from content")
+            rows.append(_metadata_row(p, s, ph, path, rel_root, directory))
     errors.extend(validate_rows(rows))
     if not errors:
         with open(metadata_path, "w", encoding="utf-8", newline="") as fh:
@@ -223,6 +260,46 @@ def build_corpus(
             w.writeheader()
             w.writerows(sorted(rows, key=lambda r: r["doc_id"]))
     return BuildResult(rows, errors)
+
+
+def _metadata_row(
+    p: dict[str, str],
+    s: dict[str, Any],
+    phase: str,
+    path: Path,
+    rel_root: Path,
+    directory: Directory,
+) -> dict[str, str]:
+    eff_from = eff_to = ""
+    if p["policy_id"]:
+        eff_from, eff_to = _policy_dates(p["policy_id"], int(p["policy_version"]))
+    data = path.read_bytes()
+    return {
+        "doc_id": p["item_id"],
+        "title": s["title"],
+        "owner": p["owner"],
+        "co_owners": ";".join(_co_owners(p["doc_type"])),
+        "source_type": p["source_type"],
+        "format": p["format"],
+        "doc_type": p["doc_type"],
+        "access_scope": p["access_scope"],
+        "classification": p["classification"],
+        "authority": s["authority"],
+        "read_principals": ";".join(resolve_acl(s["acl"], directory)),
+        "policy_id": p["policy_id"],
+        "policy_version": p["policy_version"],
+        "effective_from": eff_from,
+        "effective_to": eff_to,
+        "version_status": p["version_status"],
+        "supersedes": s.get("supersedes", ""),
+        "phase": phase,
+        "file": path.relative_to(rel_root).as_posix(),
+        "sha256": hashlib.sha256(data).hexdigest(),
+        "size_bytes": str(len(data)),
+        # External references are real public documents, not synthetic content.
+        "synthetic": "false" if p["source_type"] == "external" else "true",
+        "provenance": s["provenance"],
+    }
 
 
 def validate_rows(rows: list[dict[str, str]]) -> list[str]:

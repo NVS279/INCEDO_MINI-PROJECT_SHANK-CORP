@@ -1,4 +1,12 @@
 # Changelog
+## 0.2.0 — Phase 2 parsing, chunking and embedding experiments (2026-12-04)
+- Corpus 20 → 40 documents (cumulative build); 4 synthetic external stand-ins replaced by 6 U.S. federal public-domain pages with URL/licence/sha256 provenance; dev set v2 (76 cases, changelog in the YAML).
+- OCR: Tesseract 5.5 default (measured WER 1.7–5.9 % vs RapidOCR 7–24 %); parse cache keyed by file hash + parser + OCR engine/version/DPI/logic.
+- Chunkers: fixed+overlap, heading-aware parent-child, semantic (plus recursive), all table-aware with exact slices; parent expansion with ACL/version re-checks (not wired).
+- Embedder catalogue with pinned revisions (bge-small/base, nomic v1.5, bge-m3 INT8), model prefixes, contextual prefix on embedding input only, no-truncation guard.
+- Experiments: isolated per-variant workspaces, staged runner (one process per variant), evidence-level metrics, paired bootstrap, generated leaderboard and reports (exp_002–exp_008). Selected: keep recursive 300 + bge-small + prefix (ADR 0013).
+- Fiscal-year questions as date ranges (ADR 0012). `cleanup` task for old collections and workspaces.
+- Fixed during the phase: per-query embedded-store reopen (p50 150–950 ms → 19 ms), RAM sampler stalling queries (p95 spikes), stale parse cache after OCR change, Tesseract word order on rotated scans, punctuation dragging OCR confidence, `deep_merge` merging chunker params across plugins.
 ## 0.1.0 — Phase 1 offline walking skeleton (2026-12-04)
 - Deterministic 20-item multi-format corpus generator (PDF, scanned PDF, DOCX, PPTX, XLSX, CSV, HTML, MD) + manifest.
 - Ingestion: pre-parse safety checks, native parsers, RapidOCR (English recogniser), offset-preserving normalisation, quarantine, dedup by hash + parser/chunker version, authorised submit/approve/publish with hash-chained audit.

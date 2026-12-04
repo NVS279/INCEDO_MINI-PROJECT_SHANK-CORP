@@ -1,0 +1,93 @@
+{% set e = F.expenses %}{% set win = ver('expenses.submission_window_days', 2) %}{% set old = ver('expenses.submission_window_days', 1) %}
+# Expense Reimbursement Policy
+
+| Field | Value |
+|---|---|
+| Policy ID | POL-FIN-EXPENSE |
+| Version | 2 (current) |
+| Effective from | 1 April 2026 (2026-04-01) |
+| Supersedes | Version 1, effective 1 April 2024 to 31 March 2026 |
+| Policy owner | Finance (Chief Financial Officer) |
+| Classification | Internal - all employees |
+
+## 1. Purpose and principles
+
+### 1.1 Purpose
+
+This policy explains which business expenses {{ F.company.name }} reimburses, what evidence is needed, who approves a claim and how quickly claims must be submitted. Travel allowances (per diem, hotel limits and air class) are set by the separate Travel and Per Diem Policy (POL-FIN-TRAVEL); this policy covers how all claims, including travel claims, are submitted and approved.
+
+### 1.2 Principles
+
+- Spend company money as carefully as your own.
+- Claim only actual, business-related costs.
+- Never split one purchase into several claims to stay under an approval limit.
+
+## 2. Scope
+
+The policy applies to all employees in all offices. Amounts are stated in Indian Rupees (INR). Claims in other currencies are converted at the FY2026-27 planning rates: {{ F.currency.conversion_rule }}
+
+## 3. Submitting a claim
+
+### 3.1 Submission window
+
+Claims must be submitted in the expense system within {{ win.value }} days of the date the expense was incurred. The window was shortened from {{ old.value }} days (Version 1) to {{ win.value }} days from 1 April 2026. Claims submitted late are rejected unless the department head approves a written exception.
+
+### 3.2 Receipts
+
+An itemised receipt is required for every expense above INR {{ inr(e.receipt_required_above_inr) }}. Below that amount a short description is enough. Receipts must be legible; photographed receipts are accepted if all amounts and the date can be read.
+
+### 3.3 Required details
+
+Each claim line states the date, the amount and currency, the business purpose, the project or cost centre and, for client entertainment, the names and organisations of all attendees.
+
+## 4. Reimbursable expenses
+
+### 4.1 Client meals and entertainment
+
+Client meals are reimbursed up to INR {{ inr(e.client_meal_cap_per_person_inr) }} per person, including taxes and tips. Alcohol is not reimbursed except at events approved in advance by the department head.
+
+### 4.2 Home office internet
+
+Employees approved for work from home receive an internet reimbursement of INR {{ inr(e.wfh_internet_monthly_inr) }} per month on submission of the monthly bill.
+
+### 4.3 Mobile phone
+
+Mobile phone costs are reimbursed under the separate Mobile Phone Reimbursement Policy (POL-FIN-MOBILE) and are not claimed under this policy.
+
+### 4.4 Training and certifications
+
+Courses and certification exams are reimbursed only with the manager's prior approval recorded in the learning system.
+
+### 4.5 Not reimbursable
+
+| Item | Reason |
+|---|---|
+| Personal travel or leisure extensions | Not a business cost |
+| Traffic and parking fines | Personal responsibility |
+| Gifts to government officials | Prohibited by the anti-bribery rules |
+| Membership of private clubs | Not a business necessity |
+
+## 5. Approval
+
+### 5.1 Approval thresholds per claim
+
+| Claim amount | Approver |
+|---|---|
+{% for t in e.approval_thresholds_inr %}| {% if t.up_to is defined %}Up to INR {{ inr(t.up_to) }}{% else %}Above INR {{ inr(t.above) }}{% endif %} | {{ t.approver }} |
+{% endfor %}
+
+### 5.2 Approver duties
+
+The approver checks that the expense is business-related, that receipts match the amounts claimed and that the claim is within the limits of this policy and the Travel and Per Diem Policy. An approver never approves their own claim; a department head's own claims are approved by the Chief Financial Officer.
+
+## 6. Payment
+
+Approved claims are paid with the next monthly payroll run ({{ F.compensation.payroll_cycle }}). Finance may audit any claim after payment.
+
+## 7. Records
+
+Finance keeps expense records for {{ F.retention.expense_records_years }} years.
+
+## 8. Non-compliance
+
+False or inflated claims are a disciplinary matter and may lead to recovery of amounts paid and termination of employment.

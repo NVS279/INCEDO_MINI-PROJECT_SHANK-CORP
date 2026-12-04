@@ -1,0 +1,143 @@
+{% set h = F.it_security_handbook %}{% set pw = ver('security.password_min_length', 4) %}
+# Information Security Handbook for Employees
+
+| Field | Value |
+|---|---|
+| Owner | IT & Engineering - Information Security |
+| Applies to | All employees, contractors and interns of {{ F.company.name }} |
+| Based on | Information Security Policy POL-IT-SEC, Version 4 (effective 1 June 2026) |
+| Classification | Internal - all employees |
+
+This handbook explains, in plain language, what every person at {{ F.company.name }} must do to protect company and client information. Where this handbook and the Information Security Policy differ, the policy prevails. Questions go to the IT Service Desk.
+
+## 1. Introduction
+
+### 1.1 Why this handbook exists
+
+Most security incidents start with an everyday action: a reused password, a laptop left unlocked, an attachment opened in a hurry. The rules below are short on purpose. Each rule names who is responsible and what to do when something goes wrong.
+
+### 1.2 Who must follow it
+
+Every employee at grades L1 to L5, every contractor with a company account and every intern. Managers at grade L3 and above are additionally responsible for making sure their teams complete the annual security training.
+
+### 1.3 How the handbook is organised
+
+Sections 2 to 4 cover your account and your devices. Sections 5 and 6 cover information handling. Section 7 covers incidents. Section 8 lists responsibilities and section 9 explains exceptions.
+
+## 2. Accounts and authentication
+
+### 2.1 Passwords
+
+Company account passwords must be at least {{ pw.value }} characters long. Passphrases made of several unrelated words are encouraged. A password must not be reused from any other account, personal or work. The minimum length was raised from {{ ver('security.password_min_length', 3).value }} to {{ pw.value }} characters when Version 4 of the policy took effect on 1 June 2026.
+
+### 2.2 Multi-factor authentication
+
+Multi-factor authentication is mandatory for email, the VPN, the HR and finance systems and every cloud service that holds company data. Approved second factors are the company authenticator app and hardware security keys. SMS codes are allowed only as a temporary fallback for 7 days while a replacement device is issued.
+
+### 2.3 Shared and privileged accounts
+
+Shared accounts are not allowed except for documented service accounts owned by a named engineer. Privileged (administrator) access is granted per system, is reviewed {{ h.privileged_access_review }}, and is removed on the day a person changes role. All other access rights are reviewed {{ F.security.access_review_frequency }} by the line manager.
+
+## 3. Devices
+
+### 3.1 Laptops
+
+Company laptops must have full-disk encryption enabled; disk encryption is {{ F.security.laptop_disk_encryption }} and is checked automatically. Screens lock after {{ h.screen_lock_minutes }} minutes of inactivity. Lock your screen yourself whenever you leave your desk.
+
+### 3.2 Software updates
+
+Security updates are installed by IT within fixed windows measured from the vendor release date:
+
+| Update severity | Installed within |
+|---|---|
+| Critical | {{ h.patch_critical_days }} days |
+| High | {{ h.patch_high_days }} days |
+| Medium and low | {{ h.patch_other_days }} days |
+
+Do not postpone a restart requested by IT more than twice.
+
+### 3.3 Removable media
+
+USB storage is {{ F.security.usb_storage }}. Use the approved file-sharing service to exchange files with clients.
+
+### 3.4 Lost or stolen devices
+
+Report a lost or stolen laptop or phone to the IT Service Desk within {{ h.laptop_lost_report_within }} of noticing. IT will lock and, if needed, wipe the device remotely. A police report is required for stolen devices.
+
+### 3.5 Personal devices
+
+Personal phones may access company email only through the managed mail app, which keeps company data in a separate encrypted container. Personal laptops must not be used for company work.
+
+## 4. Network and remote work
+
+### 4.1 Office network
+
+Only company devices connect to the corporate network. Guests use the separate guest Wi-Fi.
+
+### 4.2 Working outside the office
+
+The VPN must be switched on whenever you work outside a company office. Public Wi-Fi is allowed only with the VPN connected. Do not work on confidential documents where screens can be overlooked, such as on trains or in cafes.
+
+## 5. Handling information
+
+### 5.1 Classification levels
+
+All information belongs to one of four classes: public, internal, confidential or restricted.
+
+| Class | Examples | Who may receive it |
+|---|---|---|
+| Public | Website text, published brochures | Anyone |
+| Internal | Policies, organisation charts | All employees |
+| Confidential | Client project data, price books, SOPs of a department | Named teams with a business need |
+| Restricted | Salaries, contracts, board material, executive strategy | Named individuals only |
+
+When in doubt, treat information as confidential and ask the document owner.
+
+### 5.2 Sharing with clients and vendors
+
+Share only the minimum needed, only through approved channels, and only after a non-disclosure agreement or contract is in place. Restricted information is never sent to clients or vendors without written approval of the data owner.
+
+### 5.3 Generative AI tools
+
+Using external AI tools with confidential data is {{ F.ai_usage.external_ai_tools_with_confidential_data }}. The approved internal assistant is the {{ F.ai_usage.approved_internal_assistant }}.
+
+### 5.4 Printing and disposal
+
+Print restricted documents only on printers that require badge release. Dispose of paper in the locked shredding bins, never in ordinary waste.
+
+## 6. Email and phishing
+
+### 6.1 Recognising phishing
+
+Be suspicious of messages that create urgency, ask for credentials or payment changes, or come from look-alike domains. Genuine IT staff will never ask for your password or MFA code.
+
+### 6.2 Reporting phishing
+
+Forward suspicious messages as attachments to {{ h.phishing_report_mailbox }} and then delete them. If you clicked a link or entered credentials, also report a security incident (section 7).
+
+## 7. Security incidents
+
+### 7.1 What counts as an incident
+
+Any event that may expose company or client information: a lost device, a mis-sent email with confidential content, a malware alert, credentials entered on a suspicious site, or unusual account activity.
+
+### 7.2 Reporting deadline
+
+Report every suspected incident to the IT Service Desk within {{ F.security.incident_report_within }}. Reporting late is a bigger problem than reporting a false alarm.
+
+### 7.3 What happens next
+
+IT Security Operations classifies the incident and follows the Security Incident Handling Procedure. Do not try to investigate on your own and do not delete evidence.
+
+## 8. Responsibilities
+
+| Role | Responsibility |
+|---|---|
+| Every employee | Follow this handbook; complete annual security training; report incidents |
+| Line manager (L3+) | Review team access {{ F.security.access_review_frequency }}; approve access requests |
+| IT Security Operations | Monitor, investigate and coordinate incidents |
+| Head of IT & Engineering | Owns this handbook and the Information Security Policy |
+
+## 9. Exceptions
+
+An exception to any rule needs a written request from the line manager stating the business reason and the end date, and approval by IT Security. Exceptions are reviewed {{ F.security.access_review_frequency }} and expire automatically on their end date.

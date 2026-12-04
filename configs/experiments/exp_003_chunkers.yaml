@@ -1,0 +1,29 @@
+# exp_003 - Stage C: four chunking strategies with the baseline embedder (bge-small, prefix on),
+# all at ~300-token chunks with ~10% overlap where the strategy overlaps. Table-aware processing
+# is on for every chunker (an enhancement, not a competitor); fixed_notable is the one ablation
+# that measures what it buys. One variable at a time: only `chunking` changes.
+id: exp_003
+description: "Stage C: fixed vs recursive vs parent_child vs semantic (bge-small, ~300 tokens)"
+dataset: [data/eval/seed_questions_p1.yaml, data/eval/dev_p2.yaml]
+k: 5
+overrides: {}
+variants:
+  recursive_300:
+    chunking: {name: recursive, params: {target_tokens: 300, max_tokens: 380, overlap_tokens: 30}}
+  fixed_300:
+    chunking: {name: fixed, params: {size: 300, overlap: 30}}
+  parent_child_300:
+    chunking: {name: parent_child, params: {child_tokens: 300, parent_max: 1200}}
+  semantic_300:
+    chunking: {name: semantic, params: {max_tokens: 300, min_tokens: 60, breakpoint_percentile: 25}}
+  fixed_300_notable:
+    chunking: {name: fixed, params: {size: 300, overlap: 30, table_aware: false}}
+reference: exp_002/baseline
+conclusion: |
+  No chunker beats recursive with significance at ~300 tokens. fixed_300 is best on tables
+  (hit@1 1.00 vs 0.67) and versions but loses 3 cases at Recall@5 (long prose answers cut at a
+  window edge); parent_child and semantic are not better and cost more (more chunks / embedder
+  at chunking time, 37.6 s build). The only significant effect is table-awareness itself:
+  disabling it (fixed_300_notable) drops Recall@5 by 0.112 (CI excludes 0) - so table-aware
+  processing stays on for every chunker. Shortlist for sizes: recursive (baseline) and fixed.
+  Small categories (acl n=2, ocr n=1) are anecdotal.

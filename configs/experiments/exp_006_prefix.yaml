@@ -1,0 +1,21 @@
+# exp_006 - Stage F: contextual prefix (title + section path) on the EMBEDDING input only, on vs off.
+# Citation text is never prefixed (spec 03-C). Leader config: fixed 256/26, bge-small. The "on"
+# row is exp_005/bge_small (same workspace) and is repeated here for a self-contained table.
+id: exp_006
+description: "Stage F: contextual prefix on vs off (fixed 256, bge-small)"
+dataset: [data/eval/seed_questions_p1.yaml, data/eval/dev_p2.yaml]
+k: 5
+overrides:
+  chunking: {name: fixed, params: {size: 256, overlap: 26}}
+variants:
+  prefix_on: {embedding: {contextual_prefix: true}}
+  prefix_off: {embedding: {contextual_prefix: false}}
+  recursive_300_prefix_off:
+    chunking: {name: recursive, params: {target_tokens: 300, max_tokens: 380, overlap_tokens: 30}}
+    embedding: {contextual_prefix: false}
+reference: exp_006/prefix_off
+conclusion: |
+  The contextual prefix (title + section path on the embedding input only) improves MRR by
+  +0.044 with fixed_256 and +0.044 with recursive_300 (same direction on both chunkers, hit@1
+  +0.086 / +0.034); individually the CIs include 0, but the effect is consistent, free at query
+  time and never changes citation text. Kept on.

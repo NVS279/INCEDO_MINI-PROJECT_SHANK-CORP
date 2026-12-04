@@ -1,0 +1,25 @@
+{% set r = ver('referral_bonus_inr', 3) %}{% set r2 = ver('referral_bonus_inr', 2) %}
+# Employee Referral Policy (Version 3)
+
+| Field | Value |
+|---|---|
+| Policy ID | POL-HR-REFERRAL |
+| Version | 3 (approved, not yet in force) |
+| Effective from | 1 April 2027 (2027-04-01) |
+| Supersedes | Version 2 from its effective date |
+| Policy owner | Human Resources (Talent Acquisition) |
+
+## 1. Status
+
+This version was approved by the Chief Human Resources Officer and takes effect on 1 April 2027. Until then, Version 2 applies, including its bonus amounts.
+
+## 2. Bonus amounts from 1 April 2027
+
+| Hired candidate's grade | Referral bonus (INR) |
+|---|---|
+| L1 or L2 | INR {{ inr(r['values']['L1_L2_hire']) }} |
+| L3 and above | INR {{ inr(r['values']['L3_plus_hire']) }} |
+
+## 3. What changes
+
+The amounts rise from INR {{ inr(r2['values']['L1_L2_hire']) }} and INR {{ inr(r2['values']['L3_plus_hire']) }}. The 90-day employment condition and the eligibility exclusions stay the same.

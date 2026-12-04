@@ -1,4 +1,4 @@
-# Architecture (Phase 1 walking skeleton — boxes marked ⏳ are not built yet)
+# Architecture (Phase 2: measured retrieval configuration — boxes marked ⏳ are not built yet)
 
 ## Components
 ```mermaid
@@ -15,8 +15,12 @@ flowchart LR
   SVC --> OC[OllamaClient ✅] --> EG{EgressPolicy ✅} -->|loopback only| OLL[Ollama qwen2.5:3b]
   EG -. denied offline .-> HOST[Gemini / Groq / OpenRouter — disabled]
   SVC --> VER[Verification ✅ quote/number/link] --> CIT[Server-built citations]
-  ING[Ingestor ✅] --> SAFE[Safety checks] --> PARSE[Parsers + OCR] --> CH[Chunker] --> CAT
-  IDX[index_build ✅] --> EMB[BGE-small embedder + cache] --> QD
+  ING[Ingestor ✅] --> SAFE[Safety checks] --> PARSE[Parsers + Tesseract OCR ✅ P2] --> PC[(Parse cache ✅ P2)]
+  PARSE --> CH[Chunker registry ✅ recursive/fixed/parent-child/semantic, table-aware] --> CAT
+  IDX[index_build ✅] --> EMB[Embedder catalogue ✅ bge-small selected; no-truncation guard] --> QD
+  RET -.-> PAR[Parent expansion ✅ P2, not wired: re-checks ACL + version]
+  EXP[Experiment runner ✅ P2] --> WS[(Isolated workspaces: own SQLite + Qdrant per variant)]
+  WS -. read-only copy of published docs + ACLs .- CAT
 ```
 
 ## Request flow (target)
@@ -69,9 +73,11 @@ flowchart TD
 
 ## Query flow (implemented P1)
 1. `Directory.resolve(employee_id)` builds the trusted principals (never from the question text).
-2. `parse_temporal` → as-of date + compare intent.
-3. Qdrant search with one filter: principals ∩ ACL, published, known classification, effective window.
-4. Re-authorise each hit in SQLite (`can_read`); select one policy version per policy_id.
+2. `parse_temporal` → as-of date, compare intent, or a fiscal-year range [1 Apr, 31 Mar] (P2).
+3. Qdrant search with one filter: principals ∩ ACL, published, known classification, effective window
+   (point in time, or overlap with the FY range).
+4. Re-authorise each hit in SQLite (`can_read`); select one policy version per policy_id (all versions in
+   force during a FY range).
 5. No evidence ⇒ generic refusal (no model call). Else prompt with E1..En, JSON schema, temp 0,
    inside the heavy-model lock; egress ticket checked per request.
 6. Verify quotes/numbers/ids; strip links; re-authorise cited docs; build citations from the catalog.
@@ -83,3 +89,11 @@ lifecycle, policy version + effective dates, sha256, parser version, normalised 
 `chunks` (exact offsets, section path, locator), `approvals`, `audit_events` (hash chain),
 `embedding_cache`. Qdrant payload mirrors only filter fields (doc_id, read/deny principals, lifecycle,
 classification, eff_from/eff_to as yyyymmdd ints); citation text always comes from SQLite.
+
+## Retrieval configuration (Phase 2, measured — `docs/EXPERIMENTS.md`)
+Embedding input = `title > section path` + chunk text (contextual prefix, never part of citation
+text); chunks are exact slices of the normalised document; table rows are packed whole and never
+mixed with prose; the embedder refuses inputs above its token limit instead of truncating. Each
+chunker/embedder/prefix setting is part of the index revision, so an index is never reused across
+configurations and embedding spaces are never mixed. Experiments run in isolated workspaces
+(ADR 0011); production is read-only to them.

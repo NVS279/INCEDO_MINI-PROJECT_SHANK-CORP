@@ -1,0 +1,4 @@
+{
+ "status": "infeasible",
+ "reason": "20 input(s) up to 599 tokens exceed the 512-token limit of BAAI/bge-small-en-v1.5; refusing to truncate (use smaller chunks)"
+}

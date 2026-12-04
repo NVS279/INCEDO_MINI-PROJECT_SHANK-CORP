@@ -1,0 +1,34 @@
+{% set f = F.facilities %}
+# Office Evacuation and Fire Warden Procedure
+
+| Field | Value |
+|---|---|
+| Owner | Administration (Head of Administration) |
+| Applies to | Fire wardens, floor marshals and reception teams in all offices |
+| Classification | Confidential - Administration management |
+
+## 1. Purpose
+
+This procedure describes how {{ F.company.name }} offices are evacuated during a fire alarm or other emergency, and what fire wardens do. It is the company-specific procedure; general public guidance on emergency planning is held as an external reference.
+
+## 2. Fire wardens
+
+Each floor has at least {{ f.fire_wardens_per_floor }} trained fire wardens on every working day. Administration keeps the roster and arranges replacement wardens for leave.
+
+## 3. When the alarm sounds
+
+- Wardens put on their high-visibility vests and sweep their zone, including meeting rooms and washrooms.
+- Everyone leaves by the nearest marked exit; lifts are not used.
+- Visitors are escorted by their host; visitor escort is required at all times.
+
+## 4. Assembly and headcount
+
+In Hyderabad the assembly point is {{ f.assembly_point_hyd }}. Other offices list their assembly point at reception. Wardens report the headcount for their zone to the incident controller within {{ f.headcount_report_within_minutes }} minutes of the alarm, using the badge-in list for the day.
+
+## 5. Drills
+
+Evacuation drills are held {{ f.evacuation_drill_frequency }}. Results, including the time taken to clear each floor, are recorded and reviewed by the Head of Administration.
+
+## 6. Returning to the building
+
+Nobody re-enters until the fire service or the incident controller gives the all-clear.

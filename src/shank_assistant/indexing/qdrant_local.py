@@ -15,6 +15,9 @@ Two qdrant-client 1.20.0 local-mode issues were found in Phase 0 (see docs/BACKL
 
 from __future__ import annotations
 
+import json
+import os
+import shutil
 import sqlite3
 from contextlib import closing
 from pathlib import Path
@@ -40,3 +43,33 @@ def open_local_qdrant(path: Path) -> Any:
 
     _init_thread_safety_flag()
     return QdrantClient(path=str(path))
+
+
+def local_collections(path: Path) -> list[str]:
+    """Collection names in creation order (meta.json keeps insertion order)."""
+    meta = path / "meta.json"
+    if not meta.is_file():
+        return []
+    return list(json.loads(meta.read_text(encoding="utf-8")).get("collections", {}))
+
+
+def prune_collections(path: Path, keep: set[str], dry_run: bool = True) -> list[str]:
+    """Remove local collections not in `keep`: drop them from meta.json (atomic rewrite), then
+    delete their directories. Run only with NO client open on `path` (issue 2 above); the caller
+    is a standalone maintenance command, never the serving process."""
+    meta = path / "meta.json"
+    if not meta.is_file():
+        return []
+    data = json.loads(meta.read_text(encoding="utf-8"))
+    drop = [c for c in data.get("collections", {}) if c not in keep]
+    if dry_run or not drop:
+        return drop
+    for c in drop:
+        data["collections"].pop(c)
+        data.get("aliases", {}).pop(c, None)
+    tmp = meta.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(data), encoding="utf-8")
+    os.replace(tmp, meta)
+    for c in drop:
+        shutil.rmtree(path / "collection" / c)  # raises if a file is still locked: fail loudly
+    return drop

@@ -13,17 +13,19 @@ importer_note: "Seed import of the Phase 1 corpus (scripted, audited, owner-scop
 
 documents:
   DOC-001:
-    title: "Reference Note: Multi-Factor Authentication Basics"
-    template: p1/DOC-001.md.j2
+    title: "External Reference: More than a Password - Multifactor Authentication (CISA)"
+    source_file: external/DOC-001.md
     authority: external_reference
     acl: [public]
-    provenance: "Synthetic stand-in for an external public reference (shortfall SF-EXT-P1: licensed source not yet obtained). Custodian: IT."
+    provenance: "Real public reference (public domain U.S. federal work, replaced synthetic stand-in SF-EXT-P1 in Phase 2); see data/external_sources.yaml. Custodian: IT."
+    asserts: ["something you have"]
   DOC-003:
-    title: "Reference Note: Recognising Phishing Messages"
-    template: p1/DOC-003.md.j2
+    title: "External Reference: How To Recognize and Avoid Phishing Scams (FTC)"
+    source_file: external/DOC-003.md
     authority: external_reference
     acl: [public]
-    provenance: "Synthetic stand-in for an external public reference (shortfall SF-EXT-P1). Custodian: IT."
+    provenance: "Real public reference (public domain U.S. federal work, replaced synthetic stand-in SF-EXT-P1 in Phase 2); see data/external_sources.yaml. Custodian: IT."
+    asserts: ["reportphishing@apwg.org"]
   DOC-017:
     title: "IT Asset Register (Laptops and Devices)"
     dataset: it_asset_register
@@ -51,11 +53,12 @@ documents:
     provenance: "Template document rendered from facts.yaml."
     asserts: ["{{ fact('customer_support_sla').gold.first_response }}", "{{ fact('customer_support_sla').silver.first_response }}"]
   DOC-069:
-    title: "Reference Note: Keeping Business Receipts Legible"
-    template: p1/DOC-069.md.j2
+    title: "External Reference: Recordkeeping for Small Businesses (IRS)"
+    source_file: external/DOC-069.md
     authority: external_reference
     acl: [public]
-    provenance: "Synthetic stand-in for an external public reference, scanned (shortfall SF-EXT-P1). Custodian: Finance."
+    provenance: "Real public reference (public domain U.S. federal work, replaced synthetic stand-in SF-EXT-P1 in Phase 2); see data/external_sources.yaml. Custodian: Finance."
+    asserts: ["at least four years"]
   DOC-085:
     title: "Travel and Per Diem Policy (Version 3)"
     template: p1/DOC-085.md.j2
@@ -119,11 +122,12 @@ documents:
     provenance: "Template deck rendered from facts.yaml."
     asserts: ["{{ fact('retention.contracts_years_after_expiry') }} years"]
   DOC-161:
-    title: "Reference Note: Office Fire Safety Basics"
-    template: p1/DOC-161.md.j2
+    title: "External Reference: Emergency Response Plan (Ready.gov)"
+    source_file: external/DOC-161.md
     authority: external_reference
     acl: [public]
-    provenance: "Synthetic stand-in for an external public reference (shortfall SF-EXT-P1). Custodian: Administration."
+    provenance: "Real public reference (public domain U.S. federal work, replaced synthetic stand-in SF-EXT-P1 in Phase 2); see data/external_sources.yaml. Custodian: Administration."
+    asserts: ["10 Steps for Developing the Emergency Response Plan"]
   DOC-168:
     title: "Procurement and Purchasing Policy (Version 2)"
     template: p1/DOC-168.md.j2

@@ -1,0 +1,17 @@
+# exp_002 - Stage B: the Phase 1 baseline configuration re-measured on the expanded 40-document
+# corpus and the merged development set (seed_questions_p1 v2 + dev_p2). Isolated workspace,
+# retrieval only. Every later stage is compared against this row, not against exp_001.
+id: exp_002
+description: "Stage B: P1 baseline (recursive 300/380/30, bge-small, prefix on) on the 40-doc corpus"
+dataset: [data/eval/seed_questions_p1.yaml, data/eval/dev_p2.yaml]
+k: 5
+overrides: {}
+variants:
+  baseline: {}
+reference: exp_002/baseline
+conclusion: |
+  The Phase 1 configuration on the 40-document corpus with evidence-level metrics: Recall@5 0.991
+  but Recall@1 only 0.664 - the answer is usually in the top 5 but often not first. Phase 1's
+  98.4 % (document-level, 20 docs, 44 cases) was optimistic as expected; this row is the
+  reference for every Phase 2 comparison. 0 leaks, 0 re-authorization drops. Weakest categories:
+  acl (n=2) and dataset (generated tables) at hit@1 0.50.

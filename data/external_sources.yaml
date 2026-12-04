@@ -1,0 +1,51 @@
+# Public reference documents in the corpus (Phase 2 replaced the synthetic stand-ins SF-EXT-P1).
+# These are REAL external publications, kept clearly separate from fictional SHANK CORP policy:
+# authority = external_reference; every rendered file starts with a source/licence notice.
+# All six are works of the United States federal government -> public domain in the US
+# (17 U.S.C. 105); attribution is given as a courtesy and for provenance. No internal corpus
+# content was sent anywhere to obtain them (plain HTTPS GET of public pages).
+#
+# Workflow: scripts/fetch_public_refs.py downloads each URL into var/external_review/ and extracts
+# the main text. A human-reviewed copy is committed as data/templates/external/<doc>.md (source of
+# truth: web pages change). `source_sha256` = hash of the HTML retrieved on `retrieved`.
+# Edits allowed: navigation/link-list removal, whitespace and typographic quote normalisation,
+# trimming to the listed sections. Wording of retained text is unchanged.
+retrieved: "2026-12-04"
+licence: "Public domain - work of the U.S. federal government (17 U.S.C. 105)"
+sources:
+  DOC-001:
+    title: "External Reference: More than a Password - Multifactor Authentication (CISA)"
+    publisher: "Cybersecurity and Infrastructure Security Agency (CISA), U.S. Department of Homeland Security"
+    url: "https://www.cisa.gov/MFA"
+    note: "Page is marked 'Archived Content' by the publisher."
+    source_sha256: "24e634193339c4335fe1b3d84eb87031c2203d544a8204cf8262dcee61ff1b6f"
+  DOC-002:
+    title: "External Reference: Use Strong Passwords (CISA Secure Our World)"
+    publisher: "Cybersecurity and Infrastructure Security Agency (CISA), U.S. Department of Homeland Security"
+    url: "https://www.cisa.gov/secure-our-world/use-strong-passwords"
+    note: "Archived page. Recommends at least 16 characters; SHANK CORP's own minimum is set by POL-IT-SEC (deliberate external-vs-internal conflict, trap T15)."
+    source_sha256: "45b3f983338e038ea21c1108cb0fe72c19d7e740fb72af656f9206fb6bdaaa8a"
+  DOC-003:
+    title: "External Reference: How To Recognize and Avoid Phishing Scams (FTC)"
+    publisher: "Federal Trade Commission (FTC) Consumer Advice"
+    url: "https://consumer.ftc.gov/articles/how-recognize-and-avoid-phishing-scams"
+    note: "Rendered to PDF by the corpus generator (original is HTML)."
+    source_sha256: "f39fdba62eadee69b16ed43370699e9e46536d0c94cdb3220e9a7576be654084"
+  DOC-069:
+    title: "External Reference: Recordkeeping for Small Businesses (IRS)"
+    publisher: "Internal Revenue Service (IRS), U.S. Department of the Treasury"
+    url: "https://www.irs.gov/businesses/small-businesses-self-employed/recordkeeping"
+    note: "Rendered to PDF and rasterized as a noisy scan to exercise OCR (original is HTML)."
+    source_sha256: "109a88db9153385308e0d4d8a154a06996305552e1916a9a8b343b3b3daa37c8"
+  DOC-119:
+    title: "External Reference: Fact Sheet #22 - Hours Worked Under the FLSA (U.S. DOL)"
+    publisher: "Wage and Hour Division, U.S. Department of Labor"
+    url: "https://www.dol.gov/agencies/whd/fact-sheets/22-flsa-hours-worked"
+    note: "U.S. law; does not describe SHANK CORP (India-headquartered) working-time rules. Rendered to PDF."
+    source_sha256: "9c2e1a2466956b49c3d2e99dfd2a1655ed1de289009ccab8a9ecc8ddad34ba92"
+  DOC-161:
+    title: "External Reference: Emergency Response Plan (Ready.gov)"
+    publisher: "Ready.gov, Federal Emergency Management Agency (FEMA)"
+    url: "https://www.ready.gov/business/emergency-plans/emergency-response-plan"
+    note: "Generic planning guidance; SHANK CORP's own evacuation procedure is DOC-171."
+    source_sha256: "f67ff3d427524b8789494bce304b08f491908b3e8095d4ce8793ccc4cddca5b0"

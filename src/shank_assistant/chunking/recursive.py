@@ -20,32 +20,13 @@ from __future__ import annotations
 
 import hashlib
 import re
-from dataclasses import dataclass
-from typing import Any
 
+from shank_assistant.chunking.base import SENTENCE_END as _SENTENCE_END
+from shank_assistant.chunking.base import Chunk, count_tokens
+from shank_assistant.chunking.base import merge_locators as _merge_locators
 from shank_assistant.ingestion.models import Block, ParsedDocument
 
-_TOKEN = re.compile(r"\w+|[^\w\s]")
-_SENTENCE_END = re.compile(r"(?<=[.!?;])\s+")
-
-
-def count_tokens(text: str) -> int:
-    return len(_TOKEN.findall(text))
-
-
-@dataclass(frozen=True)
-class Chunk:
-    chunk_id: str
-    doc_id: str
-    ordinal: int
-    text: str
-    start: int
-    end: int
-    section_path: tuple[str, ...]
-    locator: dict[str, Any]
-    token_count: int
-    content_hash: str
-    chunker: str
+__all__ = ["Chunk", "RecursiveChunker", "count_tokens"]
 
 
 def _flush(spans: list[tuple[int, int, list[Block]]], cur: list[Block], start: int) -> None:
@@ -56,34 +37,6 @@ def _flush(spans: list[tuple[int, int, list[Block]]], cur: list[Block], start: i
 
 def _family(b: Block) -> str:
     return "table" if b.kind == "table_row" else "prose"
-
-
-def _merge_locators(blocks: list[Block]) -> dict[str, Any]:
-    loc: dict[str, Any] = {}
-    for key in ("page", "slide", "row", "paragraph", "table_row", "element"):
-        vals = sorted({b.locator[key] for b in blocks if key in b.locator})
-        if vals:
-            loc[f"{key}s"] = vals
-    sheets = sorted({b.locator["sheet"] for b in blocks if "sheet" in b.locator})
-    if sheets:
-        loc["sheets"] = sheets
-    lines = [b.locator["lines"] for b in blocks if "lines" in b.locator]
-    if lines:
-        loc["lines"] = [min(lr[0] for lr in lines), max(lr[1] for lr in lines)]
-    boxes = [
-        {"page": b.locator.get("page"), "bbox": b.locator["bbox"]}
-        for b in blocks
-        if b.locator.get("bbox")
-    ]
-    if boxes:
-        loc["boxes"] = boxes
-    ranges = [b.locator["range"] for b in blocks if "range" in b.locator]
-    if ranges:
-        loc["ranges"] = ranges
-    confs = [b.locator["ocr_conf"] for b in blocks if "ocr_conf" in b.locator]
-    if confs:
-        loc["ocr_conf_min"] = min(confs)
-    return loc
 
 
 class RecursiveChunker:

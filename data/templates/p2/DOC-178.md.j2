@@ -1,0 +1,22 @@
+{% set c = F.company %}
+# SHANK CORP Corporate Profile
+
+## Who we are
+
+{{ c.legal_name }} is an {{ c.industry }} company founded in {{ c.founded_year }} and headquartered in Hyderabad, India. We employ about {{ c.employees_active }} people across five offices: Hyderabad, Bengaluru and Pune in India, Singapore and London.
+
+## What we do
+
+We build and run business applications for mid-sized enterprises in retail, logistics and financial services. Our services include application development, managed IT support with round-the-clock service desks, and data and analytics programmes.
+
+## How we work
+
+Delivery teams are organised by client account and supported by shared functions: Finance, Human Resources, Legal & Compliance, Administration and IT & Engineering. Our fiscal year runs from April to March; {{ c.fiscal_year.label_rule }}.
+
+## Service commitments
+
+Clients on our Gold support plan receive a first response within {{ F.customer_support_sla.gold.first_response }}, {{ F.customer_support_sla.gold.availability }}.
+
+## Contact
+
+Corporate enquiries: info@{{ c.domain }}. This profile describes a fictional company created for a knowledge-assistant prototype.

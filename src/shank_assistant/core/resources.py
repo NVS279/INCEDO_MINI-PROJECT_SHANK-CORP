@@ -154,15 +154,19 @@ class MemorySampler(threading.Thread):
     benchmark and the evaluation runner so RAM numbers are measured, never estimated.
     """
 
-    def __init__(self, interval_s: float = 0.25) -> None:
+    def __init__(self, interval_s: float = 0.25, track_ollama: bool = True) -> None:
+        # track_ollama=False for retrieval-only runs: walking the Windows process list every
+        # 250 ms stalled the query thread (Phase 2: 300-600 ms p95 spikes in re-authorization).
         super().__init__(daemon=True)
         self.stop = threading.Event()
         self.interval_s = interval_s
+        self.track_ollama = track_ollama
         self.peak_ollama_gb = 0.0
         self.min_avail_gb = psutil.virtual_memory().available / GB
 
     def run(self) -> None:
         while not self.stop.is_set():
-            self.peak_ollama_gb = max(self.peak_ollama_gb, ollama_tree_rss_gb())
+            if self.track_ollama:
+                self.peak_ollama_gb = max(self.peak_ollama_gb, ollama_tree_rss_gb())
             self.min_avail_gb = min(self.min_avail_gb, psutil.virtual_memory().available / GB)
             time.sleep(self.interval_s)

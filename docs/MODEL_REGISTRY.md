@@ -30,15 +30,30 @@ Ollama server settings used (names verified on docs.ollama.com/faq, 2026-12-04):
 `OLLAMA_MAX_LOADED_MODELS=1`, `OLLAMA_NUM_PARALLEL=1`, `OLLAMA_MAX_QUEUE=8`, `OLLAMA_KEEP_ALIVE=2m`,
 `OLLAMA_HOST=127.0.0.1:11434`; unload via `keep_alive: 0` / `ollama stop`. Default context is 4096; we pass `num_ctx`.
 
-## Phase 1 retrieval/OCR models (downloaded only by `python scripts/tasks.py fetch-models`)
-| Model | Pin | Size | Licence | Status | Measured |
-|---|---|---|---|---|---|
-| `BAAI/bge-small-en-v1.5` (fastembed 0.9.1 ONNX, INT8, 384-d) | HF `qdrant/bge-small-en-v1.5-onnx-q` rev `aa8f8b060edb00e03bfdd08813a2949946c8ba55` | ~65 MB | MIT | **measured · Phase 1 baseline embedder** | 137 chunks embedded in ~16 s cold (2.9 s with cache); query embed p50 ≈ 30 ms; process RSS 0.36–0.57 GB during ingestion; exp_001 Recall@5 0.984 |
-| RapidOCR det/cls (PP-OCRv4, bundled in `rapidocr-onnxruntime` 1.4.4) | wheel pin in `uv.lock` | ~5 MB | Apache-2.0 | measured | used for both scans |
-| RapidOCR English recogniser `PP-OCRv3/en_PP-OCRv3_rec_infer.onnx` | HF `SWHL/RapidOCR` rev `1cfba2e90fc938db55889873735088de210cc173` | 8.97 MB | Apache-2.0 | **measured · baseline OCR** | bundled zh+en recogniser dropped word spaces; English model fixed it; per-line confidence ≈0.82–0.998; artefacts remain (`L1INR2,000`) |
+## Retrieval / OCR models (downloaded only by `python scripts/tasks.py fetch-models [--embedders all]`)
+Pins live in `configs/embedders.yaml`; after download the resolved HF revision is compared with the
+pin (all four matched on 2026-12-04). Measured on the 40-doc corpus, 76-case dev set, fixed 256/26
+chunks, prefix on (exp_005, retrieval only, one process per model, query RAM = cached-index run).
 
-Tesseract v5.5.0 is installed system-wide (Apache-2.0) but not used: it sits outside the lock file
-(ADR 0007). Reranker/NLI/guard candidates (spec 03-A) remain Phase 3–8 work; none downloaded.
+| Model | Pin (HF repo @ rev) | Disk | Licence | Limit | Status | MRR / R@5 | Query p50 / p95 | Query RAM | Index build (225 chunks) |
+|---|---|---|---|---|---|---|---|---|---|
+| `BAAI/bge-small-en-v1.5` (INT8, 384-d) | `Qdrant/bge-small-en-v1.5-onnx-Q` @ `aa8f8b06` | 65 MB | MIT | 512 | **measured · selected (production)** | 0.848 / 0.957 | 15 / 18 ms | 0.29 GB | 8.5 s, 0.44 GB |
+| `BAAI/bge-base-en-v1.5` (INT8, 768-d) | `Qdrant/bge-base-en-v1.5-onnx-Q` @ `199291fd` | 209 MB | MIT | 512 | measured · not selected | 0.855 / 0.957 | 41 / 47 ms | 0.66 GB | 76 s, 1.02 GB |
+| `nomic-embed-text-v1.5` (INT8, 768-d, `search_query:`/`search_document:`) | `nomic-ai/nomic-embed-text-v1.5` @ `e9b67630` | 132 MB | Apache-2.0 | 8192 | measured · not selected | 0.853 / 0.957 | 27 / 32 ms | 0.33 GB | 46 s, 1.78 GB |
+| `bge-m3` dense (INT8 Xenova export, 1024-d, CLS) | `Xenova/bge-m3` @ `4de13258` | 559 MB | MIT | 8192 | measured · quality reference, not selected | 0.831 / 1.000 | 42 / 51 ms | 1.22 GB | 120 s, 2.24 GB |
+| `all-MiniLM-L6-v2`, `multilingual-e5-small` | — | — | Apache-2.0 / MIT | 256 / 512 | **not fetched**: no identified need (English-only corpus; bge-small already the small option) | — | — | — | — |
+
+bge-m3 parity: this is the INT8 ONNX **dense** head only (no sparse/ColBERT outputs), so parity with
+the FP32 reference model is **unverified**; it is used here as a quality reference, not a claim
+about BGE-M3. None of the quality differences is statistically significant (paired bootstrap,
+`docs/experiments/exp_005.md`); cost differences are large and consistent.
+
+| OCR | Pin | Licence | Status | Measured |
+|---|---|---|---|---|
+| **Tesseract 5.5.0** (system CLI, user install; version recorded per document) | binary version in parse/idempotence key | Apache-2.0 | **measured · default OCR (ADR 0010)** | WER 1.7–5.9 % on 4 scans, 1.1–2.7 s/doc |
+| RapidOCR det/cls PP-OCRv4 + English rec `PP-OCRv3` | wheel in `uv.lock`; HF `SWHL/RapidOCR` @ `1cfba2e9` | Apache-2.0 | measured · fallback option | WER 7.0–24.1 %, 9–17 s/doc, over-confident (≥0.95) |
+
+Reranker/NLI/guard candidates (spec 03-A) remain Phase 3+ work; none downloaded.
 
 ## Hosted providers (official pages read 2026-12-04 by fetch; all DISABLED)
 | Provider | Status | Verified facts (source) | Why |

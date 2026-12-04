@@ -79,7 +79,10 @@ def test_scans_are_ocrd_with_confidence(ingested: Any) -> None:
     if res["DOC-088"].reason == "ocr_unavailable":
         pytest.skip("OCR model not fetched (tasks.py fetch-models)")
     assert res["DOC-088"].ocr_mean_confidence is not None
-    assert res["DOC-088"].ocr_mean_confidence > 0.85
+    # Tesseract confidences are lower-calibrated than RapidOCR's (which reported 0.95+ while
+    # wrong, docs/experiments/ocr_quality.json); the gate is the configured quarantine threshold
+    # plus the exact facts below.
+    assert res["DOC-088"].ocr_mean_confidence >= ingested.settings.ingestion.ocr_min_confidence
     text = " ".join(c.text for c in ingested.catalog.chunks_for("DOC-088"))
     assert "3,500" in text and "2025-04-01" in text
 

@@ -65,7 +65,9 @@ def open_app(settings: Settings | None = None) -> App:
     )
 
 
-def build_answer_service(app: App, keep_alive: str | None = None) -> AnswerService:
+def build_answer_service(
+    app: App, keep_alive: str | None = None, keep_open: bool = False
+) -> AnswerService:
     """Wire retriever + local Ollama (through the egress policy) + verifier."""
     s = app.settings
     prov = s.providers[s.generation.provider]
@@ -79,5 +81,7 @@ def build_answer_service(app: App, keep_alive: str | None = None) -> AnswerServi
         keep_alive=keep_alive if keep_alive is not None else s.generation.keep_alive,
         timeout_s=s.generation.timeout_s,
     )
-    retriever = DenseRetriever(app.catalog, app.embedder, s.qdrant_path, s.retrieval, app.audit)
+    retriever = DenseRetriever(
+        app.catalog, app.embedder, s.qdrant_path, s.retrieval, app.audit, keep_open=keep_open
+    )
     return AnswerService(s, app.catalog, app.directory, retriever, llm, app.audit)

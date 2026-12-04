@@ -1,0 +1,23 @@
+# exp_005 - Stage E: embedding models on the Stage D leader (fixed 256/26, table-aware, prefix on).
+# One process per model (sequential; peak RAM attributable; model released at exit). Each model has
+# its own index (never mixed spaces) and its own query/document prefixes from configs/embedders.yaml.
+id: exp_005
+description: "Stage E: bge-small vs bge-base vs nomic-v1.5 vs bge-m3 (fixed 256, prefix on)"
+dataset: [data/eval/seed_questions_p1.yaml, data/eval/dev_p2.yaml]
+k: 5
+overrides:
+  chunking: {name: fixed, params: {size: 256, overlap: 26}}
+variants:
+  bge_small: {embedding: {model: BAAI/bge-small-en-v1.5}}
+  bge_base: {embedding: {model: BAAI/bge-base-en-v1.5}}
+  nomic_v15: {embedding: {model: nomic-ai/nomic-embed-text-v1.5-Q}}
+  bge_m3: {embedding: {model: Xenova/bge-m3-int8}}
+reference: exp_005/bge_small
+conclusion: |
+  Quality differences between the four embedders are within one or two questions and none is
+  significant against bge-small on the same chunks; bge-m3 is the only model with Recall@5 1.00
+  but has the lowest hit@1. Costs differ a lot and consistently: query RAM 0.29 (bge-small) /
+  0.33 (nomic) / 0.66 (bge-base) / 1.22 GB (bge-m3); p50 15 / 27 / 41 / 42 ms; index build
+  8.5 / 46 / 76 / 120 s with build peaks up to 2.24 GB. On a 16 GB laptop that must also host a
+  3B LLM, bge-small is selected; bge-base/nomic are re-tested on the larger P3 corpus before any
+  switch. Peak RAM = re-run on the cached index (build RAM in the build column).

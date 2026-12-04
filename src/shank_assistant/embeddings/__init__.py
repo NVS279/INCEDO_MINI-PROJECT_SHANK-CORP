@@ -22,6 +22,7 @@ def make_embedder(settings: Settings, cache: EmbeddingCache | None = None) -> Em
         query_prefix=e.query_prefix,
         doc_prefix=e.doc_prefix,
         cache=cache,
+        max_tokens=e.max_tokens,
     )
 
 

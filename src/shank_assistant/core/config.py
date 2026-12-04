@@ -91,6 +91,8 @@ class IngestionConfig(_Strict):
         ".txt",
         ".json",
     )
+    # Phase 2: Tesseract measured better on the corpus scans (docs/experiments/ocr_quality.json).
+    ocr_engine: Literal["tesseract", "rapidocr"] = "rapidocr"
     ocr_dpi: int = Field(default=200, ge=72, le=400)
     ocr_min_confidence: float = Field(default=0.75, ge=0, le=1)
     ocr_est_ram_gb: float = Field(default=0.6, gt=0)
@@ -109,6 +111,13 @@ class ComponentConfig(_Strict):
     params: dict[str, Any] = Field(default_factory=dict)
 
 
+def embedder_catalogue() -> dict[str, dict[str, Any]]:
+    """configs/embedders.yaml: pinned identity + model-specific input rules per embedding model."""
+    data = _read_yaml(CONFIG_DIR / "embedders.yaml")
+    models: dict[str, dict[str, Any]] = data["models"]
+    return models
+
+
 class EmbeddingConfig(_Strict):
     name: Literal["fastembed", "hashing"] = "fastembed"
     model: str
@@ -116,8 +125,26 @@ class EmbeddingConfig(_Strict):
     cache_dir: str = "models/fastembed"  # relative to app.data_dir
     query_prefix: str = ""
     doc_prefix: str = ""
+    # Model input limit in tokens (from the catalogue); longer inputs are refused, never truncated.
+    max_tokens: int | None = Field(default=None, gt=0)
+    # Title + section path prepended to the EMBEDDING INPUT only (cited text never changes).
+    contextual_prefix: bool = True
     batch_size: int = Field(default=16, gt=0)
     threads: int = Field(default=4, gt=0)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _fill_from_catalogue(cls, data: Any) -> Any:
+        """Model-specific values (dim, prefixes, limit) come from the catalogue unless set."""
+        if isinstance(data, dict) and data.get("name", "fastembed") == "fastembed":
+            entry = embedder_catalogue().get(str(data.get("model")))
+            if entry is None:
+                raise ValueError(
+                    f"embedding model {data.get('model')!r} not in configs/embedders.yaml"
+                )
+            for key in ("dim", "query_prefix", "doc_prefix", "max_tokens"):
+                data.setdefault(key, entry[key])
+        return data
 
 
 class RetrievalConfig(_Strict):
@@ -190,11 +217,13 @@ class ProviderSecrets(BaseSettings):
     openrouter_api_key: SecretStr | None = None
 
 
-def _deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
+def deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
+    """Recursive dict merge. A component's `params` mapping is replaced as a unit: parameters of
+    one plugin (e.g. recursive chunker) are meaningless for another (e.g. fixed chunker)."""
     out = dict(base)
     for key, value in override.items():
-        if isinstance(value, dict) and isinstance(out.get(key), dict):
-            out[key] = _deep_merge(out[key], value)
+        if key != "params" and isinstance(value, dict) and isinstance(out.get(key), dict):
+            out[key] = deep_merge(out[key], value)
         else:
             out[key] = value
     return out
@@ -219,9 +248,9 @@ def load_settings(
     if not profile.replace("_", "").isalnum():
         raise ConfigError("invalid profile name")
     merged = _read_yaml(config_dir / "base.yaml")
-    merged = _deep_merge(merged, _read_yaml(config_dir / "profiles" / f"{profile}.yaml"))
+    merged = deep_merge(merged, _read_yaml(config_dir / "profiles" / f"{profile}.yaml"))
     if overrides:
-        merged = _deep_merge(merged, overrides)
+        merged = deep_merge(merged, overrides)
     try:
         return Settings.model_validate(merged)
     except ValidationError as exc:

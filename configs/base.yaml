@@ -62,9 +62,10 @@ ingestion:
   max_pages: 300
   max_zip_uncompressed_mb: 200
   max_zip_ratio: 100
+  ocr_engine: "tesseract"      # Phase 2: lower WER than RapidOCR on corpus scans (docs/experiments/ocr_quality.json)
   ocr_dpi: 200
-  ocr_min_confidence: 0.75       # mean RapidOCR line confidence below this -> quarantine
-  ocr_est_ram_gb: 0.6            # admission estimate for the OCR ONNX models (measured in report)
+  ocr_min_confidence: 0.75       # mean OCR confidence (alphanumeric tokens) below this -> quarantine
+  ocr_est_ram_gb: 0.6            # admission estimate for OCR (RapidOCR ONNX measured; Tesseract lower)
   min_text_chars: 20             # less extracted text than this -> "empty" quarantine
   ocr_rec_repo: "SWHL/RapidOCR"  # English PP-OCRv3 recogniser, Apache-2.0 (fetch-models only)
   ocr_rec_revision: "1cfba2e90fc938db55889873735088de210cc173"
@@ -77,11 +78,9 @@ chunking:
 
 embedding:
   name: "fastembed"
-  model: "BAAI/bge-small-en-v1.5"   # ONNX q-int8 via fastembed (qdrant/bge-small-en-v1.5-onnx-q), MIT
-  dim: 384
+  model: "BAAI/bge-small-en-v1.5"   # dim/prefixes/limit/revision from configs/embedders.yaml
   cache_dir: "models/fastembed"     # under app.data_dir; filled by `tasks.py fetch-models` only
-  query_prefix: "Represent this sentence for searching relevant passages: "
-  doc_prefix: ""
+  contextual_prefix: true           # title > section prepended to the embedding input only
   batch_size: 16
   threads: 4
 

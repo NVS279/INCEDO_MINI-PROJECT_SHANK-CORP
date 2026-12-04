@@ -1,0 +1,27 @@
+# exp_004 - Stage D: chunk size for the two shortlisted chunkers from exp_003 (recursive = baseline,
+# fixed = best MRR/hit@1 and tables). bge-small, prefix on, ~10% overlap. The 300-token rows are in
+# exp_003 (same workspaces). 512-token chunks may exceed bge-small's 512 WordPiece limit once the
+# contextual prefix is added: the embedder REFUSES (no silent truncation) and the variant is
+# recorded infeasible; it is re-tested with long-context embedders in Stage G.
+id: exp_004
+description: "Stage D: chunk size 256 vs 512 for recursive and fixed (bge-small, prefix on)"
+dataset: [data/eval/seed_questions_p1.yaml, data/eval/dev_p2.yaml]
+k: 5
+overrides: {}
+variants:
+  recursive_256:
+    chunking: {name: recursive, params: {target_tokens: 256, max_tokens: 325, overlap_tokens: 26}}
+  recursive_512:
+    chunking: {name: recursive, params: {target_tokens: 512, max_tokens: 650, overlap_tokens: 51}}
+  fixed_256:
+    chunking: {name: fixed, params: {size: 256, overlap: 26}}
+  fixed_512:
+    chunking: {name: fixed, params: {size: 512, overlap: 51}}
+reference: exp_002/baseline
+conclusion: |
+  512-token chunks are infeasible for bge-small: 7 (recursive) / 20 (fixed) embedding inputs
+  reach 599 WordPiece tokens with the contextual prefix, and the embedder refused to truncate -
+  the guard worked as designed. fixed_256 is the best mean row of Phase 2 with bge-small
+  (MRR 0.848, hit@1 0.733) but the gain over the baseline is not significant (MRR CI includes 0)
+  and it loses 2 cases at Recall@5. recursive_256 is slightly worse than recursive_300.
+  Larger chunks are re-tested with 8192-token embedders in exp_007.

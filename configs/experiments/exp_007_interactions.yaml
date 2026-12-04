@@ -1,0 +1,28 @@
+# exp_007 - Stage G: limited interaction checks (not a grid). Questions:
+#  * does the chunker ranking hold with a stronger embedder? (bge-base x recursive_300)
+#  * do larger chunks help once the model accepts them untruncated? (nomic / bge-m3, 8192-token
+#    limit: fixed 512 and nomic fixed 1024; 512+ is infeasible for bge-small/base, see exp_004)
+id: exp_007
+description: "Stage G: embedder x chunker and long-chunk interaction checks"
+dataset: [data/eval/seed_questions_p1.yaml, data/eval/dev_p2.yaml]
+k: 5
+overrides: {}
+variants:
+  bge_base_recursive_300:
+    embedding: {model: BAAI/bge-base-en-v1.5}
+  nomic_fixed_512:
+    embedding: {model: nomic-ai/nomic-embed-text-v1.5-Q}
+    chunking: {name: fixed, params: {size: 512, overlap: 51}}
+  nomic_fixed_1024:
+    embedding: {model: nomic-ai/nomic-embed-text-v1.5-Q}
+    chunking: {name: fixed, params: {size: 1024, overlap: 102}}
+  bge_m3_fixed_512:
+    embedding: {model: Xenova/bge-m3-int8}
+    chunking: {name: fixed, params: {size: 512, overlap: 51}}
+reference: exp_002/baseline
+conclusion: |
+  (1) The chunker ranking holds with a stronger embedder: bge-base x recursive_300 ~= baseline
+  (MRR 0.818) while bge-base x fixed_256 reached 0.855 (exp_005). (2) Larger chunks do not help
+  even when the model accepts them untruncated: nomic 512 0.825, nomic 1024 0.786 (worse,
+  Recall@5 0.922), bge-m3 512 0.829 - longer chunks dilute the answer sentence. 1024 is not
+  pursued. Long-context embedders are therefore not needed for this corpus.
