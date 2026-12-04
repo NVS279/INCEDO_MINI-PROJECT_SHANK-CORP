@@ -49,9 +49,53 @@ providers:                       # order = candidate fallback order; final order
     kind: local
     host: "127.0.0.1"
     base_url: "http://127.0.0.1:11434"
-    model: null                        # chosen after Phase 0 smoke benchmark
+    model: "qwen2.5:3b-instruct"       # provisional dev model (Phase 0 smoke); Phase 7 bakeoff decides
     eligibility: "local"
 
 logging:
   level: "INFO"
   json: true
+
+# ---- Phase 1 walking skeleton (baseline values; Phase 2/3 experiments change ONE at a time) ----
+ingestion:
+  max_file_mb: 25
+  max_pages: 300
+  max_zip_uncompressed_mb: 200
+  max_zip_ratio: 100
+  ocr_dpi: 200
+  ocr_min_confidence: 0.75       # mean RapidOCR line confidence below this -> quarantine
+  ocr_est_ram_gb: 0.6            # admission estimate for the OCR ONNX models (measured in report)
+  min_text_chars: 20             # less extracted text than this -> "empty" quarantine
+  ocr_rec_repo: "SWHL/RapidOCR"  # English PP-OCRv3 recogniser, Apache-2.0 (fetch-models only)
+  ocr_rec_revision: "1cfba2e90fc938db55889873735088de210cc173"
+  ocr_rec_file: "PP-OCRv3/en_PP-OCRv3_rec_infer.onnx"
+  ocr_cache_dir: "models/rapidocr"
+
+chunking:
+  name: "recursive"
+  params: { target_tokens: 300, max_tokens: 380, overlap_tokens: 30 }
+
+embedding:
+  name: "fastembed"
+  model: "BAAI/bge-small-en-v1.5"   # ONNX q-int8 via fastembed (qdrant/bge-small-en-v1.5-onnx-q), MIT
+  dim: 384
+  cache_dir: "models/fastembed"     # under app.data_dir; filled by `tasks.py fetch-models` only
+  query_prefix: "Represent this sentence for searching relevant passages: "
+  doc_prefix: ""
+  batch_size: 16
+  threads: 4
+
+retrieval:
+  top_k: 5
+  candidate_k: 20
+  min_score: 0.0                    # no calibrated threshold yet; LLM + verifier decide sufficiency
+
+generation:
+  provider: "ollama"
+  model: "qwen2.5:3b-instruct"
+  prompt: "answer_v1"               # configs/prompts/answer_v1.yaml
+  num_ctx: 4096
+  max_tokens: 512
+  keep_alive: "0"                   # unload after each CLI answer; batch eval passes a longer value
+  est_ram_gb: 3.6  # measured peak 3.53-3.58 GB Ollama-tree RSS at ~2.4k prompt tokens (exp_001)
+  timeout_s: 180

@@ -1,0 +1,139 @@
+"""Local Ollama adapter (LLMClient). Every request goes through `GuardedTransport`, so even
+this loopback call carries an egress ticket and the central policy decides (loopback = allowed).
+
+Ollama is asked for JSON constrained by our schema (`format`), temperature 0, bounded context
+and output, `stream=false` (we buffer and verify before anything is shown). `keep_alive`
+controls unloading: "0" frees the ~2 GB right after the answer (CLI default).
+"""
+
+from __future__ import annotations
+
+import threading
+import time
+from typing import Any
+
+import httpx
+
+from shank_assistant.core.errors import ProviderError
+from shank_assistant.core.resources import ollama_tree_rss_gb
+from shank_assistant.generation.llm_client import GenerationRequest, GenerationResult, Usage
+from shank_assistant.guardrails.egress import (
+    EXTENSION_KEY,
+    EgressPolicy,
+    EgressRequest,
+    GuardedTransport,
+)
+
+
+class OllamaClient:
+    name = "ollama"
+
+    def __init__(
+        self,
+        base_url: str,
+        model: str,
+        policy: EgressPolicy,
+        num_ctx: int = 4096,
+        keep_alive: str = "0",
+        timeout_s: float = 180.0,
+        transport: httpx.BaseTransport | None = None,
+    ) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.host = httpx.URL(self.base_url).host
+        self.model = model
+        self._num_ctx, self.keep_alive, self._timeout = num_ctx, keep_alive, timeout_s
+        self._policy = policy
+        self._transport = GuardedTransport(policy, transport)
+        self.last_stats: dict[str, Any] = {}
+
+    def generate(
+        self, request: GenerationRequest, *, cancel: threading.Event | None = None
+    ) -> GenerationResult:
+        if cancel is not None and cancel.is_set():
+            raise ProviderError("cancelled", provider=self.name)
+        body: dict[str, Any] = {
+            "model": self.model,
+            "stream": False,
+            "keep_alive": self.keep_alive,
+            "messages": [{"role": m.role.value, "content": m.content} for m in request.messages],
+            "options": {
+                "temperature": request.temperature,
+                "num_ctx": self._num_ctx,
+                "num_predict": request.max_tokens,
+                "seed": 7,
+            },
+        }
+        if request.response_schema is not None:
+            body["format"] = request.response_schema
+        ticket = EgressRequest(
+            self.name, request.purpose, tuple(m.classification for m in request.messages)
+        )
+        t0 = time.perf_counter()
+        try:
+            with httpx.Client(
+                transport=self._transport, timeout=min(self._timeout, request.deadline_s)
+            ) as client:
+                resp = client.post(
+                    f"{self.base_url}/api/chat", json=body, extensions={EXTENSION_KEY: ticket}
+                )
+        except httpx.TimeoutException as exc:
+            raise ProviderError("ollama timeout", provider=self.name, retryable=True) from exc
+        except httpx.TransportError as exc:
+            raise ProviderError("ollama unreachable", provider=self.name, retryable=True) from exc
+        if resp.status_code != 200:
+            raise ProviderError(f"ollama HTTP {resp.status_code}", provider=self.name)
+        data = resp.json()
+        ns = 1e-9
+        self.last_stats = {
+            "load_s": round(data.get("load_duration", 0) * ns, 3),
+            "prompt_eval_s": round(data.get("prompt_eval_duration", 0) * ns, 3),
+            "eval_s": round(data.get("eval_duration", 0) * ns, 3),
+            "prompt_tokens": data.get("prompt_eval_count"),
+            "completion_tokens": data.get("eval_count"),
+        }
+        return GenerationResult(
+            text=str(data.get("message", {}).get("content", "")),
+            provider=self.name,
+            model=self.model,
+            usage=Usage(
+                prompt_tokens=data.get("prompt_eval_count"),
+                completion_tokens=data.get("eval_count"),
+            ),
+            latency_ms=(time.perf_counter() - t0) * 1000,
+            finish_reason=data.get("done_reason"),
+        )
+
+    def resident_gb(self) -> float:
+        """RAM the model already occupies inside Ollama (`/api/ps`), 0.0 if not loaded/unknown.
+
+        Used by admission control: a model kept warm (`keep_alive`) is already counted in the
+        system's used RAM, so admitting the next request needs only the *additional* memory.
+        """
+        ticket = EgressRequest(self.name, "status", ())
+        try:
+            with httpx.Client(transport=self._transport, timeout=5) as client:
+                resp = client.get(f"{self.base_url}/api/ps", extensions={EXTENSION_KEY: ticket})
+            models = resp.json().get("models", []) if resp.status_code == 200 else []
+        except (httpx.HTTPError, ValueError):
+            return 0.0
+        for m in models:
+            if m.get("name") == self.model or m.get("model") == self.model:
+                # /api/ps "size" (2.02 GB measured) under-reports what the runner really holds
+                # after long prompts (3.5 GB measured in exp_001). Use the larger of the two;
+                # measured RSS is only meaningful when Ollama runs on this machine (loopback).
+                measured = ollama_tree_rss_gb() if self._policy.is_local(self.host) else 0.0
+                return max(float(m.get("size", 0)) / 1024**3, measured)
+        return 0.0
+
+    def unload(self) -> None:
+        """Ask Ollama to release the model now (keep_alive=0 with an empty prompt)."""
+        ticket = EgressRequest(self.name, "unload", ())
+        try:
+            with httpx.Client(transport=self._transport, timeout=30) as client:
+                client.post(
+                    f"{self.base_url}/api/generate",
+                    json={"model": self.model, "keep_alive": 0},
+                    extensions={EXTENSION_KEY: ticket},
+                )
+        except httpx.HTTPError:
+            pass  # best effort; Ollama also unloads on its own keep_alive timer

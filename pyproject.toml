@@ -15,6 +15,17 @@ dependencies = [
     "qdrant-client>=1.12,<2",
     "httpx>=0.28,<1",
     "psutil>=6.1,<8",
+    "fastembed>=0.9,<0.10",
+    "pdfplumber>=0.11,<0.12",
+    "pypdfium2>=4.30,<5",
+    "python-docx>=1.1,<2",
+    "openpyxl>=3.1,<4",
+    "python-pptx>=1.0,<2",
+    "beautifulsoup4>=4.12,<5",
+    "reportlab>=4.2,<5",
+    "pillow>=13,<14",
+    "jinja2>=3.1,<4",
+    "rapidocr-onnxruntime>=1.4,<2",
 ]
 
 [dependency-groups]
@@ -48,6 +59,7 @@ ignore = ["S101"]  # assert is fine in tests
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S105", "S106", "S108", "S311", "S603"]
 "src/shank_assistant/structured/master_data.py" = ["S311"]  # seeded synthetic data, not crypto
+"src/shank_assistant/corpus/**" = ["S311"]  # seeded synthetic corpus generation, not crypto
 "scripts/tasks.py" = ["S603", "S607"]  # task runner intentionally invokes local tools
 
 [tool.mypy]
@@ -58,7 +70,7 @@ packages = ["shank_assistant"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["qdrant_client.*"]
+module = ["qdrant_client.*", "rapidocr_onnxruntime.*", "pypdfium2.*", "reportlab.*", "openpyxl.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

@@ -4,9 +4,22 @@
 - [ ] Licence: Qwen2.5-3B is research/evaluation-only → include a permissively licensed small model in the Phase 7 bakeoff before any shipped default.
 - [x] Ollama env var names verified (docs.ollama.com/faq, 2026-12-04).
 - [ ] Read Groq services agreement + confirm free-plan limits; read Gemini per-model free quotas in AI Studio (needs account; user action).
-- [ ] Measure RAM reserve empirically (Phase 1) and replace provisional 2.0 GB.
+- [ ] RAM reserve 2.0 GB kept (Phase 1 min available 3.50 GB with model warm, no paging observed); revisit in P9 load tests.
 - [x] ResourceWarning root-caused to qdrant-client 1.20.0 local mode (unclosed `:memory:` probe; delete_collection leaves SQLite open → files undeletable on Windows). Workaround in `indexing/qdrant_local.py`; remove when upstream fixes.
-- [ ] Phase 1 index activation: use new collection names + switch, never local delete_collection.
+- [x] Phase 1 index activation: new collection per revision + `app_meta.active_index` switch; no local delete_collection.
 - [ ] Public URL decision deferred by user until core app is complete (DEPLOYMENT_DECISION.md).
 - [ ] gitleaks runs only in CI (not installed locally); run once the repo has a remote or install a portable binary (approval needed).
 - [ ] Re-verify hosted providers (Gemini quotas in AI Studio, Groq services agreement/free plan, OpenRouter credit requirement) in Phase 6; none permanently excluded.
+- [ ] Old Qdrant collections accumulate (never deleted in place) → add an offline compaction/rebuild task (P3/P9).
+- [ ] Parser timeouts + isolated worker process; optional ClamAV hook (P2/P10A).
+- [ ] OCR artefacts (`L1INR2,000`, `iNR.12,000`) → post-OCR normalisation or table-aware OCR experiment (P2).
+- [ ] Answers often copy the quoted table row verbatim → prompt/answer-style experiment (P7).
+- [ ] Answer latency ~15–80 s on CPU (prompt eval dominates; long dataset chunks) → reduce evidence tokens / top_k, reranker (P3), model bakeoff (P7).
+- [ ] Replace 4 synthetic external stand-ins (SF-EXT-P1) with licensed public references if the user approves fetching them.
+- [ ] Golden set is assistant-labelled and dev-only → human review + held-out set (P5).
+- [ ] Let `generate_master_data.py` reuse `structured.master_data.write_master_csvs` (small duplication).
+- [ ] Temporal parser treats "FY2026-27" in a question as an as-of date (FY start) even when it names a plan, not a date → revisit in P3 with labelled cases.
+- [ ] Coverage 85% (P0 91%): add unit tests for `evaluation/runner.py`, `evaluation/golden.py`, real fastembed adapter (integration marker).
+- [ ] Verify `py_rust_stemmers` licence (metadata UNKNOWN; fastembed transitive dependency).
+- [ ] Answer duplication (same claim twice) and run-to-run instability of the 3B model on CPU (P1-008) → P7.
+- [x] RAM estimate for the answer model measured (3.58 GB peak at 2.4k-token prompts); `est_ram_gb` 3.6; admission counts warm model via measured RSS.

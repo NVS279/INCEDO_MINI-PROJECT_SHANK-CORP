@@ -1,0 +1,16 @@
+{% set s = fact('strategy_fy2026_27') %}{% set r = ver('referral_bonus_inr', 3) %}
+# Executive Leadership Offsite - Minutes
+
+Date: {{ s.offsite_date }}. Classification: Restricted - executive leadership only.
+
+## Decisions
+
+- The leadership team confirmed {{ s.programme_codename }} as the umbrella programme for FY2026-27.
+- The knowledge assistant moves to a {{ s.knowledge_assistant_rollout }}.
+- The Dubai market remains an evaluation only; no office will be opened in FY2026-27.
+- The revised employee referral bonus approved by HR takes effect on 1 April 2027: INR {{ inr(r['values']['L1_L2_hire']) }} for an L1 or L2 hire and INR {{ inr(r['values']['L3_plus_hire']) }} for an L3 or above hire. Until then the current amounts continue.
+
+## Actions
+
+- Chief of Staff to circulate the headcount plan of {{ s.headcount_target_fy_end }} employees by fiscal year end.
+- Chief Operating Officer to report delivery automation progress at the next monthly review.

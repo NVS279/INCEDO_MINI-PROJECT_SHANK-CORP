@@ -22,13 +22,20 @@ An 8B Q4 model is **not safe** without closing apps; a 3B/4B Q4 model fits. Re-m
 | Node | 24.21.0 (nvm) | for frontend from Phase 4 |
 | Git | 2.48.1 | |
 | Ollama | 0.40.19; started on demand (loopback, 1 model, 1 parallel) | local models: qwen2.5:3b-instruct, llama3, mxbai-embed-large |
-| Tesseract | 5.5.0 | OCR (Phase 1/2) |
+| Tesseract | 5.5.0 | installed but **not used** (RapidOCR chosen, ADR 0007) |
 | make | **missing** | use `python scripts/tasks.py` |
+
+## Phase 1 measured resources (exp_001, Claude Desktop open)
+Available RAM at start 6.99–7.12 GB; during full evaluation the minimum was 3.38 GB with the
+answer model warm; Ollama process tree peaked at **3.58 GB** with ~2.4k-token prompts (vs 2.02 GB
+in the Phase 0 smoke test at num_ctx 2048) → `generation.est_ram_gb` raised to 3.6. Ingestion
+process RSS 0.22–0.57 GB; OCR of the two scans 8–12 s each.
 
 ## Setup (no admin rights)
 ```
 python scripts/tasks.py setup     # .tools/ venv with uv, then uv sync --frozen into .venv
 python scripts/tasks.py check     # ruff + mypy --strict + pytest with coverage
+python scripts/tasks.py fetch-models   # BGE-small + OCR recogniser (~74 MB, the only download step)
 ```
 Wrappers: `make <task>`, `scripts\tasks.cmd <task>`, `scripts\tasks.ps1 <task>` (the .ps1 may be
 blocked by endpoint security; prefer `python` or `.cmd`).

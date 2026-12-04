@@ -14,18 +14,16 @@ import argparse
 import json
 import statistics
 import sys
-import threading
 import time
 from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
-import psutil
 import yaml
 
 from shank_assistant.core.classification import Classification
 from shank_assistant.core.config import load_settings
-from shank_assistant.core.resources import GB, HeavyModelLock
+from shank_assistant.core.resources import HeavyModelLock, MemorySampler
 from shank_assistant.guardrails.egress import (
     EXTENSION_KEY,
     EgressPolicy,
@@ -38,27 +36,6 @@ SYSTEM = (
     "Answer ONLY from the context. Reply in one short sentence. If the context does not contain "
     "the answer, reply exactly: NOT IN CONTEXT."
 )
-
-
-class MemorySampler(threading.Thread):
-    def __init__(self) -> None:
-        super().__init__(daemon=True)
-        self.stop = threading.Event()
-        self.peak_ollama_gb = 0.0
-        self.min_avail_gb = psutil.virtual_memory().available / GB
-
-    def run(self) -> None:
-        while not self.stop.is_set():
-            # Ollama serves models from a child runner (llama-server.exe on Windows), so sum the
-            # whole tree: any process named ollama*/llama* (RSS = resident working set).
-            rss = 0
-            for p in psutil.process_iter(["name", "memory_info"]):
-                name = (p.info["name"] or "").lower()
-                if name.startswith(("ollama", "llama")) and p.info["memory_info"]:
-                    rss += p.info["memory_info"].rss
-            self.peak_ollama_gb = max(self.peak_ollama_gb, rss / GB)
-            self.min_avail_gb = min(self.min_avail_gb, psutil.virtual_memory().available / GB)
-            time.sleep(0.25)
 
 
 def main() -> int:

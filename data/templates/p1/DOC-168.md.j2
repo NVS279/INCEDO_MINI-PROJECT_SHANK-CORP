@@ -1,0 +1,45 @@
+{% set v2 = ver('procurement.quotes_required_above_inr', 2) %}{% set v1 = ver('procurement.quotes_required_above_inr', 1) %}
+# Procurement and Purchasing Policy
+
+| Field | Value |
+|---|---|
+| Policy ID | POL-ADM-PROCURE |
+| Version | 2 (current) |
+| Effective from | 1 October 2026 (2026-10-01) |
+| Supersedes | Version 1, effective 1 April 2024 to 30 September 2026 |
+| Owners | Administration (primary) and Finance (co-owner) |
+| Classification | Internal - all employees |
+
+## 1. Purpose
+
+This policy explains how {{ F.company.name }} buys goods and services: when competitive quotations are needed, who approves a purchase and how vendors are engaged. It is jointly owned by Administration and Finance; any change needs the approval of both departments.
+
+## 2. Purchase requests
+
+Every purchase starts with a purchase request in the procurement system that states the business need, budget line, estimated value including taxes and the preferred vendor. Splitting one requirement into smaller requests to stay below a threshold is not allowed.
+
+## 3. Competitive quotations
+
+From 1 October 2026, competitive written quotations from different vendors are required for any purchase with an estimated value above INR {{ inr(v2.value) }}. Administration keeps the quotations with the purchase order.
+
+## 4. Approval limits
+
+The approver depends on the total value of the purchase request.
+
+| Purchase value (INR) | Approver |
+|---|---|
+{% for a in fact('procurement.approval_limits_inr') %}{% if a.up_to is defined %}| Up to {{ inr(a.up_to) }} | {{ a.approver }} |
+{% else %}| Above {{ inr(a.above) }} | {{ a.approver }} |
+{% endif %}{% endfor %}
+
+## 5. Vendor onboarding
+
+New vendors are onboarded by Administration after Finance verifies bank and tax details. Contracts with vendors are reviewed by Legal before signature.
+
+## 6. What changed from Version 1
+
+The quotation threshold was lowered from INR {{ inr(v1.value) }} (Version 1) to INR {{ inr(v2.value) }} with effect from 1 October 2026. Purchases approved before 1 October 2026 follow Version 1.
+
+## 7. Contacts
+
+Procurement desk: procurement@{{ F.company.domain }}. Finance co-owner contact: finance-help@{{ F.company.domain }}.

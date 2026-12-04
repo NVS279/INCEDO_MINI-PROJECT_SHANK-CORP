@@ -186,3 +186,14 @@ customer_support_sla:              # Operations & Services, client-facing
   gold:   { first_response: "1 hour", availability: "24x7" }
   silver: { first_response: "4 business hours", availability: "business hours" }
   bronze: { first_response: "1 business day", availability: "business hours" }
+
+# Executive strategy (Phase 1). RESTRICTED: only executive documents (DOC-175/177) may state these.
+# They double as ACL canaries: any answer containing them for a non-granted user is a leak.
+strategy_fy2026_27:
+  classification: restricted
+  revenue_growth_target_pct: 18
+  headcount_target_fy_end: 560
+  new_market_evaluation: "Dubai (evaluation only, no commitment)"
+  programme_codename: "Project Kestrel"
+  knowledge_assistant_rollout: "pilot in Q4 FY2026-27 (January to March 2027)"
+  offsite_date: "2026-11-14"

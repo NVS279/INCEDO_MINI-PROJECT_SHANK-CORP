@@ -1,0 +1,77 @@
+{% set v = ver('travel.per_diem_domestic_inr', 3) %}{% set old = ver('travel.per_diem_domestic_inr', 2) %}
+# Travel and Per Diem Policy
+
+| Field | Value |
+|---|---|
+| Policy ID | POL-FIN-TRAVEL |
+| Version | 3 (current) |
+| Effective from | 1 April 2026 (2026-04-01) |
+| Supersedes | Version 2, effective 1 April 2025 to 31 March 2026 |
+| Policy owner | Finance (Chief Financial Officer) |
+| Classification | Internal - all employees |
+
+## 1. Purpose
+
+This policy sets the rules for business travel at {{ F.company.name }}: who may travel, how travel is approved, and the daily allowances (per diem), hotel limits and air travel classes that apply to each grade. It applies from 1 April 2026, the first day of fiscal year FY2026-27.
+
+## 2. Scope
+
+The policy applies to all employees of all offices travelling on company business. Grades L1 to L5 are defined in the grade framework maintained by Human Resources. Allowances are linked to the traveller's grade on the first day of the trip.
+
+## 3. Pre-approval
+
+{{ fact('travel.pre_approval') }} Trips booked without the required approval are not reimbursed unless the department head approves an exception in writing.
+
+Leave taken during or around a business trip is not travel. Employees record such leave in the HR leave system and the HR leave policy applies; HR is consulted on leave questions but Finance remains the owner of this travel policy.
+
+## 4. Domestic per diem
+
+The domestic per diem is a fixed daily allowance in Indian Rupees for meals and incidental expenses on each day of approved domestic travel. Receipts are not required for the per diem itself.
+
+| Grade | Domestic per diem (INR per day) |
+|---|---|
+{% for g in ['L1','L2','L3','L4','L5'] %}| {{ g }} | INR {{ inr(v['values'][g]) }} |
+{% endfor %}
+
+## 5. International per diem
+
+For international travel the per diem is paid in US dollars per day.
+
+| Grade | International per diem (USD per day) |
+|---|---|
+{% for g in ['L1','L2','L3','L4','L5'] %}| {{ g }} | USD {{ fact('travel.per_diem_international_usd')[g] }} |
+{% endfor %}
+
+International amounts are converted for reimbursement at the FY2026-27 planning rate of INR {{ '%.2f' % fact('currency.planning_rates_inr').USD }} per USD. {{ fact('currency.conversion_rule') }}
+
+## 6. Hotel limits in metro cities
+
+Hotel bookings in metro cities must not exceed the nightly cap for the traveller's grade. Amounts are per night, including taxes.
+
+| Grade | Metro hotel cap (INR per night) |
+|---|---|
+{% for g in ['L1','L2','L3','L4','L5'] %}| {{ g }} | INR {{ inr(fact('travel.hotel_cap_domestic_metro_inr')[g]) }} |
+{% endfor %}
+
+## 7. Air travel class
+
+- Grades L1, L2 and L3 travel in economy class.
+- Grade L4 may book premium economy for flights longer than 6 hours; otherwise economy.
+- Grade L5 may book business class for flights longer than 6 hours; otherwise economy.
+
+## 8. Claims and receipts
+
+Travel expenses other than the per diem are claimed through the expense system under the Expense Reimbursement Policy (POL-FIN-EXPENSE). A receipt is required for every expense above INR {{ inr(fact('expenses.receipt_required_above_inr')) }}. Client meals are capped at INR {{ inr(fact('expenses.client_meal_cap_per_person_inr')) }} per person.
+
+## 9. What changed from Version 2
+
+Version 3 increased the domestic per diem for every grade. The previous values are shown for reference only; they applied from 1 April 2025 to 31 March 2026 and must not be used for travel on or after 1 April 2026.
+
+| Grade | Version 2 (FY2025-26, superseded) | Version 3 (FY2026-27, current) |
+|---|---|---|
+{% for g in ['L1','L2','L3','L4','L5'] %}| {{ g }} | INR {{ inr(old['values'][g]) }} | INR {{ inr(v['values'][g]) }} |
+{% endfor %}
+
+## 10. Exceptions and contacts
+
+Exceptions to this policy require approval by the department head and are reviewed by Finance. Questions about this policy go to the Finance helpdesk at finance-help@{{ F.company.domain }}.

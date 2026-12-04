@@ -1,0 +1,9 @@
+# exp_001 - Phase 1 baseline (walking skeleton). Everything at base.yaml defaults:
+# recursive chunker 300/380/30, BGE-small-en-v1.5 dense only, top_k 5, qwen2.5:3b-instruct,
+# prompt answer_v1, num_ctx 4096, deterministic quote+number verification (no NLI).
+id: exp_001
+description: "Phase 1 baseline: dense BGE-small + recursive chunks + qwen2.5:3b + answer_v1"
+dataset: data/eval/seed_questions_p1.yaml
+k: 5
+keep_alive: "10m"      # keep the model loaded across cases; unloaded explicitly at the end
+overrides: {}          # one-variable experiments put exactly ONE changed setting here

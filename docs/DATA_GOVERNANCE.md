@@ -27,6 +27,17 @@ chat 90 d (v2, was 180 d); upload quarantine 7 d. App-level enforcement arrives 
 ## Sources & licences
 Generated content: project-owned synthetic. External references (20 planned): only properly
 licensed public documents with recorded publisher/licence/date; shortfall is recorded, never faked.
+**Shortfall SF-EXT-P1:** the 4 Phase 1 external items (DOC-001, 003, 069, 161) are synthetic stand-ins
+labelled "Synthetic stand-in for an external public reference" with `authority=external_reference`;
+real licensed public references need user approval to fetch (open question at the Phase 1 gate).
+
+## Security fixtures
+Adversarial files live in `data/fixtures/security/` (e.g. wrong-owner Finance budget with an embedded
+instruction), never in `data/raw/` or the manifest; tests generate malicious files on the fly in temp dirs.
+
+## Audit
+Ingestion and answers are audited in a SHA-256 hash chain (`core/audit.py`). Questions are stored only
+as a hash prefix + length; answer text is not logged. Experiment summaries contain no answer text.
 Python dependency licences: `docs/generated/python_licenses.md` (no GPL/AGPL found in Phase 0).
 
 ## Personal data

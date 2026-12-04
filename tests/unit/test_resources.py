@@ -76,3 +76,14 @@ def test_second_process_is_refused_while_lock_held(tmp_path: Path) -> None:
         [sys.executable, "-c", child], capture_output=True, text=True, timeout=60, check=True
     ).stdout.strip()
     assert out == "ACQUIRED"
+
+
+def test_already_resident_model_needs_only_the_reserve(tmp_path: Path) -> None:
+    """A warm model's RAM is already 'used'; re-admitting it must not double-count it."""
+    lock = HeavyModelLock(
+        tmp_path / "l.lock", min_free_ram_gb=2.0, timeout_s=1, available_ram_gb=lambda: 3.0
+    )
+    with pytest.raises(ResourceUnavailable, match="insufficient RAM"), lock.admit("llm", 2.1):
+        pass  # cold: 2.1 + 2.0 > 3.0
+    with lock.admit("llm", 2.1, resident_gb=2.0):  # warm: 0.1 + 2.0 <= 3.0
+        pass

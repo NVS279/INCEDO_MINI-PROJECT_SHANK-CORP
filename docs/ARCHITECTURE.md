@@ -1,21 +1,22 @@
-# Architecture (Phase 0 skeleton — boxes marked ⏳ are not built yet)
+# Architecture (Phase 1 walking skeleton — boxes marked ⏳ are not built yet)
 
 ## Components
 ```mermaid
 flowchart LR
-  UI[React UI ⏳ P4] --> API[FastAPI ⏳ P1]
-  API --> AUTH[Auth + entitlements ⏳ P1/P6]
-  API --> ROUTER[Router / query guard ⏳]
-  ROUTER --> RET[Authorized retrieval ⏳]
-  RET --> FTS[(SQLite FTS5 BM25 ✅ probe)]
-  RET --> QD[(Qdrant embedded ✅ probe)]
-  RET --> SQL[(SQLite views / safe SQL ⏳ P5)]
-  ROUTER --> GW[ProviderGateway ✅ contract]
-  GW --> EG{EgressPolicy ✅}
-  EG -->|loopback| OLL[Ollama local LLM ⏳ benchmark]
-  EG -->|public + gate only| HOST[Gemini / Groq — disabled]
-  LOCK[HeavyModelLock ✅] -.admits.-> OLL
-  CFG[Config YAML+Pydantic ✅] -.-> API
+  CLI[Dev CLI ask.py ✅ P1] --> SVC[AnswerService ✅]
+  UI[React UI ⏳ P4] -.-> API[FastAPI ⏳ P4]
+  API -.-> SVC
+  SVC --> DIR[Directory → trusted UserContext ✅]
+  SVC --> RET[DenseRetriever ✅ access + as-of filter, re-auth, version select]
+  RET --> QD[(Qdrant embedded ✅ revisioned collections)]
+  RET --> CAT[(SQLite catalog ✅ documents/chunks/approvals/audit)]
+  RET -.-> FTS[(FTS5 BM25 ⏳ P3)]
+  SVC --> LOCK[HeavyModelLock ✅]
+  SVC --> OC[OllamaClient ✅] --> EG{EgressPolicy ✅} -->|loopback only| OLL[Ollama qwen2.5:3b]
+  EG -. denied offline .-> HOST[Gemini / Groq / OpenRouter — disabled]
+  SVC --> VER[Verification ✅ quote/number/link] --> CIT[Server-built citations]
+  ING[Ingestor ✅] --> SAFE[Safety checks] --> PARSE[Parsers + OCR] --> CH[Chunker] --> CAT
+  IDX[index_build ✅] --> EMB[BGE-small embedder + cache] --> QD
 ```
 
 ## Request flow (target)
@@ -47,11 +48,38 @@ flowchart TD
   S -- yes --> OK
 ```
 
-## Ingestion flow (design, P1–P6)
-validate upload → check declared owner/action vs server scope (reject early) → quarantine →
-safe extraction + advisory domain classification → mismatch ⇒ reject/quarantine → owner (+co-owner)
-approvals → versioned publish → staged index build → atomic activation / invalidation.
+## Ingestion flow (implemented P1; upload API/UI P6)
+```mermaid
+flowchart TD
+  M[metadata row + uploader] --> S{submit: L3-L5 in owner dept?}
+  S -- no --> R[rejected, audited, nothing stored]
+  S -- yes --> C{safety: type, size, magic, zip, macros, encoding}
+  C -- fail --> Q[quarantined, audited, no chunks]
+  C -- ok --> D{same sha + published + same parser/chunker version?}
+  D -- yes --> U[unchanged]
+  D -- no --> P[parse (+OCR in heavy lock) → normalise with offsets]
+  P --> G{empty / encrypted / low OCR conf / unknown class?}
+  G -- yes --> Q
+  G -- no --> K[chunk → in_review]
+  K --> A{approvals: head or delegate of every owner dept, ≠ uploader}
+  A -- missing --> W[stays in_review]
+  A -- ok --> PUB[published]
+  PUB --> IX[index_build: embed → new Qdrant collection → count check → activate]
+```
 
-## Data model (Phase 0)
-`app_meta(key, value, updated_at_utc)` (Alembic 0001). Canonical CSVs: employees, teams,
-role_assignments; corpus plan. Tables for documents/chunks/ACL/audit arrive in Phase 1.
+## Query flow (implemented P1)
+1. `Directory.resolve(employee_id)` builds the trusted principals (never from the question text).
+2. `parse_temporal` → as-of date + compare intent.
+3. Qdrant search with one filter: principals ∩ ACL, published, known classification, effective window.
+4. Re-authorise each hit in SQLite (`can_read`); select one policy version per policy_id.
+5. No evidence ⇒ generic refusal (no model call). Else prompt with E1..En, JSON schema, temp 0,
+   inside the heavy-model lock; egress ticket checked per request.
+6. Verify quotes/numbers/ids; strip links; re-authorise cited docs; build citations from the catalog.
+7. Status answered / partial / refused / unavailable; audit records only a question hash + length.
+
+## Data model (Phase 1)
+Alembic 0001 `app_meta` (also holds `active_index`); 0002 `documents` (metadata, ACL principals,
+lifecycle, policy version + effective dates, sha256, parser version, normalised text),
+`chunks` (exact offsets, section path, locator), `approvals`, `audit_events` (hash chain),
+`embedding_cache`. Qdrant payload mirrors only filter fields (doc_id, read/deny principals, lifecycle,
+classification, eff_from/eff_to as yyyymmdd ints); citation text always comes from SQLite.

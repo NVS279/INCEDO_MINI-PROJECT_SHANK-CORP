@@ -104,6 +104,41 @@ def bench_llm(a: list[str]) -> int:
     return _uvrun("python", "scripts/benchmark_local_llm.py", *a)
 
 
+def fetch_models(a: list[str]) -> int:
+    """The only task that downloads model files (embedder + OCR recogniser)."""
+    return _uvrun("python", "scripts/fetch_models.py", *a)
+
+
+def corpus(a: list[str]) -> int:
+    return _uvrun("python", "scripts/generate_corpus.py", *a)
+
+
+def ingest(a: list[str]) -> int:
+    return _uvrun("python", "scripts/ingest.py", *a)
+
+
+def ask(a: list[str]) -> int:
+    """Local CLI answer: python scripts/tasks.py ask --as SCE-0057 "question"."""
+    return _uvrun("python", "scripts/ask.py", *a)
+
+
+def experiment(a: list[str]) -> int:
+    """python scripts/tasks.py experiment configs/experiments/exp_001.yaml [--mode full]."""
+    return _uvrun("python", "scripts/run_experiment.py", *a)
+
+
+def evaluate(a: list[str]) -> int:
+    """Retrieval-only evaluation of the Phase 1 dev set (fast, no LLM)."""
+    return _uvrun(
+        "python",
+        "scripts/run_experiment.py",
+        "configs/experiments/exp_001.yaml",
+        "--mode",
+        "retrieval",
+        *a,
+    )
+
+
 def _not_yet(phase: str) -> object:
     def task(_: list[str]) -> int:
         print(f"Not available yet: implemented in {phase}. See docs/PROJECT_STATE.md.")
@@ -127,11 +162,14 @@ TASKS = {
     "migrate": migrate,
     "audit": audit,
     "bench-llm": bench_llm,
-    "run": _not_yet("Phase 1"),
-    "run-local": _not_yet("Phase 1"),
-    "ingest": _not_yet("Phase 1"),
-    "eval": _not_yet("Phase 1"),
-    "experiment": _not_yet("Phase 2"),
+    "fetch-models": fetch_models,
+    "corpus": corpus,
+    "ingest": ingest,
+    "ask": ask,
+    "run-local": ask,
+    "eval": evaluate,
+    "experiment": experiment,
+    "run": _not_yet("Phase 4 (API + chat UI)"),
 }
 
 

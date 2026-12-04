@@ -1,0 +1,83 @@
+"""One place that wires settings to concrete components, so CLIs/tests/API share it.
+
+`open_app()` runs DB migrations (idempotent), then returns the catalog, audit log, identity
+directory and embedder. Model files are only *loaded*, never downloaded, from here.
+"""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+
+from alembic import command
+from alembic.config import Config
+from sqlalchemy import Engine
+
+from shank_assistant.auth.identity import Directory
+from shank_assistant.core.audit import AuditLog
+from shank_assistant.core.config import PROJECT_ROOT, Settings, load_settings
+from shank_assistant.core.db import make_engine
+from shank_assistant.core.errors import ConfigError
+from shank_assistant.embeddings import EmbeddingCache, make_embedder
+from shank_assistant.embeddings.base import Embedder
+from shank_assistant.generation.answer_service import AnswerService
+from shank_assistant.generation.ollama_client import OllamaClient
+from shank_assistant.guardrails.egress import EgressPolicy
+from shank_assistant.indexing.catalog import Catalog
+from shank_assistant.retrieval.dense import DenseRetriever
+
+
+@dataclass
+class App:
+    settings: Settings
+    engine: Engine
+    catalog: Catalog
+    audit: AuditLog
+    directory: Directory
+    embedder: Embedder
+
+    def close(self) -> None:
+        self.engine.dispose()
+
+
+def migrate(settings: Settings) -> None:
+    cfg = Config(str(PROJECT_ROOT / "alembic.ini"))
+    cfg.set_main_option("script_location", str(PROJECT_ROOT / "src/shank_assistant/migrations"))
+    cfg.set_main_option("sqlalchemy.url", f"sqlite:///{settings.sqlite_path.as_posix()}")
+    command.upgrade(cfg, "head")
+
+
+def open_app(settings: Settings | None = None) -> App:
+    # Runtime is offline: model hubs must never be contacted implicitly (spec 02-E).
+    os.environ.setdefault("HF_HUB_OFFLINE", "1")
+    os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
+    s = settings or load_settings()
+    s.data_path.mkdir(parents=True, exist_ok=True)
+    migrate(s)
+    engine = make_engine(s.sqlite_path)
+    return App(
+        s,
+        engine,
+        Catalog(engine),
+        AuditLog(engine),
+        Directory(),
+        make_embedder(s, EmbeddingCache(engine)),
+    )
+
+
+def build_answer_service(app: App, keep_alive: str | None = None) -> AnswerService:
+    """Wire retriever + local Ollama (through the egress policy) + verifier."""
+    s = app.settings
+    prov = s.providers[s.generation.provider]
+    if prov.kind != "local" or not prov.enabled or prov.base_url is None:
+        raise ConfigError("Phase 1 runs offline: generation provider must be enabled local Ollama")
+    llm = OllamaClient(
+        prov.base_url,
+        s.generation.model,
+        EgressPolicy(s),
+        num_ctx=s.generation.num_ctx,
+        keep_alive=keep_alive if keep_alive is not None else s.generation.keep_alive,
+        timeout_s=s.generation.timeout_s,
+    )
+    retriever = DenseRetriever(app.catalog, app.embedder, s.qdrant_path, s.retrieval, app.audit)
+    return AnswerService(s, app.catalog, app.directory, retriever, llm, app.audit)

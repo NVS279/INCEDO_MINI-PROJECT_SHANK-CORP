@@ -102,7 +102,11 @@ class HeavyModelLock:
         self.holder: str | None = None
 
     @contextmanager
-    def admit(self, model_name: str, estimated_ram_gb: float) -> Iterator[None]:
+    def admit(
+        self, model_name: str, estimated_ram_gb: float, resident_gb: float = 0.0
+    ) -> Iterator[None]:
+        """Admit one heavy job. `resident_gb`: RAM the model already holds (kept warm), which
+        `available` already excludes, so only `estimated - resident` more is needed + reserve."""
         deadline = time.monotonic() + self._timeout
         if not self._thread_lock.acquire(timeout=self._timeout):
             raise ResourceUnavailable(f"heavy-model lock busy (thread) for {model_name}")
@@ -115,7 +119,7 @@ class HeavyModelLock:
                     raise ResourceUnavailable(f"heavy-model lock busy (process) for {model_name}")
                 time.sleep(self._poll)
             try:
-                need = estimated_ram_gb + self._reserve
+                need = max(0.0, estimated_ram_gb - resident_gb) + self._reserve
                 have = self._available()
                 if have < need:
                     raise ResourceUnavailable(
@@ -130,3 +134,35 @@ class HeavyModelLock:
             if fh is not None:
                 fh.close()
             self._thread_lock.release()
+
+
+def ollama_tree_rss_gb() -> float:
+    """Measured resident memory (GB) of all ollama*/llama* processes (server + model runner)."""
+    rss = 0
+    for p in psutil.process_iter(["name", "memory_info"]):
+        name = (p.info["name"] or "").lower()
+        if name.startswith(("ollama", "llama")) and p.info["memory_info"]:
+            rss += p.info["memory_info"].rss
+    return rss / GB
+
+
+class MemorySampler(threading.Thread):
+    """Background sampler: peak RSS of the Ollama process tree + minimum system available RAM.
+
+    Ollama serves models from a child runner (llama-server.exe on Windows), so the whole tree is
+    summed: any process named ollama*/llama* (RSS = resident working set). Used by the LLM
+    benchmark and the evaluation runner so RAM numbers are measured, never estimated.
+    """
+
+    def __init__(self, interval_s: float = 0.25) -> None:
+        super().__init__(daemon=True)
+        self.stop = threading.Event()
+        self.interval_s = interval_s
+        self.peak_ollama_gb = 0.0
+        self.min_avail_gb = psutil.virtual_memory().available / GB
+
+    def run(self) -> None:
+        while not self.stop.is_set():
+            self.peak_ollama_gb = max(self.peak_ollama_gb, ollama_tree_rss_gb())
+            self.min_avail_gb = min(self.min_avail_gb, psutil.virtual_memory().available / GB)
+            time.sleep(self.interval_s)

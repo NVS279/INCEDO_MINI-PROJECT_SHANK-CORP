@@ -564,3 +564,25 @@ def _assign_phases(rows: list[dict[str, Any]], spec: dict[str, Any]) -> None:
                 best["target_phase"] = phase
     for r in rows:
         r.setdefault("target_phase", "P5")
+
+
+def write_master_csvs(md: MasterData, out_dir: Path) -> dict[Path, int]:
+    """Write employees/teams/role_assignments CSVs (used by the seed CLI and test fixtures)."""
+    import csv
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    files: dict[Path, list[Any]] = {
+        out_dir / "employees.csv": list(md.employees),
+        out_dir / "teams.csv": list(md.teams),
+        out_dir / "role_assignments.csv": list(md.roles),
+    }
+    for path, rows in files.items():
+        fields = list(type(rows[0]).model_fields)
+        with path.open("w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=fields, lineterminator="\n")
+            w.writeheader()
+            for r in rows:
+                w.writerow(
+                    {k: ("" if v is None else v) for k, v in r.model_dump(mode="json").items()}
+                )
+    return {p: len(r) for p, r in files.items()}

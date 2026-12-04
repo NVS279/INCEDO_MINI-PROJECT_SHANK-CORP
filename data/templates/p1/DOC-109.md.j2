@@ -1,0 +1,37 @@
+# {{ F.company.name }} Company Overview 2026
+
+## Who we are
+
+{{ F.company.name }} is an {{ F.company.industry }} company founded in {{ F.company.founded_year }}, headquartered in Hyderabad, India.
+
+We have about {{ F.company.employees_active }} employees across five offices.
+
+## Our offices
+
+| Office | City | Country |
+|---|---|---|
+{% for o in F.offices %}| {{ o.id }} | {{ o.city }} | {{ o.country }} |
+{% endfor %}
+
+## What we do
+
+- Custom software development and modernisation for enterprise clients.
+- Managed application support and service operations.
+- Enterprise software products with implementation services.
+
+## Client support tiers
+
+| Tier | First response | Availability |
+|---|---|---|
+{% for t in ['gold','silver','bronze'] %}| {{ t|capitalize }} | {{ fact('customer_support_sla')[t].first_response }} | {{ fact('customer_support_sla')[t].availability }} |
+{% endfor %}
+
+## How we work
+
+- Security by design: multi-factor authentication and encrypted laptops for every employee.
+- Responsible AI: we do not use AI for automated employment decisions.
+- Clear ownership: every policy has a named owning department.
+
+## Contact
+
+Sales enquiries: sales@{{ F.company.domain }}. This deck is approved for public use.

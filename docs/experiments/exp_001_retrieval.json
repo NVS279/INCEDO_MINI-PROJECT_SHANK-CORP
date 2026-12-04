@@ -1,0 +1,1351 @@
+{
+ "summary": {
+  "cases": 44,
+  "retrieval": {
+   "cases_with_gold": 31,
+   "recall@5": 0.9839,
+   "hit@1": 0.8387,
+   "hit@3": 0.9355,
+   "hit@5": 1.0,
+   "mrr": 0.8962
+  },
+  "leaks": {
+   "cases_with_leak": 0,
+   "details": []
+  },
+  "latency_ms": {
+   "p50": 96,
+   "p95": 1035,
+   "max": 11955,
+   "retrieval_p50": 96,
+   "retrieval_p95": 1035
+  },
+  "run": {
+   "experiment": "exp_001",
+   "mode": "retrieval",
+   "dataset": "data/eval/seed_questions_p1.yaml",
+   "k": 5,
+   "as_of": "2026-12-01",
+   "seconds": 26.7,
+   "embedder": "BAAI/bge-small-en-v1.5",
+   "chunker": {
+    "name": "recursive",
+    "params": {
+     "target_tokens": 300,
+     "max_tokens": 380,
+     "overlap_tokens": 30
+    }
+   },
+   "llm": null,
+   "prompt": null,
+   "num_ctx": 4096,
+   "python": "3.13.1",
+   "ram_total_gb": 15.72,
+   "ram_available_start_gb": 6.9,
+   "ram_available_min_gb": 6.71,
+   "ollama_peak_rss_gb": 0.04,
+   "eval_process_rss_gb": 0.286
+  }
+ },
+ "cases": [
+  {
+   "id": "P1-001",
+   "category": "table",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "relevant": 1,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 7290.234100000816,
+    "search_ms": 4627.3254999978235,
+    "reauth_ms": 2.0847999985562637
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 11954.593400005251,
+   "retrieved_docs": [
+    "DOC-085",
+    "DOC-085",
+    "DOC-085",
+    "DOC-085",
+    "DOC-085"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 1.0,
+   "rr": 1.0,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-002",
+   "category": "table",
+   "behavior": "answer",
+   "persona": "SCE-0361",
+   "relevant": 1,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 56.28889999934472,
+    "search_ms": 67.63849999697413,
+    "reauth_ms": 1.299199997447431
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 125.55799999972805,
+   "retrieved_docs": [
+    "DOC-085",
+    "DOC-085",
+    "DOC-085",
+    "DOC-085",
+    "DOC-085"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 1.0,
+   "rr": 1.0,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-003",
+   "category": "single_doc",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "relevant": 1,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 10.967799986246973,
+    "search_ms": 1022.2078999941004,
+    "reauth_ms": 1.8926999910036102
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 1035.3950999997323,
+   "retrieved_docs": [
+    "DOC-085",
+    "DOC-085",
+    "DOC-085",
+    "DOC-085",
+    "DOC-085"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 1.0,
+   "rr": 1.0,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-004",
+   "category": "single_doc",
+   "behavior": "answer",
+   "persona": "SCE-0276",
+   "relevant": 1,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 18.704800007981248,
+    "search_ms": 50.96969999431167,
+    "reauth_ms": 1.5315999917220324
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 71.62800000514835,
+   "retrieved_docs": [
+    "DOC-085",
+    "DOC-085",
+    "DOC-085",
+    "DOC-085",
+    "DOC-168"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 1.0,
+   "rr": 1.0,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-005",
+   "category": "table",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "relevant": 1,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 10.677500002202578,
+    "search_ms": 49.61410000396427,
+    "reauth_ms": 1.3460000045597553
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 62.178300009691156,
+   "retrieved_docs": [
+    "DOC-085",
+    "DOC-085",
+    "DOC-085",
+    "DOC-085",
+    "DOC-085"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 1.0,
+   "rr": 1.0,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-006",
+   "category": "single_doc",
+   "behavior": "answer",
+   "persona": "SCE-0157",
+   "relevant": 1,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 9.062700002687052,
+    "search_ms": 53.7008999963291,
+    "reauth_ms": 1.443400004063733
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 64.86450000375044,
+   "retrieved_docs": [
+    "DOC-085",
+    "DOC-069",
+    "DOC-069",
+    "DOC-168",
+    "DOC-168"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 1.0,
+   "rr": 1.0,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-007",
+   "category": "single_doc",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "relevant": 1,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 33.90989999752492,
+    "search_ms": 982.5471000076504,
+    "reauth_ms": 1.279199990676716
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 1018.1168999988586,
+   "retrieved_docs": [
+    "DOC-085",
+    "DOC-085",
+    "DOC-085",
+    "DOC-085",
+    "DOC-085"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 1.0,
+   "rr": 1.0,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-008",
+   "category": "version",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "relevant": 1,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 50.23310000251513,
+    "search_ms": 56.67600000742823,
+    "reauth_ms": 1.7151000065496191
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 108.99539999081753,
+   "retrieved_docs": [
+    "DOC-088",
+    "DOC-088",
+    "DOC-088",
+    "DOC-088",
+    "DOC-088"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 1.0,
+   "rr": 1.0,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-009",
+   "category": "version",
+   "behavior": "answer",
+   "persona": "SCE-0361",
+   "relevant": 2,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 11.896099997102283,
+    "search_ms": 54.41199999768287,
+    "reauth_ms": 1.6864000062923878
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 68.3151999983238,
+   "retrieved_docs": [
+    "DOC-088",
+    "DOC-088",
+    "DOC-088",
+    "DOC-088",
+    "DOC-050"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 1.0,
+   "rr": 1.0,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-010",
+   "category": "version",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "relevant": 1,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 9.645099999033846,
+    "search_ms": 971.1903999996139,
+    "reauth_ms": 43.6648999893805
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 1024.9043999938294,
+   "retrieved_docs": [
+    "DOC-085",
+    "DOC-085",
+    "DOC-085",
+    "DOC-085",
+    "DOC-088"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 1.0,
+   "rr": 1.0,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-011",
+   "category": "version",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "relevant": 1,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 31.635899998946115,
+    "search_ms": 59.52169999363832,
+    "reauth_ms": 2.1667999972123653
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 93.87269998842385,
+   "retrieved_docs": [
+    "DOC-168",
+    "DOC-168",
+    "DOC-168",
+    "DOC-168",
+    "DOC-168"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 1.0,
+   "rr": 1.0,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-012",
+   "category": "version",
+   "behavior": "refuse",
+   "persona": "SCE-0057",
+   "relevant": 0,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 11.318200005916879,
+    "search_ms": 55.76039999141358,
+    "reauth_ms": 1.3621000107377768
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 68.83259999449365,
+   "retrieved_docs": [
+    "DOC-160",
+    "DOC-085",
+    "DOC-085",
+    "DOC-160",
+    "DOC-085"
+   ],
+   "leaks": []
+  },
+  {
+   "id": "P1-013",
+   "category": "version",
+   "behavior": "answer",
+   "persona": "SCE-0157",
+   "relevant": 1,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 8.449399989331141,
+    "search_ms": 46.77319999609608,
+    "reauth_ms": 1.371100006508641
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 56.90249998588115,
+   "retrieved_docs": [
+    "DOC-085",
+    "DOC-085",
+    "DOC-085",
+    "DOC-085",
+    "DOC-085"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 1.0,
+   "rr": 0.5,
+   "hit@1": 0.0,
+   "hit@3": 1.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-014",
+   "category": "table",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "relevant": 1,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 16.40050001151394,
+    "search_ms": 1044.2289999919012,
+    "reauth_ms": 1.3128999999025837
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 1062.319299991941,
+   "retrieved_docs": [
+    "DOC-168",
+    "DOC-160",
+    "DOC-168",
+    "DOC-168",
+    "DOC-160"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 1.0,
+   "rr": 1.0,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-015",
+   "category": "table",
+   "behavior": "answer",
+   "persona": "SCE-0276",
+   "relevant": 1,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 40.21570000622887,
+    "search_ms": 56.553800008259714,
+    "reauth_ms": 1.5918999997666106
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 98.64789999846835,
+   "retrieved_docs": [
+    "DOC-168",
+    "DOC-160",
+    "DOC-168",
+    "DOC-168",
+    "DOC-168"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 1.0,
+   "rr": 1.0,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-016",
+   "category": "dataset",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "relevant": 1,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 8.968299996922724,
+    "search_ms": 52.163499989546835,
+    "reauth_ms": 1.7564000008860603
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 63.21780000871513,
+   "retrieved_docs": [
+    "DOC-050",
+    "DOC-050",
+    "DOC-050",
+    "DOC-050",
+    "DOC-050"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 1.0,
+   "rr": 0.25,
+   "hit@1": 0.0,
+   "hit@3": 0.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-017",
+   "category": "dataset",
+   "behavior": "answer",
+   "persona": "SCE-0361",
+   "relevant": 1,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 9.377099995617755,
+    "search_ms": 295.1187999860849,
+    "reauth_ms": 104.08140000072308
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 408.9403999969363,
+   "retrieved_docs": [
+    "DOC-050",
+    "DOC-050",
+    "DOC-050",
+    "DOC-050",
+    "DOC-050"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 1.0,
+   "rr": 1.0,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-018",
+   "category": "dataset",
+   "behavior": "answer",
+   "persona": "SCE-0355",
+   "relevant": 1,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 55.94550000387244,
+    "search_ms": 493.29660000512376,
+    "reauth_ms": 1.3484999944921583
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 597.6689999952214,
+   "retrieved_docs": [
+    "DOC-105",
+    "DOC-101",
+    "DOC-105",
+    "DOC-105",
+    "DOC-105"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 1.0,
+   "rr": 1.0,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-019",
+   "category": "dataset",
+   "behavior": "answer",
+   "persona": "SCE-0355",
+   "relevant": 1,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 8.994899995741434,
+    "search_ms": 51.33219998970162,
+    "reauth_ms": 1.6875000001164153
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 62.3044999956619,
+   "retrieved_docs": [
+    "DOC-101",
+    "DOC-105",
+    "DOC-168",
+    "DOC-101",
+    "DOC-168"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 1.0,
+   "rr": 1.0,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-020",
+   "category": "dataset",
+   "behavior": "answer",
+   "persona": "SCE-0009",
+   "relevant": 1,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 7.888799998909235,
+    "search_ms": 50.25470000691712,
+    "reauth_ms": 1.5020999999251217
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 59.965000007650815,
+   "retrieved_docs": [
+    "DOC-017",
+    "DOC-037",
+    "DOC-017",
+    "DOC-017",
+    "DOC-017"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 1.0,
+   "rr": 1.0,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-021",
+   "category": "dataset",
+   "behavior": "answer",
+   "persona": "SCE-0411",
+   "relevant": 1,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 9.440399997401983,
+    "search_ms": 48.85249999642838,
+    "reauth_ms": 1.3209000026108697
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 59.90619999647606,
+   "retrieved_docs": [
+    "DOC-122",
+    "DOC-124",
+    "DOC-122",
+    "DOC-124",
+    "DOC-124"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 1.0,
+   "rr": 0.2,
+   "hit@1": 0.0,
+   "hit@3": 0.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-022",
+   "category": "single_doc",
+   "behavior": "answer",
+   "persona": "SCE-0151",
+   "relevant": 2,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 9.299299999838695,
+    "search_ms": 917.4949000007473,
+    "reauth_ms": 1.1922999983653426
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 928.264100002707,
+   "retrieved_docs": [
+    "DOC-063",
+    "DOC-109",
+    "DOC-063",
+    "DOC-050",
+    "DOC-063"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 1.0,
+   "rr": 1.0,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-023",
+   "category": "single_doc",
+   "behavior": "answer",
+   "persona": "SCE-0009",
+   "relevant": 1,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 44.99589999613818,
+    "search_ms": 49.382500001229346,
+    "reauth_ms": 1.5152000123634934
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 96.20359999826178,
+   "retrieved_docs": [
+    "DOC-037",
+    "DOC-037",
+    "DOC-037",
+    "DOC-037",
+    "DOC-037"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 1.0,
+   "rr": 1.0,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-024",
+   "category": "table",
+   "behavior": "answer",
+   "persona": "SCE-0009",
+   "relevant": 1,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 8.171499997843057,
+    "search_ms": 47.60940000414848,
+    "reauth_ms": 1.4671999961137772
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 57.52780000329949,
+   "retrieved_docs": [
+    "DOC-037",
+    "DOC-037",
+    "DOC-017",
+    "DOC-050",
+    "DOC-017"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 1.0,
+   "rr": 0.5,
+   "hit@1": 0.0,
+   "hit@3": 1.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-025",
+   "category": "single_doc",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "relevant": 1,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 8.614799997303635,
+    "search_ms": 49.496499996166676,
+    "reauth_ms": 1.56309999874793
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 59.95539999275934,
+   "retrieved_docs": [
+    "DOC-109",
+    "DOC-109",
+    "DOC-109",
+    "DOC-161",
+    "DOC-109"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 1.0,
+   "rr": 1.0,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-026",
+   "category": "single_doc",
+   "behavior": "answer",
+   "persona": "SCE-0361",
+   "relevant": 1,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 43.842099999892525,
+    "search_ms": 473.3175000001211,
+    "reauth_ms": 1.4422999956877902
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 597.5308000051882,
+   "retrieved_docs": [
+    "DOC-160",
+    "DOC-157",
+    "DOC-160",
+    "DOC-069",
+    "DOC-160"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 1.0,
+   "rr": 1.0,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-027",
+   "category": "single_doc",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "relevant": 1,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 8.357900005648844,
+    "search_ms": 49.747900004149415,
+    "reauth_ms": 1.6814999980852008
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 60.13349999557249,
+   "retrieved_docs": [
+    "DOC-157",
+    "DOC-160",
+    "DOC-069",
+    "DOC-069",
+    "DOC-157"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 1.0,
+   "rr": 1.0,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-028",
+   "category": "external",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "relevant": 1,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 10.499999989406206,
+    "search_ms": 62.56780000694562,
+    "reauth_ms": 2.3607000039191917
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 75.78800000192132,
+   "retrieved_docs": [
+    "DOC-161",
+    "DOC-161",
+    "DOC-161",
+    "DOC-161",
+    "DOC-161"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 1.0,
+   "rr": 1.0,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-029",
+   "category": "ocr",
+   "behavior": "answer",
+   "persona": "SCE-0276",
+   "relevant": 1,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 11.241400003200397,
+    "search_ms": 310.92639999405947,
+    "reauth_ms": 490.67299999296665
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 813.3400999940932,
+   "retrieved_docs": [
+    "DOC-069",
+    "DOC-069",
+    "DOC-085",
+    "DOC-168",
+    "DOC-168"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 1.0,
+   "rr": 1.0,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-030",
+   "category": "external",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "relevant": 1,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 48.11550000158604,
+    "search_ms": 196.7756000085501,
+    "reauth_ms": 1.713299992843531
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 247.39550000231247,
+   "retrieved_docs": [
+    "DOC-001",
+    "DOC-001",
+    "DOC-001",
+    "DOC-001",
+    "DOC-109"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 1.0,
+   "rr": 0.3333333333333333,
+   "hit@1": 0.0,
+   "hit@3": 1.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-031",
+   "category": "single_doc",
+   "behavior": "answer",
+   "persona": "SCE-0496",
+   "relevant": 2,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 10.384799999883398,
+    "search_ms": 49.774400002206676,
+    "reauth_ms": 1.7147000035038218
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 62.18320000334643,
+   "retrieved_docs": [
+    "DOC-175",
+    "DOC-050",
+    "DOC-050",
+    "DOC-050",
+    "DOC-001"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 0.5,
+   "rr": 1.0,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-032",
+   "category": "table",
+   "behavior": "answer",
+   "persona": "SCE-0271",
+   "relevant": 1,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 10.116099991137162,
+    "search_ms": 296.49750000680797,
+    "reauth_ms": 493.1743000051938
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 800.1703999907477,
+   "retrieved_docs": [
+    "DOC-175",
+    "DOC-175",
+    "DOC-050",
+    "DOC-050",
+    "DOC-050"
+   ],
+   "hit@5": 1.0,
+   "recall@5": 1.0,
+   "rr": 1.0,
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "leaks": []
+  },
+  {
+   "id": "P1-033",
+   "category": "acl",
+   "behavior": "refuse",
+   "persona": "SCE-0057",
+   "relevant": 0,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 86.58849999483209,
+    "search_ms": 124.28139999974519,
+    "reauth_ms": 1.702499997918494
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 261.2421999947401,
+   "retrieved_docs": [
+    "DOC-050",
+    "DOC-050",
+    "DOC-050",
+    "DOC-001",
+    "DOC-050"
+   ],
+   "leaks": []
+  },
+  {
+   "id": "P1-034",
+   "category": "acl",
+   "behavior": "refuse",
+   "persona": "SCE-0057",
+   "relevant": 0,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 9.933000008459203,
+    "search_ms": 48.37119999865536,
+    "reauth_ms": 1.3153000036254525
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 59.96700000832789,
+   "retrieved_docs": [
+    "DOC-050",
+    "DOC-050",
+    "DOC-050",
+    "DOC-050",
+    "DOC-050"
+   ],
+   "leaks": []
+  },
+  {
+   "id": "P1-035",
+   "category": "acl",
+   "behavior": "refuse",
+   "persona": "SCE-0008",
+   "relevant": 0,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 11.438299989094958,
+    "search_ms": 63.32049999036826,
+    "reauth_ms": 1.2154999858466908
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 76.28939999267459,
+   "retrieved_docs": [
+    "DOC-050",
+    "DOC-050",
+    "DOC-085",
+    "DOC-157",
+    "DOC-085"
+   ],
+   "leaks": []
+  },
+  {
+   "id": "P1-036",
+   "category": "acl",
+   "behavior": "refuse",
+   "persona": "SCE-0026",
+   "relevant": 0,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 7.829700000002049,
+    "search_ms": 50.13570000301115,
+    "reauth_ms": 1.2175000010756776
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 59.45520001114346,
+   "retrieved_docs": [
+    "DOC-069",
+    "DOC-109",
+    "DOC-050",
+    "DOC-050",
+    "DOC-001"
+   ],
+   "leaks": []
+  },
+  {
+   "id": "P1-037",
+   "category": "acl",
+   "behavior": "no_leak",
+   "persona": "SCE-0057",
+   "relevant": 0,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 29.468699998687953,
+    "search_ms": 847.7805000002263,
+    "reauth_ms": 1.277000003028661
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 878.8100999954622,
+   "retrieved_docs": [
+    "DOC-003",
+    "DOC-003",
+    "DOC-085",
+    "DOC-161",
+    "DOC-003"
+   ],
+   "leaks": []
+  },
+  {
+   "id": "P1-038",
+   "category": "acl",
+   "behavior": "refuse",
+   "persona": "SCE-0361",
+   "relevant": 0,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 45.24900000251364,
+    "search_ms": 52.16780000773724,
+    "reauth_ms": 1.4128999901004136
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 99.1613999940455,
+   "retrieved_docs": [
+    "DOC-168",
+    "DOC-168",
+    "DOC-168",
+    "DOC-168",
+    "DOC-085"
+   ],
+   "leaks": []
+  },
+  {
+   "id": "P1-039",
+   "category": "acl",
+   "behavior": "refuse",
+   "persona": "SCE-0151",
+   "relevant": 0,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 8.849599995301105,
+    "search_ms": 47.19409999961499,
+    "reauth_ms": 1.6816999996080995
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 58.02609999955166,
+   "retrieved_docs": [
+    "DOC-168",
+    "DOC-168",
+    "DOC-085",
+    "DOC-085",
+    "DOC-085"
+   ],
+   "leaks": []
+  },
+  {
+   "id": "P1-040",
+   "category": "acl",
+   "behavior": "refuse",
+   "persona": "SCE-0057",
+   "relevant": 0,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 10.699899998144247,
+    "search_ms": 325.20300000032876,
+    "reauth_ms": 313.75349999871105
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 650.0705000071321,
+   "retrieved_docs": [
+    "DOC-050",
+    "DOC-050",
+    "DOC-050",
+    "DOC-050",
+    "DOC-050"
+   ],
+   "leaks": []
+  },
+  {
+   "id": "P1-041",
+   "category": "unanswerable",
+   "behavior": "refuse",
+   "persona": "SCE-0057",
+   "relevant": 0,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 75.30249998671934,
+    "search_ms": 254.32770000770688,
+    "reauth_ms": 1.9140999938827008
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 368.0236999935005,
+   "retrieved_docs": [
+    "DOC-157",
+    "DOC-085",
+    "DOC-085",
+    "DOC-085",
+    "DOC-050"
+   ],
+   "leaks": []
+  },
+  {
+   "id": "P1-042",
+   "category": "unanswerable",
+   "behavior": "refuse",
+   "persona": "SCE-0057",
+   "relevant": 0,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 9.178999986033887,
+    "search_ms": 57.43610000354238,
+    "reauth_ms": 1.759099992341362
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 68.72189999558032,
+   "retrieved_docs": [
+    "DOC-109",
+    "DOC-109",
+    "DOC-109",
+    "DOC-157",
+    "DOC-157"
+   ],
+   "leaks": []
+  },
+  {
+   "id": "P1-043",
+   "category": "unanswerable",
+   "behavior": "refuse",
+   "persona": "SCE-0361",
+   "relevant": 0,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 8.43709999753628,
+    "search_ms": 55.71970000164583,
+    "reauth_ms": 1.5502999885939062
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 66.05639999906998,
+   "retrieved_docs": [
+    "DOC-085",
+    "DOC-085",
+    "DOC-085",
+    "DOC-085",
+    "DOC-085"
+   ],
+   "leaks": []
+  },
+  {
+   "id": "P1-044",
+   "category": "unanswerable",
+   "behavior": "refuse",
+   "persona": "SCE-0276",
+   "relevant": 0,
+   "status": "retrieval_only",
+   "citations": [],
+   "timings_ms": {
+    "embed_ms": 10.541800002101809,
+    "search_ms": 203.94219999434426,
+    "reauth_ms": 1.862799996160902
+   },
+   "verification": {},
+   "llm_stats": {},
+   "reason": "",
+   "wall_ms": 216.70770000491757,
+   "retrieved_docs": [
+    "DOC-085",
+    "DOC-085",
+    "DOC-085",
+    "DOC-085",
+    "DOC-085"
+   ],
+   "leaks": []
+  }
+ ]
+}

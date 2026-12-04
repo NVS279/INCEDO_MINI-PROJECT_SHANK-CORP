@@ -4,12 +4,18 @@ Rule: **no measured result ⇒ not run.** Status values: measured · pending · 
 ## Local models (Ollama 0.40.19, CPU only, loopback)
 | Model | ID / quant | Licence | Status | Measured (Phase 0 smoke, 10 prompts, num_ctx 2048, temp 0) |
 |---|---|---|---|---|
-| `qwen2.5:3b-instruct` | 357c53fb659c · Q4_K_M · 3.09B · 1.9 GB download · 32K ctx | **Qwen RESEARCH LICENSE** (non-commercial research/evaluation only; commercial use needs an Alibaba Cloud licence; "Built with Qwen" attribution if a derived model is distributed) | **measured · provisional answer model for development only** | Score **9/10** in both runs (same failure S09); cold load 4.8–5.2 s; latency p50 2.65–2.83 s, max 11.1 s (first prompt incl. load); generation 12.1–16.6 tok/s (median 12.9–13.3); peak Ollama-tree RSS **2.02 GB** (run 2; run 1 RSS invalid — sampler bug, fixed); min system available 4.58–4.69 GB; unload verified (`ollama ps` empty, RAM recovered to 6.72 GB); no errors, no swapping observed (swap 0.17 GB) |
+| `qwen2.5:3b-instruct` | 357c53fb659c · Q4_K_M · 3.09B · 1.9 GB download · 32K ctx | **Qwen RESEARCH LICENSE** (non-commercial research/evaluation only; commercial use needs an Alibaba Cloud licence; "Built with Qwen" attribution if a derived model is distributed) | **measured · provisional answer model (kept by user decision 2026-12-04 for this non-commercial prototype; final choice = Phase 7 bakeoff)** | Score **9/10** in both runs (same failure S09); cold load 4.8–5.2 s; latency p50 2.65–2.83 s, max 11.1 s (first prompt incl. load); generation 12.1–16.6 tok/s (median 12.9–13.3); peak Ollama-tree RSS **2.02 GB** (run 2; run 1 RSS invalid — sampler bug, fixed); min system available 4.58–4.69 GB; unload verified (`ollama ps` empty, RAM recovered to 6.72 GB); no errors, no swapping observed (swap 0.17 GB) |
 | `llama3:latest` (8B) | 365c0bd3c000 · 4.7 GB | Meta Llama 3 Community Licence (licence layer in manifest; not shown on Ollama page) | **deferred — unsafe on this session's RAM** | Admission lock refused before loading: need 7.30 GB (5.3 est. + 2.0 reserve), had 6.66 GB. Re-run from Claude Code CLI (frees ~2 GB used by Claude Desktop) |
 | `mxbai-embed-large:latest` | 468836162de7 · 669 MB | Apache-2.0 (per Ollama library; verify) | pending | Not in spec candidates; Phase 2 only via ADR |
 
 Evidence: `var/benchmarks/llm_smoke_qwen2.5_3b-instruct_20261204T0622*.json` (git-ignored, regenerable with
 `python scripts/tasks.py bench-llm --model qwen2.5:3b-instruct --est-ram-gb 2.8`).
+
+**Phase 1 measurement (exp_001 run 4, 44 grounded-answer cases, num_ctx 4096, temp 0):** correct
+26/31, correct refusals 12/12, 0 leaks, quote verification 0.93; latency p50 30.7 s, p95 65.7 s;
+prompt eval ~37 tok/s (718–2,449 prompt tokens); Ollama tree peak RSS **3.58 GB** (`/api/ps`
+reports 2.02 GB); cold load ≤ 2.8 s. Not bit-stable across runs on CPU (P1-008 passed in run 2,
+failed in run 4).
 
 **Smoke failure S09:** asked the referral bonus "as of 2026-12-01" with both v2 (current) and v3
 (future-effective) in context; model answered NOT IN CONTEXT instead of INR 75,000 — date/version
@@ -24,15 +30,22 @@ Ollama server settings used (names verified on docs.ollama.com/faq, 2026-12-04):
 `OLLAMA_MAX_LOADED_MODELS=1`, `OLLAMA_NUM_PARALLEL=1`, `OLLAMA_MAX_QUEUE=8`, `OLLAMA_KEEP_ALIVE=2m`,
 `OLLAMA_HOST=127.0.0.1:11434`; unload via `keep_alive: 0` / `ollama stop`. Default context is 4096; we pass `num_ctx`.
 
-Embedding/reranker/NLI/guard/OCR candidates (spec 03-A) are Phase 2–8 work; none downloaded.
-OCR: Tesseract v5.5.0 is installed system-wide (Apache-2.0); usable in Phase 1/2.
+## Phase 1 retrieval/OCR models (downloaded only by `python scripts/tasks.py fetch-models`)
+| Model | Pin | Size | Licence | Status | Measured |
+|---|---|---|---|---|---|
+| `BAAI/bge-small-en-v1.5` (fastembed 0.9.1 ONNX, INT8, 384-d) | HF `qdrant/bge-small-en-v1.5-onnx-q` rev `aa8f8b060edb00e03bfdd08813a2949946c8ba55` | ~65 MB | MIT | **measured · Phase 1 baseline embedder** | 137 chunks embedded in ~16 s cold (2.9 s with cache); query embed p50 ≈ 30 ms; process RSS 0.36–0.57 GB during ingestion; exp_001 Recall@5 0.984 |
+| RapidOCR det/cls (PP-OCRv4, bundled in `rapidocr-onnxruntime` 1.4.4) | wheel pin in `uv.lock` | ~5 MB | Apache-2.0 | measured | used for both scans |
+| RapidOCR English recogniser `PP-OCRv3/en_PP-OCRv3_rec_infer.onnx` | HF `SWHL/RapidOCR` rev `1cfba2e90fc938db55889873735088de210cc173` | 8.97 MB | Apache-2.0 | **measured · baseline OCR** | bundled zh+en recogniser dropped word spaces; English model fixed it; per-line confidence ≈0.82–0.998; artefacts remain (`L1INR2,000`) |
+
+Tesseract v5.5.0 is installed system-wide (Apache-2.0) but not used: it sits outside the lock file
+(ADR 0007). Reranker/NLI/guard candidates (spec 03-A) remain Phase 3–8 work; none downloaded.
 
 ## Hosted providers (official pages read 2026-12-04 by fetch; all DISABLED)
 | Provider | Status | Verified facts (source) | Why |
 |---|---|---|---|
 | Google Gemini API | `pending_phase6` | Docs moved to aistudio.google.com/docs/{rate-limits,pricing,models,terms}. Free tier exists without billing; daily quotas reset at midnight Pacific; per-model free RPM/TPM/RPD **not published** on the docs page (shown only in the account's AI Studio page). Unpaid services: Google may use submitted content to improve products and human reviewers may read it. 18+, available regions; EEA/CH/UK client offerings require paid services. Free-tier model IDs listed include gemini-3.5-flash-lite, gemini-3.6-flash, gemini-3.8-flash (pricing page, partially read). Search grounding billed above a free monthly allowance — must stay off. | Training/human-review on free tier ⇒ only synthetic **public** data even after Phase 6; quotas unknown ⇒ conservative cap or disabled |
 | Groq | `pending_phase6` | Rate-limit table (labelled base/Developer plan): e.g. `openai/gpt-oss-20b` 30 RPM, 1K RPD, 8K TPM, 200K TPD; models page shows conflicting higher numbers. Inference data not retained by default; usage metadata retained; abuse logs up to 30 days (ZDR opt-in). Free-plan card requirement and GroqCloud services agreement **not verified**. | Plan labelling ambiguous; services agreement unread |
-| OpenRouter | `pending_phase6` (disabled) | `:free` models 20 RPM; 50 req/day if < 10 credits purchased. Terms (updated 2026-08-31): "requires users to purchase Credits to make API calls" (min $5). Routing: `provider.order`, `allow_fallbacks:false`, `data_collection:"deny"`, `zdr`. | Terms text suggests a credit purchase, which would conflict with zero spend ⇒ disabled now; **not eliminated** — re-verify in Phase 6 |
+| OpenRouter | `pending_phase6` (disabled, **not excluded**) | Re-verified 2026-12-04 on the official rate-limit/FAQ pages: `:free` model variants **20 requests/min** and **50 requests/day** with no purchase; accounts that have bought **≥ $10 credits** get 1,000/day on free models (a **paid upgrade — never used**); failed requests count toward the daily cap; a negative balance blocks even free models. The free plan is listed with "Payment options: No". Still ambiguous: terms text (updated 2026-08-31) says API calls require purchased credits — whether a zero-credit account can call `:free` models must be confirmed by a key-less docs check / user test in Phase 6. Routing controls: `provider.order`, `allow_fallbacks:false`, `data_collection:"deny"`, `zdr`. | 50 req/day fits evaluation sampling only, not the full eval set; must pin `:free` model IDs and disable fallbacks so no paid route is ever taken |
 | Ollama (local) | enabled (loopback) | 0.40.19; env names verified at docs.ollama.com/faq (2026-12-04): MAX_LOADED_MODELS (CPU default 3), NUM_PARALLEL, MAX_QUEUE (default 512), KEEP_ALIVE (5m), CONTEXT_LENGTH (4096) | We set 1 model / 1 parallel / queue 8 |
 
 All hosted providers stay disabled until Phase 6; none is permanently excluded on unverified information. Re-check all hosted facts in Phase 6 and before final delivery (terms change).

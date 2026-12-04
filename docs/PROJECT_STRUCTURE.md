@@ -9,28 +9,45 @@ Makefile                                      thin wrapper -> scripts/tasks.py
 configs/
   base.yaml                                   all runtime settings (no secrets)
   profiles/{offline,low_memory}.yaml          overrides per environment
-  experiments/, prompts/                      (Phase 2 / Phase 1+) versioned experiment + prompt configs
+  prompts/answer_v1.yaml                      versioned grounded-answer prompt (system rules + templates)
+  experiments/exp_NNN.yaml                    one experiment = dataset + k + config overrides
 src/shank_assistant/                          the Python package (one sub-package per responsibility)
-  core/          config, errors, request IDs, classification, resources (lock), DB engine, plugin registry
+  core/          config, errors, request IDs, classification, resources (lock + RAM sampler), DB engine,
+                 plugin registry, hash-chained audit log (audit.py)
+  auth/          identity.py (trusted UserContext + principals from master data), access.py (can_read +
+                 Qdrant filter), authority.py (submit/approve/publish rules)            [P1]
+  corpus/        deterministic corpus generator: facts helpers, markup, format writers, datasets, build [P1]
+  ingestion/     safety.py (pre-parse checks), parsers/ (pdf, ocr, office, tabular, markup), normalize.py,
+                 pipeline.py (submit → check → parse → quarantine/review → publish)   [P1]
+  chunking/      recursive structure-aware chunker + registry                          [P1]
+  embeddings/    Embedder protocol, fastembed (BGE-small), hashing (tests), SQLite cache [P1]
+  indexing/      catalog.py (documents/chunks/approvals/meta), vector_store.py (Qdrant), index_build.py
+                 (revisioned build + atomic activation), probes, qdrant_local.py
+  retrieval/     as_of.py (date/version intent), dense.py (filtered search + re-auth + version select) [P1]
+  generation/    gateway contract, ollama_client.py, prompts.py, verification.py, answer_service.py
   guardrails/    egress policy (P0); input/output/PII/injection guards (P6/P8)
-  generation/    LLM gateway contract (P0); Ollama/hosted adapters, prompts, verification (P1+)
-  structured/    canonical schemas, deterministic master-data + corpus-plan generator, validators; safe SQL (P5)
-  indexing/      storage probes (P0); FTS5 + Qdrant indexes (P1)
-  migrations/    Alembic env + versions
-  (later)        ingestion/, chunking/, embeddings/, retrieval/, reranking/, auth/, attachments/,
-                 multimodal/, observability/, evaluation/, api/  — created only when their phase starts
+  evaluation/    golden.py (dataset + validation), metrics.py, runner.py (exp_NNN)      [P1]
+  app/           container.py: wires settings → DB → catalog → embedder → services      [P1]
+  structured/    canonical schemas, master-data + corpus-plan generator, validators; safe SQL (P5)
+  migrations/    Alembic env + versions (0001 app_meta, 0002 catalog)
+  (later)        reranking/, attachments/, multimodal/, observability/, api/ — created when their phase starts
 frontend/        React + Vite + TS (Phase 4)
 data/
   facts.yaml, glossary.yaml, authority.yaml, policy_registry.yaml   business rules + authority (source of truth)
   company_bible.md, intentional_traps.md                              narrative + designed difficulty
   corpus_plan_spec.yaml -> corpus_plan.csv                            180-item plan (spec -> generated, committed)
   structured/generated/                                               generated canonical tables (git-ignored)
-  eval/                                                               evaluation inputs (smoke prompts now)
-  raw/, templates/                                                    corpus documents/templates (P1+)
-scripts/          tasks.py (all commands), check_resources, probe_storage, generate/validate master data, benchmark_local_llm
+  templates/p1_documents.yaml + templates/p1/*.md.j2                  P1 document specs + prose templates
+  metadata.csv                                                        generated corpus manifest (committed; sha256 per file)
+  raw/<owner>/DOC-xxx.*                                               generated corpus files (git-ignored, byte-deterministic)
+  fixtures/security/                                                  adversarial fixtures kept OUT of the corpus (wrong owner…)
+  eval/                                                               llm_smoke_prompts.yaml, seed_questions_p1.yaml (dev-only)
+scripts/          tasks.py (all commands), check_resources, probe_storage, generate/validate master data, benchmark_local_llm,
+                  generate_corpus, fetch_models, ingest, ask, run_experiment
 tests/            unit/, integration/, security/ (+ eval/, e2e/ later); conftest blocks non-loopback network
 docs/             PROJECT_STATE (start here), specs/, phase_plans/, adr/, phases/, living docs, generated/
-var/              runtime state: DBs, Qdrant, locks, reports, benchmarks (git-ignored)
+var/              runtime state: DBs, Qdrant, models/, locks, reports, experiments/ records (git-ignored)
+docs/experiments/ committed experiment summaries (no answer text)
 .tools/ .venv/    project-local uv and virtualenv (git-ignored)
 ```
 
@@ -51,4 +68,11 @@ var/              runtime state: DBs, Qdrant, locks, reports, benchmarks (git-ig
 | Egress rules | `src/shank_assistant/guardrails/egress.py` (+ `tests/security/`) |
 | Heavy-model admission | `src/shank_assistant/core/resources.py` |
 | Add a command | `scripts/tasks.py` `TASKS` dict |
+| Corpus document content / ACL | `data/templates/p1/*.md.j2`, `data/templates/p1_documents.yaml` → `tasks.py corpus` → `tasks.py ingest` |
+| Who may read a document | ACL macros in `p1_documents.yaml`; principal rules in `auth/identity.py`; check in `auth/access.py` |
+| Parser behaviour | `ingestion/parsers/<format>.py` (+ bump its `PARSER_VERSION` so dedup re-processes) |
+| Chunk size / embedder | `configs/base.yaml` `chunking`, `embedding` (new index revision is built automatically) |
+| Answer prompt | new file `configs/prompts/answer_vN.yaml` + `generation.prompt` |
+| What counts as verified | `generation/verification.py` (+ `tests/security/test_answer_security.py`) |
+| Evaluation questions / metrics | `data/eval/seed_questions_p1.yaml`, `evaluation/metrics.py`; new `configs/experiments/exp_NNN.yaml` |
 | DB schema | new Alembic revision in `src/shank_assistant/migrations/versions/` |

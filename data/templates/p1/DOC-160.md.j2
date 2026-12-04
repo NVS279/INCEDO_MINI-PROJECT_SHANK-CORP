@@ -1,0 +1,32 @@
+# Contract Essentials: Customer and Vendor Agreements
+
+## Why this matters
+
+Contracts create legal obligations for {{ F.company.name }}. Legal & Compliance owns contract templates; the business team that needs the contract is the business owner.
+
+## Before you sign
+
+- Use the current Legal template; never sign a counterparty's paper without Legal review.
+- Check that the commercial value has been approved under the procurement approval limits.
+- Confirm that client or vendor data handling clauses match our information security policy.
+
+## Who approves by value
+
+| Contract value (INR) | Approver |
+|---|---|
+{% for a in fact('procurement.approval_limits_inr') %}{% if a.up_to is defined %}| Up to {{ inr(a.up_to) }} | {{ a.approver }} |
+{% else %}| Above {{ inr(a.above) }} | {{ a.approver }} |
+{% endif %}{% endfor %}
+
+## Data and AI clauses
+
+- External AI tools must not be used with confidential contract data.
+- Personal data shared with vendors needs a data processing clause reviewed by Legal.
+
+## Keeping records
+
+Signed contracts are stored in the contract repository and kept for {{ fact('retention.contracts_years_after_expiry') }} years after the contract expires.
+
+## Getting help
+
+Contact the Legal helpdesk at legal@{{ F.company.domain }} well before the planned signature date.

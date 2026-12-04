@@ -1,0 +1,43 @@
+{% set v = ver('travel.per_diem_domestic_inr', 2) %}
+# Travel and Per Diem Policy (Version 2)
+
+| Field | Value |
+|---|---|
+| Policy ID | POL-FIN-TRAVEL |
+| Version | 2 |
+| Effective from | 1 April 2025 (2025-04-01) |
+| Status | Archived copy scanned from the signed paper original |
+| Policy owner | Finance (Chief Financial Officer) |
+
+## 1. Purpose
+
+This version sets the travel allowances for fiscal year FY2025-26 for all employees travelling on company business.
+
+## 2. Pre-approval
+
+{{ fact('travel.pre_approval') }}
+
+## 3. Domestic per diem (FY2025-26)
+
+| Grade | Domestic per diem (INR per day) |
+|---|---|
+{% for g in ['L1','L2','L3','L4','L5'] %}| {{ g }} | INR {{ inr(v['values'][g]) }} |
+{% endfor %}
+
+## 4. International per diem
+
+| Grade | USD per day |
+|---|---|
+{% for g in ['L1','L2','L3','L4','L5'] %}| {{ g }} | USD {{ fact('travel.per_diem_international_usd')[g] }} |
+{% endfor %}
+
+## 5. Hotel limits in metro cities
+
+| Grade | INR per night |
+|---|---|
+{% for g in ['L1','L2','L3','L4','L5'] %}| {{ g }} | INR {{ inr(fact('travel.hotel_cap_domestic_metro_inr')[g]) }} |
+{% endfor %}
+
+## 6. Approval
+
+Approved by the Chief Financial Officer. This version remains in force until replaced by a later version of POL-FIN-TRAVEL.

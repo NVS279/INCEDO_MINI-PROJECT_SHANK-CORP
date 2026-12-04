@@ -1,0 +1,36 @@
+{% set p2 = ver('it_service.sla.P2', 2) %}
+# Security Incident Handling Procedure (IT Security Operations)
+
+Owner: IT & Engineering. Audience: IT team managers and IT leadership. Classification: Confidential.
+
+## 1. When this procedure applies
+
+Use this procedure for suspected or confirmed security incidents: lost or stolen laptops, malware alerts, suspicious sign-ins, accidental sharing of confidential data, and phishing messages that were clicked.
+
+## 2. Reporting deadline
+
+Every employee must report a suspected security incident within {{ fact('security.incident_report_within') }}. The IT service desk logs it as a Priority 1 (P1) ticket.
+
+## 3. Response targets
+
+| Priority | Response | Resolution |
+|---|---|---|
+| P1 | {{ fact('it_service.sla.P1').response }} | {{ fact('it_service.sla.P1').resolution }} |
+| P2 | {{ p2.response }} | {{ p2.resolution }} |
+
+P2 targets follow the Internal IT Service Level Agreement version 2, effective 1 January 2026. Business hours are {{ fact('it_service.business_hours') }}.
+
+## 4. Containment checklist
+
+- Disable the affected account sessions and reset credentials; multi-factor authentication stays mandatory.
+- For a lost laptop, confirm that full-disk encryption was active (disk encryption is required on all company laptops) and trigger remote wipe.
+- USB storage is blocked by default; an exception requires IT security approval and is reviewed in the next access review.
+- Preserve logs before reimaging any device.
+
+## 5. Access reviews
+
+Privileged and application access is reviewed {{ fact('security.access_review_frequency') }}. Findings from incidents are added to the next review.
+
+## 6. Escalation
+
+The IT team manager on duty escalates P1 security incidents to the Head of IT & Engineering. Incidents involving personal data are also notified to Legal & Compliance.

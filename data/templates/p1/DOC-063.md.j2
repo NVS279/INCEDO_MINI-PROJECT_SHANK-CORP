@@ -1,0 +1,45 @@
+{% set c = fact('customer_support_sla') %}
+# Client Escalation and Major Incident Handling SOP
+
+| Field | Value |
+|---|---|
+| Document | Operations standard operating procedure |
+| Owner | Operations & Services (Head of Services & Operations) |
+| Audience | Service delivery managers and leadership of Operations & Services |
+| Classification | Confidential - Operations management |
+
+## 1. Purpose
+
+This SOP describes how Operations & Services handles client escalations and major incidents affecting client services, so that clients receive a timely first response and a single accountable owner.
+
+## 2. Client support tiers
+
+Client contracts specify one of three support tiers. The first response target and coverage window depend on the tier.
+
+| Support tier | First response | Availability |
+|---|---|---|
+| Gold | {{ c.gold.first_response }} | {{ c.gold.availability }} |
+| Silver | {{ c.silver.first_response }} | {{ c.silver.availability }} |
+| Bronze | {{ c.bronze.first_response }} | {{ c.bronze.availability }} |
+
+## 3. Declaring a major incident
+
+A Service Delivery Manager declares a major incident when a client service is down for multiple users, when a Gold client reports a business-critical failure, or when a data protection issue is suspected. Suspected security incidents are also reported to IT Security within {{ fact('security.incident_report_within') }}.
+
+## 4. Roles during an incident
+
+- Incident lead: the Service Delivery Manager of the affected delivery team.
+- Communications owner: the Director of Service Delivery for the account.
+- Executive escalation: the Head of Services & Operations for Gold clients or incidents lasting more than one business day.
+
+## 5. Steps
+
+- Open an incident record and link the client ticket.
+- Start a bridge call and invite the delivery team and IT on-call engineer.
+- Send the first client update within the first response target of the client's tier.
+- Post updates to the client at agreed intervals until service is restored.
+- After service is restored, share a written incident review with the client account team.
+
+## 6. Records
+
+Incident records are kept in the service management tool. Client communications are not forwarded to personal email or external AI tools; {{ F.company.name }} policy prohibits using external AI tools with confidential data.
