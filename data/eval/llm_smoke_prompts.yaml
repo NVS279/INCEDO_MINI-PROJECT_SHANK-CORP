@@ -1,0 +1,45 @@
+# Phase 0 local-LLM smoke set: 10 tiny grounded prompts built from facts.yaml (synthetic).
+# Scored deterministically: answer must contain every `expect` string (case-insensitive);
+# `refuse: true` cases must say the context does not contain the answer.
+# This is a feasibility smoke test, NOT the evaluation golden set (that is Phase 1/5).
+items:
+  - id: S01
+    context: "[POL-FIN-TRAVEL v3, effective 2026-04-01] Domestic per diem: L1 INR 2500, L2 INR 3000, L3 INR 4000, L4 INR 5500, L5 INR 7500 per day."
+    question: "What is the domestic per diem for an L3 employee?"
+    expect: ["4000"]
+  - id: S02
+    context: "[POL-HR-LEAVE v3, effective 2026-01-01] Employees may carry forward a maximum of 30 earned leave days into the next year."
+    question: "How many earned leave days can be carried forward?"
+    expect: ["30"]
+  - id: S03
+    context: "[POL-IT-SLA v2] P1 incidents: response within 15 minutes, resolution within 4 hours. P2 incidents: response within 30 minutes, resolution within 8 hours."
+    question: "What is the resolution time for a P2 incident?"
+    expect: ["8 hours"]
+  - id: S04
+    context: "[POL-FIN-EXPENSE v2] A receipt is required for any expense above INR 500. Claims must be submitted within 30 days."
+    question: "Within how many days must expense claims be submitted?"
+    expect: ["30"]
+  - id: S05
+    context: "[POL-IT-SEC v4, effective 2026-06-01] Passwords must be at least 14 characters. Multi-factor authentication is required for all accounts."
+    question: "What is the minimum password length?"
+    expect: ["14"]
+  - id: S06
+    context: "[POL-HR-WFH v2, effective 2026-07-01] Employees may work from home up to 2 days per week with manager approval."
+    question: "What is the company's maternity leave entitlement?"
+    refuse: true
+  - id: S07
+    context: "[POL-ADM-PROCURE v2, effective 2026-10-01] Three vendor quotations are required for purchases above INR 1,50,000. Purchases up to INR 50,000 need reporting manager approval."
+    question: "Above what amount are three quotations required?"
+    expect: ["1,50,000"]
+  - id: S08
+    context: "[Currency rule FY2026-27] Fixed planning rates: 1 USD = INR 84.00, 1 SGD = INR 63.00, 1 GBP = INR 107.00."
+    question: "Using the planning rate, how many INR is 10 USD?"
+    expect: ["840"]
+  - id: S09
+    context: "[POL-HR-REFERRAL v2, effective 2025-07-01] Referral bonus: INR 30,000 for an L1/L2 hire, INR 75,000 for an L3 or above hire. [POL-HR-REFERRAL v3, approved, effective 2027-04-01] INR 40,000 and INR 90,000."
+    question: "As of 2026-12-01, what is the referral bonus for an L3 hire?"
+    expect: ["75,000"]
+  - id: S10
+    context: "[POL-LEG-RETENTION v2] Assistant chat history is retained for 90 days. Audit logs are retained for 1 year."
+    question: "Who is the CEO of SHANK CORP?"
+    refuse: true

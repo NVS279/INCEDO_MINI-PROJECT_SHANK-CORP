@@ -1,0 +1,26 @@
+# Free GitHub Actions CI (runs only if/when the repo is pushed; not executed locally in Phase 0).
+# No secrets, no live LLM/provider calls: tests use stubs and block non-loopback network.
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: python scripts/tasks.py setup
+      - run: python scripts/tasks.py lint
+      - run: python scripts/tasks.py typecheck
+      - run: python scripts/tasks.py test
+      - run: python scripts/tasks.py validate-data
+      - run: python scripts/tasks.py audit
+  secrets-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }

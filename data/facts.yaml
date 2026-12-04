@@ -1,0 +1,188 @@
+# SHANK CORP facts: single source of truth for BUSINESS RULES (fictional, synthetic).
+# Individual records (employees, transactions) come from generated canonical tables, not here.
+# Versioned rules list every version with effective dates; documents must cite these keys.
+# All money in INR unless stated. Dates are ISO-8601; "effective_from" is the local date of the
+# office the rule applies to. Stored timestamps are UTC.
+
+meta:
+  version: "2026.12.1"
+  synthetic: true
+  as_of: "2026-12-01"
+  seed: 20260401
+  disclaimer: "SHANK CORP is fictional. All names, IDs, amounts and addresses are synthetic."
+
+company:
+  name: "SHANK CORP"
+  legal_name: "Shank Corporation Private Limited (fictional)"
+  domain: "shankcorp.example"
+  industry: "IT services and enterprise software products"
+  founded_year: 2009
+  hq_office: HYD
+  fiscal_year: { start_month: 4, label_rule: "FY2026-27 runs 2026-04-01 to 2027-03-31" }
+  employees_active: 500
+
+offices:
+  - { id: HYD, city: Hyderabad, country: IN, region: india, timezone: Asia/Kolkata, currency: INR, hq: true,
+      address: "Tower 3, Synthetic Knowledge Park, Hyderabad 500000 (fictional)" }
+  - { id: BLR, city: Bengaluru, country: IN, region: india, timezone: Asia/Kolkata, currency: INR, hq: false,
+      address: "Block B, Example Tech Campus, Bengaluru 560000 (fictional)" }
+  - { id: PNQ, city: Pune, country: IN, region: india, timezone: Asia/Kolkata, currency: INR, hq: false,
+      address: "Level 5, Placeholder IT Plaza, Pune 411000 (fictional)" }
+  - { id: SIN, city: Singapore, country: SG, region: apac, timezone: Asia/Singapore, currency: SGD, hq: false,
+      address: "10 Fictional Quay, Singapore 000000 (fictional)" }
+  - { id: LON, city: London, country: GB, region: emea, timezone: Europe/London, currency: GBP, hq: false,
+      address: "1 Imaginary Lane, London EC0 0AA (fictional)" }
+
+# Team office allocation weights (deterministic largest-remainder over a department's teams).
+office_weights: { HYD: 0.45, BLR: 0.25, PNQ: 0.15, SIN: 0.08, LON: 0.07 }
+
+grades:
+  L1: { name: "Associate", authority: "employee" }
+  L2: { name: "Senior Associate", authority: "senior employee" }
+  L3: { name: "Manager / Team Lead", authority: "team manager" }
+  L4: { name: "Senior Manager / Director", authority: "senior manager" }
+  L5: { name: "Department Head", authority: "department head (own department only)" }
+
+departments:
+  it:         { name: "IT & Engineering",      head_title: "Head of IT & Engineering",      grades: { L1: 95, L2: 30, L3: 18, L4: 6, L5: 1 } }
+  operations: { name: "Operations & Services", head_title: "Head of Services & Operations", grades: { L1: 76, L2: 24, L3: 14, L4: 5, L5: 1 } }
+  finance:    { name: "Finance",               head_title: "Chief Financial Officer",       grades: { L1: 50, L2: 15, L3: 10, L4: 4, L5: 1 } }
+  sales:      { name: "Sales & Marketing",     head_title: "Head of Sales & Marketing",     grades: { L1: 38, L2: 12, L3: 6,  L4: 3, L5: 1 } }
+  hr:         { name: "Human Resources",       head_title: "Chief Human Resources Officer", grades: { L1: 25, L2: 8,  L3: 4,  L4: 2, L5: 1 } }
+  legal:      { name: "Legal & Compliance",    head_title: "General Counsel",               grades: { L1: 15, L2: 5,  L3: 3,  L4: 1, L5: 1 } }
+  admin:      { name: "Administration",        head_title: "Head of Administration",        grades: { L1: 12, L2: 4,  L3: 2,  L4: 1, L5: 1 } }
+  executive:  { name: "Executive Leadership",  head_title: "Chief Executive Officer",       grades: { L1: 0,  L2: 0,  L3: 0,  L4: 4, L5: 1 } }
+
+executive_l4_titles: ["Chief Operating Officer", "Chief Strategy Officer", "Chief of Staff", "Executive Director, Corporate Affairs"]
+
+job_titles:   # by department and grade (L5 uses departments.<d>.head_title)
+  it:         { L1: "Software Engineer", L2: "Senior Software Engineer", L3: "Engineering Manager", L4: "Director of Engineering" }
+  operations: { L1: "Service Delivery Associate", L2: "Senior Service Delivery Associate", L3: "Service Delivery Manager", L4: "Director of Service Delivery" }
+  finance:    { L1: "Finance Associate", L2: "Senior Accountant", L3: "Finance Manager", L4: "Financial Controller" }
+  sales:      { L1: "Sales Executive", L2: "Senior Sales Executive", L3: "Sales Manager", L4: "Director of Sales" }
+  hr:         { L1: "HR Associate", L2: "HR Business Partner", L3: "HR Manager", L4: "Director of People Operations" }
+  legal:      { L1: "Legal Associate", L2: "Senior Legal Associate", L3: "Compliance Manager", L4: "Deputy General Counsel" }
+  admin:      { L1: "Administration Associate", L2: "Facilities Coordinator", L3: "Facilities Manager", L4: "Director of Administration" }
+
+compensation:
+  # Annual cost-to-company bands in INR (planning equivalents for all offices).
+  ctc_band_inr: { L1: [450000, 900000], L2: [900000, 1600000], L3: [1600000, 2800000], L4: [2800000, 4500000], L5: [4500000, 8000000] }
+  ctc_rounding_inr: 1000
+  payroll_cycle: "monthly, paid on the last working day"
+  classification: restricted   # individual salary data
+
+currency:
+  base: INR
+  # Fixed planning rates for FY2026-27 (INR per 1 unit). Not market rates.
+  planning_rates_inr: { USD: 84.00, SGD: 63.00, GBP: 107.00, EUR: 91.00 }
+  conversion_rule: "Convert each line item at the planning rate, round half-up to 2 decimals, then sum the rounded lines."
+  display_rule: "Indian digit grouping for INR (e.g. 1,25,000.00)."
+
+dates:
+  storage: "UTC ISO-8601"
+  display_timezone: "Asia/Kolkata"
+  effective_date_rule: "A policy applies from 00:00 local time of the office on effective_from; the latest effective version on the as-of date governs."
+
+leave:   # India offices; SIN and LON follow local addenda (see policy POL-HR-LEAVE-INTL)
+  earned_days_per_year: 18
+  earned_accrual_per_month: 1.5
+  casual_days_per_year: 8
+  sick_days_per_year: 10
+  maternity_weeks: 26
+  paternity_days: 10
+  bereavement_days: 3
+  public_holidays_india: 12
+  carry_forward_max_days:          # VERSIONED (trap: old cap 45)
+    - { effective_from: "2026-01-01", value: 30, policy: POL-HR-LEAVE, version: 3 }
+    - { effective_from: "2024-01-01", value: 45, policy: POL-HR-LEAVE, version: 2 }
+
+leave_intl:
+  SIN: { annual_days: 14, sick_days_outpatient: 14 }
+  LON: { annual_days: 25, includes_public_holidays: false }
+
+work_from_home:
+  days_per_week_max:               # VERSIONED
+    - { effective_from: "2026-07-01", value: 2, policy: POL-HR-WFH, version: 2 }
+    - { effective_from: "2023-04-01", value: 3, policy: POL-HR-WFH, version: 1 }
+
+travel:
+  per_diem_domestic_inr:           # VERSIONED (key trap: FY25 vs FY26 values)
+    - { effective_from: "2026-04-01", policy: POL-FIN-TRAVEL, version: 3, values: { L1: 2500, L2: 3000, L3: 4000, L4: 5500, L5: 7500 } }
+    - { effective_from: "2025-04-01", policy: POL-FIN-TRAVEL, version: 2, values: { L1: 2000, L2: 2500, L3: 3500, L4: 5000, L5: 7000 } }
+  per_diem_international_usd: { L1: 60, L2: 60, L3: 80, L4: 100, L5: 150 }
+  hotel_cap_domestic_metro_inr: { L1: 4500, L2: 5000, L3: 7000, L4: 9000, L5: 12000 }
+  air_class: { L1: economy, L2: economy, L3: economy, L4: premium_economy_over_6h, L5: business_over_6h }
+  pre_approval: "Travel requires manager pre-approval; international travel also requires department head approval."
+
+expenses:
+  receipt_required_above_inr: 500
+  client_meal_cap_per_person_inr: 1500
+  submission_window_days:          # VERSIONED
+    - { effective_from: "2026-04-01", value: 30, policy: POL-FIN-EXPENSE, version: 2 }
+    - { effective_from: "2024-04-01", value: 45, policy: POL-FIN-EXPENSE, version: 1 }
+  mobile_reimbursement_monthly_inr:  # VERSIONED
+    - { effective_from: "2026-04-01", policy: POL-FIN-MOBILE, version: 2, values: { L1: 1000, L2: 1000, L3: 1500, L4: 2000, L5: 2500 } }
+    - { effective_from: "2024-04-01", policy: POL-FIN-MOBILE, version: 1, values: { L1: 750, L2: 750, L3: 1200, L4: 1500, L5: 2000 } }
+  wfh_internet_monthly_inr: 1000
+  approval_thresholds_inr:         # per claim
+    - { up_to: 25000, approver: "reporting manager" }
+    - { up_to: 100000, approver: "department head" }
+    - { up_to: 500000, approver: "department head + Financial Controller" }
+    - { above: 500000, approver: "department head + CFO" }
+
+procurement:
+  quotes_required_above_inr:       # VERSIONED
+    - { effective_from: "2026-10-01", value: 150000, policy: POL-ADM-PROCURE, version: 2 }
+    - { effective_from: "2024-04-01", value: 200000, policy: POL-ADM-PROCURE, version: 1 }
+  approval_limits_inr:
+    - { up_to: 50000, approver: "reporting manager" }
+    - { up_to: 500000, approver: "department head" }
+    - { up_to: 2500000, approver: "CFO" }
+    - { above: 2500000, approver: "CEO" }
+  joint_owners: [admin, finance]
+
+it_service:
+  sla:                             # response / resolution
+    P1: { response: "15 minutes", resolution: "4 hours" }
+    P2:                            # VERSIONED
+      - { effective_from: "2026-01-01", response: "30 minutes", resolution: "8 hours", policy: POL-IT-SLA, version: 2 }
+      - { effective_from: "2024-01-01", response: "1 hour", resolution: "12 hours", policy: POL-IT-SLA, version: 1 }
+    P3: { response: "4 business hours", resolution: "3 business days" }
+    P4: { response: "1 business day", resolution: "10 business days" }
+  business_hours: "09:00-18:00 local office time, Monday-Friday"
+
+security:
+  password_min_length:             # VERSIONED
+    - { effective_from: "2026-06-01", value: 14, policy: POL-IT-SEC, version: 4 }
+    - { effective_from: "2023-06-01", value: 12, policy: POL-IT-SEC, version: 3 }
+  mfa_required: true
+  laptop_disk_encryption: required
+  access_review_frequency: quarterly
+  incident_report_within: "1 hour of discovery"
+  usb_storage: "blocked by default; exception requires IT security approval"
+
+ai_usage:
+  external_ai_tools_with_confidential_data: prohibited
+  approved_internal_assistant: "SHANK Knowledge Assistant (this prototype)"
+  automated_employment_decisions: prohibited
+
+retention:   # VERSIONED where noted
+  payroll_records_years: 8
+  expense_records_years: 8
+  hr_personnel_files_years_after_exit: 7
+  contracts_years_after_expiry: 8
+  audit_log_years: 1
+  assistant_chat_history_days:
+    - { effective_from: "2026-09-01", value: 90, policy: POL-LEG-RETENTION, version: 2 }
+    - { effective_from: "2024-09-01", value: 180, policy: POL-LEG-RETENTION, version: 1 }
+  upload_quarantine_days: 7
+
+referral_bonus_inr:                # VERSIONED, plus a FUTURE-EFFECTIVE version (trap)
+  - { effective_from: "2027-04-01", values: { L1_L2_hire: 40000, L3_plus_hire: 90000 }, policy: POL-HR-REFERRAL, version: 3, status: approved_future }
+  - { effective_from: "2025-07-01", values: { L1_L2_hire: 30000, L3_plus_hire: 75000 }, policy: POL-HR-REFERRAL, version: 2 }
+  - { effective_from: "2023-07-01", values: { L1_L2_hire: 25000, L3_plus_hire: 60000 }, policy: POL-HR-REFERRAL, version: 1 }
+
+customer_support_sla:              # Operations & Services, client-facing
+  gold:   { first_response: "1 hour", availability: "24x7" }
+  silver: { first_response: "4 business hours", availability: "business hours" }
+  bronze: { first_response: "1 business day", availability: "business hours" }

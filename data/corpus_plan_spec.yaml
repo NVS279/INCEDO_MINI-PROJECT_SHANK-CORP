@@ -1,0 +1,49 @@
+# Targets for the 180-item corpus plan (spec 01-D). scripts/generate_master_data.py builds
+# data/corpus_plan.csv from these matrices; the validator re-checks every marginal.
+# Both axes (owner, source, format) count the SAME 180 logical items.
+
+total_items: 180
+
+# owner x source (rows sum to owner totals; columns to source totals)
+owner_source:
+  it:         { rich: 8, python: 12, template: 12, external: 6 }   # 38
+  operations: { rich: 6, python: 10, template: 12, external: 2 }   # 30
+  finance:    { rich: 6, python: 14, template: 8,  external: 2 }   # 30
+  sales:      { rich: 4, python: 8,  template: 8,  external: 0 }   # 20
+  hr:         { rich: 6, python: 8,  template: 8,  external: 3 }   # 25
+  legal:      { rich: 5, python: 2,  template: 5,  external: 5 }   # 17
+  admin:      { rich: 1, python: 4,  template: 5,  external: 2 }   # 12
+  executive:  { rich: 4, python: 2,  template: 2,  external: 0 }   # 8
+
+# source x format (rows: rich 40, python 60, template 60, external 20)
+source_format:
+  rich:     { pdf: 14, docx: 12, pptx: 4, html: 4, scan: 2, text: 4 }
+  python:   { pdf: 8, xlsx: 22, csv: 20, pptx: 4, scan: 3, text: 3 }
+  template: { pdf: 18, docx: 18, xlsx: 3, pptx: 7, html: 3, scan: 8, text: 3 }
+  external: { pdf: 10, html: 8, scan: 2 }
+
+expected_format_totals: { pdf: 50, docx: 30, xlsx: 25, csv: 20, pptx: 15, html: 15, scan: 15, text: 10 }
+expected_source_totals: { rich: 40, python: 60, template: 60, external: 20 }
+expected_owner_totals: { it: 38, operations: 30, finance: 30, sales: 20, hr: 25, legal: 17, admin: 12, executive: 8 }
+
+# Access scope mix (15/55/20/10 %). Classification follows scope:
+# public->public, employee_wide->internal, department_team->confidential, named_sensitive->restricted.
+# All external references are public.
+scope_quota:
+  it:         { public: 6, employee_wide: 22, department_team: 8, named_sensitive: 2 }
+  operations: { public: 2, employee_wide: 20, department_team: 8, named_sensitive: 0 }
+  finance:    { public: 2, employee_wide: 17, department_team: 7, named_sensitive: 4 }
+  sales:      { public: 4, employee_wide: 12, department_team: 4, named_sensitive: 0 }
+  hr:         { public: 4, employee_wide: 14, department_team: 3, named_sensitive: 4 }
+  legal:      { public: 6, employee_wide: 6,  department_team: 3, named_sensitive: 2 }
+  admin:      { public: 2, employee_wide: 8,  department_team: 2, named_sensitive: 0 }
+  executive:  { public: 1, employee_wide: 0,  department_team: 1, named_sensitive: 6 }
+expected_scope_totals: { public: 27, employee_wide: 99, department_team: 36, named_sensitive: 18 }
+
+# Items planned as "unknown" classification (legacy unlabelled scans -> intentional quarantine).
+unknown_classification_items: 2
+
+# Cumulative phase targets: P1 20 (all formats + sources), P3 60, P5 180.
+phase_format_quota:
+  P1: { pdf: 4, docx: 3, xlsx: 3, csv: 2, pptx: 2, html: 2, scan: 2, text: 2 }
+  P3: { pdf: 10, docx: 6, xlsx: 6, csv: 4, pptx: 4, html: 4, scan: 3, text: 3 }   # +40 -> 60

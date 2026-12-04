@@ -1,0 +1,12 @@
+# Backlog / open items
+- [x] 3B smoke run (qwen2.5:3b-instruct, 9/10). Provisional dev model chosen.
+- [ ] **8B (llama3) smoke deferred**: refused by admission lock in Claude Desktop session (6.66 GB free < 7.30 GB needed). Re-run from Claude Code CLI with apps closed: `python scripts/tasks.py bench-llm --model llama3 --est-ram-gb 5.3`.
+- [ ] Licence: Qwen2.5-3B is research/evaluation-only → include a permissively licensed small model in the Phase 7 bakeoff before any shipped default.
+- [x] Ollama env var names verified (docs.ollama.com/faq, 2026-12-04).
+- [ ] Read Groq services agreement + confirm free-plan limits; read Gemini per-model free quotas in AI Studio (needs account; user action).
+- [ ] Measure RAM reserve empirically (Phase 1) and replace provisional 2.0 GB.
+- [x] ResourceWarning root-caused to qdrant-client 1.20.0 local mode (unclosed `:memory:` probe; delete_collection leaves SQLite open → files undeletable on Windows). Workaround in `indexing/qdrant_local.py`; remove when upstream fixes.
+- [ ] Phase 1 index activation: use new collection names + switch, never local delete_collection.
+- [ ] Public URL decision deferred by user until core app is complete (DEPLOYMENT_DECISION.md).
+- [ ] gitleaks runs only in CI (not installed locally); run once the repo has a remote or install a portable binary (approval needed).
+- [ ] Re-verify hosted providers (Gemini quotas in AI Studio, Groq services agreement/free plan, OpenRouter credit requirement) in Phase 6; none permanently excluded.

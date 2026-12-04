@@ -1,0 +1,2 @@
+# Offline profile (installation default): no external inference or telemetry.
+mode: "offline"

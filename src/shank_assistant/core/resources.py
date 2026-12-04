@@ -1,0 +1,132 @@
+"""Resource snapshot and the process-wide heavy-model admission lock.
+
+Only ONE heavy model (local LLM, reranker, Whisper, vision) may be active at a time across all
+threads AND processes on this machine. The lock is two-layered:
+  * a threading.Lock for threads in this process;
+  * an OS file lock (msvcrt on Windows, fcntl elsewhere) for other processes (API + batch jobs).
+Admission additionally requires `available RAM >= estimated model RAM + reserve`, otherwise the
+caller gets ResourceUnavailable (queue/degrade) instead of pushing Windows into paging.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+import threading
+import time
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass
+from pathlib import Path
+from typing import IO
+
+import psutil
+
+from shank_assistant.core.errors import ResourceUnavailable
+
+GB = 1024**3
+
+
+@dataclass(frozen=True)
+class ResourceSnapshot:
+    ram_total_gb: float
+    ram_available_gb: float
+    ram_percent_used: float
+    swap_used_gb: float
+    disk_free_gb: float
+    cpu_logical: int
+    cpu_physical: int | None
+    process_rss_gb: float
+
+
+def take_snapshot(disk_path: Path | str = ".") -> ResourceSnapshot:
+    vm = psutil.virtual_memory()
+    return ResourceSnapshot(
+        ram_total_gb=round(vm.total / GB, 2),
+        ram_available_gb=round(vm.available / GB, 2),
+        ram_percent_used=vm.percent,
+        swap_used_gb=round(psutil.swap_memory().used / GB, 2),
+        disk_free_gb=round(psutil.disk_usage(str(disk_path)).free / GB, 1),
+        cpu_logical=psutil.cpu_count(logical=True) or 0,
+        cpu_physical=psutil.cpu_count(logical=False),
+        process_rss_gb=round(psutil.Process().memory_info().rss / GB, 3),
+    )
+
+
+def _try_lock_file(fh: IO[bytes]) -> bool:
+    try:
+        if sys.platform == "win32":
+            import msvcrt
+
+            fh.seek(0)
+            msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return True
+    except OSError:
+        return False
+
+
+def _unlock_file(fh: IO[bytes]) -> None:
+    if sys.platform == "win32":
+        import msvcrt
+
+        fh.seek(0)
+        msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+    else:
+        import fcntl
+
+        fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+
+
+class HeavyModelLock:
+    """Cross-thread + cross-process admission control for heavy models."""
+
+    _thread_lock = threading.Lock()  # shared by all instances in this process
+
+    def __init__(
+        self,
+        lock_path: Path,
+        min_free_ram_gb: float,
+        timeout_s: float,
+        available_ram_gb: Callable[[], float] | None = None,
+        poll_s: float = 0.05,
+    ) -> None:
+        self._path = lock_path
+        self._reserve = min_free_ram_gb
+        self._timeout = timeout_s
+        self._available = available_ram_gb or (lambda: psutil.virtual_memory().available / GB)
+        self._poll = poll_s
+        self.holder: str | None = None
+
+    @contextmanager
+    def admit(self, model_name: str, estimated_ram_gb: float) -> Iterator[None]:
+        deadline = time.monotonic() + self._timeout
+        if not self._thread_lock.acquire(timeout=self._timeout):
+            raise ResourceUnavailable(f"heavy-model lock busy (thread) for {model_name}")
+        fh: IO[bytes] | None = None
+        try:
+            self._path.parent.mkdir(parents=True, exist_ok=True)
+            fh = open(self._path, "a+b")  # noqa: SIM115 - held for the lock's lifetime
+            while not _try_lock_file(fh):
+                if time.monotonic() >= deadline:
+                    raise ResourceUnavailable(f"heavy-model lock busy (process) for {model_name}")
+                time.sleep(self._poll)
+            try:
+                need = estimated_ram_gb + self._reserve
+                have = self._available()
+                if have < need:
+                    raise ResourceUnavailable(
+                        f"insufficient RAM for {model_name}: need {need:.2f} GB, have {have:.2f} GB"
+                    )
+                self.holder = f"{model_name} pid={os.getpid()}"
+                yield
+            finally:
+                self.holder = None
+                _unlock_file(fh)
+        finally:
+            if fh is not None:
+                fh.close()
+            self._thread_lock.release()

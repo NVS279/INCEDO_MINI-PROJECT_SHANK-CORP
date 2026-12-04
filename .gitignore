@@ -1,0 +1,43 @@
+# Python / tooling
+__pycache__/
+*.py[cod]
+.venv/
+.tools/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Secrets: only .env.example is committed
+.env
+.env.*
+!.env.example
+
+# Runtime state (databases, vector store, uploads, logs, caches, models)
+var/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite3
+models/
+logs/
+
+# Generated corpus / heavy artifacts (regenerate deterministically from generators + seeds)
+data/structured/generated/
+data/raw/
+data/derived/
+
+# Frontend
+node_modules/
+frontend/dist/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

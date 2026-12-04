@@ -1,0 +1,4 @@
+# Validated low-memory fallback profile. Values are provisional until measured (see DEV_ENVIRONMENT.md).
+mode: "offline"
+resources:
+  min_free_ram_gb: 1.5

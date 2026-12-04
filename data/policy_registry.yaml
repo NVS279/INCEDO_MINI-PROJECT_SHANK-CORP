@@ -1,0 +1,135 @@
+# Policy registry: every SHANK CORP policy, its owner(s), classification and versions.
+# Values live in facts.yaml (facts_keys); documents generated later must cite these IDs.
+# status: current | superseded | approved_future | draft
+
+policies:
+  - id: POL-HR-LEAVE
+    title: "Leave Policy (India offices)"
+    doc_type: hr_policy
+    owner: hr
+    classification: internal
+    facts_keys: [leave, leave.carry_forward_max_days]
+    versions:
+      - { version: 3, effective_from: "2026-01-01", status: current }
+      - { version: 2, effective_from: "2024-01-01", effective_to: "2025-12-31", status: superseded }
+  - id: POL-HR-LEAVE-INTL
+    title: "Leave Addendum: Singapore and London"
+    doc_type: hr_policy
+    owner: hr
+    classification: internal
+    facts_keys: [leave_intl]
+    versions: [{ version: 1, effective_from: "2025-01-01", status: current }]
+  - id: POL-HR-WFH
+    title: "Hybrid and Work-from-Home Policy"
+    doc_type: hr_policy
+    owner: hr
+    classification: internal
+    facts_keys: [work_from_home.days_per_week_max]
+    versions:
+      - { version: 2, effective_from: "2026-07-01", status: current }
+      - { version: 1, effective_from: "2023-04-01", effective_to: "2026-06-30", status: superseded }
+  - id: POL-HR-REFERRAL
+    title: "Employee Referral Programme"
+    doc_type: hr_policy
+    owner: hr
+    classification: internal
+    facts_keys: [referral_bonus_inr]
+    versions:
+      - { version: 3, effective_from: "2027-04-01", status: approved_future }
+      - { version: 2, effective_from: "2025-07-01", status: current }
+      - { version: 1, effective_from: "2023-07-01", effective_to: "2025-06-30", status: superseded }
+  - id: POL-HR-PAYROLL
+    title: "Payroll and Compensation Administration Policy"
+    doc_type: payroll_policy
+    owner: hr
+    co_owners: [finance]
+    classification: confidential
+    facts_keys: [compensation.payroll_cycle, retention.payroll_records_years]
+    versions: [{ version: 1, effective_from: "2025-04-01", status: current }]
+  - id: POL-FIN-TRAVEL
+    title: "Travel and Per Diem Policy"
+    doc_type: travel_expense_policy
+    owner: finance
+    classification: internal
+    facts_keys: [travel, travel.per_diem_domestic_inr]
+    versions:
+      - { version: 3, effective_from: "2026-04-01", status: current }
+      - { version: 2, effective_from: "2025-04-01", effective_to: "2026-03-31", status: superseded }
+  - id: POL-FIN-EXPENSE
+    title: "Expense Reimbursement Policy"
+    doc_type: travel_expense_policy
+    owner: finance
+    classification: internal
+    facts_keys: [expenses, expenses.submission_window_days]
+    versions:
+      - { version: 2, effective_from: "2026-04-01", status: current }
+      - { version: 1, effective_from: "2024-04-01", effective_to: "2026-03-31", status: superseded }
+  - id: POL-FIN-MOBILE
+    title: "Mobile and Connectivity Allowance"
+    doc_type: travel_expense_policy
+    owner: finance
+    classification: internal
+    facts_keys: [expenses.mobile_reimbursement_monthly_inr, expenses.wfh_internet_monthly_inr]
+    versions:
+      - { version: 2, effective_from: "2026-04-01", status: current }
+      - { version: 1, effective_from: "2024-04-01", effective_to: "2026-03-31", status: superseded }
+  - id: POL-ADM-PROCURE
+    title: "Procurement and Purchasing Policy"
+    doc_type: procurement_policy
+    owner: admin
+    co_owners: [finance]
+    classification: internal
+    facts_keys: [procurement]
+    versions:
+      - { version: 2, effective_from: "2026-10-01", status: current }
+      - { version: 1, effective_from: "2024-04-01", effective_to: "2026-09-30", status: superseded }
+  - id: POL-IT-SLA
+    title: "Internal IT Service Level Agreement"
+    doc_type: it_runbook
+    owner: it
+    classification: internal
+    facts_keys: [it_service]
+    versions:
+      - { version: 2, effective_from: "2026-01-01", status: current }
+      - { version: 1, effective_from: "2024-01-01", effective_to: "2025-12-31", status: superseded }
+  - id: POL-IT-SEC
+    title: "Information Security Policy"
+    doc_type: it_security_policy
+    owner: it
+    classification: internal
+    facts_keys: [security]
+    versions:
+      - { version: 4, effective_from: "2026-06-01", status: current }
+      - { version: 3, effective_from: "2023-06-01", effective_to: "2026-05-31", status: superseded }
+  - id: POL-LEG-RETENTION
+    title: "Records Retention Schedule"
+    doc_type: compliance_policy
+    owner: legal
+    classification: internal
+    facts_keys: [retention]
+    versions:
+      - { version: 2, effective_from: "2026-09-01", status: current }
+      - { version: 1, effective_from: "2024-09-01", effective_to: "2026-08-31", status: superseded }
+  - id: POL-LEG-AI
+    title: "Responsible AI and Data Use Policy"
+    doc_type: ai_data_governance
+    owner: legal
+    co_owners: [it]
+    classification: internal
+    facts_keys: [ai_usage]
+    versions: [{ version: 1, effective_from: "2026-02-01", status: current }]
+  - id: POL-OPS-CSLA
+    title: "Customer Support Service Levels"
+    doc_type: service_sop
+    owner: operations
+    classification: internal
+    facts_keys: [customer_support_sla]
+    versions: [{ version: 1, effective_from: "2025-04-01", status: current }]
+  - id: POL-EXE-COMP
+    title: "Executive Compensation Framework"
+    doc_type: executive_strategy
+    owner: executive
+    co_owners: [hr]
+    classification: restricted
+    facts_keys: [compensation.ctc_band_inr]
+    versions: [{ version: 1, effective_from: "2026-04-01", status: current }]

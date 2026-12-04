@@ -1,0 +1,81 @@
+[project]
+name = "shank-assistant"
+version = "0.0.1"
+description = "SHANK CORP enterprise GenAI knowledge assistant (fictional company, local-first RAG prototype)"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+license = { text = "Proprietary (internship prototype)" }
+# Runtime dependencies are added phase by phase; exact versions are pinned in uv.lock.
+dependencies = [
+    "pydantic>=2.9,<3",
+    "pydantic-settings>=2.6,<3",
+    "pyyaml>=6.0,<7",
+    "sqlalchemy>=2.0,<2.1",
+    "alembic>=1.14,<2",
+    "qdrant-client>=1.12,<2",
+    "httpx>=0.28,<1",
+    "psutil>=6.1,<8",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.3,<10",
+    "pytest-cov>=6,<8",
+    "ruff>=0.8,<1",
+    "mypy>=1.13,<2",
+    "types-PyYAML>=6.0",
+    "types-psutil>=6.1",
+    "pip-audit>=2.7,<3",
+    "pip-licenses>=5,<6",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/shank_assistant"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "scripts", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = ["S101"]  # assert is fine in tests
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "S108", "S311", "S603"]
+"src/shank_assistant/structured/master_data.py" = ["S311"]  # seeded synthetic data, not crypto
+"scripts/tasks.py" = ["S603", "S607"]  # task runner intentionally invokes local tools
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+packages = ["shank_assistant"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["qdrant_client.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+# Leaked files/DB handles must fail the build, not just print a warning.
+filterwarnings = ["error::ResourceWarning", "error::pytest.PytestUnraisableExceptionWarning"]
+markers = [
+    "integration: uses real local SQLite/Qdrant on temporary paths",
+    "live_llm: requires a running local Ollama model (opt-in, never in CI)",
+    "live_provider: real hosted provider probe (opt-in, needs key + explicit approval)",
+]
+
+[tool.coverage.run]
+source = ["shank_assistant"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true

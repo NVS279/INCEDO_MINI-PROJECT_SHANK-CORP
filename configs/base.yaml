@@ -1,0 +1,57 @@
+# Base configuration (all environments). Profiles in configs/profiles/ override these keys.
+# Secrets are NEVER stored here: API keys come only from environment variables (.env).
+app:
+  name: "SHANK CORP Knowledge Assistant"
+  data_dir: "var"                # runtime state, git-ignored
+  display_timezone: "Asia/Kolkata"   # storage is always UTC
+
+mode: "offline"                  # offline | hosted ; hosted requires security_gate.hosted_approved
+
+security_gate:
+  hosted_approved: false         # flipped only by the Phase 6 gate (ADR + approval)
+  smoke_probes_approved: false   # isolated synthetic probes; needs explicit user approval
+
+storage:
+  sqlite_file: "shank.db"        # relative to app.data_dir
+  qdrant_dir: "qdrant"           # embedded Qdrant (single owner process)
+
+resources:
+  # Provisional OS headroom reserve; to be replaced by measured value (Phase 0/1 evidence).
+  min_free_ram_gb: 2.0
+  heavy_lock_timeout_s: 120
+  lock_file: "heavy_model.lock"  # relative to app.data_dir
+
+egress:
+  local_hosts: ["127.0.0.1", "localhost", "::1"]
+  allow_internal_with_approval: false   # internal data stays local unless explicitly approved
+
+providers:                       # order = candidate fallback order; final order benchmarked in Phase 7
+  gemini:
+    enabled: false
+    kind: hosted
+    host: "generativelanguage.googleapis.com"
+    model: null
+    eligibility: "pending_phase6"      # free tier trains on inputs -> synthetic/public only
+  groq:
+    enabled: false
+    kind: hosted
+    host: "api.groq.com"
+    model: null
+    eligibility: "pending_phase6"
+  openrouter:
+    enabled: false
+    kind: hosted
+    host: "openrouter.ai"
+    model: null
+    eligibility: "pending_phase6"      # terms text suggests credit purchase; re-verify in Phase 6
+  ollama:
+    enabled: true
+    kind: local
+    host: "127.0.0.1"
+    base_url: "http://127.0.0.1:11434"
+    model: null                        # chosen after Phase 0 smoke benchmark
+    eligibility: "local"
+
+logging:
+  level: "INFO"
+  json: true

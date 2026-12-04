@@ -1,0 +1,34 @@
+# Data governance
+All data is **synthetic** (fictional company, `shankcorp.example`); still handled as if real.
+
+## Classification (independent of ACL)
+public · internal · confidential · restricted · unknown (strongest). Derived data inherits the
+strongest input. Mapping of planned access scopes: public→public, employee-wide→internal,
+department/team→confidential, named/sensitive→restricted; 2 legacy scans planned as unknown
+(quarantine). Planned mix (180 items): 27 public / 99 internal / 34 confidential / 18 restricted /
+2 unknown.
+
+## Egress (see ADR 0004)
+Confidential, restricted and unknown never leave the machine; internal only with explicit item
+approval + config; public only after PII/secret scan and the Phase 6 gate. Offline denies all.
+
+## Ownership
+Primary owner per document type (`data/authority.yaml → owner_taxonomy`), co-owners for joint
+documents, external references have an internal custodian and keep publisher/licence/date.
+
+## Proposed non-Finance grade counts (design, not company data)
+IT 95/30/18/6/1 · Ops 76/24/14/5/1 · Sales 38/12/6/3/1 · HR 25/8/4/2/1 · Legal 15/5/3/1/1 ·
+Admin 12/4/2/1/1 · Executive 0/0/0/4/1 (L1..L5). Finance 50/15/10/4/1.
+
+## Retention (business rules in `facts.yaml → retention`)
+Payroll/expense 8 y; HR files 7 y after exit; contracts 8 y after expiry; audit 1 y; assistant
+chat 90 d (v2, was 180 d); upload quarantine 7 d. App-level enforcement arrives in P6/P9.
+
+## Sources & licences
+Generated content: project-owned synthetic. External references (20 planned): only properly
+licensed public documents with recorded publisher/licence/date; shortfall is recorded, never faked.
+Python dependency licences: `docs/generated/python_licenses.md` (no GPL/AGPL found in Phase 0).
+
+## Personal data
+No real personal data. Synthetic employees have no real IDs (no Aadhaar/PAN/phone). Per-employee
+CTC is restricted. Demo credentials will be created by a local seed script (P6), never committed.

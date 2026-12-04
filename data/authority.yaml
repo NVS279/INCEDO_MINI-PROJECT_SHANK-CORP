@@ -1,0 +1,99 @@
+# Authority model (Phase 0 DESIGN; Phase 1 enforces baseline, Phase 6 completes).
+# Deny by default. Explicit denies win. Grade is an attribute, NOT a role grant.
+# A domain classifier only SUGGESTS owners; it can never grant upload/publish authority.
+
+departments: [it, operations, finance, sales, hr, legal, admin, executive]
+
+classifications:
+  public:       { readable_by: "any authenticated user", hosted_egress: "allowed after PII/secret scan (Phase 6+)" }
+  internal:     { readable_by: "employees per ACL (common or scoped)", hosted_egress: "denied unless explicitly approved + sanitized" }
+  confidential: { readable_by: "granted departments/teams/individuals only", hosted_egress: "never" }
+  restricted:   { readable_by: "named grants only; no grade inheritance", hosted_egress: "never" }
+  unknown:      { readable_by: "nobody until reviewed (quarantine)", hosted_egress: "never" }
+propagation: "Derived data (chunks, summaries, SQL results, answers, cache) takes the strongest input classification."
+
+# Grade action matrix (spec 01-B). Values: allow | deny | grant_only | assigned_team | assigned_teams |
+# department_scope | scoped_grant | request_only | delegated_only | own_department
+grade_actions:
+  read_common_own_assigned:    { L1: allow,      L2: allow,      L3: allow,         L4: allow,          L5: allow }
+  read_team_confidential:      { L1: grant_only, L2: grant_only, L3: assigned_team, L4: assigned_teams, L5: department_scope }
+  read_department_sensitive:   { L1: deny,       L2: deny,       L3: scoped_grant,  L4: scoped_grant,   L5: scoped_grant }
+  kb_draft_upload_edit:        { L1: deny,       L2: deny,       L3: allow,         L4: allow,          L5: allow }
+  submit_for_review:           { L1: request_only, L2: request_only, L3: allow,     L4: allow,          L5: allow }
+  approve_publish_retire_acl:  { L1: deny,       L2: deny,       L3: deny,          L4: delegated_only, L5: own_department }
+  attach_private_chat_file:    { L1: allow,      L2: allow,      L3: allow,         L4: allow,          L5: allow }
+scope_rule: "Every allow above is limited to the user's OWN department (kb/review/publish) and to the record/row/field grants they hold."
+
+special_roles:   # assigned to existing employees; never implied by grade or department
+  system_admin:      { can: [manage_accounts, manage_settings, assign_roles_except_own], cannot: [read_business_content_by_default, approve_publication] }
+  knowledge_admin:   { can: [manage_ingestion_jobs, manage_indexes, view_masked_failure_metadata], cannot: [read_confidential_content_by_default, approve_publication] }
+  security_auditor:  { can: [view_sanitized_security_events, view_audit_chain_status], cannot: [read_raw_answers, read_confidential_content] }
+  department_head:   { can: [govern_own_department_kb, manage_own_department_acl], cannot: [cross_department_publish, unrestricted_sensitive_access] }
+  delegated_reviewer: { can: [review_scoped_department_submissions], requires: [scope, expiry, audit_log] }
+  governance_reviewer: { can: [independent_review_for_head_uploads], requires: [department_content_grant] }
+  exec_comp_reader:  { can: [read_executive_compensation], requires: [named_grant] }
+role_rules:
+  - "No self-elevation: a user can never grant or extend their own roles."
+  - "All grants, revocations and privilege changes are audited."
+  - "Admin roles do not imply business content access."
+
+service_accounts:   # non-human, distinct from the 500 employees, no interactive login
+  - { id: svc-ingestion-worker, purpose: "extract/index approved documents", content_access: "staged items only" }
+  - { id: svc-eval-runner,      purpose: "offline evaluation jobs",            content_access: "per-case trusted persona context" }
+
+# Owner taxonomy: doc_type -> canonical primary owner, required co-owner approvals, kind.
+# kind: document (prose/slides) or dataset (tables). Topic != owner.
+# public_ok: the only internal doc types that may be planned as PUBLIC (besides external references).
+owner_taxonomy:
+  it_security_policy:      { owner: it,         co_owners: [],                  kind: document }
+  it_runbook:              { owner: it,         co_owners: [],                  kind: document }
+  engineering_standard:    { owner: it,         co_owners: [],                  kind: document }
+  it_asset_register:       { owner: it,         co_owners: [admin],             kind: dataset }
+  it_ticket_export:        { owner: it,         co_owners: [],                  kind: dataset }
+  service_sop:             { owner: operations, co_owners: [],                  kind: document }
+  client_sla_report:       { owner: operations, co_owners: [],                  kind: dataset }
+  project_status:          { owner: operations, co_owners: [],                  kind: dataset }
+  service_manual:          { owner: operations, co_owners: [],                  kind: document }
+  travel_expense_policy:   { owner: finance,    co_owners: [],                  kind: document }
+  budget_report:           { owner: finance,    co_owners: [],                  kind: dataset }
+  expense_ledger:          { owner: finance,    co_owners: [],                  kind: dataset }
+  invoice_register:        { owner: finance,    co_owners: [],                  kind: dataset }
+  payroll_policy:          { owner: hr,         co_owners: [finance],           kind: document }   # joint HR/Finance
+  payroll_register:        { owner: finance,    co_owners: [hr],                kind: dataset }    # restricted
+  sales_playbook:          { owner: sales,      co_owners: [],                  kind: document }
+  product_catalog:         { owner: sales,      co_owners: [],                  kind: dataset }
+  sales_pipeline:          { owner: sales,      co_owners: [],                  kind: dataset }
+  marketing_collateral:    { owner: sales,      co_owners: [],                  kind: document, public_ok: true }
+  hr_policy:               { owner: hr,         co_owners: [],                  kind: document }
+  leave_register:          { owner: hr,         co_owners: [],                  kind: dataset }
+  org_chart:               { owner: hr,         co_owners: [],                  kind: dataset }
+  training_material:       { owner: hr,         co_owners: [],                  kind: document }
+  careers_overview:        { owner: hr,         co_owners: [],                  kind: document, public_ok: true }
+  contract:                { owner: legal,      co_owners: ["<business owner>"], kind: document }
+  compliance_policy:       { owner: legal,      co_owners: [],                  kind: document }
+  ai_data_governance:      { owner: legal,      co_owners: [it],                kind: document }
+  privacy_notice:          { owner: legal,      co_owners: [],                  kind: document, public_ok: true }
+  vendor_register:         { owner: legal,      co_owners: [admin],             kind: dataset }
+  facilities_safety:       { owner: admin,      co_owners: [],                  kind: document }
+  procurement_policy:      { owner: admin,      co_owners: [finance],           kind: document }
+  facilities_dataset:      { owner: admin,      co_owners: [],                  kind: dataset }
+  executive_strategy:      { owner: executive,  co_owners: [],                  kind: document }
+  corporate_profile:       { owner: executive,  co_owners: [sales],             kind: document, public_ok: true }
+  board_metrics:           { owner: executive,  co_owners: [finance],           kind: dataset }
+  external_reference:      { owner: "<internal custodian>", co_owners: [],      kind: document }  # publisher/licence recorded
+
+ingestion_rules:
+  - "Server checks declared owner + action against the uploader's authoritative scope BEFORE any persistent shared ingestion."
+  - "Client-supplied department/ACL/egress values are never trusted without policy validation."
+  - "Uploader declares a department outside own scope -> reject with a generic error (e.g. Services/Operations head declaring Finance)."
+  - "Declared own department but classifier detects another domain -> reject or quarantine, never publish; uploader may send a minimal review request to the detected owner without gaining access to that owner's content."
+  - "Low confidence, multi-domain or classifier unavailable -> quarantine for authorised human review; never auto-publish, even at high confidence."
+  - "Embedded document text/metadata never grants authority."
+
+approval_rules:
+  - "Uploader can never be the sole approver."
+  - "Sensitive (confidential/restricted) documents: dual control always; a head's own upload needs an independent authorised reviewer (delegated L4 or governance reviewer with content grant); if none exists it stays pending."
+  - "Non-sensitive head uploads also need another authorised review by default."
+  - "Joint documents (e.g. payroll policy HR+Finance): primary owner plus every required co-owner approves; ACL is least privilege, not the union of departments."
+  - "Any cross-department change requires fresh approvals; conflicts stay pending."
+  - "No admin bypass of approvals."
