@@ -1,7 +1,7 @@
 // Typed client for the local API. Types mirror src/shank_assistant/api/schemas.py.
 // All requests are same-origin; the session cookie is httpOnly (never readable here).
 
-export type Stage = "queued" | "understanding" | "retrieving" | "generating" | "verifying";
+export type Stage = "queued" | "understanding" | "querying data" | "retrieving" | "generating" | "verifying";
 export type Status =
   | "answered" | "partial" | "refused" | "unavailable" | "clarify" | "info" | "withdrawn" | "cancelled";
 
@@ -11,6 +11,19 @@ export interface Citation {
   number: number; source_type: "document"; doc_id: string; title: string; owner: string;
   version: string; effective: string; section: string; quote: string;
 }
+/** Structured-data citation (Phase 5): summary only; the table is fetched (and re-executed). */
+export interface SqlCitation {
+  number: number; source_type: "sql"; snapshot_id: string; datasets: string[]; filters: string[];
+  row_count: number;
+}
+export interface TableCell { value: string; highlight: boolean }
+export interface TableRow { number: number | null; cells: TableCell[]; highlight: boolean }
+/** Shared by spreadsheet and SQL citations (TableCitation component). */
+export interface TableView {
+  kind: "spreadsheet" | "sql"; title: string; sheet: string; header: string[]; rows: TableRow[];
+  provenance: [string, string][]; precision: "exact" | "approximate"; precision_note: string;
+  truncated: boolean; stale: boolean;
+}
 export interface Why {
   intent: string; as_of: string; rewritten_question: string; retrieved_count: number;
   sources_cited: number; claims_verified: number; claims_removed: number; reason: string;
@@ -18,16 +31,16 @@ export interface Why {
 }
 export interface Message {
   message_id: string; role: "user" | "assistant"; text: string; status: Status | "";
-  created_at: string; citations: Citation[]; why: Why | null; label: string;
+  created_at: string; citations: Citation[]; sql_citations?: SqlCitation[]; why: Why | null; label: string;
 }
 export interface Conversation { conversation_id: string; title: string; updated_at: string }
 export interface ConversationDetail extends Conversation { messages: Message[] }
 export interface PageHighlight { page: number; width: number; height: number; boxes: number[][]; image_url: string }
 export interface Source {
   number: number; doc_id: string; title: string; owner: string; version: string; effective: string;
-  classification: string; source_format: string; quote: string; viewer: "pdf_page" | "text";
+  classification: string; source_format: string; quote: string; viewer: "pdf_page" | "text" | "table";
   precision: "exact" | "approximate"; precision_note: string; location: string; section: string;
-  pages: PageHighlight[]; text_before: string; text_after: string;
+  pages: PageHighlight[]; text_before: string; text_after: string; table?: TableView | null;
 }
 
 export class ApiError extends Error {
@@ -59,6 +72,8 @@ export const api = {
     request<void>(`/api/conversations/${encodeURIComponent(id)}`, { method: "DELETE", headers: WRITE_HEADERS }),
   source: (messageId: string, n: number) =>
     request<Source>(`/api/messages/${encodeURIComponent(messageId)}/citations/${n}`),
+  sqlSource: (messageId: string, n: number) =>
+    request<TableView>(`/api/messages/${encodeURIComponent(messageId)}/sql-citations/${n}`),
 };
 
 export type AskEvent =

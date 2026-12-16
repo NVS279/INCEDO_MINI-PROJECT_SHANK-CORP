@@ -258,6 +258,19 @@ class ApiConfig(_Strict):
     max_queue: int = Field(default=4, gt=0, le=50)  # waiting asks before "busy" (one LLM at a time)
 
 
+class SqlConfig(_Strict):
+    """Phase 5 structured-data route (spec 02-D, ADR 0020). Bounds are enforced by the sandbox."""
+
+    enabled: bool = True
+    db_file: str = "business.sqlite"  # under app.data_dir; built by `tasks.py business-db`
+    max_rows: int = Field(default=200, gt=0, le=5000)  # rows returned (LIMIT forced)
+    timeout_ms: int = Field(default=1500, gt=0, le=30000)  # progress-handler deadline
+    max_joins: int = Field(default=2, ge=0, le=4)
+    max_sql_chars: int = Field(default=2000, gt=0, le=20000)
+    llm_fallback: bool = False  # local LLM NL->SQL when no template matches (validated identically)
+    display_rows: int = Field(default=25, gt=0, le=500)  # rows shown in the answer table
+
+
 class Settings(_Strict):
     app: AppConfig
     mode: Literal["offline", "hosted"] = "offline"
@@ -277,6 +290,7 @@ class Settings(_Strict):
     context: ContextConfig = ContextConfig()
     generation: GenerationConfig
     api: ApiConfig = ApiConfig()
+    sql: SqlConfig = SqlConfig()
 
     @model_validator(mode="after")
     def _hosted_mode_gate(self) -> Settings:
@@ -292,6 +306,10 @@ class Settings(_Strict):
     @property
     def sqlite_path(self) -> Path:
         return self.data_path / self.storage.sqlite_file
+
+    @property
+    def business_db_path(self) -> Path:
+        return self.data_path / self.sql.db_file
 
     @property
     def qdrant_path(self) -> Path:

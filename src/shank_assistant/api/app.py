@@ -42,6 +42,10 @@ from shank_assistant.api.schemas import (
     PageOut,
     Persona,
     SourceOut,
+    SqlCitationOut,
+    TableCell,
+    TableRow,
+    TableView,
     WhyOut,
 )
 from shank_assistant.auth.access import can_read
@@ -52,6 +56,9 @@ from shank_assistant.core.config import PROJECT_ROOT, Settings
 from shank_assistant.core.errors import AccessDenied, ConfigError
 from shank_assistant.generation.answer_service import AnswerResult
 from shank_assistant.indexing.catalog import Catalog
+from shank_assistant.sql.sandbox import SqlTimeout
+from shank_assistant.sql.service import SqlAnswerService, sql_citation_view
+from shank_assistant.sql.validator import SqlRejected
 
 log = logging.getLogger("shank.api")
 NOT_FOUND = "Not found"
@@ -92,6 +99,7 @@ class ApiServices:
     model_name: str = ""
     prompt_name: str = ""
     audit: AuditLog | None = None
+    sql: SqlAnswerService | None = None
 
 
 def _sse(event: str, data: dict[str, Any]) -> bytes:
@@ -147,6 +155,16 @@ def _message_out(m: StoredMessage) -> MessageOut:
         citations=[
             CitationOut(**{k: v for k, v in c.items() if k != "span"})
             for c in p.get("citations", [])
+        ],
+        sql_citations=[
+            SqlCitationOut(
+                number=int(c["number"]),
+                snapshot_id=str(c["snapshot_id"]),
+                datasets=list(c.get("datasets", [])),
+                filters=list(c.get("filters", [])),
+                row_count=int(c.get("row_count", 0)),
+            )
+            for c in p.get("sql_citations", [])
         ],
         why=WhyOut(**p["why"]) if p.get("why") else None,
         label=str(p.get("label", "")),
@@ -367,7 +385,8 @@ def create_app(svc: ApiServices) -> FastAPI:
                 payload = {
                     "citations": _citations_payload(res, svc.catalog),
                     "why": _why(res, svc.model_name, svc.prompt_name),
-                    "label": res.label if res.citations else "",
+                    "label": res.label if (res.citations or res.sql_citations) else "",
+                    "sql_citations": res.sql_citations,
                 }
                 msg = svc.store.add(
                     user.employee_id, cid, "assistant", res.answer, res.status, payload
@@ -427,6 +446,55 @@ def create_app(svc: ApiServices) -> FastAPI:
             ],
             text_before=view.text_before,
             text_after=view.text_after,
+            table=TableView(**view.table) if view.table else None,
+        )
+
+    @app.get("/api/messages/{mid}/sql-citations/{n}", response_model=TableView)
+    def sql_citation(mid: str, n: int, user: UserContext = Depends(current_user)) -> TableView:
+        """Re-executes the cited query under the viewer's CURRENT entitlements; stored rows are
+        never replayed. Lost access -> 404 (generic); changed data -> `stale`."""
+        msg = svc.store.get_message(user, mid)  # owner-scoped; withdrawn if datasets now denied
+        cite = next(
+            (
+                c
+                for c in (msg.payload if msg else {}).get("sql_citations", [])
+                if c.get("number") == n
+            ),
+            None,
+        )
+        if cite is None or svc.sql is None:
+            raise HTTPException(404, NOT_FOUND)
+        try:
+            v = sql_citation_view(svc.sql.sandbox, user, cite, svc.settings.sql.display_rows)
+        except (SqlRejected, AccessDenied, SqlTimeout):
+            raise HTTPException(404, NOT_FOUND) from None
+        return TableView(
+            kind="sql",
+            title="Structured data result (" + ", ".join(v["datasets"]) + ")",
+            header=v["columns"],
+            rows=[
+                TableRow(
+                    number=i + 1,
+                    cells=[TableCell(value=c, highlight=True) for c in r],
+                    highlight=True,
+                )
+                for i, r in enumerate(v["rows"])
+            ],
+            provenance=[
+                ["Snapshot", v["snapshot_id"]],
+                ["Datasets", ", ".join(v["datasets"])],
+                ["Access basis", "; ".join(v["scope"])],
+                ["Filters", "; ".join(v["filters"]) or "none"],
+                ["Query", v["sql"]],
+                ["Parameters", ", ".join(str(p) for p in v["params"]) or "none"],
+                ["Result hash", v["result_hash"]],
+                ["Classification", v["classification"]],
+            ],
+            precision="exact",
+            precision_note="Every row shown is the cited query result, re-computed under your "
+            "current access. The answer text was computed from these rows.",
+            truncated=bool(v["truncated"]),
+            stale=bool(v["stale"]),
         )
 
     @app.get("/api/documents/{doc_id}/pages/{page}.png")

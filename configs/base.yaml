@@ -126,3 +126,14 @@ api:
   history_turns: 4
   retention_days: 30
   max_queue: 4
+
+# ---- Phase 5 secure structured data / NL->SQL (ADR 0020) ----
+sql:
+  enabled: true
+  db_file: "business.sqlite"        # canonical tables (t_*), read-only at query time
+  max_rows: 200                     # LIMIT forced on every query
+  timeout_ms: 1500                  # SQLite progress-handler deadline
+  max_joins: 2
+  max_sql_chars: 2000
+  llm_fallback: false               # templates first; LLM NL->SQL is opt-in (same validator + sandbox)
+  display_rows: 25

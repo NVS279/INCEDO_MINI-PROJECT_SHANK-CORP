@@ -57,3 +57,12 @@ Targets unchanged; each stays **unmet** until re-measured. Owner phase in bracke
 - [ ] `StarletteDeprecationWarning` (TestClient on httpx) — switch when FastAPI's TestClient moves (no runtime impact).
 - [ ] Reviewer screenshots: capture from the real app in P11 (Playwright `screenshot`), none committed in P4.
 - [ ] Rate limiting / request-size middleware beyond Pydantic limits (P6/P8).
+
+## Phase 4 deferrals (Phase 4 APPROVED WITH MINOR DEFERRALS, 2026-12-16)
+| Item | Owner | Status |
+|---|---|---|
+| Reusable table citation (spreadsheet cells/headers highlighted + SQL result/provenance), Excel + PowerPoint citation correctness/authz tests | P5 | open |
+| Real authentication + session management; rate limiting; replace dev personas | P6 | open |
+| In-flight inference cancellation / safe resource release; automated browser test of Stop; citation-view audit events; queue management + resilience | P9 | open |
+| PowerPoint visual slide previews; live citation-viewer smoke tests (Word/HTML/Excel/PowerPoint); live Ollama-unavailable + partly-verified tests; final screenshots/demo capture; premium styling | P11 | open |
+Approximate highlights (scans, partially quoted table rows) are acceptable when clearly labelled and the cited evidence is accurate.

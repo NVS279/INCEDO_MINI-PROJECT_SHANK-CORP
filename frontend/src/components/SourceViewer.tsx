@@ -1,28 +1,30 @@
 import { useEffect, useRef, useState } from "react";
-import { api, ApiError, type Source } from "../api";
+import { api, ApiError, type Source, type TableView } from "../api";
+import { TableCitation } from "./TableCitation";
 
 /** Accessible dialog showing a verified citation in its source: page image with highlight boxes
  * (PDF) or the extracted text with the quoted span marked. Every load is re-authorized by the API;
  * "not available" covers revoked, withdrawn and never-existing sources alike. */
-export function SourceViewer({ messageId, number, onClose }: {
-  messageId: string; number: number; onClose: () => void;
+export function SourceViewer({ messageId, number, kind = "document", onClose }: {
+  messageId: string; number: number; kind?: "document" | "sql"; onClose: () => void;
 }) {
   const [source, setSource] = useState<Source | null>(null);
+  const [data, setData] = useState<TableView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let live = true;
     setSource(null);
+    setData(null);
     setError(null);
-    api.source(messageId, number).then(
-      (s) => live && setSource(s),
-      (e: unknown) => live && setError(
-        e instanceof ApiError && e.status === 404 ? "This source is not available to you." : "Could not load the source.",
-      ),
+    const fail = (e: unknown) => live && setError(
+      e instanceof ApiError && e.status === 404 ? "This source is not available to you." : "Could not load the source.",
     );
+    if (kind === "sql") api.sqlSource(messageId, number).then((t) => live && setData(t), fail);
+    else api.source(messageId, number).then((s) => live && setSource(s), fail);
     return () => { live = false; };
-  }, [messageId, number]);
+  }, [messageId, number, kind]);
 
   useEffect(() => {
     closeRef.current?.focus();
@@ -42,9 +44,11 @@ export function SourceViewer({ messageId, number, onClose }: {
       >
         <header className="flex items-start justify-between gap-4 border-b border-slate-200 p-4">
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Source {number}</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              {kind === "sql" ? `Data source D${number}` : `Source ${number}`}
+            </p>
             <h2 id="source-title" className="truncate text-lg font-semibold text-slate-900">
-              {source?.title ?? (error ? "Source unavailable" : "Loading source…")}
+              {source?.title ?? data?.title ?? (error ? "Source unavailable" : "Loading source…")}
             </h2>
           </div>
           <button ref={closeRef} type="button" onClick={onClose}
@@ -54,8 +58,9 @@ export function SourceViewer({ messageId, number, onClose }: {
         </header>
         <div className="flex-1 overflow-y-auto p-4">
           {error && <p role="alert" className="rounded-md bg-slate-100 p-3 text-slate-700">{error}</p>}
-          {!source && !error && <p aria-live="polite" className="text-slate-500">Loading…</p>}
+          {!source && !data && !error && <p aria-live="polite" className="text-slate-500">Loading…</p>}
           {source && <SourceBody source={source} />}
+          {data && <TableCitation table={data} />}
         </div>
       </section>
     </div>
@@ -91,7 +96,9 @@ function SourceBody({ source }: { source: Source }) {
         </span>{" "}
         {source.precision_note}
       </p>
-      {source.viewer === "pdf_page"
+      {source.viewer === "table" && source.table
+        ? <TableCitation table={source.table} />
+        : source.viewer === "pdf_page"
         ? source.pages.map((p) => <PdfPage key={p.page} page={p} title={source.title} />)
         : (
           <div className="rounded-md border border-slate-200 bg-slate-50 p-3 font-mono text-sm whitespace-pre-wrap text-slate-700">

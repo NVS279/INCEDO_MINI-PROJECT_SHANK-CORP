@@ -21,6 +21,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from shank_assistant.citations.table_view import spreadsheet_view
 from shank_assistant.indexing.catalog import Catalog, DocumentRecord
 from shank_assistant.ingestion import safety
 from shank_assistant.ingestion.models import Block
@@ -52,6 +53,7 @@ class SourceView:
     text_quote: str = ""
     text_after: str = ""
     section: str = ""
+    table: dict[str, Any] | None = None  # spreadsheet table view (citations/table_view.py)
 
 
 class CitationResolver:
@@ -89,6 +91,21 @@ class CitationResolver:
         before = text[max(0, s - CONTEXT_CHARS) : s]
         after = text[e : e + CONTEXT_CHARS]
         section = " > ".join(hit[0].section_path) if hit and hit[0].section_path else ""
+        if doc.format in ("xlsx", "csv") and hit:
+            table = spreadsheet_view(doc, self._path(doc), hit, quote)
+            if table is not None:
+                return SourceView(
+                    "table",
+                    table["precision"],
+                    table["precision_note"],
+                    location,
+                    [],
+                    before,
+                    quote,
+                    after,
+                    section,
+                    table,
+                )
         if doc.format in ("pdf", "scan") and Path(doc.file_relpath).suffix.lower() == ".pdf":
             pages, exact = self._pdf_pages(doc, hit, s, e) if hit else self._chunk_boxes(doc, s, e)
             if pages:

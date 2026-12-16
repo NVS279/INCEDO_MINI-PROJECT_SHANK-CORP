@@ -14,12 +14,15 @@ from fastapi.testclient import TestClient
 from shank_assistant.api.app import ApiServices, create_app
 from shank_assistant.api.dev_sessions import DevSessions
 from shank_assistant.api.history import ConversationStore
+from shank_assistant.auth.data_access import authorized_datasets
 from shank_assistant.citations.resolver import CitationResolver
 from shank_assistant.generation.answer_service import AnswerService
 from shank_assistant.generation.llm_client import GenerationRequest, GenerationResult
 from shank_assistant.retrieval.dense import DenseRetriever
 from shank_assistant.retrieval.hybrid import HybridRetriever
 from shank_assistant.retrieval.sparse import SparseIndex
+from shank_assistant.sql.sandbox import SqlSandbox
+from shank_assistant.sql.service import SqlAnswerService
 
 PERSONAS = ("SCE-0057", "SCE-0411", "SCE-0271", "SCE-0361")
 WEB = {"X-Shank-Client": "web"}
@@ -54,26 +57,37 @@ class QuoteFirstLineLLM:
         return None
 
 
-def make_services(ingested: Any, corpus_root: Any, llm: Any | None = None) -> ApiServices:
+def make_services(
+    ingested: Any, corpus_root: Any, llm: Any | None = None, sql_db: Any | None = None
+) -> ApiServices:
     s = ingested.settings
     s = s.model_copy(update={"api": s.api.model_copy(update={"dev_personas": PERSONAS})})
     dense = DenseRetriever(ingested.catalog, ingested.embedder, s.qdrant_path, s.retrieval,
                            ingested.audit)  # fmt: skip
     sparse = SparseIndex(ingested.engine) if s.retrieval.strategy != "dense" else None
     retriever = HybridRetriever(dense, sparse, s.retrieval, None, ingested.audit)
+    sql = None
+    if sql_db is not None:  # Phase 5 structured-data route over the fixture business DB
+        sql = SqlAnswerService(SqlSandbox(sql_db, ingested.directory, s.sql), s.sql.display_rows)
     answers = AnswerService(s, ingested.catalog, ingested.directory, retriever,
-                            llm or QuoteFirstLineLLM(), ingested.audit)  # fmt: skip
+                            llm or QuoteFirstLineLLM(), ingested.audit, sql=sql)  # fmt: skip
     return ApiServices(
         settings=s,
         catalog=ingested.catalog,
         directory=ingested.directory,
         answers=answers,
         resolver=CitationResolver(ingested.catalog, ingested.ingestor.parse_cache, corpus_root),
-        store=ConversationStore(ingested.engine, ingested.catalog, s.api.retention_days),
+        store=ConversationStore(
+            ingested.engine,
+            ingested.catalog,
+            s.api.retention_days,
+            data_access=lambda u: set(authorized_datasets(u, ingested.directory)),
+        ),
         sessions=DevSessions(s.api.session_ttl_min),
         model_name="fake",
         prompt_name=s.generation.prompt,
         audit=ingested.audit,
+        sql=sql,
     )
 
 

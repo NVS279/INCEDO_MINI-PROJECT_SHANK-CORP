@@ -109,6 +109,14 @@ class Directory:
     def teams_of_department(self, dept: str) -> list[str]:
         return sorted(t for t, (d, _) in self._teams.items() if d == dept)
 
+    def members_of_teams(self, teams: set[str]) -> list[str]:
+        """Active employees whose team is in `teams` (structured-data team scope, Phase 5)."""
+        return sorted(
+            e.employee_id
+            for e in self._emps.values()
+            if e.team_id in teams and e.status == "active"
+        )
+
     def lookup(self, employee_id: str) -> tuple[str, str, str]:
         """(department, grade, full_name) for document generation; raises if unknown."""
         e = self._emps.get(employee_id)

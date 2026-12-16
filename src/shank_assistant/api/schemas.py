@@ -56,16 +56,43 @@ class CitationOut(BaseModel):
     quote: str
 
 
-class SqlCitationContract(BaseModel):
-    """Prepared for Phase 5 (not produced yet): a structured-data citation."""
+class SqlCitationOut(BaseModel):
+    """Structured-data citation summary shown with the answer (Phase 5). The full table is
+    fetched from /api/messages/{mid}/sql-citations/{n}, which RE-EXECUTES under current access."""
 
     number: int
     source_type: Literal["sql"] = "sql"
     snapshot_id: str
-    tables: list[str]
-    fields: list[str]
-    query_template: str  # parameter placeholders only; never raw sensitive values
+    datasets: list[str]
+    filters: list[str]
     row_count: int
+
+
+class TableCell(BaseModel):
+    value: str
+    highlight: bool = False
+
+
+class TableRow(BaseModel):
+    number: int | None = None  # spreadsheet row number (1-based, header = 1) or result row index
+    cells: list[TableCell]
+    highlight: bool = False
+
+
+class TableView(BaseModel):
+    """Shared table-citation payload for spreadsheet AND SQL citations (one UI component). The
+    provenance list differs by kind; the security contracts behind each stay separate."""
+
+    kind: Literal["spreadsheet", "sql"]
+    title: str
+    sheet: str = ""
+    header: list[str]
+    rows: list[TableRow]
+    provenance: list[list[str]]  # [label, value] pairs (version/file/sheet or snapshot/SQL/scope)
+    precision: Literal["exact", "approximate"] = "exact"
+    precision_note: str = ""
+    truncated: bool = False
+    stale: bool = False
 
 
 class WhyOut(BaseModel):
@@ -92,6 +119,7 @@ class MessageOut(BaseModel):
     status: str = ""
     created_at: str
     citations: list[CitationOut] = []
+    sql_citations: list[SqlCitationOut] = []
     why: WhyOut | None = None
     label: str = ""
 
@@ -124,7 +152,7 @@ class SourceOut(BaseModel):
     classification: str
     source_format: str
     quote: str
-    viewer: Literal["pdf_page", "text"]
+    viewer: Literal["pdf_page", "text", "table"]
     precision: Literal["exact", "approximate"]
     precision_note: str
     location: str
@@ -132,6 +160,7 @@ class SourceOut(BaseModel):
     pages: list[PageOut] = []
     text_before: str = ""
     text_after: str = ""
+    table: TableView | None = None
 
 
 class Health(BaseModel):

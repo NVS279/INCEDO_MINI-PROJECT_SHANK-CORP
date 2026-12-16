@@ -67,7 +67,7 @@ function Workspace({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [question, setQuestion] = useState("");
-  const [viewer, setViewer] = useState<{ mid: string; n: number } | null>(null);
+  const [viewer, setViewer] = useState<{ mid: string; n: number; kind?: "document" | "sql" } | null>(null);
   const [navOpen, setNavOpen] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
@@ -166,7 +166,7 @@ function Workspace({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
                 </ul>
               </div>
             )}
-            {messages.map((m) => <MessageView key={m.message_id} message={m} onCite={(mid, n) => setViewer({ mid, n })} />)}
+            {messages.map((m) => <MessageView key={m.message_id} message={m} onCite={(mid, n, kind) => setViewer({ mid, n, kind })} />)}
             {busy && <Progress stage={stage} />}
             {error && <p role="alert" className="max-w-[92%] rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
             <div ref={endRef} />
@@ -188,7 +188,7 @@ function Workspace({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
           </form>
         </main>
       </div>
-      {viewer && <SourceViewer messageId={viewer.mid} number={viewer.n} onClose={() => setViewer(null)} />}
+      {viewer && <SourceViewer messageId={viewer.mid} number={viewer.n} kind={viewer.kind} onClose={() => setViewer(null)} />}
     </div>
   );
 }

@@ -10,6 +10,7 @@ from shank_assistant.api.app import ApiServices, create_app
 from shank_assistant.api.dev_sessions import DevSessions
 from shank_assistant.api.history import ConversationStore
 from shank_assistant.app.container import build_answer_service, open_app
+from shank_assistant.auth.data_access import authorized_datasets
 from shank_assistant.citations.resolver import CitationResolver
 from shank_assistant.core.config import PROJECT_ROOT, Settings, load_settings
 from shank_assistant.ingestion.pipeline import Ingestor
@@ -27,11 +28,17 @@ def build_services(settings: Settings | None = None) -> ApiServices:
         directory=app.directory,
         answers=answers,
         resolver=CitationResolver(app.catalog, ing.parse_cache, PROJECT_ROOT),
-        store=ConversationStore(app.engine, app.catalog, s.api.retention_days),
+        store=ConversationStore(
+            app.engine,
+            app.catalog,
+            s.api.retention_days,
+            data_access=lambda u: set(authorized_datasets(u, app.directory)),
+        ),
         sessions=DevSessions(s.api.session_ttl_min),
         model_name=s.generation.model,
         prompt_name=s.generation.prompt,
         audit=app.audit,
+        sql=getattr(answers, "sql", None),
     )
 
 

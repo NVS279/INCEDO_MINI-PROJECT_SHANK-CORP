@@ -63,6 +63,8 @@ from shank_assistant.retrieval.as_of import TemporalScope
 from shank_assistant.retrieval.dense import DenseRetriever, Evidence
 from shank_assistant.retrieval.hybrid import HybridRetriever
 from shank_assistant.retrieval.sparse import keyword_terms
+from shank_assistant.sql.nl2sql import POLICY_CUES, looks_like_data_question
+from shank_assistant.sql.service import SqlAnswer, SqlAnswerService
 
 REFUSAL = (
     "I can't answer that from the documents available to you. "
@@ -148,6 +150,8 @@ class AnswerResult:
     reason: str = ""
     # Safe "why this answer" trace: route, rewrite, as-of, corrective attempts, context stats.
     route: dict[str, Any] = field(default_factory=dict)
+    # Phase 5: structured-data citations (SQL result provenance), stored server-side.
+    sql_citations: list[dict[str, Any]] = field(default_factory=list)
     # Raw (unverified) model JSON, for local diagnostics/evaluation only. Never displayed,
     # never logged to the audit trail, never written to committed reports.
     model_output: str = field(default="", repr=False)
@@ -162,8 +166,10 @@ class AnswerService:
         retriever: HybridRetriever | DenseRetriever,
         llm: AnswerLLM,
         audit: AuditLog,
+        sql: SqlAnswerService | None = None,
     ) -> None:
         self.s, self.catalog, self.directory = settings, catalog, directory
+        self.sql = sql if settings.sql.enabled else None
         if isinstance(retriever, DenseRetriever):  # dense-only callers (Phase 1/2 tests)
             retriever = HybridRetriever(retriever, None, settings.retrieval, None, audit)
         self.retriever, self.llm, self.audit = retriever, llm, audit
@@ -201,6 +207,7 @@ class AnswerService:
                     "retrieved": len(res.retrieved),
                     "reason": res.reason,
                     "route": res.route.get("intent", ""),
+                    "sql": [c.get("snapshot_id", "") for c in res.sql_citations],
                     "attempts": len(res.route.get("attempts", [])),
                 },
             )
@@ -237,6 +244,24 @@ class AnswerService:
                 route=route,
                 timings_ms={"plan_ms": plan_ms},
             )
+        sql_part: SqlAnswer | None = None
+        if self.sql is not None and looks_like_data_question(plan.standalone):
+            progress("querying data")
+            t = time.perf_counter()
+            sql_part = self.sql.answer(plan.standalone, user)
+            route["sql"] = {
+                "status": sql_part.status,
+                "dataset": sql_part.dataset or "",
+                "path": sql_part.path,
+            }
+            sql_ms = (time.perf_counter() - t) * 1000
+            mixed = bool(POLICY_CUES.search(plan.standalone)) and sql_part.status == "answered"
+            if sql_part.status in ("answered", "empty", "error") and not mixed:
+                return _sql_only(rid, sql_part, route, {"plan_ms": plan_ms, "sql_ms": sql_ms})
+            if not mixed:
+                # Denied / no template: documents keep their OWN ACL and may still answer
+                # (e.g. an employee-wide summary report). The SQL denial is kept in the trace.
+                sql_part = None
         progress("retrieving")
         try:
             ad = self.adaptive.run(plan, user, today, self.s.retrieval.top_k)
@@ -263,11 +288,12 @@ class AnswerService:
         )
         if not ad.evidence:
             base.reason = "no_authorized_evidence"
-            return base
+            return _merge_sql(base, sql_part) if sql_part is not None else base
         if self.s.adaptive.abstain_without_llm and not ad.sufficiency.sufficient:
             base.reason = "insufficient_evidence"  # calibrated abstention: no model call
             return base
-        return self._generate(base, plan, ad.evidence, ad.scope, user.employee_id, progress)
+        res = self._generate(base, plan, ad.evidence, ad.scope, user.employee_id, progress)
+        return _merge_sql(res, sql_part) if sql_part is not None else res
 
     def _generate(
         self,
@@ -434,6 +460,49 @@ class AnswerService:
         else:
             base.status = "answered"
         return base
+
+
+SQL_STATUS = {
+    "answered": "answered",
+    "empty": "answered",
+    "denied": "refused",
+    "unsupported": "refused",
+    "error": "unavailable",
+}
+
+
+def _sql_only(
+    rid: str, part: SqlAnswer, route: dict[str, Any], timings: dict[str, float]
+) -> AnswerResult:
+    """Deterministic structured-data answer (no LLM): text computed from the scoped result."""
+    res = AnswerResult(
+        rid,
+        SQL_STATUS[part.status],
+        part.text + (" [D1]" if part.citation and part.status == "answered" else ""),
+        reason=f"sql_{part.reason or part.status}",
+        route=route,
+        timings_ms=timings,
+        label="Computed from structured business data (snapshot cited)." if part.citation else "",
+    )
+    if part.citation and part.status in ("answered", "empty"):
+        res.sql_citations = [part.citation]
+    return res
+
+
+def _merge_sql(res: AnswerResult, part: SqlAnswer) -> AnswerResult:
+    """Mixed questions: the data part (deterministic, [D1]) is shown before the verified
+    document part; each keeps its own citations and verification. Never merged into one claim."""
+    data = part.text + " [D1]"
+    if res.status in ("answered", "partial"):
+        res.answer = f"{data}\n\n{res.answer}"
+    else:
+        res.answer = (
+            f"{data}\n\nNo verified policy evidence was found for the rest of the question."
+        )
+        res.status = "partial"
+    res.sql_citations = [part.citation]
+    res.route["mixed"] = True
+    return res
 
 
 def answer_relevance(

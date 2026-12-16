@@ -139,3 +139,13 @@ def ingested(
     app.metadata_rows = rows  # type: ignore[attr-defined]
     yield app
     app.close()
+
+
+# ---- Phase 5: canonical business database built from the isolated master data ---------------
+@pytest.fixture(scope="session")
+def business_db(tmp_path_factory: pytest.TempPathFactory, generated_dir: Any) -> Any:
+    from shank_assistant.sql.store import build_business_db
+
+    path = tmp_path_factory.mktemp("biz") / "business.sqlite"
+    build_business_db(path, generated_dir)
+    return path

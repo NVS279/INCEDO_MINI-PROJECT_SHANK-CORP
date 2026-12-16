@@ -387,6 +387,26 @@ def _assign_roles(emps: list[Employee]) -> tuple[list[RoleAssignment], dict[str,
                 rationale="Named grant for executive compensation (restricted)",
             )
         )
+    # Phase 5: explicit structured-data grants (auth/data_access.py). Grade/department never imply
+    # whole-dataset access; these named, expiring grants do (spec 01-B row/field examples).
+    data_grants = (
+        ("finance", "L5", 0, ("expense_claims", "budgets", "invoices", "payroll")),  # CFO
+        ("finance", "L3", 0, ("expense_claims", "invoices")),  # Finance operations manager
+        ("hr", "L5", 0, ("payroll", "leave_records")),  # CHRO
+        ("executive", "L5", 0, ("budgets", "invoices", "sales_pipeline", "payroll_summary")),
+        ("it", "L5", 0, ("it_tickets", "it_assets")),  # Head of IT owns service-desk data
+    )
+    for dept, grade, nth, datasets in data_grants:
+        for ds in datasets:
+            roles.append(
+                RoleAssignment(
+                    employee_id=first(dept, grade, nth).employee_id,
+                    role="data_reader",
+                    scope=ds,
+                    expires_on=expiry,
+                    rationale=f"Named structured-data grant: all rows of {ds}",
+                )
+            )
     personas = {
         "employee_it_l1": first("it", "L1", 1).employee_id,
         "senior_sales_l2": first("sales", "L2").employee_id,

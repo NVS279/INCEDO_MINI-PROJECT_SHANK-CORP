@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -69,8 +70,16 @@ class StoredMessage:
 
 
 class ConversationStore:
-    def __init__(self, engine: Engine, catalog: Catalog, retention_days: int) -> None:
+    def __init__(
+        self,
+        engine: Engine,
+        catalog: Catalog,
+        retention_days: int,
+        data_access: Callable[[UserContext], set[str]] | None = None,
+    ) -> None:
         self.engine, self.catalog, self.retention = engine, catalog, retention_days
+        # Phase 5: user -> datasets they may currently read (re-authorizes SQL citations).
+        self.data_access = data_access
 
     # -- conversations -------------------------------------------------------------------------
     def create(self, owner: str, title: str = "New conversation") -> str:
@@ -222,6 +231,11 @@ class ConversationStore:
         payload: dict[str, Any] = json.loads(r.payload or "{}")
         msg = StoredMessage(r.message_id, r.role, r.text, r.status, r.created_at, payload)
         cited = {c["doc_id"] for c in payload.get("citations", [])}
+        datasets = {d for c in payload.get("sql_citations", []) for d in c.get("datasets", [])}
+        if datasets and (self.data_access is None or not datasets <= self.data_access(user)):
+            return StoredMessage(
+                r.message_id, r.role, WITHDRAWN_TEXT, "withdrawn", r.created_at, {}
+            )
         if cited:
             docs = self.catalog.get_documents(cited)
             if set(docs) != cited or not all(can_read(user, d) for d in docs.values()):

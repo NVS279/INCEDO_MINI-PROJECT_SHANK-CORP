@@ -28,6 +28,7 @@ dependencies = [
     "rapidocr-onnxruntime>=1.4,<2",
     "fastapi>=0.115,<1",
     "uvicorn>=0.32,<1",
+    "sqlglot>=26,<27",
 ]
 
 [dependency-groups]
@@ -65,6 +66,10 @@ extend-immutable-calls = ["fastapi.Depends"]  # FastAPI dependency-injection idi
 "tests/**" = ["S105", "S106", "S108", "S311", "S603"]
 "src/shank_assistant/structured/master_data.py" = ["S311"]  # seeded synthetic data, not crypto
 "src/shank_assistant/corpus/**" = ["S311"]  # seeded synthetic corpus generation, not crypto
+"src/shank_assistant/structured/business_data.py" = ["S311"]  # seeded synthetic records
+# SQL layer composes statements ONLY from allowlisted dataset/column identifiers; every
+# user-derived value is a bound parameter, and user/model SQL is AST-validated + authorizer-gated.
+"src/shank_assistant/sql/**" = ["S608"]
 "scripts/tasks.py" = ["S603", "S607"]  # task runner intentionally invokes local tools
 
 [tool.mypy]

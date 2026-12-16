@@ -28,6 +28,8 @@ from shank_assistant.reranking import make_reranker
 from shank_assistant.retrieval.dense import DenseRetriever
 from shank_assistant.retrieval.hybrid import HybridRetriever
 from shank_assistant.retrieval.sparse import SparseIndex
+from shank_assistant.sql.sandbox import SqlSandbox
+from shank_assistant.sql.service import SqlAnswerService
 
 
 @dataclass
@@ -95,4 +97,15 @@ def build_answer_service(
         timeout_s=s.generation.timeout_s,
     )
     retriever = build_retriever(app, keep_open=keep_open)
-    return AnswerService(s, app.catalog, app.directory, retriever, llm, app.audit)
+    return AnswerService(
+        s, app.catalog, app.directory, retriever, llm, app.audit, sql=build_sql_service(app)
+    )
+
+
+def build_sql_service(app: App) -> SqlAnswerService | None:
+    """Structured-data route (Phase 5). Absent business DB -> route disabled (documents only)."""
+    s = app.settings
+    if not s.sql.enabled or not s.business_db_path.exists():
+        return None
+    sandbox = SqlSandbox(s.business_db_path, app.directory, s.sql)
+    return SqlAnswerService(sandbox, s.sql.display_rows)

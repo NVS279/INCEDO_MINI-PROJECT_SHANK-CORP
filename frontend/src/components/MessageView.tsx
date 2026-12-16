@@ -15,12 +15,15 @@ const STATUS: Record<string, { label: string; tone: string }> = {
 
 export const STAGES: { id: Stage; label: string }[] = [
   { id: "understanding", label: "Understanding the question" },
+  { id: "querying data", label: "Querying business data you can access" },
   { id: "retrieving", label: "Searching documents you can access" },
   { id: "generating", label: "Drafting an answer from the evidence" },
   { id: "verifying", label: "Checking every claim against its source" },
 ];
 
-export function MessageView({ message, onCite }: { message: Message; onCite: (mid: string, n: number) => void }) {
+export function MessageView({ message, onCite }: {
+  message: Message; onCite: (mid: string, n: number, kind?: "document" | "sql") => void;
+}) {
   const [showWhy, setShowWhy] = useState(false);
   if (message.role === "user") {
     return (
@@ -36,7 +39,23 @@ export function MessageView({ message, onCite }: { message: Message; onCite: (mi
     <article className="max-w-[92%] space-y-2 rounded-2xl rounded-bl-sm border border-slate-200 bg-white p-4 shadow-sm"
       aria-label="Assistant answer">
       <span className={`inline-block rounded-full border px-2 py-0.5 text-xs font-medium ${st.tone}`}>{st.label}</span>
-      <AnswerText text={message.text} citations={message.citations} onCite={(n) => onCite(message.message_id, n)} />
+      <AnswerText text={message.text} citations={message.citations} onCite={(n) => onCite(message.message_id, n)}
+        dataCitations={(message.sql_citations ?? []).map((c) => c.number)}
+        onDataCite={(n) => onCite(message.message_id, n, "sql")} />
+      {(message.sql_citations ?? []).length > 0 && (
+        <ol className="space-y-1 border-t border-slate-100 pt-2 text-sm" aria-label="Data sources">
+          {(message.sql_citations ?? []).map((c) => (
+            <li key={`d${c.number}`}>
+              <button type="button" onClick={() => onCite(message.message_id, c.number, "sql")}
+                className="text-left text-violet-800 underline-offset-2 hover:underline">
+                [D{c.number}] Structured data: {c.datasets.join(", ")}
+                <span className="text-slate-500"> · snapshot {c.snapshot_id} · {c.row_count} row(s)
+                  {c.filters.length > 0 && ` · ${c.filters.join("; ")}`}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      )}
       {message.citations.length > 0 && (
         <ol className="space-y-1 border-t border-slate-100 pt-2 text-sm" aria-label="Sources">
           {message.citations.map((c) => (

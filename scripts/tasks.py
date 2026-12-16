@@ -129,6 +129,10 @@ def corpus(a: list[str]) -> int:
     return _uvrun("python", "scripts/generate_corpus.py", *a)
 
 
+def business_db(a: list[str]) -> int:
+    return _uvrun("python", "scripts/build_business_db.py", *a)
+
+
 def ingest(a: list[str]) -> int:
     return _uvrun("python", "scripts/ingest.py", *a)
 
@@ -190,6 +194,7 @@ TASKS = {
     "bench-llm": bench_llm,
     "fetch-models": fetch_models,
     "corpus": corpus,
+    "business-db": business_db,
     "ingest": ingest,
     "ask": ask,
     "run-local": ask,

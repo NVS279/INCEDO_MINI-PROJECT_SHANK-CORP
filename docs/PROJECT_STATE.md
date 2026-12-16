@@ -1,6 +1,6 @@
 # PROJECT STATE (read first each session; keep ≤ 60 lines)
-**Current phase:** 4 — gate reached 2026-12-16 (all Phase 4 gate items met; awaiting approval)
-**Last approved gate:** Phase 3 (APPROVED WITH DEFERRALS D3-1…D3-7, 2026-12-16) · **Last commit:** `git log -1` (local only; never pushed)
+**Current phase:** 5 — IN PROGRESS (started 2026-12-16 22:45 IST; clarifications in `docs/phase_plans/05.md`)
+**Last approved gate:** Phase 4 (APPROVED WITH MINOR DEFERRALS, 2026-12-16; owners in BACKLOG) · **Last commit:** `git log -1` (local only; never pushed)
 **Execution rules:** V4.1 amendment `docs/V4_1_AMENDMENT.md` (ADR 0018): ~20 h budget, selective experimentation, 10B/10C deferred.
 **Budget used:** V4.1 docs + P4 ≈ 0.8 h of 20 h (P4 budget 2 h) → ≈ 19.2 h left; contingency ≈ 2.7 h.
 **Next decision:** user approves Phase 5 (`docs/phases/phase-04-report.md`).
