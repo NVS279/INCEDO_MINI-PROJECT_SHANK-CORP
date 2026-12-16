@@ -37,3 +37,15 @@
 - [ ] Model occasionally copies the prompt's `"..."` quote placeholder (1–2 per run; caught by verification) → replace with a non-copyable schema description (P7 prompt work).
 - [ ] In-run retrieval p95 (2.0–2.5 s with the LLM resident) exceeds the idle balanced benchmark (1.78 s) → final serving p95 measured in P9 load tests; MiniLM pool 10 (p95 0.71 s) is the measured fallback.
 - [ ] **Claims that are questions** (exp_019 P3-025): with `list_parts` the 3B model can echo a listed sub-question as the claim text while citing a verified quote → deterministic check that a claim is not an interrogative / not a copy of a sub-question (P5 verification).
+
+## Phase 3 deferrals (Phase 3 APPROVED WITH DEFERRALS, 2026-12-16; V4.1 amendment)
+Targets unchanged; each stays **unmet** until re-measured. Owner phase in brackets.
+| ID | Issue (measured, exp_019 / exp_017) | Diagnosis | Owner | Acceptance |
+|---|---|---|---|---|
+| D3-1 | Answer correctness 77.5 % (93/120) < 85 % | 3B generator paraphrases/merges claims; verification correctly drops them | P7 (generator + prompt), P11 final | unmet |
+| D3-2 | Multi-hop correctness 50 % (6/12) < 80 % | multi-source claims merged into one citation; some hops missing | P7 (per-part generation), P5 (missing-hop retrieval investigation) | unmet |
+| D3-3 | Refusal accuracy 87.5 % (21/24) < 90 % | near-miss distractor answered (P3-052); relevance threshold | P7 (claim–question entity/NLI check), P8 | unmet |
+| D3-4 | Retrieval+rerank p95 1.78 s idle, up to 2.77 s under contention (target ≤ 2 s) | reranker CPU contention with resident LLM | P9 (load test; MiniLM pool 10 fallback 0.71 s) | provisional |
+| D3-5 | Missing evidence in some multi-hop cases (all-hops@5 8/12) | single-query retrieval; adaptive costs p95 ~5 s | P5 investigation; P7 selective adaptive reassessment | unmet |
+| D3-6 | Generator failures despite complete evidence | 3B capacity, quote copying, sub-question echo (P3-025) | P7 (bakeoff, prompts, claim-form check) | unmet |
+| D3-7 | Final retrieval config unvalidated on expanded corpus | 63-doc dev corpus only | P5 regression (comparable vs new populations), P7 held-out | unverified |

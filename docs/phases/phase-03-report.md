@@ -73,6 +73,14 @@ RAM probe outside error handling (denied egress raised instead of "unavailable")
 **Recommendation:** do not self-approve Phase 4. Multi-hop and answer-correctness thresholds are not
 met. The evidence points to the 3B generator (Phase 7 bakeoff), but that is the user's decision.
 
+## Approval decision (user, 2026-12-16)
+**APPROVED WITH DEFERRALS** under the V4.1 amendment (`docs/V4_1_AMENDMENT.md`, ADR 0018). Accepted:
+engineering implementation, experimental findings, provisional configuration (now the production
+baseline, amendment §4) and validation. **Not accepted as met:** answer correctness 77.5 %, multi-hop
+50 %, refusal accuracy 87.5 %, p95 under contention 2.77 s, missing multi-hop evidence, generator
+failures with complete evidence, unvalidated expanded-corpus config. Each is tracked as D3-1…D3-7 in
+`docs/BACKLOG.md` with its owning phase (P5/P7/P8/P9). No Phase 3 experiments are re-run.
+
 ## Tests and checks
 `tasks.py check`: ruff clean, mypy --strict clean (95 files), **231 tests passed**, coverage **83 %**
 (P2: 159 tests, 80 %); suite 1.6 min with a warm parse cache (P2: ~56 min). `validate-data` 5/5 PASS.

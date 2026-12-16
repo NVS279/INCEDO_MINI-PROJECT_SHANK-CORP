@@ -1,5 +1,6 @@
 # ADR 0013 — Phase 2 retrieval configuration: keep recursive 300 + bge-small + contextual prefix
 Status: accepted (Phase 2). Revisit on the P3 corpus (~60 docs) with a larger dev set.
+V4.1 (2026-12-16): candidates still pending larger-corpus re-evaluation are now *deferred comparisons*; only the shortlisted challengers (fixed 256, BGE-M3 INT8) are run, and only on a material issue (ADR 0018).
 
 ## Context
 Phase 2 compared four chunkers (fixed+overlap, recursive, heading-aware parent-child, semantic),

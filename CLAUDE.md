@@ -24,5 +24,11 @@ Build a business-first enterprise GenAI knowledge assistant, not a technology sh
 - Type hints everywhere (mypy --strict), meaningful names, short "why" comments; `python scripts/tasks.py check` must pass before a gate.
 - Windows: run commands via `python scripts/tasks.py <task>` (make/PowerShell wrappers optional; 360 Total Security blocks assistant PowerShell — use Bash/Python, never bypass AV). uv lives in `.tools/`.
 
+## V4.1 execution rules (user amendment 2026-12-16; full text `docs/V4_1_AMENDMENT.md`, ADR 0018)
+- ~20 h remaining budget; per-phase targets in the amendment §6. Track actual elapsed time in `docs/PROJECT_STATE.md`; report overruns. Deadline never weakens security, targets or honesty.
+- Selective experimentation (§5): baseline first, shortlisted challenger only on a material regression/failure/bottleneck, one component at a time, full eval only for finalists; no Cartesian grids or repeats; reuse caches/indexes/checkpoints.
+- Phase 3 baseline config is the production starting point; Phase 3 quality gaps are deferrals owned by P5/P7/P8/P9 (`docs/BACKLOG.md`).
+- Deferred until core completion: 10B, 10C, cloud deploy, advanced animation, optional research (§8). Gates still require explicit `APPROVED, begin Phase N`.
+
 ## Starting state
 Phase 0 implemented (see `docs/PROJECT_STATE.md` for current phase/gate). Inspect state before touching files; never reset completed work. Phase 0 establishes commands and Windows-native alternatives. Expected: `make setup/test/lint/run/eval/run-local`, `make experiment CONFIG=...`; equivalent `uv run`/PowerShell scripts mandatory on Windows.

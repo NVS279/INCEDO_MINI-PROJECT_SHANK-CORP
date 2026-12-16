@@ -2,6 +2,9 @@
 
 Extract the complete pack into the project root. Keep the directory structure; the small `CLAUDE.md` is automatically loaded by Claude Code. The phase task sheets are detailed instructions, not text you need to paste into chat. A fresh session per phase saves context. Never approve multiple phases at once.
 
+## V4.1 amendment (2026-12-16)
+Every session also reads `docs/V4_1_AMENDMENT.md` (deadline budget, selective experimentation, deferrals). It is authoritative for execution strategy; CLAUDE.md points to it, so the launch prompts below need no change. 10B/10C are deferred until core completion.
+
 ## First session — paste exactly
 ```text
 APPROVED, begin Phase 0.

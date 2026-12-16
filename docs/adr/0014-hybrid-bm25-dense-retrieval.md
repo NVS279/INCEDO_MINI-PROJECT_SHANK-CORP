@@ -1,5 +1,6 @@
 # ADR 0014 — Hybrid retrieval: SQLite FTS5 BM25 + dense Qdrant, weighted fusion
 Status: accepted (Phase 3). Re-test on the 180-doc corpus in Phase 5 (item 5).
+V4.1 (2026-12-16): weighted 0.5 is the production baseline; RRF is the shortlisted challenger (ADR 0018).
 
 ## Context
 Phase 2 left Recall@1 at 0.66: the right chunk was usually in the top 5 but not first, and

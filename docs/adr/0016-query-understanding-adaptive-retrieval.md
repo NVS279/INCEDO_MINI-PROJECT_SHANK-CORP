@@ -1,5 +1,6 @@
 # ADR 0016 — Rules-first query understanding and bounded adaptive/corrective retrieval
 Status: accepted (Phase 3).
+V4.1 (2026-12-16): bounded adaptive is the shortlisted challenger, reassessed selectively in P7 only if stronger generation shows value (D3-5, ADR 0018).
 
 ## Context
 The brief asks for routing, standalone rewriting of follow-ups, glossary handling, temporal and

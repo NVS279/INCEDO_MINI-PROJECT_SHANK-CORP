@@ -1,5 +1,6 @@
 # ADR 0015 — Reranker: bge-reranker-v2-m3 INT8, pool 5, 256-token pairs, kept resident
 Status: accepted (Phase 3). Re-test on the 180-doc corpus (Phase 5 item 5).
+V4.1 (2026-12-16): bge-reranker-v2-m3 INT8 pool 5 is the baseline; MiniLM is the shortlisted challenger for the p95-under-contention deferral D3-4 (P9) (ADR 0018).
 
 ## Context
 After hybrid retrieval (ADR 0014) the right chunk is in the top 5 for 96.7 % of ranked dev cases
