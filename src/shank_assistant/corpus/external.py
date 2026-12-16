@@ -97,6 +97,6 @@ def notice(doc_id: str) -> str:
         f"| Document type | External public reference (not a SHANK CORP policy) |\n"
         f"| Publisher | {s['publisher']} |\n"
         f"| Source | {s['url']} |\n"
-        f"| Retrieved | {data['retrieved']} |\n"
+        f"| Retrieved | {s.get('retrieved', data['retrieved'])} |\n"
         f"| Licence | {data['licence']} |\n\n"
     )

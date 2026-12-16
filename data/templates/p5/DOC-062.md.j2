@@ -1,0 +1,16 @@
+{% set s = F.support_plans %}
+# Support Plan Service Catalogue
+
+Description of the client support plans sold by SHANK CORP.
+
+| Code | Plan | Included hours per month | Monthly fee (INR) |
+|---|---|---|---|
+{% for p in s %}| {{ p.code }} | {{ p.plan }} | {{ p.included_hours_per_month }} | {{ inr(p.monthly_fee_inr) }} |
+{% endfor %}
+## Additional hours
+
+Hours used beyond the included hours are billed monthly at the rate in the client's order form.
+
+## Plan changes
+
+A client may upgrade its plan at any time; a downgrade takes effect at the next contract anniversary.

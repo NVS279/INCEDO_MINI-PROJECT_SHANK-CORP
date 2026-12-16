@@ -1,0 +1,20 @@
+{% set o = F.client_ops %}
+# Major Incident Management for Client Services (training deck)
+
+## Why major incident management matters
+
+A Sev1 is {{ o.severities.Sev1.meaning }}. Clients judge us by how fast and how clearly we respond.
+
+## The first 15 minutes
+
+- Open the bridge within {{ o.severities.Sev1.bridge_within }}.
+- Name an incident commander and a communications lead.
+- Tell the client what we know and when the next update comes.
+
+## Updates
+
+Sev1 updates every {{ o.severities.Sev1.update_every }}; Sev2 updates every {{ o.severities.Sev2.update_every }}.
+
+## After the incident
+
+Root-cause analysis (RCA) within {{ o.severities.Sev1.rca_within }} for Sev1. MTTR target for Sev1: {{ o.mttr_target_sev1_hours }} hours.

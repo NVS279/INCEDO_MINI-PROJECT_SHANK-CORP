@@ -1,0 +1,30 @@
+{% set o = F.client_ops %}{% set c = F.customer_support_sla %}
+# Service Delivery Manager Handbook
+
+Handbook for Service Delivery Managers (SDMs) who own client relationships after go-live.
+
+## 1. Role
+
+The SDM owns service quality for a set of clients: SLA attainment, escalations, service reviews and service credits.
+
+## 2. Monthly cycle
+
+- Week 1: publish the monthly SLA report to the client.
+- Week 2: hold the {{ o.service_review_frequency }} service review.
+- Week 3: review problem tickets and root-cause analyses (RCAs).
+- Week 4: prepare service-credit memos where {{ o.service_credit_trigger }}.
+
+## 3. Escalation ladder
+
+| After | Escalate to |
+|---|---|
+| {{ o.escalate_to_service_manager_after_hours }} hours without progress | Service Manager |
+| {{ o.escalate_to_head_of_delivery_after_hours }} hours without progress | Head of Delivery |
+
+## 4. Targets to watch
+
+Gold first response is {{ c.gold.first_response }}. The Sev1 mean time to restore (MTTR) target is {{ o.mttr_target_sev1_hours }} hours.
+
+## 5. Change freeze
+
+{{ o.change_freeze | capitalize }}.

@@ -1,0 +1,11 @@
+{% set e = F.expenses %}
+# Expense Claim Submission Checklist
+
+Use this checklist before you submit a claim in the expense system.
+
+- The expense date is within the last {{ ver('expenses.submission_window_days', 2).value }} days.
+- Receipts are attached for every item above INR {{ inr(e.receipt_required_above_inr) }}.
+- Client meals list the attendees; the cap is INR {{ inr(e.client_meal_cap_per_person_inr) }} per person.
+- Travel claims reference the pre-approval number.
+- The cost centre is correct.
+- Personal items are removed from hotel bills.

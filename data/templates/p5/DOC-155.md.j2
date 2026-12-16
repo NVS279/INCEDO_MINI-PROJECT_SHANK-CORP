@@ -1,0 +1,34 @@
+{% set r = F.retention %}{% set ch = ver('retention.assistant_chat_history_days', 2) %}
+# Records Retention Schedule (Version 2)
+
+| Field | Value |
+|---|---|
+| Policy ID | POL-LEG-RETENTION |
+| Version | 2 (current) |
+| Effective from | 1 September 2026 |
+| Supersedes | Version 1 (1 September 2024 to 31 August 2026) |
+| Owner | Legal & Compliance |
+
+## 1. Retention periods
+
+| Record | Retention |
+|---|---|
+| Payroll records | {{ r.payroll_records_years }} years |
+| Expense records | {{ r.expense_records_years }} years |
+| HR personnel files | {{ r.hr_personnel_files_years_after_exit }} years after exit |
+| Contracts | {{ r.contracts_years_after_expiry }} years after expiry |
+| System audit logs | {{ r.audit_log_years }} year |
+| Knowledge assistant chat history | {{ ch.value }} days |
+| Quarantined uploads | {{ r.upload_quarantine_days }} days |
+
+## 2. Change from Version 1
+
+Knowledge assistant chat history retention was reduced from {{ ver('retention.assistant_chat_history_days', 1).value }} days to {{ ch.value }} days.
+
+## 3. Legal hold
+
+A legal hold suspends deletion for the records it names until Legal releases it.
+
+## 4. Deletion
+
+Records are deleted securely at the end of the retention period; deletion is logged.

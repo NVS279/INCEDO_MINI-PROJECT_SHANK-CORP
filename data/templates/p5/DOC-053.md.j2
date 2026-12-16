@@ -1,0 +1,39 @@
+{% set c = F.customer_support_sla %}{% set o = F.client_ops %}
+# Client SLA Policy (Version 1)
+
+| Field | Value |
+|---|---|
+| Policy ID | POL-OPS-CSLA |
+| Version | 1 (current) |
+| Effective from | 1 April 2026 |
+| Owner | Operations - Client Service Delivery |
+
+## 1. Scope
+
+This policy sets the service levels SHANK CORP commits to its clients under the Gold, Silver and Bronze support plans. Internal employee IT support is covered by the Internal IT SLA (POL-IT-SLA), not by this policy.
+
+## 2. First-response targets by plan
+
+| Plan | First response | Availability |
+|---|---|---|
+| Gold | {{ c.gold.first_response }} | {{ c.gold.availability }} |
+| Silver | {{ c.silver.first_response }} | {{ c.silver.availability }} |
+| Bronze | {{ c.bronze.first_response }} | {{ c.bronze.availability }} |
+
+## 3. Severities
+
+| Severity | Meaning | Bridge within | Updates every |
+|---|---|---|---|
+{% for k, v in o.severities.items() %}| {{ k }} | {{ v.meaning }} | {{ v.bridge_within }} | {{ v.update_every }} |
+{% endfor %}
+## 4. Service credits
+
+A service credit is due when {{ o.service_credit_trigger }}. Credits are calculated per client per month by Operations and approved by Finance.
+
+## 5. Reviews
+
+Service reviews with each client are held {{ o.service_review_frequency }}.
+
+## 6. Change freeze
+
+{{ o.change_freeze | capitalize }}.

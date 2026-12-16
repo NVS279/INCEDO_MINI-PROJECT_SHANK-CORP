@@ -1,0 +1,19 @@
+{% set s = F.sales_comp %}
+# Sales Compensation Plan FY2026-27 (Sales confidential)
+
+## Who is covered
+
+Account executives and sales managers in Sales & Marketing. Confidential to the Sales department.
+
+## Commission rates
+
+- New logo contracts: {{ s.commission_pct_new_logo }}% of first-year contract value.
+- Renewals: {{ s.commission_pct_renewal }}% of renewal value.
+
+## Accelerator
+
+Above 100% of quota, commission is paid at {{ s.accelerator_above_quota_pct }} times the base rate.
+
+## Payout
+
+Commission is paid {{ s.payout }}.

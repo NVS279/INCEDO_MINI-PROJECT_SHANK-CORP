@@ -1,0 +1,34 @@
+{% set sec = F.security %}{% set pw = ver('security.password_min_length', 3) %}
+# Information Security Policy (Version 3, superseded)
+
+| Field | Value |
+|---|---|
+| Policy ID | POL-IT-SEC |
+| Version | 3 |
+| Effective from | 1 June 2023 |
+| Effective to | 31 May 2026 |
+| Status | Superseded by Version 4 |
+
+## 1. Purpose
+
+Mandatory security controls for employees, contractors and systems.
+
+## 2. Passwords
+
+Passwords must be at least {{ pw.value }} characters and must be changed every 90 days.
+
+## 3. Multi-factor authentication
+
+MFA is required for remote access and for email.
+
+## 4. Access reviews
+
+Managers review their team's access {{ sec.access_review_frequency }}.
+
+## 5. Devices
+
+Laptop disk encryption is {{ sec.laptop_disk_encryption }}. USB storage requires manager approval.
+
+## 6. Incident reporting
+
+Suspected incidents must be reported to IT Security within {{ sec.incident_report_within }}.

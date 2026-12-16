@@ -1,0 +1,24 @@
+{% set i = F.leave_intl %}
+# Leave Addendum: Singapore and London (Version 1)
+
+| Field | Value |
+|---|---|
+| Policy ID | POL-HR-LEAVE-INTL |
+| Version | 1 (current) |
+| Effective from | 1 January 2025 |
+| Owner | Human Resources |
+
+This addendum replaces the India leave entitlements for employees in the Singapore and London offices. Everything not stated here follows the Leave Policy (POL-HR-LEAVE).
+
+## Singapore
+
+- Annual leave: {{ i.SIN.annual_days }} days per year.
+- Outpatient sick leave: {{ i.SIN.sick_days_outpatient }} days per year.
+
+## London
+
+- Annual leave: {{ i.LON.annual_days }} days per year, {{ 'including' if i.LON.includes_public_holidays else 'in addition to' }} UK public holidays.
+
+## Local law
+
+Where local law gives more, local law applies.

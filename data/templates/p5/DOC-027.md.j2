@@ -1,0 +1,28 @@
+{% set a = F.api_standard %}
+# API Design Standard
+
+Standard for every HTTP API built by SHANK CORP engineering teams, internal or client-facing.
+
+## 1. Versioning
+
+Versioning: {{ a.versioning }}. Minor, backward-compatible additions do not change the version.
+
+## 2. Deprecation
+
+A deprecated endpoint stays available for at least {{ a.deprecation_notice_days }} days after the deprecation notice is published to API consumers.
+
+## 3. Pagination
+
+List endpoints are paginated; the maximum page size is {{ a.max_page_size }} items.
+
+## 4. Rate limits
+
+The default rate limit is {{ a.default_rate_limit_per_minute }} requests per minute per client. Limits are returned in response headers.
+
+## 5. Errors
+
+Errors use a JSON body with a stable error code and a human-readable message. Stack traces are never returned.
+
+## 6. Security
+
+All APIs require authentication, enforce authorization on every request and log access without secrets.

@@ -1,0 +1,30 @@
+{% set e = F.engineering_standard %}
+# Engineering Onboarding Guide
+
+Guide for engineers in their first month at SHANK CORP. Covers tools, branches, reviews and how to ship safely.
+
+## 1. First week
+
+- Collect your laptop (standard engineering model) and enrol MFA on day one.
+- Request repository access through an "Access request" ticket; your manager approves it.
+- Complete the security awareness course before you get production access.
+
+## 2. Branching and pull requests
+
+Use short-lived feature branches. Keep pull requests under {{ e.max_pr_lines_recommended }} changed lines where possible. Each pull request needs {{ e.code_review_approvals_min }} approvals.
+
+## 3. Testing
+
+Unit test coverage of at least {{ e.unit_test_coverage_min_pct }}% is enforced in CI for changed modules.
+
+## 4. Hotfixes
+
+A hotfix may be merged with one approval in an emergency, but the second review must happen within {{ e.hotfix_review_within_hours }} hours.
+
+## 5. Release freeze
+
+No releases during {{ e.release_freeze }}.
+
+## 6. Where to find help
+
+Ask in the engineering help channel, or raise a P4 ticket for tooling questions.

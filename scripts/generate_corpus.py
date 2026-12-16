@@ -1,4 +1,4 @@
-"""Generate the cumulative corpus (P1=20, P2=40, P3=63 plan items) and data/metadata.csv.
+"""Generate the cumulative corpus (P1=20, P2=40, P3=63, P5=180 plan items) and data/metadata.csv.
 
 Thin CLI over corpus.build."""
 
@@ -10,7 +10,7 @@ from shank_assistant.corpus.build import build_corpus
 
 
 def main() -> int:
-    phase = sys.argv[1] if len(sys.argv) > 1 else "P3"
+    phase = sys.argv[1] if len(sys.argv) > 1 else "P5"
     result = build_corpus(phase)
     for e in result.errors:
         print("ERROR:", e)

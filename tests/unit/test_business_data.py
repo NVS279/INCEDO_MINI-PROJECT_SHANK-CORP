@@ -50,10 +50,15 @@ def test_rules_from_facts(generated_dir: Path) -> None:
     from datetime import date
 
     for r in records(t["expense_claims"]):
-        delay = (date.fromisoformat(r["submitted_date"]) - date.fromisoformat(r["expense_date"])).days
+        delay = (
+            date.fromisoformat(r["submitted_date"]) - date.fromisoformat(r["expense_date"])
+        ).days
         assert (r["exception_code"] == "EXC-01") == (delay > 30)  # POL-FIN-EXPENSE v2 window
         amt = int(r["amount_inr"])
-        want = next((x["approver"] for x in thresholds if "up_to" in x and amt <= x["up_to"]), thresholds[-1]["approver"])
+        want = next(
+            (x["approver"] for x in thresholds if "up_to" in x and amt <= x["up_to"]),
+            thresholds[-1]["approver"],
+        )
         assert r["approver_level"] == want
     p2 = facts["it_service"]["sla"]["P2"][0]
     assert p2["resolution"] == "8 hours" and SLA_HOURS["P2"] == 8.0
@@ -68,7 +73,9 @@ def test_budget_actuals_tie_to_approved_claims(generated_dir: Path) -> None:
     approved: dict[tuple[Any, ...], int] = defaultdict(int)
     for r in records(t["expense_claims"]):
         if r["status"] == "Approved":
-            approved[(r["department"], r["fiscal_quarter"], CLAIM_LINE[r["category"]])] += r["amount_inr"]
+            approved[(r["department"], r["fiscal_quarter"], CLAIM_LINE[r["category"]])] += r[
+                "amount_inr"
+            ]
     for r in records(t["budgets"]):
         if r["budget_line"] in CLAIM_LINE.values() and r["fiscal_quarter"] != "Q4":
             key = (r["department"], r["fiscal_quarter"], r["budget_line"])
@@ -83,6 +90,10 @@ def test_payroll_summary_totals(generated_dir: Path) -> None:
     visible = [r for r in records(s) if r["suppressed"] == "no"]
     nov = [r for r in records(t["payroll"]) if r["pay_month"] == "2026-11"]
     for v in visible:
-        cell = [r["gross_inr"] for r in nov if r["department"] == v["department"] and r["grade"] == v["grade"]]
+        cell = [
+            r["gross_inr"]
+            for r in nov
+            if r["department"] == v["department"] and r["grade"] == v["grade"]
+        ]
         assert v["headcount"] == len(cell)
         assert abs(v["total_monthly_gross_inr"] - round(sum(cell), 2)) < 0.01

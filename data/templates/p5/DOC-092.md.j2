@@ -1,0 +1,19 @@
+{% set pd = ver('travel.per_diem_domestic_inr', 2) %}
+# Travel Quick Reference Card (printed 15 March 2026)
+
+Pocket card for travelling employees. Printed {{ F.legacy_card.printed_on }}. Always check the current Travel and Per Diem Policy; values on printed cards are not updated.
+
+## Daily allowance in India (INR per day)
+
+| Grade | Per diem |
+|---|---|
+{% for g, v in pd['values'].items() %}| {{ g }} | {{ inr(v) }} |
+{% endfor %}
+## Before you go
+
+- Get manager pre-approval; international trips also need department head approval.
+- Book through the travel desk.
+
+## After you return
+
+Submit your claim with receipts for every item above INR {{ inr(F.expenses.receipt_required_above_inr) }}.

@@ -1,0 +1,25 @@
+{% set l = F.leave %}{% set cf = ver('leave.carry_forward_max_days', 2) %}
+# Leave Policy - India Offices (Version 2, superseded)
+
+| Field | Value |
+|---|---|
+| Policy ID | POL-HR-LEAVE |
+| Version | 2 |
+| Effective | 1 January 2024 to 31 December 2025 |
+| Status | Superseded by Version 3 on 1 January 2026 |
+
+## 1. Entitlements
+
+Earned leave {{ l.earned_days_per_year }} days per year; casual leave {{ l.casual_days_per_year }} days; sick leave {{ l.sick_days_per_year }} days.
+
+## 2. Carry forward
+
+Unused earned leave can be carried forward up to a maximum balance of {{ cf.value }} days.
+
+## 3. Parental leave
+
+Maternity leave {{ l.maternity_weeks }} weeks; paternity leave {{ l.paternity_days }} days.
+
+## 4. Approval
+
+The reporting manager approves leave in the HR system.

@@ -1,0 +1,34 @@
+{% set s = F.secure_sdlc %}{% set e = F.engineering_standard %}
+# Secure Software Development Standard (IT confidential)
+
+Engineering standard for product teams building ShankDesk and internal platforms. Confidential to IT & Engineering. Complements the Engineering Standard for code review and testing.
+
+## 1. Security requirements in design
+
+A threat model is required for {{ s.threat_model_required_for }}. The threat model is reviewed by IT Security before implementation starts.
+
+## 2. Code review and testing
+
+Every change needs at least {{ e.code_review_approvals_min }} approvals and unit test coverage of at least {{ e.unit_test_coverage_min_pct }}% on changed modules.
+
+## 3. Secrets
+
+Secrets scanning is {{ s.secrets_scanning }}. Secrets are stored only in the approved vault; never in code, tickets or chat.
+
+## 4. Dependency vulnerabilities
+
+| Severity | Fix within (days) |
+|---|---|
+| Critical | {{ s.dependency_fix_days.critical }} |
+| High | {{ s.dependency_fix_days.high }} |
+| Medium | {{ s.dependency_fix_days.medium }} |
+
+Low-severity findings are fixed in the next planned release.
+
+## 5. Penetration testing
+
+Client-facing products are penetration tested {{ s.pen_test_frequency }}. Findings rated critical block the release.
+
+## 6. Release
+
+Releases follow the release freeze in the Engineering Standard ({{ e.release_freeze }}).

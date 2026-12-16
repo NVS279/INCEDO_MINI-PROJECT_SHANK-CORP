@@ -190,7 +190,8 @@ class SqlAnswerService:
             note = f" {hidden} cell(s) with fewer than 5 people are suppressed." if hidden else ""
             cells = len(res.rows)
             return (
-                f"Payroll summary for November 2026{cond}: {cells} department-grade cells.{note}{where}"
+                f"Payroll summary for November 2026{cond}: {cells} department-grade cells."
+                f"{note}{where}"
             )
         if spec.agg == "list":
             more = " (more rows exist than shown)" if res.truncated else ""

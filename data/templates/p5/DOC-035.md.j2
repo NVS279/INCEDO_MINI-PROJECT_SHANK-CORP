@@ -1,0 +1,19 @@
+{% set s = F.it_service.sla %}{% set p2 = ver('it_service.sla.P2', 1) %}
+# Internal IT Service Level Agreement - Version 1 (scanned archive)
+
+Policy ID: POL-IT-SLA. Version 1. Effective 1 January 2024. ARCHIVED: superseded by Version 2 on 1 January 2026. Kept for audit of tickets logged in 2024 and 2025.
+
+## Service level targets
+
+| Priority | First response | Resolution |
+|---|---|---|
+| P1 | {{ s.P1.response }} | {{ s.P1.resolution }} |
+| P2 | {{ p2.response }} | {{ p2.resolution }} |
+| P3 | {{ s.P3.response }} | {{ s.P3.resolution }} |
+| P4 | {{ s.P4.response }} | {{ s.P4.resolution }} |
+
+## Service hours
+
+Business hours are {{ F.it_service.business_hours }}.
+
+Signed: Head of IT, December 2023.

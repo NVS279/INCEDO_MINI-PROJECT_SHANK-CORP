@@ -1,0 +1,16 @@
+{% set c = F.customer_support_sla %}
+# Support Plans Explained (sales enablement deck)
+
+## The three support plans
+
+Gold, Silver and Bronze differ in first-response target, availability and included hours.
+
+## First-response targets
+
+- Gold: {{ c.gold.first_response }}, {{ c.gold.availability }}.
+- Silver: {{ c.silver.first_response }}, {{ c.silver.availability }}.
+- Bronze: {{ c.bronze.first_response }}, {{ c.bronze.availability }}.
+
+## Which plan to propose
+
+Propose Gold for clients running production workloads that cannot stop; Silver for business-hours operations; Bronze for low-usage clients.

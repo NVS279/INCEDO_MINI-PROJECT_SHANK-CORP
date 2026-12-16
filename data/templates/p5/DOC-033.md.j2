@@ -1,0 +1,23 @@
+{% set b = F.db_backup %}
+# Database Backup and Restore Standard (IT confidential)
+
+Confidential to IT & Engineering. Applies to all production databases.
+
+## 1. Backup schedule
+
+Full backups: {{ b.full_backup }}. Transaction log backups every {{ b.log_backup_minutes }} minutes.
+
+## 2. Retention
+
+| Backup | Retained (days) |
+|---|---|
+| Daily | {{ b.retention_days.daily }} |
+| Monthly | {{ b.retention_days.monthly }} |
+
+## 3. Restore testing
+
+Restores are tested {{ b.restore_test_frequency }} for every Tier 1 and Tier 2 database (tiers as in the IT Disaster Recovery Runbook).
+
+## 4. Encryption
+
+Backups are encrypted at rest and stored in a different region from the primary database.

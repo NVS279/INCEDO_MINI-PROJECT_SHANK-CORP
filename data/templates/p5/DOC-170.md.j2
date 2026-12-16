@@ -1,0 +1,24 @@
+{% set q = ver('procurement.quotes_required_above_inr', 1) %}
+# Procurement and Purchasing Policy (Version 1, superseded)
+
+| Field | Value |
+|---|---|
+| Policy ID | POL-ADM-PROCURE |
+| Version | 1 |
+| Effective | 1 April 2024 to 30 September 2026 |
+| Status | Superseded by Version 2 on 1 October 2026 |
+| Owners | Administration, with Finance |
+
+## 1. Quotations
+
+Three written quotations are required for purchases above INR {{ inr(q.value) }}.
+
+## 2. Approval limits
+
+| Purchase value | Approver |
+|---|---|
+{% for a in F.procurement.approval_limits_inr %}| {% if a.up_to is defined %}up to INR {{ inr(a.up_to) }}{% else %}above INR {{ inr(a.above) }}{% endif %} | {{ a.approver }} |
+{% endfor %}
+## 3. Purchase orders
+
+No goods or services may be ordered without an approved purchase order.

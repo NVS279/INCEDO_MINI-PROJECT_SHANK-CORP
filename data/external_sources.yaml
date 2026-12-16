@@ -88,3 +88,62 @@ sources:
     url: "https://www.cdc.gov/niosh/ergonomics/about/index.html"
     note: "Trimmed before the 'Learn more' resource links. Rendered to PDF."
     source_sha256: "5bbed6fdf76ef3fff8e904a718c8d683a60b5df505caf354cd3a1abe29439c84"
+  # ---- Phase 5 additions (retrieved 2026-12-16; same licence and review workflow) ----------
+  # cisa.gov and fcc.gov returned HTTP 403 and two FTC small-business URLs returned 404 on this date;
+  # NIST Small Business Cybersecurity Corner pages were used instead (U.S. federal, public domain).
+  DOC-004:
+    title: "External Reference: Ransomware (NIST Small Business Cybersecurity Corner)"
+    publisher: "National Institute of Standards and Technology (NIST), U.S. Department of Commerce"
+    url: "https://www.nist.gov/itl/smallbusinesscyber/guidance-topic/ransomware"
+    retrieved: "2026-12-16"
+    note: "Generic ransomware guidance; SHANK CORP incident reporting is POL-IT-SEC (report within 1 hour). Resource link list removed. Rendered to PDF."
+    source_sha256: "b368cdb6be85885177b5e57169837c2abd522c77922e4e97c10344516004c182"
+  DOC-005:
+    title: "External Reference: Multi-Factor Authentication (NIST Small Business Cybersecurity Corner)"
+    publisher: "National Institute of Standards and Technology (NIST), U.S. Department of Commerce"
+    url: "https://www.nist.gov/itl/smallbusinesscyber/guidance-topic/multi-factor-authentication"
+    retrieved: "2026-12-16"
+    note: "Hard negative for DOC-001 (CISA MFA) and the IT security handbook. Resource link list removed. Rendered to PDF."
+    source_sha256: "5d283e3eebe34c969811786e042840cb619c846eb1d151a9220c0ace4b8778a6"
+  DOC-006:
+    title: "External Reference: Phishing (NIST Small Business Cybersecurity Corner)"
+    publisher: "National Institute of Standards and Technology (NIST), U.S. Department of Commerce"
+    url: "https://www.nist.gov/itl/smallbusinesscyber/guidance-topic/phishing"
+    retrieved: "2026-12-16"
+    note: "Hard negative for DOC-003 (FTC phishing) and the internal phishing-report mailbox rule. Rendered to PDF."
+    source_sha256: "f8fb6e150be544bff19b5f89934ff0c184f7892fa3dacda5817d5930b56ef209"
+  DOC-120:
+    title: "External Reference: Family and Medical Leave Act (U.S. DOL Wage and Hour Division)"
+    publisher: "Wage and Hour Division, U.S. Department of Labor"
+    url: "https://www.dol.gov/agencies/whd/fmla"
+    retrieved: "2026-12-16"
+    note: "U.S. law (12 workweeks unpaid leave); NOT SHANK CORP leave policy (POL-HR-LEAVE, India offices). Trimmed before the resource link lists. Rendered to PDF."
+    source_sha256: "b849ceadc874fa8675c7121f3b7cf5d4377a902bbd4bea70cbc482bc21c24060"
+  DOC-121:
+    title: "External Reference: Fact Sheet #17A - FLSA Exemptions for Executive, Administrative, Professional, Computer and Outside Sales Employees (U.S. DOL)"
+    publisher: "Wage and Hour Division, U.S. Department of Labor"
+    url: "https://www.dol.gov/agencies/whd/fact-sheets/17a-overtime"
+    retrieved: "2026-12-16"
+    note: "U.S. overtime-exemption rules; not SHANK CORP pay policy. Original URL dol.gov/agencies/whd/overtime returned a thin index page, so the fact sheet was used. Rendered to PDF."
+    source_sha256: "e57436ffb166cb79812cd909fdea51a2881c1734f9bd764011180ba3bdbb81e7"
+  DOC-146:
+    title: "External Reference: Protecting Personal Information - A Guide for Business (FTC)"
+    publisher: "Federal Trade Commission (FTC) Business Guidance"
+    url: "https://www.ftc.gov/business-guidance/resources/protecting-personal-information-guide-business"
+    retrieved: "2026-12-16"
+    note: "Page tag list removed. Hard negative for internal data-retention and classification rules. Rendered as HTML."
+    source_sha256: "59bc781f615f65999c7c1b077b451107dd0bdc017e9549aba4889c1551b8209b"
+  DOC-147:
+    title: "External Reference: AI Risk Management Framework overview (NIST)"
+    publisher: "National Institute of Standards and Technology (NIST), U.S. Department of Commerce"
+    url: "https://www.nist.gov/itl/ai-risk-management-framework"
+    retrieved: "2026-12-16"
+    note: "Landing-page overview as published on the retrieval date (mentions the December 2026 draft framework update); translations/contact/news removed. Not the SHANK CORP AI policy (POL-LEG-AI). Rendered as HTML."
+    source_sha256: "8d988d081a9f13b721ccc39b0c3a0520b3b9afd274cc4252c125e0cbcc2a0a5e"
+  DOC-148:
+    title: "External Reference: Start with Security - A Guide for Business (FTC)"
+    publisher: "Federal Trade Commission (FTC) Business Guidance"
+    url: "https://www.ftc.gov/business-guidance/resources/start-security-guide-business"
+    retrieved: "2026-12-16"
+    note: "Page tag/contents list removed. Rendered to PDF."
+    source_sha256: "f2162e5bef868194bb2c2d4aa8a07000fdcaac8f549a7a41f8376130f41d0407"

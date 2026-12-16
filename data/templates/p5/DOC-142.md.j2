@@ -1,0 +1,13 @@
+{% set r = ver('referral_bonus_inr', 1) %}
+# Employee Referral Programme - Version 1 (scanned archive)
+
+Policy ID POL-HR-REFERRAL, Version 1, effective 1 July 2023. SUPERSEDED on 1 July 2025 by Version 2.
+
+## Referral bonus
+
+| Hire grade | Bonus (INR) |
+|---|---|
+| L1-L2 hire | {{ inr(r['values'].L1_L2_hire) }} |
+| L3 and above hire | {{ inr(r['values'].L3_plus_hire) }} |
+
+The bonus is paid after the referred employee completes 90 days.

@@ -1,0 +1,48 @@
+{% set sec = F.security %}{% set pw = ver('security.password_min_length', 4) %}{% set h = F.it_security_handbook %}
+# Information Security Policy (Version 4)
+
+| Field | Value |
+|---|---|
+| Policy ID | POL-IT-SEC |
+| Version | 4 (current) |
+| Effective from | 1 June 2026 |
+| Supersedes | Version 3 (1 June 2023 to 31 May 2026) |
+| Owner | IT Security, IT & Engineering |
+
+## 1. Purpose
+
+This policy states the mandatory security controls for every SHANK CORP employee, contractor and system. The IT Security Handbook explains how to follow these controls day to day; where the two differ, this policy governs.
+
+## 2. Information classification
+
+Information is classified as {{ h.data_classes | join(', ') }}. The owner of a document labels it; unlabelled documents are treated as confidential until reviewed.
+
+## 3. Identity and access
+
+### 3.1 Passwords
+
+Passwords must be at least {{ pw.value }} characters. Version 3 required {{ ver('security.password_min_length', 3).value }} characters; existing passwords must be changed at the next rotation.
+
+### 3.2 Multi-factor authentication
+
+Multi-factor authentication is required for every company account (mfa_required: {{ 'yes' if sec.mfa_required else 'no' }}).
+
+### 3.3 Access reviews
+
+Managers review their team's access {{ sec.access_review_frequency }}. Privileged access is reviewed {{ h.privileged_access_review }}.
+
+## 4. Devices
+
+Laptop disk encryption is {{ sec.laptop_disk_encryption }}. USB storage is {{ sec.usb_storage }}. Screens lock after {{ h.screen_lock_minutes }} minutes of inactivity.
+
+## 5. Incident reporting
+
+Every suspected security incident must be reported to IT Security within {{ sec.incident_report_within }}. A lost or stolen laptop must be reported within {{ h.laptop_lost_report_within }}.
+
+## 6. Use of AI tools
+
+Entering confidential data into external AI tools is {{ F.ai_usage.external_ai_tools_with_confidential_data }}; see the Responsible AI and Data Use Policy (POL-LEG-AI).
+
+## 7. Exceptions
+
+Exceptions need written approval from IT Security, are time-limited and are recorded in the exception register.

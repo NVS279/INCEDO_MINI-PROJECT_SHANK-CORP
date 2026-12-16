@@ -1,0 +1,12 @@
+{% set m = ver('expenses.mobile_reimbursement_monthly_inr', 1) %}
+# Mobile and Connectivity Allowance - Version 1 (scanned archive)
+
+Policy ID POL-FIN-MOBILE, Version 1, effective 1 April 2024. SUPERSEDED on 1 April 2026 by Version 2.
+
+## Monthly mobile reimbursement
+
+| Grade | Monthly limit (INR) |
+|---|---|
+{% for g, v in m['values'].items() %}| {{ g }} | {{ inr(v) }} |
+{% endfor %}
+Claims must be submitted with the bill.

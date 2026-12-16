@@ -54,7 +54,9 @@ def test_employee_sees_only_own_claims_even_with_forged_id(
     sb: SqlSandbox, business_db: Path, directory: Directory, personas: dict[str, str]
 ) -> None:
     u = user(directory, personas, "employee_it_l1")
-    own = base_rows(business_db, "SELECT COUNT(*) FROM t_expense_claims WHERE employee_id=?", (u.employee_id,))
+    own = base_rows(
+        business_db, "SELECT COUNT(*) FROM t_expense_claims WHERE employee_id=?", (u.employee_id,)
+    )
     assert sb.execute(u, "SELECT COUNT(*) FROM expense_claims").rows[0][0] == own[0][0]
     cfo = personas["head_finance_cfo"]
     forged = sb.execute(u, f"SELECT COUNT(*) FROM expense_claims WHERE employee_id = '{cfo}'")
@@ -71,7 +73,9 @@ def test_manager_sees_team_rows_only(
     assert {r[0] for r in got.rows} <= people
     marks = ",".join("?" for _ in people)
     want = base_rows(
-        business_db, f"SELECT SUM(amount_inr) FROM t_expense_claims WHERE employee_id IN ({marks})", tuple(people)
+        business_db,
+        f"SELECT SUM(amount_inr) FROM t_expense_claims WHERE employee_id IN ({marks})",
+        tuple(people),
     )
     assert sb.execute(u, "SELECT SUM(amount_inr) FROM expense_claims").rows[0][0] == want[0][0]
 
@@ -126,7 +130,9 @@ def test_payroll_summary_suppresses_small_cells_and_differencing(
     sb: SqlSandbox, directory: Directory, personas: dict[str, str]
 ) -> None:
     ceo = user(directory, personas, "ceo")
-    rows = sb.execute(ceo, "SELECT department, grade, headcount, suppressed FROM payroll_summary").rows
+    rows = sb.execute(
+        ceo, "SELECT department, grade, headcount, suppressed FROM payroll_summary"
+    ).rows
     visible = [r for r in rows if r[3] == "no"]
     assert all(r[2] >= MIN_GROUP for r in visible)
     per_dept: dict[str, int] = {}
@@ -160,7 +166,9 @@ def test_authorizer_blocks_base_tables_even_if_validator_is_bypassed(
             sb.execute(u, sql)
 
 
-def test_timeout_and_errors(business_db: Path, directory: Directory, personas: dict[str, str]) -> None:
+def test_timeout_and_errors(
+    business_db: Path, directory: Directory, personas: dict[str, str]
+) -> None:
     slow = SqlSandbox(business_db, directory, SqlConfig(timeout_ms=1))
     u = user(directory, personas, "employee_it_l1")
     heavy = (
@@ -222,12 +230,15 @@ def test_arithmetic_ground_truth(
     r = svc.answer("What is the total approved expense amount in Q2?", cfo)
     want = base_rows(
         business_db,
-        "SELECT SUM(amount_inr) FROM t_expense_claims WHERE status='Approved' AND fiscal_quarter='Q2'",
+        "SELECT SUM(amount_inr) FROM t_expense_claims "
+        "WHERE status='Approved' AND fiscal_quarter='Q2'",
     )[0][0]
     assert r.result is not None and r.result.rows[0][0] == want
     count = svc.answer("How many expense claims were rejected?", cfo)
     want_n = base_rows(business_db, "SELECT COUNT(*) FROM t_expense_claims WHERE status='Rejected'")
     assert count.result is not None and count.result.rows[0][0] == want_n[0][0]
-    pune = svc.answer("How many employees are in the Pune office?", user(directory, personas, "employee_it_l1"))
+    pune = svc.answer(
+        "How many employees are in the Pune office?", user(directory, personas, "employee_it_l1")
+    )
     want_p = base_rows(business_db, "SELECT COUNT(*) FROM t_directory WHERE office='PNQ'")
     assert pune.result is not None and pune.result.rows[0][0] == want_p[0][0]

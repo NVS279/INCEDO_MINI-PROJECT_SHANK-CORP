@@ -1,0 +1,19 @@
+{% set o = F.client_ops %}
+# Client Escalation Handling SOP
+
+How support engineers and Service Delivery Managers handle client escalations.
+
+## 1. What counts as an escalation
+
+A client escalation is a formal request from an authorised client contact to raise priority, or any complaint about service.
+
+## 2. Steps
+
+1. Acknowledge the escalation within 1 hour and log it on the ticket.
+2. Re-check the severity against the definitions (Sev1 is {{ o.severities.Sev1.meaning }}).
+3. If there is no progress after {{ o.escalate_to_service_manager_after_hours }} hours, involve the Service Manager; after {{ o.escalate_to_head_of_delivery_after_hours }} hours, the Head of Delivery.
+4. Close the escalation only when the client confirms.
+
+## 3. Records
+
+Every escalation is reviewed at the monthly service review.

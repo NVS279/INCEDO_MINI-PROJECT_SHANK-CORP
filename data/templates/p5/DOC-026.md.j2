@@ -1,0 +1,28 @@
+{% set d = F.it_dr %}
+# IT Disaster Recovery Runbook (IT confidential)
+
+Confidential to IT & Engineering. Describes how SHANK CORP restores IT services after a major outage or site loss.
+
+## 1. Recovery tiers
+
+| Tier | Example services | RTO (hours) | RPO (minutes) |
+|---|---|---|---|
+{% for k, v in d.tiers.items() %}| {{ k }} | {{ v.examples }} | {{ v.rto_hours }} | {{ v.rpo_minutes }} |
+{% endfor %}
+RTO is the maximum time to restore the service; RPO is the maximum data loss measured in time.
+
+## 2. Declaring a disaster
+
+The Head of IT & Engineering, or the duty manager when unavailable, declares a disaster. A major incident bridge is opened within {{ d.major_incident_bridge_within_minutes }} minutes.
+
+## 3. Recovery order
+
+Tier 1 services are restored first, then Tier 2, then Tier 3. Identity services come before every application.
+
+## 4. Testing
+
+DR tests are run {{ d.dr_test_frequency }}. Results and gaps are reported to the IT leadership team.
+
+## 5. After recovery
+
+A post-incident review is completed within {{ d.post_incident_review_within_business_days }} business days.

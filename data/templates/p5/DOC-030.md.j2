@@ -1,0 +1,20 @@
+{% set c = F.cloud_tagging %}
+# Cloud Cost and Tagging Standard
+
+Standard for all cloud resources used by SHANK CORP teams.
+
+## 1. Mandatory tags
+
+Every cloud resource must carry these tags: {{ c.mandatory_tags | join(', ') }}.
+
+## 2. Untagged resources
+
+Untagged resources are reported daily. A resource still untagged after {{ c.untagged_resource_grace_days }} days is stopped (not deleted) and the owner is notified.
+
+## 3. Budgets and alerts
+
+Each project has a monthly cloud budget. Alerts are sent at {{ c.budget_alert_thresholds_pct | join('%, ') }}% of the budget.
+
+## 4. Environments
+
+Non-production environments are shut down outside business hours unless an exception is approved.

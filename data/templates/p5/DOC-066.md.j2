@@ -1,0 +1,21 @@
+{% set o = F.oncall %}
+# On-Call and Standby Allowance Guide
+
+Guide for engineers in the Operations and IT on-call rotations.
+
+## 1. Rotation
+
+An engineer is on call for one week at a time and for no more than {{ o.max_consecutive_weeks }} consecutive weeks.
+
+## 2. Response
+
+Pages must be acknowledged within {{ o.acknowledge_page_within_minutes }} minutes.
+
+## 3. Allowances
+
+| Allowance | Amount (INR) |
+|---|---|
+| Standby, per week on call | {{ inr(o.standby_allowance_inr_per_week) }} |
+| Each call-out outside business hours | {{ inr(o.callout_allowance_inr) }} |
+
+Allowances are paid through payroll in the month after the rotation, on approval by the reporting manager.

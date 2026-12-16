@@ -23,6 +23,7 @@ from shank_assistant.corpus import writers
 from shank_assistant.corpus.datasets import DATASETS, load_employees
 from shank_assistant.corpus.datasets_p2 import p2_datasets
 from shank_assistant.corpus.datasets_p3 import p3_datasets
+from shank_assistant.corpus.datasets_p5 import p5_datasets
 from shank_assistant.corpus.external import notice
 from shank_assistant.corpus.facts import DATA_DIR, fact, inr, load_facts, version
 from shank_assistant.corpus.markup import Element, parse_markup, plain_lines
@@ -138,6 +139,7 @@ PHASE_SPECS: dict[str, tuple[str, tuple[str, ...]]] = {
     "P1": ("p1_documents.yaml", ("P1",)),
     "P2": ("p2_documents.yaml", ("P3", "P5")),
     "P3": ("p3_documents.yaml", ("P3",)),
+    "P5": ("p5_documents.yaml", ("P5",)),
 }
 # Plan rows whose planned_status is "quarantine" are delivered as files but carry classification
 # "unknown": the ingestion pipeline must quarantine them (trap T10), never publish them.
@@ -216,7 +218,7 @@ def source_elements(doc_id: str) -> list[Element]:
 
 
 def build_corpus(
-    phase: str = "P3",
+    phase: str = "P5",
     out_root: Path = DATA_DIR / "raw",
     metadata_path: Path = DATA_DIR / "metadata.csv",
     generated_dir: Path = GENERATED_DIR,
@@ -228,7 +230,12 @@ def build_corpus(
     env = _jinja(facts)
     directory = Directory(generated_dir)
     emps = load_employees(generated_dir / "employees.csv")
-    datasets = {**DATASETS, **p2_datasets(generated_dir), **p3_datasets()}
+    datasets = {
+        **DATASETS,
+        **p2_datasets(generated_dir),
+        **p3_datasets(),
+        **p5_datasets(generated_dir),
+    }
     with open(DATA_DIR / "corpus_plan.csv", encoding="utf-8", newline="") as fh:
         plan_all = list(csv.DictReader(fh))
     phases = list(PHASE_SPECS)[: list(PHASE_SPECS).index(phase) + 1]
@@ -258,6 +265,17 @@ def build_corpus(
                 if expected not in check_text:
                     errors.append(f"{doc_id}: asserted fact '{expected}' missing from content")
             rows.append(_metadata_row(p, s, ph, path, rel_root, directory))
+    # A later phase may deliver the OLDER version of a policy whose current version shipped
+    # earlier; it records the link here so earlier specs never point at missing documents.
+    by_id = {r["doc_id"]: r for r in rows}
+    for ph in phases:
+        spec_file, _ = PHASE_SPECS[ph]
+        spec = yaml.safe_load((TEMPLATES / spec_file).read_text(encoding="utf-8"))
+        for new, old in (spec.get("supersede_links") or {}).items():
+            if new in by_id and old in by_id:
+                by_id[new]["supersedes"] = old
+            else:
+                errors.append(f"{ph}: supersede link {new} -> {old} names a missing document")
     errors.extend(validate_rows(rows))
     errors.extend(_missing_plan_rows(plan_all, phases, rows))
     if not errors:
@@ -313,7 +331,7 @@ def _missing_plan_rows(
 ) -> list[str]:
     """Every plan row targeted at a delivered phase must be produced exactly once (P2 and P3 both
     draw from the P3 batch, so completeness is checked on the cumulative result)."""
-    targets = {"P1"} | ({"P3"} if "P3" in phases else set())
+    targets = {"P1"} | ({"P3"} if "P3" in phases else set()) | ({"P5"} if "P5" in phases else set())
     want = {r["item_id"] for r in plan_all if r["target_phase"] in targets}
     got = [r["doc_id"] for r in rows]
     errs = [f"{d}: produced more than once" for d in sorted({d for d in got if got.count(d) > 1})]

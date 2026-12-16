@@ -320,3 +320,94 @@ executive_office:                  # DOC-179 (Executive Office procedures, confi
   board_paper_deadline: "7 business days before the meeting"
   minutes_circulated_within: "5 business days"
   doa_reference: "procurement.approval_limits_inr and expenses.approval_thresholds_inr"
+
+# ---- Phase 5 corpus additions (facts referenced by the P5 documents) ----
+it_dr:                             # DOC-026 (IT confidential DR runbook)
+  tiers:
+    Tier1: { examples: "client-facing ShankDesk cloud, identity provider", rto_hours: 4, rpo_minutes: 15 }
+    Tier2: { examples: "internal ERP, HR system, expense system", rto_hours: 24, rpo_minutes: 240 }
+    Tier3: { examples: "intranet, training portal", rto_hours: 72, rpo_minutes: 1440 }
+  dr_test_frequency: "twice a year (May and November)"
+  major_incident_bridge_within_minutes: 15
+  post_incident_review_within_business_days: 5
+
+secure_sdlc:                       # DOC-021 (IT confidential)
+  dependency_fix_days: { critical: 7, high: 30, medium: 90 }
+  secrets_scanning: "mandatory pre-commit and in CI; a detected secret blocks the merge"
+  threat_model_required_for: "new external interfaces and any change to authentication"
+  pen_test_frequency: "annually and before a major release of a client-facing product"
+
+api_standard:                      # DOC-027
+  versioning: "URI major version (/v1/); breaking changes need a new major version"
+  deprecation_notice_days: 180
+  max_page_size: 100
+  default_rate_limit_per_minute: 600
+
+cloud_tagging:                     # DOC-030
+  mandatory_tags: [cost-centre, owner-email, environment, project-id]
+  untagged_resource_grace_days: 7
+  budget_alert_thresholds_pct: [50, 80, 100]
+
+db_backup:                         # DOC-033 (IT confidential)
+  full_backup: "daily at 01:00 IST"
+  log_backup_minutes: 15
+  retention_days: { daily: 35, monthly: 400 }
+  restore_test_frequency: quarterly
+
+oncall:                            # DOC-066
+  standby_allowance_inr_per_week: 3000
+  callout_allowance_inr: 1500
+  max_consecutive_weeks: 2
+  acknowledge_page_within_minutes: 10
+
+sales_discount:                    # DOC-111 (approval of discounts beyond the price book)
+  approvers:
+    - { up_to_pct: 10, approver: "Sales Manager (L3)" }
+    - { up_to_pct: 20, approver: "Director of Sales (L4)" }
+    - { above_pct: 20, approver: "Head of Sales & Marketing plus CFO" }
+  validity_days: 30
+
+sales_comp:                        # DOC-113 (Sales confidential)
+  commission_pct_new_logo: 6
+  commission_pct_renewal: 2
+  accelerator_above_quota_pct: 1.5
+  payout: "quarterly, in the month after quarter close"
+
+payroll_process:                   # DOC-130 (POL-HR-PAYROLL v1, joint HR/Finance)
+  input_cutoff_day: 20
+  payslip_release: "last working day of the month"
+  off_cycle_runs: "only for full-and-final settlements and approved corrections"
+  approvals: "HR payroll lead prepares; Financial Controller approves; CFO releases payment"
+
+performance_review:                # DOC-138
+  cycle: "annual, April to March, with a mid-year check-in in October"
+  rating_scale: [Exceeds, Meets, Partially meets, Does not meet]
+  calibration: "department-level calibration in April"
+  pip_duration_days: 60
+
+visitor:                           # DOC-169
+  pre_registration_hours: 24
+  badge_colour: "red visitor badge, returned at exit"
+  escort_required: true
+  wifi: "guest network only, valid for one day"
+
+workplace_safety:                  # DOC-167
+  first_aiders_per_floor: 2
+  incident_report_within_hours: 24
+  ergonomic_assessment: "within 30 days of joining and on request"
+  emergency_number_internal: "extension 999"
+
+ai_review:                         # DOC-153 (Legal confidential) + POL-LEG-AI v1 (DOC-159)
+  risk_tiers: [minimal, limited, high]
+  high_risk_review_board: "AI Review Board (Legal, IT Security, HR, business owner)"
+  review_before_production: true
+  reassessment_months: 12
+
+contract_review:                   # DOC-158 (Legal confidential)
+  standard_review_business_days: 5
+  urgent_review_business_days: 2
+  liability_cap_floor: "fees paid in the previous 6 months"
+  signatory_above_inr_crore: 1
+
+legacy_card:                       # DOC-092 quick reference (trap T18: card printed before 2026-04-01)
+  printed_on: "2026-03-15"

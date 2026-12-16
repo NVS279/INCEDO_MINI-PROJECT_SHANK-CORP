@@ -1,0 +1,20 @@
+{% set v = F.visitor %}
+# Visitor Management Procedure
+
+Procedure for hosting visitors in SHANK CORP offices.
+
+## 1. Pre-registration
+
+Hosts register visitors at least {{ v.pre_registration_hours }} hours in advance in the visitor system.
+
+## 2. Arrival
+
+Visitors show photo ID at reception and receive a {{ v.badge_colour }}.
+
+## 3. Escort
+
+Visitors are escorted by their host at all times{% if v.escort_required %} (mandatory){% endif %}.
+
+## 4. Wi-Fi
+
+Visitors use the {{ v.wifi }}.

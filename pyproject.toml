@@ -70,6 +70,8 @@ extend-immutable-calls = ["fastapi.Depends"]  # FastAPI dependency-injection idi
 # SQL layer composes statements ONLY from allowlisted dataset/column identifiers; every
 # user-derived value is a bound parameter, and user/model SQL is AST-validated + authorizer-gated.
 "src/shank_assistant/sql/**" = ["S608"]
+# Security tests deliberately build hostile SQL strings to prove the sandbox rejects them.
+"tests/security/test_sql_access.py" = ["S608"]
 "scripts/tasks.py" = ["S603", "S607"]  # task runner intentionally invokes local tools
 
 [tool.mypy]

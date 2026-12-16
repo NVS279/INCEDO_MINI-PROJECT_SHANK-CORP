@@ -1,0 +1,20 @@
+# Careers at SHANK CORP - Life at our Hyderabad headquarters (public web page)
+
+SHANK CORP employs about {{ F.company.employees_active }} people across five offices.
+
+## Working here
+
+We offer hybrid working, structured learning and a referral programme that rewards employees who bring in great colleagues.
+
+## Our offices
+
+{% for o in F.offices %}- {{ o.city }} ({{ o.country }}){% if o.hq %} - headquarters{% endif %}
+{% endfor %}
+## Hiring process
+
+1. Online application.
+2. Screening call with Talent Acquisition.
+3. Two technical or functional interviews.
+4. Final conversation with the hiring manager.
+
+Most candidates hear back within two weeks. We never ask candidates for payment at any stage.

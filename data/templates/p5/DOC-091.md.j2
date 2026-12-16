@@ -1,0 +1,28 @@
+{% set m = ver('expenses.mobile_reimbursement_monthly_inr', 2) %}{% set old = ver('expenses.mobile_reimbursement_monthly_inr', 1) %}
+# Mobile and Connectivity Allowance (Version 2)
+
+| Field | Value |
+|---|---|
+| Policy ID | POL-FIN-MOBILE |
+| Version | 2 (current) |
+| Effective from | 1 April 2026 |
+| Supersedes | Version 1 (1 April 2024 to 31 March 2026) |
+| Owner | Finance |
+
+## 1. Monthly mobile reimbursement
+
+| Grade | Monthly limit (INR) |
+|---|---|
+{% for g, v in m['values'].items() %}| {{ g }} | {{ inr(v) }} |
+{% endfor %}
+## 2. Home internet
+
+Employees on the hybrid policy may claim home internet up to INR {{ inr(F.expenses.wfh_internet_monthly_inr) }} per month.
+
+## 3. How to claim
+
+Claim monthly with the bill attached. Claims follow the Expense Reimbursement Policy, including its submission window.
+
+## 4. Change from Version 1
+
+Every grade limit increased; for example L3 rose from INR {{ inr(old['values'].L3) }} to INR {{ inr(m['values'].L3) }}.

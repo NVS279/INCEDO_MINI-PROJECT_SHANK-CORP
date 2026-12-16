@@ -1,0 +1,24 @@
+{% set p = F.performance_review %}
+# Performance Review Guide
+
+How the annual performance review works at SHANK CORP.
+
+## 1. Cycle
+
+The review cycle is {{ p.cycle }}.
+
+## 2. Ratings
+
+The rating scale is: {{ p.rating_scale | join(', ') }}.
+
+## 3. Calibration
+
+Ratings are agreed in {{ p.calibration }} before they are shared with employees.
+
+## 4. Performance improvement plans
+
+A performance improvement plan lasts {{ p.pip_duration_days }} days with fortnightly check-ins.
+
+## 5. Automated decisions
+
+Ratings and employment decisions are never made by automated tools; AI tools may not be used to make them (Responsible AI and Data Use Policy).

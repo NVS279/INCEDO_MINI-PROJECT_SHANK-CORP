@@ -1,0 +1,23 @@
+{% set c = F.contract_review %}
+# Contract Review Procedure (Legal confidential)
+
+Confidential to Legal & Compliance.
+
+## 1. Turnaround
+
+| Request | Review time |
+|---|---|
+| Standard | {{ c.standard_review_business_days }} business days |
+| Urgent (approved by Head of Legal) | {{ c.urgent_review_business_days }} business days |
+
+## 2. Liability
+
+SHANK CORP's liability cap should not be lower than {{ c.liability_cap_floor }}. Unlimited liability needs CEO approval.
+
+## 3. Signatories
+
+Contracts above INR {{ c.signatory_above_inr_crore }} crore are signed by the CEO or CFO.
+
+## 4. Data protection
+
+Any contract involving personal data needs a data processing agreement (DPA).

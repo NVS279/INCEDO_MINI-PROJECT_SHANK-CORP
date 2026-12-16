@@ -1,0 +1,22 @@
+{% set o = F.oncall %}
+# Network Operations Runbook: Office Link Failover (IT confidential)
+
+Confidential to IT & Engineering. For network engineers on call.
+
+## 1. Detection
+
+The monitoring system raises a P1 when an office primary internet link is down for more than 3 minutes. The on-call engineer must acknowledge the page within {{ o.acknowledge_page_within_minutes }} minutes.
+
+## 2. Failover
+
+1. Confirm the secondary link has taken over traffic.
+2. If the secondary link is not passing traffic, force failover on the edge firewall.
+3. Inform the office administration lead and post a status update every 30 minutes.
+
+## 3. Restoration
+
+Open a ticket with the carrier. When the primary link returns, keep traffic on the secondary for 30 minutes of stable primary before failing back.
+
+## 4. Records
+
+Record the outage window, cause and carrier reference in the P1 ticket.

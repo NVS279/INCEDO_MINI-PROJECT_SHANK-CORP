@@ -45,7 +45,10 @@ def test_allowed_subset(sql: str) -> None:
         ("SELECT 1 FROM directory; SELECT 2 FROM directory", "multiple statements"),
         ("SELECT * FROM directory -- hi", "comments"),
         ("SELECT * FROM directory /* x */", "comments"),
-        ("SELECT * FROM directory WHERE employee_id IN (SELECT employee_id FROM directory)", "Subquery"),
+        (
+            "SELECT * FROM directory WHERE employee_id IN (SELECT employee_id FROM directory)",
+            "Subquery",
+        ),
         ("WITH c AS (SELECT 1) SELECT * FROM c", "With"),
         ("SELECT employee_id FROM directory UNION SELECT claim_id FROM expense_claims", "SELECT"),
         ("SELECT ROW_NUMBER() OVER () FROM directory", "not allowed"),

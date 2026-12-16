@@ -6,11 +6,11 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
+from tests.api_helpers import WEB, ask, client_for, make_services, new_conversation
 
 from shank_assistant.citations.resolver import CitationResolver
 from shank_assistant.ingestion.normalize import normalize
 from shank_assistant.ingestion.parsers import parser_version
-from tests.api_helpers import WEB, ask, client_for, make_services, new_conversation
 
 EMP, CFO, CHRO = "SCE-0057", "SCE-0271", "SCE-0411"
 
@@ -101,7 +101,9 @@ def test_spreadsheet_citation_highlights_cited_cells(
     prov = dict(t["provenance"])
     assert prov["Source version"].startswith("sha256 ") and prov["Document"] == doc_id
     if doc.format == "xlsx":
-        assert t["sheet"] == block.locator["sheet"] and prov["Cited"] == f"row {block.locator['row']}"
+        assert (
+            t["sheet"] == block.locator["sheet"] and prov["Cited"] == f"row {block.locator['row']}"
+        )
         assert prov["Cells"] == f"A{block.locator['row']}"
     assert view.precision == "exact"
 
@@ -109,7 +111,9 @@ def test_spreadsheet_citation_highlights_cited_cells(
 def test_whole_row_quote_highlights_all_cells(ingested: Any, resolver: CitationResolver) -> None:
     doc = ingested.catalog.get_document("DOC-050")
     block = next(b for b in _doc_blocks(ingested, doc) if b.kind == "table_row")
-    view = resolver.resolve(doc, (block.start, block.end), doc.normalized_text[block.start : block.end])
+    view = resolver.resolve(
+        doc, (block.start, block.end), doc.normalized_text[block.start : block.end]
+    )
     assert view.table is not None
     row = next(r for r in view.table["rows"] if r["highlight"])
     assert all(c["highlight"] for c in row["cells"] if c["value"])
@@ -117,7 +121,9 @@ def test_whole_row_quote_highlights_all_cells(ingested: Any, resolver: CitationR
 
 def test_pptx_citation_locates_slide_exactly(ingested: Any, resolver: CitationResolver) -> None:
     doc = ingested.catalog.get_document("DOC-109")
-    block = next(b for b in _doc_blocks(ingested, doc) if b.locator.get("slide") and len(b.text) > 20)
+    block = next(
+        b for b in _doc_blocks(ingested, doc) if b.locator.get("slide") and len(b.text) > 20
+    )
     quote = block.text[:20]
     view = resolver.resolve(doc, (block.start, block.start + 20), quote)
     assert view.viewer == "text" and view.precision == "exact"
@@ -131,7 +137,9 @@ def test_spreadsheet_and_slide_citations_are_authorized(
     even when the message id is known (store owner check + can_read re-check)."""
     c = client_for(svc, EMP)
     cid = new_conversation(c)
-    events = ask(c, cid, "What is the list price of InsightHub Analytics in the regional price book?")
+    events = ask(
+        c, cid, "What is the list price of InsightHub Analytics in the regional price book?"
+    )
     msg = _answer(events)
     assert all(ct["doc_id"] not in ("DOC-105", "DOC-101", "DOC-017") for ct in msg["citations"])
     # Forge: a citation entry pointing at a confidential spreadsheet in the user's own message.
@@ -139,7 +147,8 @@ def test_spreadsheet_and_slide_citations_are_authorized(
     doc = ingested.catalog.get_document("DOC-105")
     payload = {
         "citations": [
-            {"number": 1, "doc_id": "DOC-105", "title": doc.title, "owner": doc.owner, "version": "",
+            {"number": 1, "doc_id": "DOC-105", "title": doc.title, "owner": doc.owner,
+             "version": "",
              "effective": "", "section": "", "quote": "x", "span": [0, 1]}
         ]
     }  # fmt: skip

@@ -1,0 +1,38 @@
+{% set t = F.travel %}{% set pd = ver('travel.per_diem_domestic_inr', 3) %}{% set win = ver('expenses.submission_window_days', 2) %}
+# Travel and Expense FAQ for Employees
+
+Answers to common questions about business travel and expense claims. The Travel and Per Diem Policy (POL-FIN-TRAVEL, Version 3) and the Expense Reimbursement Policy (POL-FIN-EXPENSE, Version 2) govern; this FAQ only explains them.
+
+## Do I need approval before I travel?
+
+Yes. {{ t.pre_approval }}
+
+## What is my daily allowance in India?
+
+The domestic per diem from 1 April 2026 is:
+
+| Grade | Per diem (INR per day) |
+|---|---|
+{% for g, v in pd['values'].items() %}| {{ g }} | {{ inr(v) }} |
+{% endfor %}
+## Which class can I fly?
+
+Economy for L1-L3. L4 may fly premium economy on flights longer than 6 hours; L5 may fly business class on flights longer than 6 hours.
+
+## How long do I have to submit a claim?
+
+{{ win.value }} days from the expense date. Late claims are flagged as exception EXC-01 and need department head approval.
+
+## When do I need a receipt?
+
+For every item above INR {{ inr(F.expenses.receipt_required_above_inr) }}. A missing receipt is exception EXC-02.
+
+## Who approves my claim?
+
+| Claim amount | Approver |
+|---|---|
+{% for a in F.expenses.approval_thresholds_inr %}| {% if a.up_to is defined %}up to INR {{ inr(a.up_to) }}{% else %}above INR {{ inr(a.above) }}{% endif %} | {{ a.approver }} |
+{% endfor %}
+## Can I claim my home internet?
+
+Yes, up to INR {{ inr(F.expenses.wfh_internet_monthly_inr) }} per month if you work from home under the hybrid policy.

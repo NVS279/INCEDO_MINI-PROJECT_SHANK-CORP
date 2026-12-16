@@ -1,0 +1,40 @@
+{% set l = F.leave %}{% set cf = ver('leave.carry_forward_max_days', 3) %}
+# Leave Policy - India Offices (Version 3)
+
+| Field | Value |
+|---|---|
+| Policy ID | POL-HR-LEAVE |
+| Version | 3 (current) |
+| Effective from | 1 January 2026 |
+| Supersedes | Version 2 (1 January 2024 to 31 December 2025) |
+| Applies to | Employees in Hyderabad, Bengaluru and Pune |
+| Owner | Human Resources |
+
+Employees in Singapore and London follow the Leave Addendum (POL-HR-LEAVE-INTL).
+
+## 1. Annual entitlements
+
+| Leave type | Entitlement |
+|---|---|
+| Earned leave | {{ l.earned_days_per_year }} days per year, accrued at {{ l.earned_accrual_per_month }} days per month |
+| Casual leave | {{ l.casual_days_per_year }} days per year |
+| Sick leave | {{ l.sick_days_per_year }} days per year |
+| Public holidays | {{ l.public_holidays_india }} days per year |
+
+## 2. Carry forward
+
+Unused earned leave can be carried forward up to a maximum balance of {{ cf.value }} days. Casual and sick leave lapse at the end of the calendar year.
+
+## 3. Parental and other leave
+
+- Maternity leave: {{ l.maternity_weeks }} weeks.
+- Paternity leave: {{ l.paternity_days }} days.
+- Bereavement leave: {{ l.bereavement_days }} days.
+
+## 4. Applying for leave
+
+Apply in the HR system at least 5 working days ahead for planned leave. The reporting manager approves.
+
+## 5. Change from Version 2
+
+The maximum carry-forward balance was reduced from {{ ver('leave.carry_forward_max_days', 2).value }} days to {{ cf.value }} days.

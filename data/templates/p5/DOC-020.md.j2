@@ -1,0 +1,46 @@
+{% set s = F.it_service.sla %}{% set p2 = ver('it_service.sla.P2', 2) %}
+# Internal IT Service Level Agreement (Version 2)
+
+| Field | Value |
+|---|---|
+| Policy ID | POL-IT-SLA |
+| Version | 2 (current) |
+| Effective from | 1 January 2026 |
+| Supersedes | Version 1 (effective 1 January 2024 to 31 December 2025) |
+| Owner | IT & Engineering - Service Desk |
+
+## 1. Purpose and scope
+
+This agreement sets the response and resolution targets of the internal IT service desk for all SHANK CORP employees in every office. Client-facing incidents follow the Client SLA Policy (POL-OPS-CSLA), which uses severities Sev1-Sev3 instead of priorities P1-P4.
+
+## 2. Service hours
+
+Business hours are {{ F.it_service.business_hours }}. P1 incidents are worked around the clock.
+
+## 3. Priority definitions
+
+- P1: a business-critical service is down for many users or an office (for example email or VPN outage).
+- P2: a service is degraded or a single user cannot work and no workaround exists.
+- P3: a fault with a workaround, or a standard request with a business deadline.
+- P4: a routine request or a question.
+
+## 4. Service level targets
+
+| Priority | First response | Resolution |
+|---|---|---|
+| P1 | {{ s.P1.response }} | {{ s.P1.resolution }} |
+| P2 | {{ p2.response }} | {{ p2.resolution }} |
+| P3 | {{ s.P3.response }} | {{ s.P3.resolution }} |
+| P4 | {{ s.P4.response }} | {{ s.P4.resolution }} |
+
+## 5. What changed in Version 2
+
+The P2 targets were tightened: first response from {{ ver('it_service.sla.P2', 1).response }} to {{ p2.response }}, and resolution from {{ ver('it_service.sla.P2', 1).resolution }} to {{ p2.resolution }}. P1, P3 and P4 targets are unchanged.
+
+## 6. Measurement and reporting
+
+SLA attainment is measured per ticket from the time the ticket is logged. The Service Desk publishes monthly attainment by priority (IT SLA Attainment Report). A ticket that waits for the requester is paused ("pending user") and the clock restarts when the requester responds.
+
+## 7. Escalation
+
+If a P1 or P2 target is at risk, the duty engineer escalates to the Service Desk Manager; a P1 that is not resolved within its target is escalated to the Head of IT & Engineering.

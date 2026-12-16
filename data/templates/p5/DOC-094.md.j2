@@ -1,0 +1,16 @@
+{% set a = F.finance_audit %}
+# Expense Exception Codes Reference
+
+Reference for approvers and Finance reviewers. Codes are assigned during review and appear in the expense ledger.
+
+| Code | Meaning |
+|---|---|
+{% for k, v in a.exception_codes.items() %}| {{ k }} | {{ v }} |
+{% endfor %}
+## What happens to a claim with an exception
+
+EXC-01 and EXC-02 claims are returned to the employee; they may be approved by the department head with a written reason. EXC-03 and EXC-04 claims are rejected. EXC-05 claims need retrospective approval from the department head.
+
+## Audit sampling
+
+Finance samples {{ a.sample_pct_claims_above_inr_25000 }}% of claims above INR 25,000 every month.

@@ -133,3 +133,10 @@ policies:
     classification: restricted
     facts_keys: [compensation.ctc_band_inr]
     versions: [{ version: 1, effective_from: "2026-04-01", status: current }]
+  - id: POL-OPS-CSLA
+    title: "Client SLA Policy"
+    doc_type: service_sop
+    owner: operations
+    classification: internal
+    facts_keys: [customer_support_sla, client_ops]
+    versions: [{ version: 1, effective_from: "2026-04-01", status: current }]

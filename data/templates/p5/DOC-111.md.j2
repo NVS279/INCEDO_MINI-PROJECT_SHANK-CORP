@@ -1,0 +1,16 @@
+{% set d = F.sales_discount %}
+# Discount Approval Matrix
+
+Sales guideline for discounts beyond the list price in the Price Book. The maximum discount per product in the Price Book still applies.
+
+| Discount on list price | Approver |
+|---|---|
+{% for a in d.approvers %}| {% if a.up_to_pct is defined %}up to {{ a.up_to_pct }}%{% else %}above {{ a.above_pct }}%{% endif %} | {{ a.approver }} |
+{% endfor %}
+## Validity
+
+An approved discount is valid for {{ d.validity_days }} days. After that, the quote must be re-approved.
+
+## Records
+
+The approval is attached to the opportunity in the CRM before the quote is sent.

@@ -1,0 +1,21 @@
+{% set r = F.retention %}{% set ch = ver('retention.assistant_chat_history_days', 1) %}
+# Records Retention Schedule (Version 1, superseded)
+
+| Field | Value |
+|---|---|
+| Policy ID | POL-LEG-RETENTION |
+| Version | 1 |
+| Effective | 1 September 2024 to 31 August 2026 |
+| Status | Superseded by Version 2 |
+
+## Retention periods
+
+| Record | Retention |
+|---|---|
+| Payroll records | {{ r.payroll_records_years }} years |
+| Contracts | {{ r.contracts_years_after_expiry }} years after expiry |
+| Knowledge assistant chat history | {{ ch.value }} days |
+
+## Legal hold
+
+A legal hold suspends deletion until Legal releases it.

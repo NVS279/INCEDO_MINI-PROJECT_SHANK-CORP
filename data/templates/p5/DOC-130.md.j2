@@ -1,0 +1,34 @@
+{% set p = F.payroll_process %}
+# Payroll and Compensation Administration Policy (Version 1)
+
+| Field | Value |
+|---|---|
+| Policy ID | POL-HR-PAYROLL |
+| Version | 1 (current) |
+| Effective from | 1 April 2025 |
+| Owners | Human Resources, with Finance |
+| Classification | Confidential |
+
+## 1. Pay cycle
+
+Salaries are paid {{ F.compensation.payroll_cycle }}. Payslips are released on the {{ p.payslip_release }}.
+
+## 2. Inputs and cut-off
+
+Payroll inputs (joiners, leavers, allowances, deductions) must reach HR by day {{ p.input_cutoff_day }} of the month. Later inputs are processed in the next month.
+
+## 3. Approvals
+
+{{ p.approvals }}.
+
+## 4. Off-cycle payments
+
+Off-cycle runs are made {{ p.off_cycle_runs }}.
+
+## 5. International offices
+
+Singapore and London employees are paid in local currency (SGD and GBP). For internal reporting, amounts are converted to INR at the planning rates set by Finance.
+
+## 6. Confidentiality and records
+
+Individual pay data is restricted. Payroll records are kept for {{ F.retention.payroll_records_years }} years.

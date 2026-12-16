@@ -1,0 +1,24 @@
+{% set rv = F.ai_review %}
+# AI Use Case Review Procedure (Legal confidential)
+
+Confidential to Legal & Compliance. How the AI Review Board assesses AI use cases under POL-LEG-AI.
+
+## 1. Intake
+
+The business owner submits the use case, data sources, users, vendor and model, and the intended decisions.
+
+## 2. Risk tiering
+
+| Tier | Examples | Review |
+|---|---|---|
+| minimal | spell checking, code completion without company data | business owner sign-off |
+| limited | internal knowledge assistant over company documents | IT Security and Legal review |
+| high | anything affecting employment, pay or client contracts | {{ rv.high_risk_review_board }} |
+
+## 3. Required controls
+
+Access control on all retrieved data, logging without secrets, human review of outputs, and a way for users to report errors.
+
+## 4. Approval and reassessment
+
+No AI system goes to production without review. Approved use cases are reassessed every {{ rv.reassessment_months }} months.
