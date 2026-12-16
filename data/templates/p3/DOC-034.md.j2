@@ -1,0 +1,44 @@
+{% set t = F.security_training %}{% set h = F.it_security_handbook %}{% set pw = ver('security.password_min_length', 4) %}
+# Security Awareness Training FY2026-27
+
+Course {{ t.course_code }} - mandatory for every employee. This deck is a training summary; the binding rules are in the Information Security Handbook (DOC-019) and the Information Security Policy (POL-IT-SEC).
+
+## Who must complete it and by when
+
+- New joiners: within {{ t.new_joiner_completion_days }} days of the joining date.
+- Everyone: annual refresher due by {{ t.annual_refresher_due }}.
+- Phishing simulations run {{ t.phishing_simulation_frequency }}; a reported simulation counts as a pass.
+
+## Passwords and MFA
+
+- Minimum password length: {{ pw.value }} characters (POL-IT-SEC v{{ pw.version }}).
+- MFA (multi-factor authentication) is required for email, VPN and every SaaS app.
+- Never reuse your SHANK CORP password on another site.
+
+## Devices: the five habits
+
+- Lock your screen whenever you leave the desk (it auto-locks after {{ h.screen_lock_minutes }} minutes).
+- Keep full-disk encryption (FDE) on; IT checks it automatically.
+- Install critical patches within {{ h.patch_critical_days }} days.
+- USB storage is {{ F.security.usb_storage }}.
+- Lost laptop or phone: report it to the IT Service Desk within {{ t.lost_laptop_report_deck }}.
+
+## Acronyms used in this course
+
+| Acronym | Meaning |
+|---|---|
+| MFA | Multi-factor authentication |
+| VPN | Virtual private network, required outside the office |
+| EDR | Endpoint detection and response agent on every laptop |
+| DLP | Data loss prevention: blocks restricted data leaving by email or upload |
+| FDE | Full-disk encryption |
+
+## Reporting phishing and incidents
+
+- Forward suspicious email to {{ h.phishing_report_mailbox }}.
+- Report any security incident within {{ F.security.incident_report_within }} (see Section 7.2 of the Information Security Handbook).
+- Do not paste confidential data into external AI tools: {{ F.ai_usage.external_ai_tools_with_confidential_data }}.
+
+## Where the rules live
+
+The handbook (DOC-019) is the authority. Where this deck and the handbook differ, the handbook applies.

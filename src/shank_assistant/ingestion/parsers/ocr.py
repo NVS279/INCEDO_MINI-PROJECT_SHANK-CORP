@@ -23,7 +23,7 @@ from shank_assistant.ingestion.models import Block
 
 # Bump when line grouping / confidence / heading logic changes: it is part of the parse-cache and
 # idempotence keys, so cached OCR output from older logic is never reused.
-OCR_LOGIC_VERSION = "ocr-2.1"
+OCR_LOGIC_VERSION = "ocr-2.2"  # 2.2: Tesseract TSV decoded as UTF-8 (was locale cp1252)
 NUMBERED_HEADING = re.compile(r"^\d{1,2}\.\s*[A-Z][^.]{2,70}$")
 _ENGINE: Any = None
 _REC_MODEL: Path | None = None
@@ -122,6 +122,10 @@ def _tesseract_words(image: Any) -> list[tuple[tuple[int, int, int], Box]]:
             ["tesseract", str(img), "stdout", "--psm", "6", "-l", "eng", "tsv"],  # noqa: S607
             capture_output=True,
             text=True,
+            # Tesseract writes UTF-8; without this Windows decodes with the locale code page and
+            # "°" becomes "Â°" (exp_016: mojibake in 4 scans, quotes could never verify).
+            encoding="utf-8",
+            errors="replace",
             timeout=120,
             check=True,
         )

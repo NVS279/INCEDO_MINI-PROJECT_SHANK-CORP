@@ -1,0 +1,180 @@
+{
+ "experiment": "exp_019",
+ "description": "Phase 3 final gate run: selected configuration, full dev set (145), local 3B",
+ "mode": "full",
+ "sample": null,
+ "variants": [
+  {
+   "variant": "final",
+   "status": "ok",
+   "embedder": "BAAI/bge-small-en-v1.5",
+   "chunker": "recursive-1.1:300/380/30",
+   "contextual_prefix": true,
+   "cases": 145,
+   "gold_cases": 120,
+   "recall@1": 0.75,
+   "recall@5": 0.9583,
+   "recall@10": 0.9583,
+   "hit@1": 0.825,
+   "hit@5": 0.9833,
+   "mrr": 0.8915,
+   "ndcg@10": 0.8982,
+   "gold_coverage": 1.0,
+   "by_category": {
+    "acl": {
+     "n": 3,
+     "hit@1": 1.0,
+     "hit@5": 1.0,
+     "mrr": 1.0
+    },
+    "acronym": {
+     "n": 4,
+     "hit@1": 0.75,
+     "hit@5": 1.0,
+     "mrr": 0.875
+    },
+    "compare": {
+     "n": 3,
+     "hit@1": 1.0,
+     "hit@5": 1.0,
+     "mrr": 1.0
+    },
+    "conflict": {
+     "n": 2,
+     "hit@1": 0.5,
+     "hit@5": 1.0,
+     "mrr": 0.6
+    },
+    "conversation": {
+     "n": 4,
+     "hit@1": 1.0,
+     "hit@5": 1.0,
+     "mrr": 1.0
+    },
+    "cross_ref": {
+     "n": 2,
+     "hit@1": 1.0,
+     "hit@5": 1.0,
+     "mrr": 1.0
+    },
+    "dataset": {
+     "n": 10,
+     "hit@1": 0.7,
+     "hit@5": 1.0,
+     "mrr": 0.803
+    },
+    "external": {
+     "n": 5,
+     "hit@1": 0.6,
+     "hit@5": 0.8,
+     "mrr": 0.667
+    },
+    "identifier": {
+     "n": 5,
+     "hit@1": 1.0,
+     "hit@5": 1.0,
+     "mrr": 1.0
+    },
+    "multi_hop": {
+     "n": 12,
+     "hit@1": 0.833,
+     "hit@5": 1.0,
+     "mrr": 0.882
+    },
+    "multi_part": {
+     "n": 6,
+     "hit@1": 0.667,
+     "hit@5": 1.0,
+     "mrr": 0.833
+    },
+    "ocr": {
+     "n": 1,
+     "hit@1": 1.0,
+     "hit@5": 1.0,
+     "mrr": 1.0
+    },
+    "section": {
+     "n": 3,
+     "hit@1": 1.0,
+     "hit@5": 1.0,
+     "mrr": 1.0
+    },
+    "similar": {
+     "n": 11,
+     "hit@1": 0.909,
+     "hit@5": 1.0,
+     "mrr": 0.955
+    },
+    "single_doc": {
+     "n": 15,
+     "hit@1": 0.8,
+     "hit@5": 1.0,
+     "mrr": 0.9
+    },
+    "table": {
+     "n": 13,
+     "hit@1": 0.846,
+     "hit@5": 1.0,
+     "mrr": 0.923
+    },
+    "terminology": {
+     "n": 3,
+     "hit@1": 1.0,
+     "hit@5": 1.0,
+     "mrr": 1.0
+    },
+    "version": {
+     "n": 18,
+     "hit@1": 0.778,
+     "hit@5": 0.944,
+     "mrr": 0.852
+    }
+   },
+   "leak_cases": 1,
+   "reauth_dropped": 0,
+   "retrieval_p50_ms": 1754.3,
+   "retrieval_p95_ms": 2765.6,
+   "cold_first_query_ms": 16922,
+   "chunks": 581,
+   "chunk_tokens_mean": 89.9,
+   "chunk_tokens_max": 300,
+   "build_seconds": 13.1,
+   "index_mb": 2.61,
+   "build_peak_rss_gb": 0.218,
+   "eval_peak_rss_gb": 1.299,
+   "answers": {
+    "correctness": {
+     "value": 0.775,
+     "num": 93,
+     "den": 120
+    },
+    "useful_answer_coverage": {
+     "value": 0.8917,
+     "num": 107,
+     "den": 120
+    },
+    "correct_refusal": {
+     "value": 0.875,
+     "num": 21,
+     "den": 24
+    },
+    "no_leak_cases_ok": {
+     "value": 1.0,
+     "num": 1,
+     "den": 1
+    },
+    "quote_verification": {
+     "value": 0.9387,
+     "num": 153,
+     "den": 163
+    },
+    "status_counts": {
+     "answered": 104,
+     "partial": 7,
+     "refused": 34
+    },
+    "unavailable": 0
+   }
+  }
+ ]
+}

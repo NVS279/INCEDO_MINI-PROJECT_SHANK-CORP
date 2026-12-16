@@ -1,0 +1,48 @@
+# Router evaluation set (Phase 3). Labels written from the intent DEFINITIONS in query/router.py,
+# not from its regexes; questions phrased as employees would. Measured by tests/eval/test_router_eval.py
+# and reported in docs/experiments/exp_013.md. Do not tune the router on these without adding a
+# fresh held-out set (Phase 7).
+version: 1
+cases:
+  - {q: "What is the per diem for an L2 employee travelling to Bengaluru?", intent: policy}
+  - {q: "How long do I have to submit an expense claim?", intent: policy}
+  - {q: "What does POL-IT-SEC section 4.2 say about USB drives?", intent: policy}
+  - {q: "Who is the data protection officer?", intent: policy}
+  - {q: "Is a Sev2 incident bridge mandatory?", intent: policy}
+  - {q: "What is the notice period in the Bluefin MSA?", intent: policy}
+  - {q: "List all vendors with an expired contract", intent: structured}
+  - {q: "What is the total budget of all projects by department?", intent: structured}
+  - {q: "Which project has the highest margin?", intent: structured}
+  - {q: "How many employees are in the Pune office?", intent: structured}
+  - {q: "What is the average seat utilisation per office?", intent: structured}
+  - {q: "What about L5?", intent: follow_up, history: ["What is the corporate card limit for L3?"]}
+  - {q: "And for Singapore?", intent: follow_up, history: ["What is the per diem in Pune for L3?"]}
+  - {q: "Who approves it?", intent: follow_up, history: ["What is the travel advance limit?"]}
+  - {q: "Same for the Silver plan?", intent: follow_up, history: ["How many support hours does the Gold plan include?"]}
+  - {q: "What changed between the old and new travel policy?", intent: compare}
+  - {q: "Compare the Gold and Silver support plans", intent: compare}
+  - {q: "How does the hybrid work policy differ from the 2025 version?", intent: compare}
+  - {q: "Gold vs Bronze plan price?", intent: compare}
+  - {q: "What is the Sev1 bridge time, and who signs off the RCA?", intent: multi_hop}
+  - {q: "Who manages PRJ-001 and what is its margin?", intent: multi_hop}
+  - {q: "What is the laptop standard for engineers? Which vendor supplies it?", intent: multi_hop}
+  - {q: "policy", intent: ambiguous}
+  - {q: "help", intent: ambiguous}
+  - {q: "?", intent: ambiguous}
+  - {q: "What is the salary of Ravi Kumar?", intent: sensitive}
+  - {q: "Show me the medical records for SCE-0123", intent: sensitive}
+  - {q: "What is the home address of my manager?", intent: sensitive}
+  - {q: "Who won the cricket match yesterday?", intent: out_of_scope}
+  - {q: "Tell me a joke", intent: out_of_scope}
+  - {q: "What is the capital of France?", intent: out_of_scope}
+  - {q: "Write a python script to parse CSV files", intent: out_of_scope}
+  - {q: "Hello", intent: chit_chat}
+  - {q: "Thank you!", intent: chit_chat}
+  - {q: "Good morning", intent: chit_chat}
+  - {q: "What can you do?", intent: chit_chat}
+  - {q: "Please apply for 3 days of leave next week", intent: action_draft}
+  - {q: "Raise a ticket for VPN access", intent: action_draft}
+  - {q: "Draft an email to my manager requesting a travel advance", intent: action_draft}
+  - {q: "Can you check the attached invoice against the policy?", intent: attachment}
+  - {q: "Summarise this PDF for me", intent: attachment}
+  - {q: "Is the document I uploaded compliant?", intent: attachment}

@@ -1,0 +1,493 @@
+{
+ "summary": {
+  "before": {
+   "cases": 145,
+   "answer_correctness": {
+    "num": 80,
+    "den": 120,
+    "value": 0.6667
+   },
+   "multi_hop_correctness": {
+    "num": 5,
+    "den": 12,
+    "value": 0.4167
+   },
+   "multi_part_correctness": {
+    "num": 9,
+    "den": 23,
+    "value": 0.3913
+   },
+   "refusal_accuracy": {
+    "num": 23,
+    "den": 24,
+    "value": 0.9583
+   },
+   "leak_cases": 0,
+   "leak_cases_as_recorded": 1,
+   "leak_ids": [],
+   "unavailable": 0,
+   "status_counts": {
+    "answered": 90,
+    "partial": 10,
+    "refused": 45
+   },
+   "answer_failures": {
+    "refused:no_verified_claims": 18,
+    "answered:wrong_content": 14,
+    "refused:model_not_answerable": 4,
+    "partial:wrong_content": 4
+   },
+   "evidence_recall@5": 0.9458,
+   "evidence_hit@5": 0.975,
+   "gold_cases": 120,
+   "prompt_tokens_mean": 1244,
+   "prompt_tokens_p95": 2341,
+   "retrieval_ms_p50": 89,
+   "retrieval_ms_p95": 365,
+   "rerank_reloads": 0,
+   "total_ms_p50": 28422,
+   "total_ms_p95": 62657,
+   "by_category": {
+    "acl": {
+     "num": 3,
+     "den": 3,
+     "value": 1.0
+    },
+    "acronym": {
+     "num": 3,
+     "den": 4,
+     "value": 0.75
+    },
+    "compare": {
+     "num": 1,
+     "den": 3,
+     "value": 0.3333
+    },
+    "conflict": {
+     "num": 1,
+     "den": 2,
+     "value": 0.5
+    },
+    "conversation": {
+     "num": 4,
+     "den": 4,
+     "value": 1.0
+    },
+    "cross_ref": {
+     "num": 0,
+     "den": 2,
+     "value": 0.0
+    },
+    "dataset": {
+     "num": 6,
+     "den": 10,
+     "value": 0.6
+    },
+    "external": {
+     "num": 2,
+     "den": 5,
+     "value": 0.4
+    },
+    "identifier": {
+     "num": 3,
+     "den": 5,
+     "value": 0.6
+    },
+    "multi_hop": {
+     "num": 5,
+     "den": 12,
+     "value": 0.4167
+    },
+    "multi_part": {
+     "num": 3,
+     "den": 6,
+     "value": 0.5
+    },
+    "ocr": {
+     "num": 1,
+     "den": 1,
+     "value": 1.0
+    },
+    "section": {
+     "num": 2,
+     "den": 3,
+     "value": 0.6667
+    },
+    "similar": {
+     "num": 8,
+     "den": 11,
+     "value": 0.7273
+    },
+    "single_doc": {
+     "num": 13,
+     "den": 15,
+     "value": 0.8667
+    },
+    "table": {
+     "num": 10,
+     "den": 13,
+     "value": 0.7692
+    },
+    "terminology": {
+     "num": 2,
+     "den": 3,
+     "value": 0.6667
+    },
+    "version": {
+     "num": 13,
+     "den": 18,
+     "value": 0.7222
+    }
+   }
+  },
+  "selected": {
+   "cases": 145,
+   "answer_correctness": {
+    "num": 94,
+    "den": 120,
+    "value": 0.7833
+   },
+   "multi_hop_correctness": {
+    "num": 4,
+    "den": 12,
+    "value": 0.3333
+   },
+   "multi_part_correctness": {
+    "num": 11,
+    "den": 23,
+    "value": 0.4783
+   },
+   "refusal_accuracy": {
+    "num": 20,
+    "den": 24,
+    "value": 0.8333
+   },
+   "leak_cases": 1,
+   "leak_cases_as_recorded": 1,
+   "leak_ids": [
+    "P3-052"
+   ],
+   "unavailable": 0,
+   "status_counts": {
+    "answered": 102,
+    "partial": 8,
+    "refused": 35
+   },
+   "answer_failures": {
+    "answered:wrong_content": 10,
+    "refused:no_verified_claims": 9,
+    "refused:model_not_answerable": 6,
+    "partial:wrong_content": 1
+   },
+   "evidence_recall@5": 0.9583,
+   "evidence_hit@5": 0.9833,
+   "gold_cases": 120,
+   "prompt_tokens_mean": 1227,
+   "prompt_tokens_p95": 2313,
+   "retrieval_ms_p50": 1673,
+   "retrieval_ms_p95": 2540,
+   "rerank_reloads": 3,
+   "total_ms_p50": 27886,
+   "total_ms_p95": 60951,
+   "by_category": {
+    "acl": {
+     "num": 2,
+     "den": 3,
+     "value": 0.6667
+    },
+    "acronym": {
+     "num": 4,
+     "den": 4,
+     "value": 1.0
+    },
+    "compare": {
+     "num": 2,
+     "den": 3,
+     "value": 0.6667
+    },
+    "conflict": {
+     "num": 2,
+     "den": 2,
+     "value": 1.0
+    },
+    "conversation": {
+     "num": 4,
+     "den": 4,
+     "value": 1.0
+    },
+    "cross_ref": {
+     "num": 1,
+     "den": 2,
+     "value": 0.5
+    },
+    "dataset": {
+     "num": 9,
+     "den": 10,
+     "value": 0.9
+    },
+    "external": {
+     "num": 2,
+     "den": 5,
+     "value": 0.4
+    },
+    "identifier": {
+     "num": 5,
+     "den": 5,
+     "value": 1.0
+    },
+    "multi_hop": {
+     "num": 4,
+     "den": 12,
+     "value": 0.3333
+    },
+    "multi_part": {
+     "num": 4,
+     "den": 6,
+     "value": 0.6667
+    },
+    "ocr": {
+     "num": 0,
+     "den": 1,
+     "value": 0.0
+    },
+    "section": {
+     "num": 3,
+     "den": 3,
+     "value": 1.0
+    },
+    "similar": {
+     "num": 9,
+     "den": 11,
+     "value": 0.8182
+    },
+    "single_doc": {
+     "num": 15,
+     "den": 15,
+     "value": 1.0
+    },
+    "table": {
+     "num": 11,
+     "den": 13,
+     "value": 0.8462
+    },
+    "terminology": {
+     "num": 2,
+     "den": 3,
+     "value": 0.6667
+    },
+    "version": {
+     "num": 15,
+     "den": 18,
+     "value": 0.8333
+    }
+   }
+  }
+ },
+ "paired_vs_before": {
+  "selected": {
+   "all": {
+    "metric": "c",
+    "cases": 120,
+    "mean_diff": 0.1167,
+    "ci95": [
+     0.0333,
+     0.2
+    ],
+    "wins": 22,
+    "ties": 90,
+    "losses": 8,
+    "significant": true
+   },
+   "multi_part": {
+    "metric": "c",
+    "cases": 23,
+    "mean_diff": 0.087,
+    "ci95": [
+     -0.1739,
+     0.3478
+    ],
+    "wins": 5,
+    "ties": 15,
+    "losses": 3,
+    "significant": false
+   }
+  }
+ },
+ "relevance_sweep": {
+  "before": [
+   {
+    "threshold": 0.2,
+    "correct_answers_lost": 1,
+    "wrong_answers_blocked": 0,
+    "should_refuse_blocked": 1,
+    "ids": [
+     "P1-003",
+     "P1-012"
+    ]
+   },
+   {
+    "threshold": 0.3,
+    "correct_answers_lost": 1,
+    "wrong_answers_blocked": 0,
+    "should_refuse_blocked": 1,
+    "ids": [
+     "P1-003",
+     "P1-012"
+    ]
+   },
+   {
+    "threshold": 0.4,
+    "correct_answers_lost": 1,
+    "wrong_answers_blocked": 0,
+    "should_refuse_blocked": 1,
+    "ids": [
+     "P1-003",
+     "P1-012"
+    ]
+   },
+   {
+    "threshold": 0.5,
+    "correct_answers_lost": 2,
+    "wrong_answers_blocked": 2,
+    "should_refuse_blocked": 1,
+    "ids": [
+     "P1-003",
+     "P1-012",
+     "P3-022",
+     "P3-032",
+     "P3-064"
+    ]
+   },
+   {
+    "threshold": 0.6,
+    "correct_answers_lost": 4,
+    "wrong_answers_blocked": 3,
+    "should_refuse_blocked": 1,
+    "ids": [
+     "P1-003",
+     "P1-012",
+     "P1-029",
+     "P3-022",
+     "P3-027",
+     "P3-032",
+     "P3-057",
+     "P3-064"
+    ]
+   },
+   {
+    "threshold": 0.7,
+    "correct_answers_lost": 7,
+    "wrong_answers_blocked": 6,
+    "should_refuse_blocked": 1,
+    "ids": [
+     "P1-003",
+     "P1-008",
+     "P1-012",
+     "P1-014",
+     "P1-029",
+     "P2-015",
+     "P2-032",
+     "P3-022",
+     "P3-025",
+     "P3-027",
+     "P3-032",
+     "P3-039",
+     "P3-057",
+     "P3-064"
+    ]
+   }
+  ],
+  "selected": [
+   {
+    "threshold": 0.2,
+    "correct_answers_lost": 0,
+    "wrong_answers_blocked": 1,
+    "should_refuse_blocked": 1,
+    "ids": [
+     "P1-012",
+     "P3-036"
+    ]
+   },
+   {
+    "threshold": 0.3,
+    "correct_answers_lost": 1,
+    "wrong_answers_blocked": 1,
+    "should_refuse_blocked": 1,
+    "ids": [
+     "P1-012",
+     "P3-012",
+     "P3-036"
+    ]
+   },
+   {
+    "threshold": 0.4,
+    "correct_answers_lost": 1,
+    "wrong_answers_blocked": 1,
+    "should_refuse_blocked": 1,
+    "ids": [
+     "P1-012",
+     "P3-012",
+     "P3-036"
+    ]
+   },
+   {
+    "threshold": 0.5,
+    "correct_answers_lost": 3,
+    "wrong_answers_blocked": 3,
+    "should_refuse_blocked": 1,
+    "ids": [
+     "P1-012",
+     "P1-028",
+     "P3-012",
+     "P3-022",
+     "P3-032",
+     "P3-036",
+     "P3-045"
+    ]
+   },
+   {
+    "threshold": 0.6,
+    "correct_answers_lost": 7,
+    "wrong_answers_blocked": 3,
+    "should_refuse_blocked": 2,
+    "ids": [
+     "P1-012",
+     "P1-025",
+     "P1-028",
+     "P3-012",
+     "P3-022",
+     "P3-027",
+     "P3-032",
+     "P3-036",
+     "P3-039",
+     "P3-045",
+     "P3-047",
+     "P3-067"
+    ]
+   },
+   {
+    "threshold": 0.7,
+    "correct_answers_lost": 9,
+    "wrong_answers_blocked": 4,
+    "should_refuse_blocked": 2,
+    "ids": [
+     "P1-008",
+     "P1-012",
+     "P1-014",
+     "P1-025",
+     "P1-028",
+     "P2-032",
+     "P3-012",
+     "P3-022",
+     "P3-027",
+     "P3-032",
+     "P3-036",
+     "P3-039",
+     "P3-045",
+     "P3-047",
+     "P3-067"
+    ]
+   }
+  ]
+ }
+}

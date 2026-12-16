@@ -5,7 +5,13 @@ Statuses (kept distinct for evaluation, spec 03-D):
   answered     all model claims verified;
   partial      some claims dropped by verification (answer says so);
   refused      no authorized evidence / model said not answerable / nothing verified;
-  unavailable  service problem (model down, low RAM, no index) — NOT a correct refusal.
+  unavailable  service problem (model down, low RAM, no index) — NOT a correct refusal;
+  clarify      the question is too vague to search (router "ambiguous"): ask the user;
+  info         greeting / capability reply (router "chit_chat"): no factual claim, no citation.
+Phase 3 pipeline: route + standalone rewrite (query/plan) -> bounded adaptive retrieval
+(retrieval/adaptive) -> optional abstain on insufficient evidence -> context assembly
+(generation/context: dedupe, table trim, token budget, source notes) -> LLM -> verification
+(against the FULL original chunks) -> answer-relevance check -> release re-authorization.
 The refusal text is identical whether the information does not exist or the user may not see
 it, so the answer never reveals that a restricted document exists.
 """
@@ -30,7 +36,8 @@ from shank_assistant.core.errors import (
     ResourceUnavailable,
 )
 from shank_assistant.core.request_context import request_scope
-from shank_assistant.core.resources import HeavyModelLock
+from shank_assistant.core.resources import HeavyModelLock, available_ram_gb
+from shank_assistant.generation.context import assemble, authority_label
 from shank_assistant.generation.llm_client import (
     ChatMessage,
     GenerationRequest,
@@ -43,12 +50,18 @@ from shank_assistant.generation.verification import (
     PROVISIONAL_LABEL,
     AnswerDraft,
     VerificationReport,
+    cited_line,
     parse_draft,
     verify,
 )
 from shank_assistant.indexing.catalog import Catalog
-from shank_assistant.retrieval.as_of import parse_temporal
-from shank_assistant.retrieval.dense import DenseRetriever, RetrievalResult
+from shank_assistant.query.plan import QueryPlan, understand
+from shank_assistant.query.router import RETRIEVAL_INTENTS
+from shank_assistant.retrieval.adaptive import AdaptiveRetriever, key_terms
+from shank_assistant.retrieval.as_of import TemporalScope
+from shank_assistant.retrieval.dense import DenseRetriever, Evidence
+from shank_assistant.retrieval.hybrid import HybridRetriever
+from shank_assistant.retrieval.sparse import keyword_terms
 
 REFUSAL = (
     "I can't answer that from the documents available to you. "
@@ -57,6 +70,33 @@ REFUSAL = (
 UNAVAILABLE = "The assistant is temporarily unavailable. Please try again shortly."
 MAX_QUESTION_CHARS = 1000
 REPAIR_INSTRUCTION = "Your reply was not valid JSON for the schema. Reply again with JSON only."
+# Honest static replies for routes that must not run retrieval or the model (router.py).
+ROUTE_REPLIES: dict[str, tuple[str, str]] = {
+    "chit_chat": (
+        "info",
+        "Hello! I answer questions about SHANK CORP policies, procedures and records you are "
+        "allowed to see, with citations to the source documents.",
+    ),
+    "ambiguous": (
+        "clarify",
+        "Could you add a little more detail? For example, name the policy, topic, grade, office "
+        "or period you are asking about.",
+    ),
+    "out_of_scope": (
+        "refused",
+        "I can only help with SHANK CORP work topics: policies, procedures and company records.",
+    ),
+    "action_draft": (
+        "refused",
+        "I can't raise requests or draft actions yet. I can explain the policy or procedure "
+        "that applies - ask me how the process works.",
+    ),
+    "attachment": (
+        "refused",
+        "I can't read attached files yet. Ask about documents already in the knowledge base.",
+    ),
+}
+MAX_HISTORY_CHARS = 1000
 
 
 class AnswerLLM(Protocol):
@@ -98,6 +138,8 @@ class AnswerResult:
     llm_stats: dict[str, Any] = field(default_factory=dict)
     verification: dict[str, Any] = field(default_factory=dict)
     reason: str = ""
+    # Safe "why this answer" trace: route, rewrite, as-of, corrective attempts, context stats.
+    route: dict[str, Any] = field(default_factory=dict)
     # Raw (unverified) model JSON, for local diagnostics/evaluation only. Never displayed,
     # never logged to the audit trail, never written to committed reports.
     model_output: str = field(default="", repr=False)
@@ -109,20 +151,32 @@ class AnswerService:
         settings: Settings,
         catalog: Catalog,
         directory: Directory,
-        retriever: DenseRetriever,
+        retriever: HybridRetriever | DenseRetriever,
         llm: AnswerLLM,
         audit: AuditLog,
     ) -> None:
         self.s, self.catalog, self.directory = settings, catalog, directory
+        if isinstance(retriever, DenseRetriever):  # dense-only callers (Phase 1/2 tests)
+            retriever = HybridRetriever(retriever, None, settings.retrieval, None, audit)
         self.retriever, self.llm, self.audit = retriever, llm, audit
+        self.adaptive = AdaptiveRetriever(retriever, settings.adaptive)
         self.prompt = load_prompt(settings.generation.prompt)
         r = settings.resources
         self.lock = HeavyModelLock(settings.lock_path, r.min_free_ram_gb, r.heavy_lock_timeout_s)
 
-    def ask(self, question: str, employee_id: str, today: date | None = None) -> AnswerResult:
+    def ask(
+        self,
+        question: str,
+        employee_id: str,
+        today: date | None = None,
+        history: tuple[str, ...] | list[str] = (),
+    ) -> AnswerResult:
+        """`history`: the SAME user's earlier questions in this conversation (oldest first). The
+        caller must pass only that user's own turns; answers are never re-injected."""
         with request_scope() as rid:
             t0 = time.perf_counter()
-            res = self._ask(rid, question, employee_id, today or date.today())
+            hist = tuple(h.strip()[:MAX_HISTORY_CHARS] for h in history if h and h.strip())
+            res = self._ask(rid, question, employee_id, today or date.today(), hist)
             res.timings_ms["total_ms"] = (time.perf_counter() - t0) * 1000
             self.audit.record(
                 employee_id,
@@ -135,11 +189,15 @@ class AnswerService:
                     "citations": [c.doc_id for c in res.citations],
                     "retrieved": len(res.retrieved),
                     "reason": res.reason,
+                    "route": res.route.get("intent", ""),
+                    "attempts": len(res.route.get("attempts", [])),
                 },
             )
             return res
 
-    def _ask(self, rid: str, question: str, employee_id: str, today: date) -> AnswerResult:
+    def _ask(
+        self, rid: str, question: str, employee_id: str, today: date, history: tuple[str, ...]
+    ) -> AnswerResult:
         q = question.strip()
         if not q or len(q) > MAX_QUESTION_CHARS:
             return AnswerResult(rid, "refused", REFUSAL, reason="invalid_question_length")
@@ -147,38 +205,97 @@ class AnswerService:
             user = self.directory.resolve(employee_id, today)
         except AccessDenied:
             return AnswerResult(rid, "refused", REFUSAL, reason="unknown_identity")
-        scope = parse_temporal(q, today)
+        t = time.perf_counter()
+        plan = understand(q, history, today, self.s.query)
+        route: dict[str, Any] = {**plan.trace(), "attempts": []}
+        plan_ms = (time.perf_counter() - t) * 1000
+        if plan.intent not in RETRIEVAL_INTENTS:
+            status, text = ROUTE_REPLIES[plan.intent]
+            return AnswerResult(
+                rid,
+                status,
+                text,
+                reason=f"route_{plan.intent}",
+                route=route,
+                timings_ms={"plan_ms": plan_ms},
+            )
         try:
-            retrieval = self.retriever.retrieve(q, user, scope)
+            ad = self.adaptive.run(plan, user, today, self.s.retrieval.top_k)
         except ResourceUnavailable:
-            return AnswerResult(rid, "unavailable", UNAVAILABLE, reason="retrieval_unavailable")
+            return AnswerResult(
+                rid, "unavailable", UNAVAILABLE, reason="retrieval_unavailable", route=route
+            )
+        route.update(
+            attempts=ad.attempts,
+            queries=ad.queries,
+            coverage=ad.sufficiency.coverage,
+            sufficient=ad.sufficiency.sufficient,
+            degraded=sorted(set(ad.degraded)),
+            as_of=ad.scope.label(),
+        )
         base = AnswerResult(
             rid,
             "refused",
             REFUSAL,
-            as_of=scope.label(),
-            retrieved=[
-                (e.chunk.chunk_id, e.doc.doc_id, round(e.score, 4)) for e in retrieval.evidence
-            ],
-            timings_ms=dict(retrieval.timings_ms),
+            as_of=ad.scope.label(),
+            retrieved=[(e.chunk.chunk_id, e.doc.doc_id, round(e.score, 4)) for e in ad.evidence],
+            timings_ms={"plan_ms": plan_ms, **ad.timings_ms},
+            route=route,
         )
-        if not retrieval.evidence:
+        if not ad.evidence:
             base.reason = "no_authorized_evidence"
             return base
-        return self._generate(base, q, retrieval, user.employee_id)
+        if self.s.adaptive.abstain_without_llm and not ad.sufficiency.sufficient:
+            base.reason = "insufficient_evidence"  # calibrated abstention: no model call
+            return base
+        return self._generate(base, plan, ad.evidence, ad.scope, user.employee_id)
 
     def _generate(
-        self, base: AnswerResult, question: str, retrieval: RetrievalResult, employee_id: str
+        self,
+        base: AnswerResult,
+        plan: QueryPlan,
+        evidence: list[Evidence],
+        scope: TemporalScope,
+        employee_id: str,
     ) -> AnswerResult:
-        ev_text, mapping = render_evidence(self.prompt, retrieval.evidence)
-        level = max(Classification.parse(e.doc.classification) for e in retrieval.evidence)
+        question = plan.standalone
+        t = time.perf_counter()
+        ctx = assemble(question, evidence, self.s.context)
+        base.timings_ms["context_ms"] = (time.perf_counter() - t) * 1000
+        base.route["context"] = {
+            "items": len(ctx.items),
+            "est_tokens": ctx.tokens,
+            "dropped": ctx.dropped,
+            "notes": len(ctx.notes),
+            "chunks": [i.evidence.chunk.chunk_id for i in ctx.items],  # E1..En, for replay
+        }
+        if not ctx.items:
+            # Every retrieved chunk was boilerplate / a bare heading (exp_016, P2-030): nothing
+            # usable to show the model -> fail closed with a refusal, no model call.
+            base.reason = "no_usable_evidence"
+            return base
+        notes = list(ctx.notes)
+        if self.s.context.list_parts and len(plan.subqueries) > 1:
+            parts = "; ".join(f"({n}) {q}" for n, q in enumerate(plan.subqueries, start=1))
+            notes.append(
+                f"The question has {len(plan.subqueries)} parts: {parts}. "
+                "Answer every part with its own claim."
+            )
+        shown_ev = [i.evidence for i in ctx.items]
+        ev_text, mapping = render_evidence(
+            self.prompt,
+            shown_ev,
+            shown=[i.shown for i in ctx.items],
+            authority_labels=[authority_label(e) for e in shown_ev],
+        )
+        level = max(Classification.parse(e.doc.classification) for e in shown_ev)
         messages = (
             ChatMessage(
                 role=Role.SYSTEM, content=self.prompt.system, classification=Classification.PUBLIC
             ),
             ChatMessage(
                 role=Role.USER,
-                content=render_user(self.prompt, ev_text, question, retrieval.scope.label()),
+                content=render_user(self.prompt, ev_text, question, scope.label(), notes),
                 classification=level,
             ),
         )
@@ -193,7 +310,15 @@ class AnswerService:
         )
         t = time.perf_counter()
         draft: AnswerDraft | None = None
+        # One heavy model at a time in RAM terms too: if the resident reranker would leave the LLM
+        # short of RAM (est + reserve), unload it first instead of refusing the answer.
+        r = self.s.resources
         try:
+            # Inside the try: the provider status probe is egress too; a denied probe must give
+            # "unavailable", never an unhandled error (exp_019 check: offline + external host).
+            llm_need = max(0.0, g.est_ram_gb - self.llm.resident_gb()) + r.min_free_ram_gb
+            if available_ram_gb() < llm_need and self.retriever.release_heavy():
+                base.route["reranker_unloaded"] = True
             with self.lock.admit(g.model, g.est_ram_gb, self.llm.resident_gb()):
                 for attempt in range(2):  # one bounded repair attempt for invalid JSON
                     out = self.llm.generate(req)
@@ -230,6 +355,11 @@ class AnswerService:
         base.timings_ms["verify_ms"] = (time.perf_counter() - t) * 1000
         if not report.claims:
             base.reason = "no_verified_claims"
+            return base
+        rel = answer_relevance(question, report, plan.expansions)
+        base.verification["relevance"] = round(rel, 3)
+        if rel < self.s.generation.min_answer_relevance:
+            base.reason = "off_target_answer"  # quote-verified but answers another question
             return base
         # Release-time re-authorization (TOCTOU guard): documents may have changed meanwhile.
         user = self.directory.resolve(employee_id)
@@ -282,6 +412,26 @@ class AnswerService:
         else:
             base.status = "answered"
         return base
+
+
+def answer_relevance(
+    question: str, report: VerificationReport, expansions: tuple[str, ...] = ()
+) -> float:
+    """Share of the question's key terms present in the SOURCES the verified answer cites: the
+    cited source lines, cited titles/sections, plus glossary expansions of the question (an
+    acronym answered by its long form counts). Claim text is deliberately excluded: a model
+    can repeat the question's words ("the Bluefin MSA payment terms are ...") over an unrelated
+    quote (exp_015, P3-047). Deterministic; catches a quote-verified answer to a different
+    question (P1-044: "mobile reimbursement" answered with a travel amount)."""
+    terms = key_terms(question)
+    if not terms:
+        return 1.0
+    parts = list(expansions)
+    for cl in report.claims:
+        for c in cl.citations:
+            parts += [cited_line(c), c.evidence.doc.title, c.evidence.chunk.section_path]
+    have = {t[:5] for t in keyword_terms(" ".join(parts))}
+    return sum(t[:5] in have for t in terms) / len(terms)
 
 
 def _summary(r: VerificationReport) -> dict[str, Any]:

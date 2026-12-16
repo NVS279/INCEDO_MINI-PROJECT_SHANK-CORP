@@ -1,0 +1,12 @@
+# exp_009 - Stage A (Phase 3): dense-only baseline on the 63-item corpus (62 published) and the
+# 131-case dev set (P1 + P2 v2 + P3). Production configuration from ADR 0013, unchanged:
+# recursive 300/380/30, bge-small-en-v1.5, contextual prefix on, table-aware.
+# Every later Phase 3 comparison uses this corpus, this dev set and this row as reference.
+id: exp_009
+description: "Stage A (P3): dense baseline on the 63-item corpus and 131-case dev set"
+dataset: [data/eval/seed_questions_p1.yaml, data/eval/dev_p2.yaml, data/eval/dev_p3.yaml]
+k: 5
+overrides: {}
+variants:
+  dense_baseline: {}
+reference: exp_009/dense_baseline

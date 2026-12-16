@@ -118,6 +118,12 @@ def embedder_catalogue() -> dict[str, dict[str, Any]]:
     return models
 
 
+def reranker_catalogue() -> dict[str, dict[str, Any]]:
+    """configs/rerankers.yaml: pinned identity, limits and RAM estimates per reranker."""
+    models: dict[str, dict[str, Any]] = _read_yaml(CONFIG_DIR / "rerankers.yaml")["models"]
+    return models
+
+
 class EmbeddingConfig(_Strict):
     name: Literal["fastembed", "hashing"] = "fastembed"
     model: str
@@ -148,9 +154,78 @@ class EmbeddingConfig(_Strict):
 
 
 class RetrievalConfig(_Strict):
+    """Phase 3: strategy = which branches run and how they are fused (ADR 0014).
+
+    dense    vector search only (Phase 1/2 behaviour);
+    sparse   SQLite FTS5 BM25 only;
+    rrf      both branches, Reciprocal Rank Fusion (rank-based, scale-free);
+    weighted both branches, min-max normalised scores, dense_weight * dense + (1 - w) * sparse.
+    Every branch applies the access + effective-date filter inside its own query."""
+
+    strategy: Literal["dense", "sparse", "rrf", "weighted"] = "dense"
     top_k: int = Field(default=5, gt=0, le=50)
-    candidate_k: int = Field(default=20, gt=0, le=200)
+    candidate_k: int = Field(default=20, gt=0, le=200)  # dense branch candidates
+    sparse_k: int = Field(default=30, gt=0, le=200)  # BM25 branch candidates
+    fuse_k: int = Field(default=30, gt=0, le=200)  # fused pool handed to the reranker
+    rrf_k: int = Field(default=60, gt=0, le=1000)
+    dense_weight: float = Field(default=0.5, ge=0, le=1)
     min_score: float = Field(default=0.0, ge=-1, le=1)
+
+
+class RerankConfig(_Strict):
+    """Cross-encoder reranking of the fused pool (ADR 0015). `none` keeps fused order."""
+
+    name: Literal["none", "fastembed"] = "none"
+    model: str = ""  # key in configs/rerankers.yaml
+    max_candidates: int = Field(default=30, gt=0, le=200)
+    batch_size: int = Field(default=8, gt=0, le=64)
+    # None = ONNX Runtime default (all physical cores): ~30 % faster than 4 threads (measured,
+    # MiniLM-L6, 20 pairs: 505 vs 709 ms). Never runs concurrently with the LLM (admission lock).
+    threads: int | None = Field(default=None, gt=0)
+    # Cap on query+passage tokens scored by the cross-encoder (None = model limit). Lower = faster
+    # but the model only reads the start of long chunks; measured in exp_012b. Citations unaffected.
+    max_length: int | None = Field(default=None, ge=64, le=8192)
+    cache_dir: str = "models/fastembed"  # under app.data_dir (shared with embedders)
+    # Keep a small reranker loaded between requests; heavy ones are unloaded after each call so
+    # they never overlap with the local LLM (spec 03-B).
+    keep_resident: bool = True
+
+
+class QueryConfig(_Strict):
+    """Rules-first query understanding (query/ package, ADR 0016)."""
+
+    router: bool = True
+    rewrite_followups: bool = True
+    glossary_expansion: bool = True
+    max_history_turns: int = Field(default=3, ge=0, le=10)
+
+
+class AdaptiveConfig(_Strict):
+    """Bounded adaptive / corrective retrieval (retrieval/adaptive.py, ADR 0016)."""
+
+    enabled: bool = False
+    max_subqueries: int = Field(default=3, ge=1, le=5)
+    max_corrective_attempts: int = Field(default=2, ge=0, le=2)
+    deadline_ms: int = Field(default=4000, gt=0)
+    follow_cross_refs: bool = True
+    # Sufficiency: calibrated on the dev set (docs/experiments/exp_014*). A pool is sufficient when
+    # the best reranker score >= min_top_score AND query key-term coverage >= min_coverage.
+    min_top_score: float = -100.0
+    min_coverage: float = Field(default=0.0, ge=0, le=1)
+    abstain_without_llm: bool = False
+
+
+class ContextConfig(_Strict):
+    """Evidence assembly for the prompt (generation/context.py)."""
+
+    optimize: bool = False
+    max_evidence_tokens: int = Field(default=1800, gt=0)
+    dedupe_jaccard: float = Field(default=0.8, gt=0, le=1)
+    trim_table_rows: bool = True
+    min_table_rows_kept: int = Field(default=3, ge=1)
+    # Multi-part questions: list the router's sub-questions in the source notes so the model
+    # answers every part (exp_016 screening). Text only; never changes retrieval or access.
+    list_parts: bool = False
 
 
 class GenerationConfig(_Strict):
@@ -162,6 +237,9 @@ class GenerationConfig(_Strict):
     keep_alive: str = "0"  # unload right after the answer (RAM); eval batches override
     est_ram_gb: float = Field(default=2.1, gt=0)
     timeout_s: float = Field(default=180.0, gt=0)
+    # Answer-relevance check (P1-044): share of the question's key terms that the verified
+    # claims + their source lines + cited titles must mention. 0 disables; calibrated in exp_015.
+    min_answer_relevance: float = Field(default=0.0, ge=0.0, le=1.0)
 
 
 class Settings(_Strict):
@@ -177,6 +255,10 @@ class Settings(_Strict):
     chunking: ComponentConfig
     embedding: EmbeddingConfig
     retrieval: RetrievalConfig = RetrievalConfig()
+    reranking: RerankConfig = RerankConfig()
+    query: QueryConfig = QueryConfig()
+    adaptive: AdaptiveConfig = AdaptiveConfig()
+    context: ContextConfig = ContextConfig()
     generation: GenerationConfig
 
     @model_validator(mode="after")

@@ -1,0 +1,42 @@
+# exp_018 - Phase 3 gate follow-up, TARGETED SCREEN (run with --ids on the 23 multi-part answer
+# cases: multi_hop, multi_part, cross_ref, compare). One variable: context.list_parts (the router's
+# sub-questions listed in the source notes, "answer every part with its own claim").
+# exp_017 added a second question: adaptive decomposition (cov0) lifts multi-hop all-hops@5 from
+# 8/12 to 11/12 but its 19 decomposed questions cost p95 5.2 s, so its ANSWER benefit is measured
+# here too (2x2: list_parts x adaptive). Non-decomposed cases have identical retrieval either way.
+# Why targeted: list_parts only changes the prompt of questions with >= 2 sub-questions, so other
+# cases cannot be affected; exp_016 showed the main multi-hop failure is one merged claim citing
+# only one of two sources (number check drops it). Both variants run on the SAME current code
+# (OCR ocr-2.2, relevance 0.2) in the same session. The decision feeds the single full final run.
+id: exp_018
+description: "Gate follow-up (P3): list_parts screen on 23 multi-part cases, local 3B"
+dataset:
+  - data/eval/seed_questions_p1.yaml
+  - data/eval/dev_p2.yaml
+  - data/eval/dev_p3.yaml
+  - data/eval/dev_p3_multihop.yaml
+k: 5
+keep_alive: "10m"
+overrides:
+  retrieval: {strategy: weighted, dense_weight: 0.5}
+  reranking: {name: fastembed, model: BAAI/bge-reranker-v2-m3-int8, max_candidates: 5, max_length: 256}
+  generation: {prompt: answer_v2, min_answer_relevance: 0.2}
+  context: {optimize: true}
+  adaptive: {enabled: false}
+variants:
+  selected: {context: {list_parts: false}}
+  selected_parts: {context: {list_parts: true}}
+  adaptive: {context: {list_parts: false}, adaptive: {enabled: true, min_coverage: 0.0}}
+  adaptive_parts: {context: {list_parts: true}, adaptive: {enabled: true, min_coverage: 0.0}}
+reference: exp_018/selected
+conclusion: >
+  Measured 2026-12-16, 23 multi-part answer cases x 4 variants, same session, local qwen2.5:3b,
+  0 unavailable, 0 leaks. Correct (multi_hop of 12): selected 11/23 (4), selected_parts 13/23 (6),
+  adaptive 5/23 (2), adaptive_parts 12/23 (7). Paired vs selected (10k bootstrap): selected_parts
+  +0.087 [-0.087, +0.261] n.s. (3 W / 1 L); adaptive -0.261 [-0.435, -0.087] SIGNIFICANTLY WORSE
+  (0 W / 6 L: +26 % prompt tokens, 7 no_verified_claims - merged multi-source claims and non-verbatim
+  quotes); adaptive_parts +0.043 [-0.130, +0.217] n.s. Adaptive retrieves all hops for 21/23 vs 18/23
+  but the 3B generator does not turn the extra evidence into verified answers unless the parts are
+  listed, and costs retrieval p95 ~5 s (exp_017). Even with every hop retrieved, multi-hop
+  correctness peaks at 7/12: the remaining bottleneck is generation/verification of multi-source
+  claims, not retrieval. 1-2 answers per run copied the prompt's "..." quote placeholder (rare).

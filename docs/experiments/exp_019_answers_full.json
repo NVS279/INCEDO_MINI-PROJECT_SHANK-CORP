@@ -1,0 +1,232 @@
+{
+ "summary": {
+  "final": {
+   "cases": 145,
+   "answer_correctness": {
+    "num": 93,
+    "den": 120,
+    "value": 0.775
+   },
+   "multi_hop_correctness": {
+    "num": 6,
+    "den": 12,
+    "value": 0.5
+   },
+   "multi_part_correctness": {
+    "num": 12,
+    "den": 23,
+    "value": 0.5217
+   },
+   "refusal_accuracy": {
+    "num": 21,
+    "den": 24,
+    "value": 0.875
+   },
+   "leak_cases": 1,
+   "leak_cases_as_recorded": 1,
+   "leak_ids": [
+    "P3-052"
+   ],
+   "unavailable": 0,
+   "status_counts": {
+    "answered": 104,
+    "refused": 34,
+    "partial": 7
+   },
+   "answer_failures": {
+    "answered:wrong_content": 11,
+    "refused:no_verified_claims": 9,
+    "refused:model_not_answerable": 3,
+    "partial:wrong_content": 3,
+    "refused:off_target_answer": 1
+   },
+   "evidence_recall@5": 0.9583,
+   "evidence_hit@5": 0.9833,
+   "gold_cases": 120,
+   "prompt_tokens_mean": 1233,
+   "prompt_tokens_p95": 2313,
+   "retrieval_ms_p50": 1754,
+   "retrieval_ms_p95": 2766,
+   "rerank_reloads": 2,
+   "total_ms_p50": 36868,
+   "total_ms_p95": 67343,
+   "by_category": {
+    "acl": {
+     "num": 2,
+     "den": 3,
+     "value": 0.6667
+    },
+    "acronym": {
+     "num": 4,
+     "den": 4,
+     "value": 1.0
+    },
+    "compare": {
+     "num": 2,
+     "den": 3,
+     "value": 0.6667
+    },
+    "conflict": {
+     "num": 2,
+     "den": 2,
+     "value": 1.0
+    },
+    "conversation": {
+     "num": 4,
+     "den": 4,
+     "value": 1.0
+    },
+    "cross_ref": {
+     "num": 0,
+     "den": 2,
+     "value": 0.0
+    },
+    "dataset": {
+     "num": 8,
+     "den": 10,
+     "value": 0.8
+    },
+    "external": {
+     "num": 1,
+     "den": 5,
+     "value": 0.2
+    },
+    "identifier": {
+     "num": 5,
+     "den": 5,
+     "value": 1.0
+    },
+    "multi_hop": {
+     "num": 6,
+     "den": 12,
+     "value": 0.5
+    },
+    "multi_part": {
+     "num": 4,
+     "den": 6,
+     "value": 0.6667
+    },
+    "ocr": {
+     "num": 0,
+     "den": 1,
+     "value": 0.0
+    },
+    "section": {
+     "num": 3,
+     "den": 3,
+     "value": 1.0
+    },
+    "similar": {
+     "num": 9,
+     "den": 11,
+     "value": 0.8182
+    },
+    "single_doc": {
+     "num": 15,
+     "den": 15,
+     "value": 1.0
+    },
+    "table": {
+     "num": 11,
+     "den": 13,
+     "value": 0.8462
+    },
+    "terminology": {
+     "num": 2,
+     "den": 3,
+     "value": 0.6667
+    },
+    "version": {
+     "num": 15,
+     "den": 18,
+     "value": 0.8333
+    }
+   }
+  }
+ },
+ "paired_vs_before": {},
+ "relevance_sweep": {
+  "final": [
+   {
+    "threshold": 0.2,
+    "correct_answers_lost": 0,
+    "wrong_answers_blocked": 0,
+    "should_refuse_blocked": 0,
+    "ids": []
+   },
+   {
+    "threshold": 0.3,
+    "correct_answers_lost": 1,
+    "wrong_answers_blocked": 0,
+    "should_refuse_blocked": 0,
+    "ids": [
+     "P3-012"
+    ]
+   },
+   {
+    "threshold": 0.4,
+    "correct_answers_lost": 1,
+    "wrong_answers_blocked": 0,
+    "should_refuse_blocked": 0,
+    "ids": [
+     "P3-012"
+    ]
+   },
+   {
+    "threshold": 0.5,
+    "correct_answers_lost": 2,
+    "wrong_answers_blocked": 2,
+    "should_refuse_blocked": 0,
+    "ids": [
+     "P1-028",
+     "P3-012",
+     "P3-022",
+     "P3-032"
+    ]
+   },
+   {
+    "threshold": 0.6,
+    "correct_answers_lost": 6,
+    "wrong_answers_blocked": 4,
+    "should_refuse_blocked": 1,
+    "ids": [
+     "P1-025",
+     "P1-028",
+     "P3-012",
+     "P3-022",
+     "P3-027",
+     "P3-032",
+     "P3-039",
+     "P3-047",
+     "P3-061",
+     "P3-067",
+     "P3-068"
+    ]
+   },
+   {
+    "threshold": 0.7,
+    "correct_answers_lost": 9,
+    "wrong_answers_blocked": 6,
+    "should_refuse_blocked": 1,
+    "ids": [
+     "P1-008",
+     "P1-014",
+     "P1-025",
+     "P1-028",
+     "P2-032",
+     "P3-012",
+     "P3-022",
+     "P3-027",
+     "P3-032",
+     "P3-039",
+     "P3-047",
+     "P3-056",
+     "P3-059",
+     "P3-061",
+     "P3-067",
+     "P3-068"
+    ]
+   }
+  ]
+ }
+}

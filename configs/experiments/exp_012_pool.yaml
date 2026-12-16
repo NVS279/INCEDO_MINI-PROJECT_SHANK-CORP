@@ -1,0 +1,25 @@
+# exp_012 - Stage D (Phase 3): rerank candidate pool. One variable per family: max_candidates.
+# Base = weighted fusion 0.5. MiniLM-L6 (within the 2 s p95 budget at pool 20 in exp_011) at pools
+# 10/20/30; bge-reranker-v2-m3 INT8 (best quality in exp_011, MRR 0.903, but p50 9.4 s at pool 20,
+# ~0.47 s per pair) at pools 5/8 to test whether it can fit the budget. Top 3 / 5 / 8 evidence for
+# the answer is an end-to-end question (exp_015). Sequential, Ollama stopped.
+id: exp_012
+description: "Stage D (P3): rerank pool size - MiniLM 10/20/30, v2-m3 int8 5/8"
+dataset: [data/eval/seed_questions_p1.yaml, data/eval/dev_p2.yaml, data/eval/dev_p3.yaml]
+k: 5
+overrides:
+  retrieval: {strategy: weighted, dense_weight: 0.5}
+  reranking: {name: fastembed, model: Xenova/ms-marco-MiniLM-L-6-v2}
+variants:
+  minilm_pool_10: {reranking: {max_candidates: 10}}
+  minilm_pool_20: {reranking: {max_candidates: 20}}
+  minilm_pool_30: {reranking: {max_candidates: 30}}
+  v2m3_int8_pool_5: {reranking: {model: BAAI/bge-reranker-v2-m3-int8, max_candidates: 5}}
+  v2m3_int8_pool_8: {reranking: {model: BAAI/bge-reranker-v2-m3-int8, max_candidates: 8}}
+reference: exp_012/minilm_pool_20
+conclusion: |
+  MiniLM pool size does not change quality (MRR 0.853 / 0.852 / 0.852 for 10 / 20 / 30, all
+  within +-0.001) but drives latency (p95 1.1 / 1.3 / 2.7 s) -> pool 10 if MiniLM is used.
+  bge-reranker-v2-m3 INT8 keeps its full gain on a pool of 5 (MRR 0.903, +0.051 vs MiniLM pool 20,
+  CI [+0.010, +0.093]) because the fused top 5 already holds the right chunk in 96.7 % of cases;
+  reranking reorders it to first. p50 1.4 s but p95 3.3 s: over the 2 s budget -> exp_012b.

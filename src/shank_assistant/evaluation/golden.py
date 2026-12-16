@@ -41,6 +41,9 @@ class Case:
     must_not: tuple[str, ...] = ()
     must_not_retrieve: tuple[str, ...] = ()
     note: str = ""
+    # Phase 3: earlier user turns of the conversation (oldest first) and expected router intent.
+    history: tuple[str, ...] = ()
+    route: str = "policy"
 
 
 @dataclass
@@ -72,6 +75,8 @@ def load_golden(path: Path | list[Path]) -> GoldenSet:
                 must_not=tuple(c.get("must_not", [])),
                 must_not_retrieve=tuple(c.get("must_not_retrieve", [])),
                 note=c.get("note", ""),
+                history=tuple(c.get("history", [])),
+                route=c.get("route", "policy"),
             )
         )
     return GoldenSet(str(data["as_of_default"]), cases)

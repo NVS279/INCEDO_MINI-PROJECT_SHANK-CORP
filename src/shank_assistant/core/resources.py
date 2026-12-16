@@ -136,6 +136,11 @@ class HeavyModelLock:
             self._thread_lock.release()
 
 
+def available_ram_gb() -> float:
+    """System-wide available RAM now (GB)."""
+    return float(psutil.virtual_memory().available / GB)
+
+
 def ollama_tree_rss_gb() -> float:
     """Measured resident memory (GB) of all ollama*/llama* processes (server + model runner)."""
     rss = 0

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -82,3 +83,29 @@ def test_parse_cache_round_trip_and_key_isolation(tmp_path: Path) -> None:
     assert c.get("abc", "pdf-2") is None  # parser bump
     assert c.get("abd", "pdf-1") is None  # different file bytes
     assert ParseCache(tmp_path, "tesseract-5.5.0|300|ocr-2.1").get("abc", "pdf-1") is None  # OCR
+
+
+def test_tesseract_tsv_is_decoded_as_utf8(monkeypatch: Any) -> None:
+    """exp_016: Tesseract's UTF-8 TSV was decoded with the Windows code page ("°" -> "Â°"),
+    so quotes from those scan lines could never verify. The call must request UTF-8."""
+    import subprocess
+
+    from PIL import Image
+
+    from shank_assistant.ingestion.parsers import ocr
+
+    tsv = "level\tpage\tblock\tpar\tline\tword\tleft\ttop\twidth\theight\tconf\ttext\n"
+    tsv += "5\t1\t1\t1\t1\t1\t10\t10\t40\t12\t91.0\tL1°\n"
+    seen: dict[str, Any] = {}
+
+    def fake_run(cmd: list[str], **kw: Any) -> subprocess.CompletedProcess[str]:
+        seen.update(kw)
+        out = tsv.encode("utf-8").decode(kw.get("encoding") or "cp1252", errors="replace")
+        return subprocess.CompletedProcess(cmd, 0, out, "")
+
+    monkeypatch.setattr(ocr.shutil, "which", lambda _n: "tesseract")
+    monkeypatch.setattr(ocr.subprocess, "run", fake_run)
+    words = ocr._tesseract_words(Image.new("RGB", (60, 30), "white"))
+    assert seen.get("encoding") == "utf-8"
+    assert [b[4] for _, b in words] == ["L1°"]
+    assert ocr.OCR_LOGIC_VERSION == "ocr-2.2"  # parse cache keyed on it: old output not reused

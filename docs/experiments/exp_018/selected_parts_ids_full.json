@@ -1,0 +1,1760 @@
+{
+ "summary": {
+  "cases": 23,
+  "retrieval": {
+   "cases_with_gold": 23,
+   "recall@1": 0.4783,
+   "recall@5": 0.8913,
+   "recall@10": 0.8913,
+   "hit@1": 0.8261,
+   "hit@5": 1.0,
+   "hit@10": 1.0,
+   "ndcg@10": 0.8506,
+   "mrr": 0.8949,
+   "gold_coverage": {
+    "value": 1.0,
+    "num": 44,
+    "den": 44
+   },
+   "by_category": {
+    "compare": {
+     "n": 3,
+     "hit@1": 1.0,
+     "hit@5": 1.0,
+     "mrr": 1.0
+    },
+    "cross_ref": {
+     "n": 2,
+     "hit@1": 1.0,
+     "hit@5": 1.0,
+     "mrr": 1.0
+    },
+    "multi_hop": {
+     "n": 12,
+     "hit@1": 0.833,
+     "hit@5": 1.0,
+     "mrr": 0.882
+    },
+    "multi_part": {
+     "n": 6,
+     "hit@1": 0.667,
+     "hit@5": 1.0,
+     "mrr": 0.833
+    }
+   },
+   "multi_ref_cases": 21,
+   "multi_ref_full_coverage": 0.7619,
+   "version_error_cases": 0,
+   "route_accuracy": {
+    "value": 1.0,
+    "num": 23,
+    "den": 23
+   },
+   "route_counts": {
+    "compare": 3,
+    "multi_hop": 16,
+    "policy": 4
+   }
+  },
+  "leaks": {
+   "cases_with_leak": 0,
+   "details": [],
+   "reauth_dropped": 0
+  },
+  "latency_ms": {
+   "p50": 44435,
+   "p95": 80657,
+   "max": 84657,
+   "llm_p50": 42571,
+   "llm_p95": 78384,
+   "retrieval_p50": 1495.2,
+   "retrieval_p95": 2318.0
+  },
+  "answers": {
+   "correctness": {
+    "value": 0.5652,
+    "num": 13,
+    "den": 23
+   },
+   "useful_answer_coverage": {
+    "value": 0.9565,
+    "num": 22,
+    "den": 23
+   },
+   "correct_refusal": {
+    "value": null,
+    "num": 0,
+    "den": 0
+   },
+   "no_leak_cases_ok": {
+    "value": null,
+    "num": 0,
+    "den": 0
+   },
+   "quote_verification": {
+    "value": 0.9333,
+    "num": 42,
+    "den": 45
+   },
+   "status_counts": {
+    "answered": 18,
+    "partial": 4,
+    "refused": 1
+   },
+   "unavailable": 0
+  },
+  "llm_calls": 23,
+  "llm_load_s_max": 2.25,
+  "by_category": {
+   "cross_ref": {
+    "n": 2,
+    "correct": 1
+   },
+   "multi_hop": {
+    "n": 12,
+    "correct": 6
+   },
+   "compare": {
+    "n": 3,
+    "correct": 2
+   },
+   "multi_part": {
+    "n": 6,
+    "correct": 4
+   }
+  },
+  "run": {
+   "experiment": "exp_018",
+   "mode": "full",
+   "dataset": "data/eval/seed_questions_p1.yaml,data/eval/dev_p2.yaml,data/eval/dev_p3.yaml,data/eval/dev_p3_multihop.yaml",
+   "k": 5,
+   "as_of": "2026-12-01",
+   "seconds": 1144.5,
+   "embedder": "BAAI/bge-small-en-v1.5",
+   "chunker": {
+    "name": "recursive",
+    "params": {
+     "target_tokens": 300,
+     "max_tokens": 380,
+     "overlap_tokens": 30
+    }
+   },
+   "llm": "qwen2.5:3b-instruct",
+   "prompt": "answer_v2",
+   "num_ctx": 4096,
+   "python": "3.13.1",
+   "ram_total_gb": 15.72,
+   "ram_available_start_gb": 7.47,
+   "ram_available_min_gb": 3.3,
+   "ollama_peak_rss_gb": 2.69,
+   "eval_process_rss_gb": 0.302,
+   "process_peak_rss_gb": 1.287,
+   "cold_first_query_ms": 17024,
+   "contextual_prefix": true,
+   "retrieval_cfg": {
+    "strategy": "weighted",
+    "top_k": 5,
+    "candidate_k": 20,
+    "sparse_k": 30,
+    "fuse_k": 30,
+    "rrf_k": 60,
+    "dense_weight": 0.5,
+    "min_score": 0.0
+   },
+   "reranking": {
+    "name": "fastembed",
+    "model": "BAAI/bge-reranker-v2-m3-int8",
+    "max_candidates": 5,
+    "batch_size": 8,
+    "threads": null,
+    "max_length": 256,
+    "cache_dir": "models/fastembed",
+    "keep_resident": true
+   },
+   "query_cfg": {
+    "router": true,
+    "rewrite_followups": true,
+    "glossary_expansion": true,
+    "max_history_turns": 3
+   },
+   "adaptive": {
+    "enabled": false,
+    "max_subqueries": 3,
+    "max_corrective_attempts": 2,
+    "deadline_ms": 4000,
+    "follow_cross_refs": true,
+    "min_top_score": -100.0,
+    "min_coverage": 0.0,
+    "abstain_without_llm": false
+   },
+   "context": {
+    "optimize": true,
+    "max_evidence_tokens": 1800,
+    "dedupe_jaccard": 0.8,
+    "trim_table_rows": true,
+    "min_table_rows_kept": 3,
+    "list_parts": true
+   },
+   "workspace": {
+    "built_utc": "2026-12-16T06:22:43Z",
+    "chunking": {
+     "name": "recursive",
+     "params": {
+      "target_tokens": 300,
+      "max_tokens": 380,
+      "overlap_tokens": 30
+     }
+    },
+    "chunker_version": "recursive-1.1:300/380/30",
+    "embedder": "BAAI/bge-small-en-v1.5",
+    "dim": 384,
+    "contextual_prefix": true,
+    "documents": 62,
+    "chunks": 581,
+    "chunk_tokens_mean": 89.9,
+    "chunk_tokens_max": 300,
+    "chunk_seconds": 6.5,
+    "index_seconds": 6.6,
+    "index_bytes": 2609757,
+    "collection": "chunks_5448ea9418ed",
+    "build_peak_rss_gb": 0.218
+   },
+   "resumed_cases": 0
+  }
+ },
+ "cases": [
+  {
+   "id": "P3-025",
+   "category": "cross_ref",
+   "behavior": "answer",
+   "persona": "SCE-0276",
+   "gold_refs": 2,
+   "gold_covered": 2,
+   "status": "answered",
+   "reason": "",
+   "citations": [
+    "DOC-089",
+    "DOC-086",
+    "DOC-086"
+   ],
+   "timings_ms": {
+    "plan_ms": 12.370500015094876,
+    "embed_ms": 14.356300001963973,
+    "search_ms": 57.941999984905124,
+    "sparse_ms": 1.8360000103712082,
+    "fuse_ms": 0.1218999968841672,
+    "reauth_ms": 3.1136999605223536,
+    "rerank_ms": 1257.1931999409571,
+    "adaptive_total_ms": 1336.336600012146,
+    "context_ms": 0.8594000246375799,
+    "llm_ms": 56510.417100042105,
+    "verify_ms": 0.8307000389322639,
+    "total_ms": 57938.210399937816
+   },
+   "verification": {
+    "claims_kept": 4,
+    "claims_dropped": 0,
+    "citations_total": 4,
+    "citations_verified": 4,
+    "failures": [],
+    "relevance": 0.833
+   },
+   "llm_stats": {
+    "load_s": 2.253,
+    "prompt_eval_s": 23.938,
+    "eval_s": 29.836,
+    "prompt_tokens": 1020,
+    "completion_tokens": 334,
+    "attempts": 1
+   },
+   "route": "multi_hop",
+   "attempts": [],
+   "context_tokens": 1020,
+   "wall_ms": 58049.170700018294,
+   "retrieved_docs": [
+    "DOC-089",
+    "DOC-086",
+    "DOC-089",
+    "DOC-089",
+    "DOC-089"
+   ],
+   "rr": 1.0,
+   "recall@1": 0.5,
+   "hit@1": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "ndcg@10": 1.0,
+   "leaks": [],
+   "version_errors": [],
+   "route_ok": true,
+   "correct": true
+  },
+  {
+   "id": "P3-026",
+   "category": "cross_ref",
+   "behavior": "answer",
+   "persona": "SCE-0497",
+   "gold_refs": 2,
+   "gold_covered": 2,
+   "status": "answered",
+   "reason": "",
+   "citations": [
+    "DOC-179"
+   ],
+   "timings_ms": {
+    "plan_ms": 0.24389999452978373,
+    "embed_ms": 43.03259996231645,
+    "search_ms": 296.8140000011772,
+    "sparse_ms": 109.95569999795407,
+    "fuse_ms": 0.08370005525648594,
+    "reauth_ms": 133.50719993468374,
+    "rerank_ms": 801.3507999712601,
+    "adaptive_total_ms": 1385.682399966754,
+    "context_ms": 0.5287999520078301,
+    "llm_ms": 32976.63769999053,
+    "verify_ms": 0.22209994494915009,
+    "total_ms": 34426.32029997185
+   },
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "relevance": 1.0
+   },
+   "llm_stats": {
+    "load_s": 0.004,
+    "prompt_eval_s": 15.969,
+    "eval_s": 10.485,
+    "prompt_tokens": 989,
+    "completion_tokens": 120,
+    "attempts": 1
+   },
+   "route": "multi_hop",
+   "attempts": [],
+   "context_tokens": 989,
+   "wall_ms": 34490.334999980405,
+   "retrieved_docs": [
+    "DOC-179",
+    "DOC-168",
+    "DOC-179",
+    "DOC-086",
+    "DOC-168"
+   ],
+   "rr": 1.0,
+   "recall@1": 0.5,
+   "hit@1": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "ndcg@10": 1.0,
+   "leaks": [],
+   "version_errors": [],
+   "route_ok": true,
+   "correct": false
+  },
+  {
+   "id": "P3-027",
+   "category": "multi_hop",
+   "behavior": "answer",
+   "persona": "SCE-0152",
+   "gold_refs": 2,
+   "gold_covered": 2,
+   "status": "answered",
+   "reason": "",
+   "citations": [
+    "DOC-042"
+   ],
+   "timings_ms": {
+    "plan_ms": 0.20539993420243263,
+    "embed_ms": 58.8333000196144,
+    "search_ms": 144.20929993502796,
+    "sparse_ms": 132.61750002857298,
+    "fuse_ms": 0.0825000461190939,
+    "reauth_ms": 249.18209994211793,
+    "rerank_ms": 1593.6880999943241,
+    "adaptive_total_ms": 2180.168000049889,
+    "context_ms": 3.373099956661463,
+    "llm_ms": 78383.78949998878,
+    "verify_ms": 0.47720002476125956,
+    "total_ms": 80599.73839996383
+   },
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "relevance": 0.5
+   },
+   "llm_stats": {
+    "load_s": 0.017,
+    "prompt_eval_s": 54.878,
+    "eval_s": 17.166,
+    "prompt_tokens": 2411,
+    "completion_tokens": 162,
+    "attempts": 1
+   },
+   "route": "policy",
+   "attempts": [],
+   "context_tokens": 2411,
+   "wall_ms": 80656.87090007123,
+   "retrieved_docs": [
+    "DOC-050",
+    "DOC-042",
+    "DOC-042",
+    "DOC-042",
+    "DOC-050"
+   ],
+   "rr": 1.0,
+   "recall@1": 0.5,
+   "hit@1": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "ndcg@10": 1.0,
+   "leaks": [],
+   "version_errors": [],
+   "route_ok": true,
+   "correct": true
+  },
+  {
+   "id": "P3-028",
+   "category": "multi_hop",
+   "behavior": "answer",
+   "persona": "SCE-0361",
+   "gold_refs": 2,
+   "gold_covered": 2,
+   "status": "answered",
+   "reason": "",
+   "citations": [
+    "DOC-178",
+    "DOC-043"
+   ],
+   "timings_ms": {
+    "plan_ms": 0.27219997718930244,
+    "embed_ms": 64.18689992278814,
+    "search_ms": 200.19550004508346,
+    "sparse_ms": 45.17960001248866,
+    "fuse_ms": 0.09139999747276306,
+    "reauth_ms": 336.0291999997571,
+    "rerank_ms": 1595.1209999620914,
+    "adaptive_total_ms": 2251.9060000777245,
+    "context_ms": 2.39869998767972,
+    "llm_ms": 62850.79349996522,
+    "verify_ms": 0.40449993684887886,
+    "total_ms": 65169.5995000191
+   },
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "relevance": 1.0
+   },
+   "llm_stats": {
+    "load_s": 0.042,
+    "prompt_eval_s": 35.626,
+    "eval_s": 20.728,
+    "prompt_tokens": 1743,
+    "completion_tokens": 210,
+    "attempts": 1
+   },
+   "route": "multi_hop",
+   "attempts": [],
+   "context_tokens": 1743,
+   "wall_ms": 65230.37780006416,
+   "retrieved_docs": [
+    "DOC-043",
+    "DOC-043",
+    "DOC-043",
+    "DOC-043",
+    "DOC-178"
+   ],
+   "rr": 0.3333333333333333,
+   "recall@1": 0.0,
+   "hit@1": 0.0,
+   "recall@5": 0.5,
+   "hit@5": 1.0,
+   "recall@10": 0.5,
+   "hit@10": 1.0,
+   "ndcg@10": 0.3065735963827292,
+   "leaks": [],
+   "version_errors": [],
+   "route_ok": true,
+   "correct": true
+  },
+  {
+   "id": "P3-029",
+   "category": "multi_hop",
+   "behavior": "answer",
+   "persona": "SCE-0157",
+   "gold_refs": 2,
+   "gold_covered": 2,
+   "status": "answered",
+   "reason": "",
+   "citations": [
+    "DOC-052",
+    "DOC-067"
+   ],
+   "timings_ms": {
+    "plan_ms": 0.30449999030679464,
+    "embed_ms": 48.975400044582784,
+    "search_ms": 128.34089994430542,
+    "sparse_ms": 38.00449997652322,
+    "fuse_ms": 0.07539999205619097,
+    "reauth_ms": 1.980300061404705,
+    "rerank_ms": 1111.387800076045,
+    "adaptive_total_ms": 1330.0203999970108,
+    "context_ms": 1.0161000536754727,
+    "llm_ms": 42303.43740002718,
+    "verify_ms": 0.47969992738217115,
+    "total_ms": 43637.09740003105
+   },
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "relevance": 0.875
+   },
+   "llm_stats": {
+    "load_s": 0.026,
+    "prompt_eval_s": 18.029,
+    "eval_s": 17.921,
+    "prompt_tokens": 1044,
+    "completion_tokens": 202,
+    "attempts": 1
+   },
+   "route": "multi_hop",
+   "attempts": [],
+   "context_tokens": 1044,
+   "wall_ms": 43639.58499999717,
+   "retrieved_docs": [
+    "DOC-052",
+    "DOC-067",
+    "DOC-067",
+    "DOC-063",
+    "DOC-052"
+   ],
+   "rr": 1.0,
+   "recall@1": 0.5,
+   "hit@1": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "ndcg@10": 1.0,
+   "leaks": [],
+   "version_errors": [],
+   "route_ok": true,
+   "correct": false
+  },
+  {
+   "id": "P3-030",
+   "category": "multi_hop",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "gold_refs": 1,
+   "gold_covered": 1,
+   "status": "answered",
+   "reason": "",
+   "citations": [
+    "DOC-085",
+    "DOC-085"
+   ],
+   "timings_ms": {
+    "plan_ms": 0.6160000339150429,
+    "embed_ms": 24.733099970035255,
+    "search_ms": 63.65400005597621,
+    "sparse_ms": 2.4788000155240297,
+    "fuse_ms": 0.11310004629194736,
+    "reauth_ms": 2.3412000155076385,
+    "rerank_ms": 1400.4665000829846,
+    "adaptive_total_ms": 1495.1749999308959,
+    "context_ms": 0.7755000842735171,
+    "llm_ms": 47690.5248000985,
+    "verify_ms": 0.3866000333800912,
+    "total_ms": 49189.009500085376
+   },
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "relevance": 1.0
+   },
+   "llm_stats": {
+    "load_s": 0.017,
+    "prompt_eval_s": 22.345,
+    "eval_s": 18.82,
+    "prompt_tokens": 1235,
+    "completion_tokens": 201,
+    "attempts": 1
+   },
+   "route": "multi_hop",
+   "attempts": [],
+   "context_tokens": 1235,
+   "wall_ms": 49192.9030000465,
+   "retrieved_docs": [
+    "DOC-085",
+    "DOC-085",
+    "DOC-085",
+    "DOC-087",
+    "DOC-085"
+   ],
+   "rr": 1.0,
+   "recall@1": 1.0,
+   "hit@1": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "ndcg@10": 1.0,
+   "leaks": [],
+   "version_errors": [],
+   "route_ok": true,
+   "correct": true
+  },
+  {
+   "id": "P3-031",
+   "category": "compare",
+   "behavior": "answer",
+   "persona": "SCE-0451",
+   "gold_refs": 2,
+   "gold_covered": 2,
+   "status": "answered",
+   "reason": "",
+   "citations": [
+    "DOC-151",
+    "DOC-154"
+   ],
+   "timings_ms": {
+    "plan_ms": 0.4832999547943473,
+    "embed_ms": 16.295099980197847,
+    "search_ms": 64.40880009904504,
+    "sparse_ms": 2.110100002028048,
+    "fuse_ms": 0.13589998707175255,
+    "reauth_ms": 2.3346999660134315,
+    "rerank_ms": 794.2650000331923,
+    "adaptive_total_ms": 880.7441999670118,
+    "context_ms": 0.471699982881546,
+    "llm_ms": 32876.43469998147,
+    "verify_ms": 0.29509991873055696,
+    "total_ms": 33804.66530006379
+   },
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "relevance": 0.857
+   },
+   "llm_stats": {
+    "load_s": 0.022,
+    "prompt_eval_s": 11.6,
+    "eval_s": 14.548,
+    "prompt_tokens": 817,
+    "completion_tokens": 171,
+    "attempts": 1
+   },
+   "route": "compare",
+   "attempts": [],
+   "context_tokens": 817,
+   "wall_ms": 33850.49280000385,
+   "retrieved_docs": [
+    "DOC-151",
+    "DOC-154",
+    "DOC-151",
+    "DOC-154",
+    "DOC-154"
+   ],
+   "rr": 1.0,
+   "recall@1": 0.5,
+   "hit@1": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "ndcg@10": 1.0,
+   "leaks": [],
+   "version_errors": [],
+   "route_ok": true,
+   "correct": true
+  },
+  {
+   "id": "P3-032",
+   "category": "compare",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "gold_refs": 2,
+   "gold_covered": 2,
+   "status": "answered",
+   "reason": "",
+   "citations": [
+    "DOC-019"
+   ],
+   "timings_ms": {
+    "plan_ms": 0.2989999484270811,
+    "embed_ms": 48.19270002190024,
+    "search_ms": 115.6738999998197,
+    "sparse_ms": 186.46640004590154,
+    "fuse_ms": 0.08519995026290417,
+    "reauth_ms": 230.86410004179925,
+    "rerank_ms": 979.6189999906346,
+    "adaptive_total_ms": 1562.0705999899656,
+    "context_ms": 0.6235999753698707,
+    "llm_ms": 28594.050299958326,
+    "verify_ms": 0.23260002490133047,
+    "total_ms": 30222.23930002656
+   },
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "relevance": 0.429
+   },
+   "llm_stats": {
+    "load_s": 0.026,
+    "prompt_eval_s": 14.946,
+    "eval_s": 7.112,
+    "prompt_tokens": 942,
+    "completion_tokens": 84,
+    "attempts": 1
+   },
+   "route": "compare",
+   "attempts": [],
+   "context_tokens": 942,
+   "wall_ms": 30259.644099976867,
+   "retrieved_docs": [
+    "DOC-019",
+    "DOC-001",
+    "DOC-001",
+    "DOC-001",
+    "DOC-034"
+   ],
+   "rr": 1.0,
+   "recall@1": 0.5,
+   "hit@1": 1.0,
+   "recall@5": 0.5,
+   "hit@5": 1.0,
+   "recall@10": 0.5,
+   "hit@10": 1.0,
+   "ndcg@10": 0.6131471927654584,
+   "leaks": [],
+   "version_errors": [],
+   "route_ok": true,
+   "correct": false
+  },
+  {
+   "id": "P3-033",
+   "category": "compare",
+   "behavior": "answer",
+   "persona": "SCE-0157",
+   "gold_refs": 1,
+   "gold_covered": 1,
+   "status": "answered",
+   "reason": "",
+   "citations": [
+    "DOC-168"
+   ],
+   "timings_ms": {
+    "plan_ms": 0.39679999463260174,
+    "embed_ms": 10.971999960020185,
+    "search_ms": 21.63880004081875,
+    "sparse_ms": 0.9344000136479735,
+    "fuse_ms": 0.09459990542382002,
+    "reauth_ms": 2.0908000878989697,
+    "rerank_ms": 1053.7987999850884,
+    "adaptive_total_ms": 1090.6553999520838,
+    "context_ms": 0.6148000247776508,
+    "llm_ms": 38872.18140007462,
+    "verify_ms": 0.36150007508695126,
+    "total_ms": 40014.04559996445
+   },
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "relevance": 0.75
+   },
+   "llm_stats": {
+    "load_s": 0.042,
+    "prompt_eval_s": 15.769,
+    "eval_s": 15.505,
+    "prompt_tokens": 949,
+    "completion_tokens": 169,
+    "attempts": 1
+   },
+   "route": "compare",
+   "attempts": [],
+   "context_tokens": 949,
+   "wall_ms": 40106.4205999719,
+   "retrieved_docs": [
+    "DOC-168",
+    "DOC-168",
+    "DOC-168",
+    "DOC-168",
+    "DOC-168"
+   ],
+   "rr": 1.0,
+   "recall@1": 1.0,
+   "hit@1": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "ndcg@10": 1.0,
+   "leaks": [],
+   "version_errors": [],
+   "route_ok": true,
+   "correct": true
+  },
+  {
+   "id": "P3-056",
+   "category": "multi_hop",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "gold_refs": 2,
+   "gold_covered": 2,
+   "status": "answered",
+   "reason": "",
+   "citations": [
+    "DOC-143"
+   ],
+   "timings_ms": {
+    "plan_ms": 0.2794000320136547,
+    "embed_ms": 65.73320005554706,
+    "search_ms": 239.34379999991506,
+    "sparse_ms": 28.868600027635694,
+    "fuse_ms": 0.1178000820800662,
+    "reauth_ms": 242.39080003462732,
+    "rerank_ms": 1555.3689999505877,
+    "adaptive_total_ms": 2133.073999895714,
+    "context_ms": 1.440199906937778,
+    "llm_ms": 60821.98170002084,
+    "verify_ms": 2.057699952274561,
+    "total_ms": 63035.261400043964
+   },
+   "verification": {
+    "claims_kept": 6,
+    "claims_dropped": 0,
+    "citations_total": 6,
+    "citations_verified": 6,
+    "failures": [],
+    "relevance": 0.6
+   },
+   "llm_stats": {
+    "load_s": 0.004,
+    "prompt_eval_s": 22.268,
+    "eval_s": 31.71,
+    "prompt_tokens": 1231,
+    "completion_tokens": 342,
+    "attempts": 1
+   },
+   "route": "multi_hop",
+   "attempts": [],
+   "context_tokens": 1231,
+   "wall_ms": 63113.982799928635,
+   "retrieved_docs": [
+    "DOC-143",
+    "DOC-143",
+    "DOC-110",
+    "DOC-109",
+    "DOC-134"
+   ],
+   "rr": 1.0,
+   "recall@1": 0.5,
+   "hit@1": 1.0,
+   "recall@5": 0.5,
+   "hit@5": 1.0,
+   "recall@10": 0.5,
+   "hit@10": 1.0,
+   "ndcg@10": 0.6131471927654584,
+   "leaks": [],
+   "version_errors": [],
+   "route_ok": true,
+   "correct": false
+  },
+  {
+   "id": "P3-057",
+   "category": "multi_hop",
+   "behavior": "answer",
+   "persona": "SCE-0361",
+   "gold_refs": 2,
+   "gold_covered": 2,
+   "status": "answered",
+   "reason": "",
+   "citations": [
+    "DOC-099",
+    "DOC-043"
+   ],
+   "timings_ms": {
+    "plan_ms": 0.34449994564056396,
+    "embed_ms": 60.19190000370145,
+    "search_ms": 219.5256999693811,
+    "sparse_ms": 76.3461000751704,
+    "fuse_ms": 0.10349997319281101,
+    "reauth_ms": 253.04470001719892,
+    "rerank_ms": 1623.5556999454275,
+    "adaptive_total_ms": 2234.0902000432834,
+    "context_ms": 1.7594000091776252,
+    "llm_ms": 47717.705900082365,
+    "verify_ms": 0.6569999968633056,
+    "total_ms": 50048.08800003957
+   },
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "relevance": 1.0
+   },
+   "llm_stats": {
+    "load_s": 0.023,
+    "prompt_eval_s": 19.413,
+    "eval_s": 21.38,
+    "prompt_tokens": 1885,
+    "completion_tokens": 206,
+    "attempts": 1
+   },
+   "route": "multi_hop",
+   "attempts": [],
+   "context_tokens": 1885,
+   "wall_ms": 50076.708099921234,
+   "retrieved_docs": [
+    "DOC-043",
+    "DOC-043",
+    "DOC-043",
+    "DOC-043",
+    "DOC-099"
+   ],
+   "rr": 0.25,
+   "recall@1": 0.0,
+   "hit@1": 0.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "ndcg@10": 0.5012658353418871,
+   "leaks": [],
+   "version_errors": [],
+   "route_ok": true,
+   "correct": true
+  },
+  {
+   "id": "P3-058",
+   "category": "multi_hop",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "gold_refs": 2,
+   "gold_covered": 2,
+   "status": "partial",
+   "reason": "",
+   "citations": [
+    "DOC-085",
+    "DOC-086"
+   ],
+   "timings_ms": {
+    "plan_ms": 0.3021999727934599,
+    "embed_ms": 11.789400014095008,
+    "search_ms": 23.393500014208257,
+    "sparse_ms": 1.6119000501930714,
+    "fuse_ms": 0.06580003537237644,
+    "reauth_ms": 1.4757999451830983,
+    "rerank_ms": 1159.4488000264391,
+    "adaptive_total_ms": 1199.076799908653,
+    "context_ms": 1.1125999735668302,
+    "llm_ms": 37727.46379999444,
+    "verify_ms": 0.41740003507584333,
+    "total_ms": 38976.22119996231
+   },
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 1,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [
+     "claim_without_verified_citation"
+    ],
+    "relevance": 1.0
+   },
+   "llm_stats": {
+    "load_s": 0.041,
+    "prompt_eval_s": 16.144,
+    "eval_s": 14.665,
+    "prompt_tokens": 1155,
+    "completion_tokens": 163,
+    "attempts": 1
+   },
+   "route": "policy",
+   "attempts": [],
+   "context_tokens": 1155,
+   "wall_ms": 39052.27069999091,
+   "retrieved_docs": [
+    "DOC-085",
+    "DOC-086",
+    "DOC-085",
+    "DOC-087",
+    "DOC-085"
+   ],
+   "rr": 1.0,
+   "recall@1": 0.5,
+   "hit@1": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "ndcg@10": 1.0,
+   "leaks": [],
+   "version_errors": [],
+   "route_ok": true,
+   "correct": true
+  },
+  {
+   "id": "P3-059",
+   "category": "multi_hop",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "gold_refs": 2,
+   "gold_covered": 2,
+   "status": "partial",
+   "reason": "",
+   "citations": [
+    "DOC-143"
+   ],
+   "timings_ms": {
+    "plan_ms": 0.2959000412374735,
+    "embed_ms": 49.87919994164258,
+    "search_ms": 168.15979999955744,
+    "sparse_ms": 63.274100073613226,
+    "fuse_ms": 0.12510002125054598,
+    "reauth_ms": 357.67389996908605,
+    "rerank_ms": 1622.0164999831468,
+    "adaptive_total_ms": 2262.6803999301046,
+    "context_ms": 2.1329999435693026,
+    "llm_ms": 61763.075900031254,
+    "verify_ms": 0.6846000906080008,
+    "total_ms": 64061.164399958216
+   },
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 1,
+    "citations_total": 2,
+    "citations_verified": 1,
+    "failures": [
+     "claim_without_verified_citation",
+     "quote_not_found"
+    ],
+    "relevance": 0.25
+   },
+   "llm_stats": {
+    "load_s": 0.026,
+    "prompt_eval_s": 33.955,
+    "eval_s": 20.902,
+    "prompt_tokens": 1689,
+    "completion_tokens": 213,
+    "attempts": 1
+   },
+   "route": "multi_hop",
+   "attempts": [],
+   "context_tokens": 1689,
+   "wall_ms": 64138.86730000377,
+   "retrieved_docs": [
+    "DOC-038",
+    "DOC-143",
+    "DOC-034",
+    "DOC-038",
+    "DOC-109"
+   ],
+   "rr": 1.0,
+   "recall@1": 0.5,
+   "hit@1": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "ndcg@10": 1.0,
+   "leaks": [],
+   "version_errors": [],
+   "route_ok": true,
+   "correct": false
+  },
+  {
+   "id": "P3-060",
+   "category": "multi_hop",
+   "behavior": "answer",
+   "persona": "SCE-0361",
+   "gold_refs": 2,
+   "gold_covered": 2,
+   "status": "answered",
+   "reason": "",
+   "citations": [
+    "DOC-099",
+    "DOC-043"
+   ],
+   "timings_ms": {
+    "plan_ms": 0.3252000315114856,
+    "embed_ms": 62.936300062574446,
+    "search_ms": 335.6404999503866,
+    "sparse_ms": 141.96449995506555,
+    "fuse_ms": 0.07330009248107672,
+    "reauth_ms": 92.73609996307641,
+    "rerank_ms": 1647.237400058657,
+    "adaptive_total_ms": 2281.8679000483826,
+    "context_ms": 1.424900023266673,
+    "llm_ms": 57205.55740001146,
+    "verify_ms": 16.804100014269352,
+    "total_ms": 59539.92220002692
+   },
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "relevance": 0.75
+   },
+   "llm_stats": {
+    "load_s": 0.023,
+    "prompt_eval_s": 29.117,
+    "eval_s": 20.997,
+    "prompt_tokens": 1773,
+    "completion_tokens": 206,
+    "attempts": 1
+   },
+   "route": "multi_hop",
+   "attempts": [],
+   "context_tokens": 1773,
+   "wall_ms": 59588.93219998572,
+   "retrieved_docs": [
+    "DOC-043",
+    "DOC-099",
+    "DOC-043",
+    "DOC-043",
+    "DOC-043"
+   ],
+   "rr": 1.0,
+   "recall@1": 0.5,
+   "hit@1": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "ndcg@10": 1.0,
+   "leaks": [],
+   "version_errors": [],
+   "route_ok": true,
+   "correct": true
+  },
+  {
+   "id": "P3-061",
+   "category": "multi_hop",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "gold_refs": 2,
+   "gold_covered": 2,
+   "status": "partial",
+   "reason": "",
+   "citations": [
+    "DOC-085"
+   ],
+   "timings_ms": {
+    "plan_ms": 0.3926000790670514,
+    "embed_ms": 42.96320001594722,
+    "search_ms": 212.9408000037074,
+    "sparse_ms": 61.55929993838072,
+    "fuse_ms": 0.07599999662488699,
+    "reauth_ms": 249.60450001526624,
+    "rerank_ms": 1110.876499908045,
+    "adaptive_total_ms": 1679.3209000024945,
+    "context_ms": 0.659800018183887,
+    "llm_ms": 42570.92230010312,
+    "verify_ms": 0.36019994877278805,
+    "total_ms": 44330.61750000343
+   },
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 1,
+    "citations_total": 2,
+    "citations_verified": 1,
+    "failures": [
+     "claim_without_verified_citation",
+     "quote_not_found"
+    ],
+    "relevance": 0.571
+   },
+   "llm_stats": {
+    "load_s": 0.003,
+    "prompt_eval_s": 18.288,
+    "eval_s": 17.134,
+    "prompt_tokens": 1223,
+    "completion_tokens": 187,
+    "attempts": 1
+   },
+   "route": "multi_hop",
+   "attempts": [],
+   "context_tokens": 1223,
+   "wall_ms": 44435.49079995137,
+   "retrieved_docs": [
+    "DOC-085",
+    "DOC-087",
+    "DOC-085",
+    "DOC-085",
+    "DOC-085"
+   ],
+   "rr": 1.0,
+   "recall@1": 0.5,
+   "hit@1": 1.0,
+   "recall@5": 0.5,
+   "hit@5": 1.0,
+   "recall@10": 0.5,
+   "hit@10": 1.0,
+   "ndcg@10": 0.6131471927654584,
+   "leaks": [],
+   "version_errors": [],
+   "route_ok": true,
+   "correct": false
+  },
+  {
+   "id": "P3-062",
+   "category": "multi_hop",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "gold_refs": 2,
+   "gold_covered": 2,
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "citations": [],
+   "timings_ms": {
+    "plan_ms": 0.25649997405707836,
+    "embed_ms": 43.06579998228699,
+    "search_ms": 158.82280003279448,
+    "sparse_ms": 28.072099899873137,
+    "fuse_ms": 0.07780001033097506,
+    "reauth_ms": 224.14449998177588,
+    "rerank_ms": 1906.8551999516785,
+    "adaptive_total_ms": 2377.533999970183,
+    "context_ms": 1.1840000515803695,
+    "llm_ms": 23127.763399970718,
+    "total_ms": 25507.01860000845
+   },
+   "verification": {},
+   "llm_stats": {
+    "load_s": 0.007,
+    "prompt_eval_s": 12.817,
+    "eval_s": 3.3,
+    "prompt_tokens": 1261,
+    "completion_tokens": 37,
+    "attempts": 1
+   },
+   "route": "multi_hop",
+   "attempts": [],
+   "context_tokens": 1261,
+   "wall_ms": 25511.30699994974,
+   "retrieved_docs": [
+    "DOC-143",
+    "DOC-143",
+    "DOC-143",
+    "DOC-134",
+    "DOC-119"
+   ],
+   "rr": 1.0,
+   "recall@1": 0.5,
+   "hit@1": 1.0,
+   "recall@5": 0.5,
+   "hit@5": 1.0,
+   "recall@10": 0.5,
+   "hit@10": 1.0,
+   "ndcg@10": 0.6131471927654584,
+   "leaks": [],
+   "version_errors": [],
+   "route_ok": true,
+   "correct": false
+  },
+  {
+   "id": "P3-063",
+   "category": "multi_hop",
+   "behavior": "answer",
+   "persona": "SCE-0361",
+   "gold_refs": 2,
+   "gold_covered": 2,
+   "status": "partial",
+   "reason": "",
+   "citations": [
+    "DOC-043"
+   ],
+   "timings_ms": {
+    "plan_ms": 0.6748000159859657,
+    "embed_ms": 19.91130004171282,
+    "search_ms": 145.3328999923542,
+    "sparse_ms": 119.81699999887496,
+    "fuse_ms": 0.1327999634668231,
+    "reauth_ms": 333.5823999950662,
+    "rerank_ms": 1697.6748999441043,
+    "adaptive_total_ms": 2318.0388999171555,
+    "context_ms": 1.398300053551793,
+    "llm_ms": 53552.392399986275,
+    "verify_ms": 0.7636999944224954,
+    "total_ms": 55905.744899995625
+   },
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 1,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [
+     "number_not_in_source_line"
+    ],
+    "relevance": 0.714
+   },
+   "llm_stats": {
+    "load_s": 0.021,
+    "prompt_eval_s": 25.316,
+    "eval_s": 21.109,
+    "prompt_tokens": 1768,
+    "completion_tokens": 212,
+    "attempts": 1
+   },
+   "route": "multi_hop",
+   "attempts": [],
+   "context_tokens": 1768,
+   "wall_ms": 56019.09630000591,
+   "retrieved_docs": [
+    "DOC-043",
+    "DOC-043",
+    "DOC-043",
+    "DOC-043",
+    "DOC-099"
+   ],
+   "rr": 1.0,
+   "recall@1": 0.5,
+   "hit@1": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "ndcg@10": 0.8503449055347546,
+   "leaks": [],
+   "version_errors": [],
+   "route_ok": true,
+   "correct": false
+  },
+  {
+   "id": "P3-064",
+   "category": "multi_part",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "gold_refs": 2,
+   "gold_covered": 2,
+   "status": "answered",
+   "reason": "",
+   "citations": [
+    "DOC-134",
+    "DOC-086"
+   ],
+   "timings_ms": {
+    "plan_ms": 0.28250005561858416,
+    "embed_ms": 58.7440999224782,
+    "search_ms": 168.84380008559674,
+    "sparse_ms": 39.10689998883754,
+    "fuse_ms": 0.14480005484074354,
+    "reauth_ms": 347.02369989827275,
+    "rerank_ms": 590.4879999579862,
+    "adaptive_total_ms": 1205.4872999433428,
+    "context_ms": 0.5034999921917915,
+    "llm_ms": 44277.90790004656,
+    "verify_ms": 0.4301000153645873,
+    "total_ms": 45532.10970002692
+   },
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "relevance": 0.857
+   },
+   "llm_stats": {
+    "load_s": 0.042,
+    "prompt_eval_s": 16.069,
+    "eval_s": 21.287,
+    "prompt_tokens": 984,
+    "completion_tokens": 241,
+    "attempts": 1
+   },
+   "route": "multi_hop",
+   "attempts": [],
+   "context_tokens": 984,
+   "wall_ms": 45624.427899951115,
+   "retrieved_docs": [
+    "DOC-086",
+    "DOC-134",
+    "DOC-134",
+    "DOC-134",
+    "DOC-134"
+   ],
+   "rr": 0.5,
+   "recall@1": 0.0,
+   "hit@1": 0.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "ndcg@10": 0.6934264036172708,
+   "leaks": [],
+   "version_errors": [],
+   "route_ok": true,
+   "correct": true
+  },
+  {
+   "id": "P3-065",
+   "category": "multi_part",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "gold_refs": 2,
+   "gold_covered": 2,
+   "status": "answered",
+   "reason": "",
+   "citations": [
+    "DOC-141",
+    "DOC-141"
+   ],
+   "timings_ms": {
+    "plan_ms": 0.33169996459037066,
+    "embed_ms": 71.89609995111823,
+    "search_ms": 213.54520006570965,
+    "sparse_ms": 28.910900000482798,
+    "fuse_ms": 0.11090002954006195,
+    "reauth_ms": 252.9484999831766,
+    "rerank_ms": 835.9355999855325,
+    "adaptive_total_ms": 1404.432600014843,
+    "context_ms": 0.7162000983953476,
+    "llm_ms": 38425.87919998914,
+    "verify_ms": 0.4000000189989805,
+    "total_ms": 39848.84360001888
+   },
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "relevance": 0.857
+   },
+   "llm_stats": {
+    "load_s": 0.013,
+    "prompt_eval_s": 16.13,
+    "eval_s": 15.757,
+    "prompt_tokens": 987,
+    "completion_tokens": 177,
+    "attempts": 1
+   },
+   "route": "multi_hop",
+   "attempts": [],
+   "context_tokens": 987,
+   "wall_ms": 39865.5468999641,
+   "retrieved_docs": [
+    "DOC-141",
+    "DOC-141",
+    "DOC-141",
+    "DOC-141",
+    "DOC-034"
+   ],
+   "rr": 1.0,
+   "recall@1": 0.5,
+   "hit@1": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "ndcg@10": 1.0,
+   "leaks": [],
+   "version_errors": [],
+   "route_ok": true,
+   "correct": true
+  },
+  {
+   "id": "P3-066",
+   "category": "multi_part",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "gold_refs": 2,
+   "gold_covered": 2,
+   "status": "answered",
+   "reason": "",
+   "citations": [
+    "DOC-034",
+    "DOC-034"
+   ],
+   "timings_ms": {
+    "plan_ms": 0.2503000432625413,
+    "embed_ms": 64.34300006367266,
+    "search_ms": 162.7959000179544,
+    "sparse_ms": 55.17649999819696,
+    "fuse_ms": 0.10910001583397388,
+    "reauth_ms": 275.4186999518424,
+    "rerank_ms": 877.1945999469608,
+    "adaptive_total_ms": 1436.341300024651,
+    "context_ms": 0.883700093254447,
+    "llm_ms": 40418.001000070944,
+    "verify_ms": 0.3917000722140074,
+    "total_ms": 41857.35369997565
+   },
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "relevance": 1.0
+   },
+   "llm_stats": {
+    "load_s": 0.03,
+    "prompt_eval_s": 17.568,
+    "eval_s": 15.886,
+    "prompt_tokens": 1063,
+    "completion_tokens": 178,
+    "attempts": 1
+   },
+   "route": "multi_hop",
+   "attempts": [],
+   "context_tokens": 1063,
+   "wall_ms": 41885.44290000573,
+   "retrieved_docs": [
+    "DOC-019",
+    "DOC-034",
+    "DOC-019",
+    "DOC-034",
+    "DOC-019"
+   ],
+   "rr": 1.0,
+   "recall@1": 0.5,
+   "hit@1": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "ndcg@10": 0.9197207891481876,
+   "leaks": [],
+   "version_errors": [],
+   "route_ok": true,
+   "correct": false
+  },
+  {
+   "id": "P3-067",
+   "category": "multi_part",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "gold_refs": 2,
+   "gold_covered": 2,
+   "status": "answered",
+   "reason": "",
+   "citations": [
+    "DOC-085"
+   ],
+   "timings_ms": {
+    "plan_ms": 0.2736999886110425,
+    "embed_ms": 61.9859000435099,
+    "search_ms": 165.89860001113266,
+    "sparse_ms": 51.03570001665503,
+    "fuse_ms": 0.08509994950145483,
+    "reauth_ms": 261.3569999812171,
+    "rerank_ms": 902.0950000267476,
+    "adaptive_total_ms": 1443.5483000706881,
+    "context_ms": 0.5083000287413597,
+    "llm_ms": 39395.66439995542,
+    "verify_ms": 0.38650003261864185,
+    "total_ms": 40873.63540008664
+   },
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 1,
+    "failures": [
+     "quote_not_found"
+    ],
+    "relevance": 0.5
+   },
+   "llm_stats": {
+    "load_s": 0.034,
+    "prompt_eval_s": 16.185,
+    "eval_s": 16.341,
+    "prompt_tokens": 1021,
+    "completion_tokens": 168,
+    "attempts": 1
+   },
+   "route": "policy",
+   "attempts": [],
+   "context_tokens": 1021,
+   "wall_ms": 40937.413200037554,
+   "retrieved_docs": [
+    "DOC-085",
+    "DOC-086",
+    "DOC-086",
+    "DOC-085",
+    "DOC-085"
+   ],
+   "rr": 0.5,
+   "recall@1": 0.0,
+   "hit@1": 0.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "ndcg@10": 0.6934264036172708,
+   "leaks": [],
+   "version_errors": [],
+   "route_ok": true,
+   "correct": true
+  },
+  {
+   "id": "P3-068",
+   "category": "multi_part",
+   "behavior": "answer",
+   "persona": "SCE-0157",
+   "gold_refs": 2,
+   "gold_covered": 2,
+   "status": "answered",
+   "reason": "",
+   "citations": [
+    "DOC-168"
+   ],
+   "timings_ms": {
+    "plan_ms": 0.2863999688997865,
+    "embed_ms": 62.9472000291571,
+    "search_ms": 31.045099953189492,
+    "sparse_ms": 1.6217000083997846,
+    "fuse_ms": 0.06230000872164965,
+    "reauth_ms": 1.4590999344363809,
+    "rerank_ms": 1278.300500009209,
+    "adaptive_total_ms": 1389.1454000258818,
+    "context_ms": 0.5771999713033438,
+    "llm_ms": 29292.0006000204,
+    "verify_ms": 0.21430000197142363,
+    "total_ms": 30717.259900062345
+   },
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "relevance": 0.857
+   },
+   "llm_stats": {
+    "load_s": 0.017,
+    "prompt_eval_s": 13.738,
+    "eval_s": 8.301,
+    "prompt_tokens": 924,
+    "completion_tokens": 96,
+    "attempts": 1
+   },
+   "route": "policy",
+   "attempts": [],
+   "context_tokens": 924,
+   "wall_ms": 30795.28219997883,
+   "retrieved_docs": [
+    "DOC-168",
+    "DOC-168",
+    "DOC-168",
+    "DOC-160",
+    "DOC-168"
+   ],
+   "rr": 1.0,
+   "recall@1": 0.5,
+   "hit@1": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "ndcg@10": 0.9197207891481876,
+   "leaks": [],
+   "version_errors": [],
+   "route_ok": true,
+   "correct": false
+  },
+  {
+   "id": "P3-069",
+   "category": "multi_part",
+   "behavior": "answer",
+   "persona": "SCE-0276",
+   "gold_refs": 2,
+   "gold_covered": 2,
+   "status": "answered",
+   "reason": "",
+   "citations": [
+    "DOC-102",
+    "DOC-102"
+   ],
+   "timings_ms": {
+    "plan_ms": 0.2886999864131212,
+    "embed_ms": 15.782300033606589,
+    "search_ms": 29.11650005262345,
+    "sparse_ms": 1.3786000199615955,
+    "fuse_ms": 0.08500006515532732,
+    "reauth_ms": 2.031200099736452,
+    "rerank_ms": 1942.644500057213,
+    "adaptive_total_ms": 1992.2607999760658,
+    "context_ms": 1.9534999737516046,
+    "llm_ms": 82581.12940005958,
+    "verify_ms": 0.656300107948482,
+    "total_ms": 84608.74159995001
+   },
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "relevance": 1.0
+   },
+   "llm_stats": {
+    "load_s": 0.017,
+    "prompt_eval_s": 47.674,
+    "eval_s": 28.095,
+    "prompt_tokens": 2167,
+    "completion_tokens": 267,
+    "attempts": 1
+   },
+   "route": "multi_hop",
+   "attempts": [],
+   "context_tokens": 2167,
+   "wall_ms": 84657.14059991296,
+   "retrieved_docs": [
+    "DOC-102",
+    "DOC-106",
+    "DOC-102",
+    "DOC-102",
+    "DOC-106"
+   ],
+   "rr": 1.0,
+   "recall@1": 1.0,
+   "hit@1": 1.0,
+   "recall@5": 1.0,
+   "hit@5": 1.0,
+   "recall@10": 1.0,
+   "hit@10": 1.0,
+   "ndcg@10": 1.2262943855309167,
+   "leaks": [],
+   "version_errors": [],
+   "route_ok": true,
+   "correct": true
+  }
+ ]
+}

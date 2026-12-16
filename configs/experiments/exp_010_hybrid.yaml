@@ -1,0 +1,18 @@
+# exp_010 - Stage B (Phase 3): retrieval strategy. One variable: retrieval.strategy (and, for the
+# weighted family, the dense weight). Same workspace as exp_009 (recursive 300/380/30, bge-small,
+# contextual prefix, table-aware); query understanding at defaults (router, follow-up rewrite,
+# glossary expansion feeds the BM25 branch only); no reranker; adaptive off.
+# BM25 = SQLite FTS5 (porter unicode61), ACL + effective-date filter inside the SQL.
+id: exp_010
+description: "Stage B (P3): dense vs BM25 vs RRF vs weighted fusion"
+dataset: [data/eval/seed_questions_p1.yaml, data/eval/dev_p2.yaml, data/eval/dev_p3.yaml]
+k: 5
+overrides: {}
+variants:
+  dense: {retrieval: {strategy: dense}}
+  bm25: {retrieval: {strategy: sparse}}
+  rrf: {retrieval: {strategy: rrf}}
+  weighted_03: {retrieval: {strategy: weighted, dense_weight: 0.3}}
+  weighted_05: {retrieval: {strategy: weighted, dense_weight: 0.5}}
+  weighted_07: {retrieval: {strategy: weighted, dense_weight: 0.7}}
+reference: exp_010/dense

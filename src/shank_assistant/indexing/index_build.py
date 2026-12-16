@@ -8,6 +8,11 @@ never sees a half-built or mixed-embedding index (spec 02-A "never mix embedding
 Activation = one SQLite transaction writing `active_index` = {revision, collection, embedder,
 dim, chunks}. Validation before activation: point count == chunk count. Failure => pointer not
 moved (fail closed: queries keep using the last good revision, or get "unavailable").
+
+Phase 3: the same build also writes the BM25 table `fts_<revision>` (retrieval/sparse.py) from the
+same chunks, validated to the same row count BEFORE the pointer moves, so the dense and sparse
+branches always describe one revision. An active revision built before Phase 3 gets its FTS table
+on the next build call (no re-embedding).
 """
 
 from __future__ import annotations
@@ -20,6 +25,7 @@ from pathlib import Path
 from shank_assistant.core.errors import ValidationFailed
 from shank_assistant.embeddings.base import Embedder
 from shank_assistant.indexing.catalog import Catalog, ChunkRecord, DocumentRecord
+from shank_assistant.indexing.fts import build_fts, fts_count
 from shank_assistant.indexing.vector_store import OPEN_END, QdrantVectorStore, date_int
 
 ACTIVE_KEY = "active_index"
@@ -76,6 +82,14 @@ def compute_revision(
     return h.hexdigest()[:12]
 
 
+def _build_sparse(
+    catalog: Catalog, rev: str, items: list[tuple[DocumentRecord, ChunkRecord]]
+) -> None:
+    rows = build_fts(catalog.engine, rev, items)
+    if rows != len(items):
+        raise ValidationFailed(f"sparse index fts_{rev} has {rows} rows, expected {len(items)}")
+
+
 def get_active(catalog: Catalog) -> ActiveIndex | None:
     raw = catalog.get_meta(ACTIVE_KEY)
     return ActiveIndex(**json.loads(raw)) if raw else None
@@ -94,6 +108,8 @@ def build_and_activate(
     collection = f"chunks_{rev}"
     current = get_active(catalog)
     if current is not None and current.revision == rev:
+        if fts_count(catalog.engine, rev) != current.chunks:
+            _build_sparse(catalog, rev, items)
         return current, False
     with QdrantVectorStore(qdrant_path) as store:
         if not store.exists(collection):
@@ -110,6 +126,7 @@ def build_and_activate(
         n = store.count(collection)
     if n != len(items):
         raise ValidationFailed(f"index {collection} has {n} points, expected {len(items)}")
+    _build_sparse(catalog, rev, items)
     active = ActiveIndex(rev, collection, embedder.model_id, embedder.dim, n)
     catalog.set_meta(ACTIVE_KEY, json.dumps(active.__dict__))
     return active, True

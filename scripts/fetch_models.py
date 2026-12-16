@@ -18,7 +18,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from shank_assistant.core.config import embedder_catalogue, load_settings
+from shank_assistant.core.config import embedder_catalogue, load_settings, reranker_catalogue
 from shank_assistant.embeddings.fastembed_embedder import register_custom
 
 
@@ -31,6 +31,9 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true", help="print what would be fetched")
     ap.add_argument("--embedders", default="", help="'all' or comma-separated catalogue names")
+    ap.add_argument(
+        "--rerankers", default="", help="'all' or comma-separated configs/rerankers.yaml names"
+    )
     ns = ap.parse_args()
     s = load_settings()
     ing = s.ingestion
@@ -51,6 +54,12 @@ def main() -> int:
     print(
         f"ocr rec  : {ing.ocr_rec_repo}@{ing.ocr_rec_revision[:12]}/{ing.ocr_rec_file} -> {ocr_dir}"
     )
+    rcat = reranker_catalogue()
+    rnames = list(rcat) if ns.rerankers == "all" else [x for x in ns.rerankers.split(",") if x]
+    for n in rnames:
+        r = rcat[n]
+        src = f"{r['hf_repo']}@{r['revision'][:12]}"
+        print(f"reranker : {n} <- {src} ({r['disk_mb']} MB, {r['license']})")
     if ns.dry_run:
         return 0
     from fastembed import TextEmbedding
@@ -65,6 +74,16 @@ def main() -> int:
         ok = got == e["revision"]
         failed += not ok
         print(f"{'ok' if ok else 'REVISION MISMATCH'}: {n} revision {got}")
+    if rnames:
+        from fastembed.rerank.cross_encoder import TextCrossEncoder
+
+        for n in rnames:
+            r = rcat[n]
+            TextCrossEncoder(r["fastembed_name"], cache_dir=str(s.embedding_cache_path))
+            got = resolved_revision(s.embedding_cache_path, r["hf_repo"])
+            ok = got == r["revision"]
+            failed += not ok
+            print(f"{'ok' if ok else 'REVISION MISMATCH'}: {n} revision {got}")
     path = hf_hub_download(
         ing.ocr_rec_repo, ing.ocr_rec_file, revision=ing.ocr_rec_revision, cache_dir=str(ocr_dir)
     )

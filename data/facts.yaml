@@ -242,3 +242,81 @@ msa_northwind:                     # DOC-151 - RESTRICTED legal contract (fictio
   termination_notice_days: 90
   service_credit_cap_pct: 10
   governing_law: "laws of India; courts at Hyderabad"
+
+# ---- Phase 3 corpus additions (facts referenced by the P3 documents) ----
+security_training:                 # DOC-034 (IT awareness deck, employee-wide)
+  course_code: "SEC-AWR-2026"
+  new_joiner_completion_days: 30
+  annual_refresher_due: "31 March (end of each fiscal year)"
+  phishing_simulation_frequency: quarterly
+  # Trap T16: the deck repeats a STALE lost-laptop deadline from the 2023 deck. The binding rule
+  # is it_security_handbook.laptop_lost_report_within ("2 hours", DOC-019 Section 3.4).
+  lost_laptop_report_deck: "4 hours"
+
+hardware_standard:                 # DOC-038 (IT standard hardware catalogue, employee-wide)
+  refresh_cycle_years: { laptop: 4, desktop: 5, mobile_phone: 3, monitor: 6 }
+  asset_tag_format: "AST-<office code>-<4 digits>"
+
+client_ops:                        # DOC-052 manual + DOC-067 SOP (Operations, confidential)
+  severities:
+    Sev1: { meaning: "complete outage of a client production service", bridge_within: "15 minutes", update_every: "30 minutes", rca_within: "5 business days" }
+    Sev2: { meaning: "major degradation with a workaround", bridge_within: "1 hour", update_every: "2 hours", rca_within: "10 business days" }
+    Sev3: { meaning: "minor fault affecting a few users", bridge_within: "not required", update_every: "1 business day", rca_within: "not required" }
+  mttr_target_sev1_hours: 6
+  escalate_to_service_manager_after_hours: 2
+  escalate_to_head_of_delivery_after_hours: 4
+  service_review_frequency: monthly
+  service_credit_trigger: "monthly first-response attainment below 95%"
+  change_freeze: "no client production changes from 20 December to 2 January"
+
+finance_audit:                     # DOC-089 (Finance team guide, confidential)
+  sample_pct_claims_above_inr_25000: 10
+  exception_codes:
+    EXC-01: "late submission (outside the POL-FIN-EXPENSE submission window)"
+    EXC-02: "missing or illegible receipt"
+    EXC-03: "split claim to stay under an approval limit"
+    EXC-04: "amount above a policy cap"
+    EXC-05: "travel without recorded pre-approval"
+  findings_closure_days: 15
+
+corporate_card:                    # DOC-093 (Finance operations procedure, confidential)
+  eligibility: "grade L3 and above; L2 only with department head approval for frequent travel"
+  monthly_limit_inr: { L2: 50000, L3: 100000, L4: 200000, L5: 500000 }
+  reconcile_within_days: 10
+  cash_withdrawal: prohibited
+  travel_advance_eligibility: "grades L1 and L2 without a corporate card"
+  travel_advance_max_inr: 25000
+  travel_advance_settle_within_days: 15
+
+support_plans:                     # DOC-099 (service catalogue, employee-wide; values follow customer_support_sla)
+  - { code: "SUP-GLD", plan: Gold, included_hours_per_month: 120, monthly_fee_inr: 450000 }
+  - { code: "SUP-SLV", plan: Silver, included_hours_per_month: 60, monthly_fee_inr: 220000 }
+  - { code: "SUP-BRZ", plan: Bronze, included_hours_per_month: 20, monthly_fee_inr: 90000 }
+
+marketing_brochure:                # DOC-110 (public deck). Trap T17: marketing claim differs from the SLA.
+  gold_response_claim: "within 30 minutes"   # binding contractual target: customer_support_sla.gold.first_response (1 hour)
+
+msa_bluefin:                       # DOC-154 - RESTRICTED contract (fictional client); hard negative for DOC-151
+  client: "Bluefin Logistics (fictional)"
+  contract_id: "MSA-2026-003"
+  effective_from: "2026-02-01"
+  term_years: 2
+  payment_terms_days: 30
+  liability_cap: "6 months of fees paid"
+  termination_notice_days: 60
+  service_credit_cap_pct: 5
+  governing_law: "laws of India; courts at Bengaluru"
+
+strategy_fy2027_28:                # DOC-176 - RESTRICTED board pre-read (ACL canaries)
+  classification: restricted
+  revenue_growth_target_pct: 20
+  headcount_target_fy_end: 620
+  programme_codename: "Project Osprey"
+  capex_inr_crore: 18
+  board_review_date: "2027-02-12"
+
+executive_office:                  # DOC-179 (Executive Office procedures, confidential)
+  board_meeting_frequency: quarterly
+  board_paper_deadline: "7 business days before the meeting"
+  minutes_circulated_within: "5 business days"
+  doa_reference: "procurement.approval_limits_inr and expenses.approval_thresholds_inr"

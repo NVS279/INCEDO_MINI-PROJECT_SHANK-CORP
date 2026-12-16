@@ -1,4 +1,4 @@
-# Runbook (Phase 1 scope)
+# Runbook (Phase 3 scope)
 | Task | Command | Notes |
 |---|---|---|
 | Fresh setup | `python scripts/tasks.py setup` | Creates `.tools/` (uv) and `.venv` from `uv.lock`; no admin |
@@ -17,10 +17,17 @@
 | Ingest + index | `python scripts/tasks.py ingest` | Authorised scripted import (same checks as upload); report `var/reports/ingestion_<rev>.json`; re-run is idempotent |
 | Ask (dev CLI) | `python scripts/tasks.py ask --as SCE-0057 "What is the L3 domestic per diem?"` | `--as-of YYYY-MM-DD`, `--show-evidence`, `--json`; needs Ollama running; ~15–40 s per answer on CPU |
 | Retrieval eval | `python scripts/tasks.py eval` | exp_001 retrieval-only, no LLM, ~1 min |
+| Fast / security / integration tests | `python scripts/tasks.py test-fast` · `test-security` · `test-integration` | Subsets for iteration; `test` (full + coverage + 15 slowest) and `check` before a gate |
+| Rerankers | `python scripts/tasks.py fetch-models --rerankers` | Pinned in `configs/rerankers.yaml` (v2-m3 INT8 ~590 MB, MiniLM ~92 MB) |
+| Serving latency | `python scripts/tasks.py bench-serving configs/experiments/serving_latency.yaml` | Balanced order, 60 s cool-downs; stop Ollama and close apps first (~30 min) |
+| Prune old indexes | `python scripts/tasks.py cleanup [--workspaces] --apply` | Keeps active + 1 previous Qdrant collection and BM25 table; dry run without `--apply` |
 | Full experiment | `python scripts/tasks.py experiment configs/experiments/exp_001.yaml --mode full` | ~25 min for 44 cases; keeps model loaded (`keep_alive 10m`) |
 
 Troubleshooting: "file in use" on Windows → a SQLite/Qdrant handle was not closed (dispose engines);
 `uv not found` → run `setup`; PowerShell blocked by AV → use `python` or `scripts\tasks.cmd`.
 Secrets: put keys only in `.env` (git-ignored); providers stay disabled until Phase 6.
-`ResourceUnavailable: no active index` → run `ingest`. `embedding model … not in var/models` → run
+`ResourceUnavailable: no active index` → run `ingest`. Answers `unavailable` with
+`IndexInconsistent` (BM25 rows ≠ vectors, e.g. an index built before Phase 3 had no BM25 table) →
+re-run `ingest`: unchanged documents are not re-embedded, the missing BM25 table is rebuilt (hybrid
+retrieval fails closed until then, by design). `embedding model … not in var/models` → run
 `fetch-models`. Answer status `unavailable` → Ollama not running or admission lock refused (close apps).

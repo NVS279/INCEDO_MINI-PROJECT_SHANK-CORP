@@ -49,3 +49,42 @@ sources:
     url: "https://www.ready.gov/business/emergency-plans/emergency-response-plan"
     note: "Generic planning guidance; SHANK CORP's own evacuation procedure is DOC-171."
     source_sha256: "f67ff3d427524b8789494bce304b08f491908b3e8095d4ce8793ccc4cddca5b0"
+  # ---- Phase 3 additions (retrieved 2026-12-04; same licence and review workflow) ----------
+  # ready.gov / osha.gov / fema.gov / cisa.gov returned HTTP 403 to the scripted fetch on this
+  # date, so P3 references come from SBA, IRS, FTC, EEOC and CDC (all U.S. federal, public domain).
+  DOC-039:
+    title: "External Reference: Prepare for Emergencies and Recover from Disasters (SBA)"
+    publisher: "U.S. Small Business Administration (SBA)"
+    url: "https://www.sba.gov/business-guide/manage-your-business/prepare-emergencies"
+    note: "Trimmed to the 'Prepare for emergencies' and 'Recover from disasters' sections of the SBA guide page."
+    source_sha256: "05e78c2cbb356148bddfd392993cfe8a7e60ccd7fab33c4a0c0f5db606a6e93d"
+  DOC-040:
+    title: "External Reference: Strengthen Your Cybersecurity (SBA)"
+    publisher: "U.S. Small Business Administration (SBA)"
+    url: "https://www.sba.gov/business-guide/manage-your-business/strengthen-your-cybersecurity"
+    note: "Same SBA guide page as DOC-039 (the site serves all sections); trimmed to 'Strengthen your cybersecurity'. Rendered to PDF."
+    source_sha256: "05e78c2cbb356148bddfd392993cfe8a7e60ccd7fab33c4a0c0f5db606a6e93d"
+  DOC-070:
+    title: "External Reference: Topic No. 511, Business Travel Expenses (IRS)"
+    publisher: "Internal Revenue Service (IRS), U.S. Department of the Treasury"
+    url: "https://www.irs.gov/taxtopics/tc511"
+    note: "U.S. tax rules, not SHANK CORP travel policy (hard negative). Rasterized as a noisy scan."
+    source_sha256: "ddf0b6b0d41aff76f8ad3d7cf85c7ff32521da52f36ece7e8e173b3ac14007b1"
+  DOC-144:
+    title: "External Reference: Data Breach Response - A Guide for Business (FTC)"
+    publisher: "Federal Trade Commission (FTC) Business Guidance"
+    url: "https://www.ftc.gov/business-guidance/resources/data-breach-response-guide-business"
+    note: "Trimmed before 'Your Opportunity to Comment'."
+    source_sha256: "f9c30af960e03067a64990994095922b116fe950755317fab4de7ecc4ab14d5a"
+  DOC-145:
+    title: "External Reference: Prohibited Employment Policies/Practices (EEOC)"
+    publisher: "U.S. Equal Employment Opportunity Commission (EEOC)"
+    url: "https://www.eeoc.gov/prohibited-employment-policiespractices"
+    note: "U.S. law; trimmed of the 'On This Page' navigation list."
+    source_sha256: "b11c62703b291a7520bc99b7bf1201cc6de4bcedb0f9d9685dab5382f801924f"
+  DOC-162:
+    title: "External Reference: About Ergonomics and Work-Related Musculoskeletal Disorders (CDC/NIOSH)"
+    publisher: "National Institute for Occupational Safety and Health (NIOSH), CDC"
+    url: "https://www.cdc.gov/niosh/ergonomics/about/index.html"
+    note: "Trimmed before the 'Learn more' resource links. Rendered to PDF."
+    source_sha256: "5bbed6fdf76ef3fff8e904a718c8d683a60b5df505caf354cd3a1abe29439c84"

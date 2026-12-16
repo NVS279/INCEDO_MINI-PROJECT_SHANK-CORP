@@ -1,0 +1,79 @@
+{% set o = F.client_ops %}{% set s = o.severities %}{% set c = F.customer_support_sla %}
+# Client Service Operations Manual
+
+| Field | Value |
+|---|---|
+| Owner | Services & Operations (Head of Service Delivery) |
+| Audience | Operations staff serving client accounts |
+| Classification | Confidential - Operations department |
+| Related documents | Major Incident SOP (DOC-067), Client SLA Performance Report (DOC-043), Customer Support Service Levels (POL-OPS-CSLA) |
+
+## 1. Purpose and terminology
+
+### 1.1 Purpose
+
+This manual explains how the Services & Operations department runs client support: how incidents are classified, who is called, how fast clients hear from us and how service quality is reviewed.
+
+### 1.2 Severity versus priority
+
+Client incidents use severities Sev1 to Sev3. Do not confuse them with the P1 to P4 priorities of the internal IT Service Desk (POL-IT-SLA), which cover employees' own IT problems, not client services. A client outage is never logged as an IT P1.
+
+### 1.3 Glossary
+
+| Term | Meaning in Operations |
+|---|---|
+| Sev1 | {{ s.Sev1.meaning }} |
+| Sev2 | {{ s.Sev2.meaning }} |
+| Sev3 | {{ s.Sev3.meaning }} |
+| Bridge | The live incident call opened by the duty service manager |
+| MTTR | Mean time to restore service, measured from detection to restoration |
+| RCA | Root cause analysis report sent to the client |
+| QBR | Quarterly business review with the client |
+
+## 2. Support plans
+
+### 2.1 First-response targets
+
+Clients buy one of three support plans. First-response targets are contractual: Gold {{ c.gold.first_response }} ({{ c.gold.availability }}), Silver {{ c.silver.first_response }} ({{ c.silver.availability }}), Bronze {{ c.bronze.first_response }} ({{ c.bronze.availability }}). Marketing material may describe these targets more loosely; the targets in POL-OPS-CSLA and in the client contract are the ones we are measured against.
+
+### 2.2 Plan codes
+
+Plan codes (SUP-GLD, SUP-SLV, SUP-BRZ), included hours and fees are listed in the Support Plans Service Catalogue (DOC-099).
+
+## 3. Incident handling
+
+### 3.1 Severity response table
+
+| Severity | Bridge opened within | Client updates every | RCA due within |
+|---|---|---|---|
+| Sev1 | {{ s.Sev1.bridge_within }} | {{ s.Sev1.update_every }} | {{ s.Sev1.rca_within }} |
+| Sev2 | {{ s.Sev2.bridge_within }} | {{ s.Sev2.update_every }} | {{ s.Sev2.rca_within }} |
+| Sev3 | {{ s.Sev3.bridge_within }} | {{ s.Sev3.update_every }} | {{ s.Sev3.rca_within }} |
+
+### 3.2 Restoration target
+
+The MTTR target for Sev1 incidents is {{ o.mttr_target_sev1_hours }} hours. Restoration comes first; the permanent fix follows through the change process.
+
+### 3.3 Escalation
+
+If a Sev1 incident is not restored within {{ o.escalate_to_service_manager_after_hours }} hours, the L1 service desk escalates to the duty service manager. After {{ o.escalate_to_head_of_delivery_after_hours }} hours the service manager escalates to the Head of Service Delivery, who informs the client's executive sponsor. Escalation contacts and the bridge checklist are in Appendix B of the Major Incident SOP (DOC-067).
+
+## 4. Service quality
+
+### 4.1 Monthly service review
+
+Each Gold and Silver account has a {{ o.service_review_frequency }} service review covering tickets, attainment and open RCAs.
+
+### 4.2 Service credits
+
+Service credits may become payable when {{ o.service_credit_trigger }}. The amount and cap are defined in each client's own contract; Operations staff never promise credits on a call.
+
+## 5. Changes
+
+### 5.1 Change freeze
+
+The year-end change freeze applies: {{ o.change_freeze }}. Emergency fixes for Sev1 incidents are allowed with the Head of Service Delivery's approval.
+
+### 5.2 Release windows
+
+Planned client changes are made in the client's agreed maintenance window and announced at least 5 business days ahead.

@@ -1,0 +1,33 @@
+# exp_017 - Phase 3 gate follow-up: re-test adaptive retrieval for MULTI-HOP on the 145-case dev
+# set (14 new multi-part cases). exp_014 rejected adaptive with only 4 multi_hop cases; exp_016
+# then showed 4/12 multi_hop answers missing one hop in the evidence (R@5 0.5).
+# Retrieval-only (no LLM). One variable: adaptive settings. Base = production defaults
+# (weighted 0.5 + v2-m3 INT8 pool 5 / 256). Corpus: OCR ocr-2.2 (UTF-8 fix) -> fresh workspace.
+# Decision rule: select adaptive only if multi-hop/multi-part full-hop coverage improves without
+# a significant overall R@5/MRR loss and p95 stays within the serving budget; else keep fixed.
+id: exp_017
+description: "Gate follow-up (P3): fixed vs adaptive retrieval on multi-hop, 145 cases"
+dataset:
+  - data/eval/seed_questions_p1.yaml
+  - data/eval/dev_p2.yaml
+  - data/eval/dev_p3.yaml
+  - data/eval/dev_p3_multihop.yaml
+k: 5
+overrides:
+  retrieval: {strategy: weighted, dense_weight: 0.5}
+  reranking: {name: fastembed, model: BAAI/bge-reranker-v2-m3-int8, max_candidates: 5, max_length: 256}
+variants:
+  fixed: {adaptive: {enabled: false}}
+  adaptive_cov0: {adaptive: {enabled: true, min_coverage: 0.0}}
+  adaptive_cov60: {adaptive: {enabled: true, min_coverage: 0.6}}
+reference: exp_017/fixed
+conclusion: >
+  Measured 2026-12-16 (OCR ocr-2.2 workspace 654beef74c1c, 145 cases, 0 leaks in every variant).
+  Overall R@5 fixed 0.958 / cov0 0.971 / cov60 0.979 (cov60 +0.021 [+0.004, +0.046] significant;
+  cov0 +0.013 [0.000, +0.029] n.s.); hit@1 identical (0/120/0). Multi-hop all-hops@5: fixed 8/12,
+  both adaptive 11/12; all 23 multi-part answer cases: 18/23 -> 21/23. Cost: single-query cases are
+  unchanged (cov0 p95 1.89 s) but the 19 decomposed questions take p50/p95 3.5/5.2 s (cov60: 28 at
+  3.9/5.8 s), so overall p95 rises 2.02 s -> 5.11 s, above the 2 s serving budget. cov60 adds
+  corrective steps on 9 more questions for +1 case of R@5; cov0 (decomposition only) is the better
+  candidate. Retrieval gain is real; whether it improves ANSWERS is measured in exp_018 before any
+  selection. Fixed in-run p95 2.02 s (balanced idle benchmark 1.78 s).

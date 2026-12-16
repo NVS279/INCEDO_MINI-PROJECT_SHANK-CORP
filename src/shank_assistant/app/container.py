@@ -24,7 +24,10 @@ from shank_assistant.generation.answer_service import AnswerService
 from shank_assistant.generation.ollama_client import OllamaClient
 from shank_assistant.guardrails.egress import EgressPolicy
 from shank_assistant.indexing.catalog import Catalog
+from shank_assistant.reranking import make_reranker
 from shank_assistant.retrieval.dense import DenseRetriever
+from shank_assistant.retrieval.hybrid import HybridRetriever
+from shank_assistant.retrieval.sparse import SparseIndex
 
 
 @dataclass
@@ -65,6 +68,16 @@ def open_app(settings: Settings | None = None) -> App:
     )
 
 
+def build_retriever(app: App, keep_open: bool = False) -> HybridRetriever:
+    """Dense branch + (if the strategy needs it) BM25 branch + optional reranker, from config."""
+    s = app.settings
+    dense = DenseRetriever(
+        app.catalog, app.embedder, s.qdrant_path, s.retrieval, app.audit, keep_open=keep_open
+    )
+    sparse = SparseIndex(app.engine) if s.retrieval.strategy != "dense" else None
+    return HybridRetriever(dense, sparse, s.retrieval, make_reranker(s), app.audit)
+
+
 def build_answer_service(
     app: App, keep_alive: str | None = None, keep_open: bool = False
 ) -> AnswerService:
@@ -81,7 +94,5 @@ def build_answer_service(
         keep_alive=keep_alive if keep_alive is not None else s.generation.keep_alive,
         timeout_s=s.generation.timeout_s,
     )
-    retriever = DenseRetriever(
-        app.catalog, app.embedder, s.qdrant_path, s.retrieval, app.audit, keep_open=keep_open
-    )
+    retriever = build_retriever(app, keep_open=keep_open)
     return AnswerService(s, app.catalog, app.directory, retriever, llm, app.audit)

@@ -1,0 +1,26 @@
+# exp_014 - Stage F (Phase 3): adaptive + corrective retrieval and sufficiency calibration.
+# One variable: adaptive settings. Base = Stage E leader. min_coverage = share of the question's
+# key terms found in the evidence below which a corrective step runs (calibrated here on dev).
+id: exp_014
+description: "Stage F (P3): fixed vs adaptive retrieval, sufficiency threshold"
+dataset: [data/eval/seed_questions_p1.yaml, data/eval/dev_p2.yaml, data/eval/dev_p3.yaml]
+k: 5
+overrides:
+  retrieval: {strategy: weighted, dense_weight: 0.5}
+  reranking: {name: fastembed, model: BAAI/bge-reranker-v2-m3-int8, max_candidates: 5, max_length: 256}
+variants:
+  fixed: {adaptive: {enabled: false}}
+  adaptive_cov0: {adaptive: {enabled: true, min_coverage: 0.0}}
+  adaptive_cov60: {adaptive: {enabled: true, min_coverage: 0.6}}
+  adaptive_cov80: {adaptive: {enabled: true, min_coverage: 0.8}}
+  adaptive_cov100: {adaptive: {enabled: true, min_coverage: 1.0}}
+reference: exp_014/fixed
+conclusion: |
+  Not selected: adaptive retrieval gives no ranking gain (hit@1 0/106/0 W/T/L for every
+  threshold; best R@5 +0.014, CI [0, +0.038] at coverage 0.6) and doubles p95 (2.3 s -> 4.3-5.2 s).
+  The round-robin merge displaced a correct second source in P3-032 (multi-ref full coverage at
+  R@10 1.0 -> 0.9), because the fixed pipeline already covered every multi-reference case.
+  Corrections that ran (cov 0.8): cross_ref 9, bridge 5, history 3, relax 15. Kept in code, off
+  by config; re-test on 180 docs (P5). Useful by-product: the coverage-based sufficiency signal
+  separates refusals - at min_coverage 0.8 it marks 16/24 should-refuse vs 3/106 answerable cases
+  as insufficient -> abstain-without-LLM is tested end to end in exp_015.

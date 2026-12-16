@@ -1,0 +1,38 @@
+# exp_016 - Stage H (Phase 3): integrated end-to-end evaluation on the FULL dev set (145 cases =
+# 131 + 14 multi-part cases of data/eval/dev_p3_multihop.yaml), local qwen2.5:3b via Ollama.
+#   before   = Phase 2 selection: dense only, no reranker, prompt v1, raw context.
+#   selected = Phase 3 selection: weighted hybrid 0.5 + reranker (per the serving benchmark),
+#              prompt v2, context optimisation, top_k 5, adaptive off (exp_014), with the
+#              verification fixes from the exp_015 failure analysis (row-cell quotes, OCR noise
+#              glyph, cited-title numbers, source-side relevance; min_answer_relevance 0 here so
+#              relevance is RECORDED for calibration, never applied silently).
+#   selected_parts = selected + context.list_parts (one variable: sub-questions listed).
+# Answer correctness, refusal accuracy, multi-hop correctness, tokens and latency; paired stats.
+id: exp_016
+description: "Stage H (P3): integrated before/after, full dev set (145), local 3B generator"
+dataset:
+  - data/eval/seed_questions_p1.yaml
+  - data/eval/dev_p2.yaml
+  - data/eval/dev_p3.yaml
+  - data/eval/dev_p3_multihop.yaml
+k: 5
+keep_alive: "10m"
+overrides:
+  adaptive: {enabled: false}
+variants:
+  before:
+    retrieval: {strategy: dense}
+    reranking: {name: none}
+    generation: {prompt: answer_v1}
+    context: {optimize: false}
+  selected:
+    retrieval: {strategy: weighted, dense_weight: 0.5}
+    reranking: {name: fastembed, model: BAAI/bge-reranker-v2-m3-int8, max_candidates: 5, max_length: 256}
+    generation: {prompt: answer_v2}
+    context: {optimize: true}
+  selected_parts:
+    retrieval: {strategy: weighted, dense_weight: 0.5}
+    reranking: {name: fastembed, model: BAAI/bge-reranker-v2-m3-int8, max_candidates: 5, max_length: 256}
+    generation: {prompt: answer_v2}
+    context: {optimize: true, list_parts: true}
+reference: exp_016/before

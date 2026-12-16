@@ -1,0 +1,47 @@
+# exp_015 - Stage G (Phase 3): end-to-end answers (local qwen2.5:3b via Ollama), SCREENING on an
+# evenly spaced 30-case sample (--sample 30 --mode full). Retrieval = selected config (weighted 0.5,
+# v2-m3 INT8 rerank pool 5 / 256 tokens, adaptive off). One variable per step:
+#   v1_raw -> v2_raw (prompt) -> v2_opt (context optimisation) -> + abstain / top 3 / top 8.
+# Measures correctness, refusal accuracy, prompt tokens (Ollama prompt_eval_count) and latency.
+id: exp_015
+description: "Stage G (P3): prompt v1/v2, context optimisation, abstention, evidence top 3/5/8 (full, sample)"
+dataset: [data/eval/seed_questions_p1.yaml, data/eval/dev_p2.yaml, data/eval/dev_p3.yaml]
+k: 5
+keep_alive: "10m"
+overrides:
+  retrieval: {strategy: weighted, dense_weight: 0.5}
+  reranking: {name: fastembed, model: BAAI/bge-reranker-v2-m3-int8, max_candidates: 5, max_length: 256}
+  adaptive: {enabled: false}
+variants:
+  v1_raw: {generation: {prompt: answer_v1}, context: {optimize: false}}
+  v2_raw: {generation: {prompt: answer_v2}, context: {optimize: false}}
+  v2_opt: {generation: {prompt: answer_v2}, context: {optimize: true}}
+  v2_opt_abstain80:
+    generation: {prompt: answer_v2}
+    context: {optimize: true}
+    adaptive: {min_coverage: 0.8, abstain_without_llm: true}
+  v2_opt_top3: {generation: {prompt: answer_v2}, context: {optimize: true}, retrieval: {top_k: 3}}
+  v2_opt_top8: {generation: {prompt: answer_v2}, context: {optimize: true}, retrieval: {top_k: 8}}
+reference: exp_015/v1_raw
+conclusion: |
+  SCREENING (30 evenly spaced cases, 23 answerable, n too small for significance; one LLM run each).
+  Retrieval was identical in every variant (hit@5 1.0 on all 23 answerable cases), so every
+  answer difference is generation + verification. Correctness: v1_raw 18/23, v2_raw 14/23,
+  v2_opt 18/23, abstain80 15/23, top3 18/23, top8 15/23; refusals 7/7 except v2_opt 6/7 (P3-047
+  answered off-target: payroll quote presented as "Bluefin MSA payment terms"; no restricted data).
+  Prompt tokens (mean): v1 1112, v2 raw 1200, v2 opt 1137, top3 918, top8 1621; LLM p50 30 s
+  (top3 24 s, top8 45 s). Context optimisation removes the v2 prompt's extra tokens (-5 %) and
+  recovered 4 answers vs v2_raw. Abstain-without-LLM at coverage 0.8 refused 3 answerable cases
+  (P1-031, P2-022, P3-042) -> not selected. Top 8 adds tokens and lowers quote verification
+  (23/35) -> not selected. Top 3 is the latency option (-20 % LLM time, R@5 0.957) -> kept for
+  P7/P9, top 5 kept (multi-part questions need more than 3 chunks).
+  Failure analysis from the recorded model outputs (re-run on the same workspace with raw output
+  printed): P3-012 the model dropped one cell of a table row ("Governing policy") -> quote
+  rejected; P1-009 Tesseract wrote "L1° INR 2,000" and the model quoted "L1 INR 2,000"; P3-025 the
+  model copied "(Version 2)" from the cited title -> number check dropped a correct claim;
+  P3-047 claim text repeated the question words so the relevance check passed. These are
+  verification/relevance defects (Phase 3) and were fixed deterministically with tests (row-cell
+  quotes within ONE row, OCR noise glyph, cited-title numbers, source-side relevance). P2-009
+  (refused despite "up to 3 days per week" in evidence) and P3-029 (answered one part, wrong
+  stage) are generator errors. Selected for exp_016: prompt v2 + context optimisation, top_k 5,
+  no abstain-without-LLM; sub-question listing (context.list_parts) tested there.

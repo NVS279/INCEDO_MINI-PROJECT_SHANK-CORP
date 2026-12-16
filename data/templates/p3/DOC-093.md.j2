@@ -1,0 +1,30 @@
+{% set c = F.corporate_card %}
+# Corporate Card and Travel Advance Procedure
+
+Finance Operations procedure (confidential, Finance department). Allowances themselves are set by the Travel and Per Diem Policy (POL-FIN-TRAVEL); this procedure covers how cards and advances are issued and settled.
+
+## 1. Corporate card
+
+### 1.1 Eligibility
+
+A corporate card is issued to employees in {{ c.eligibility }}.
+
+### 1.2 Monthly limits
+
+| Grade | Monthly card limit (INR) |
+|---|---|
+{% for g, v in c.monthly_limit_inr.items() %}| {{ g }} | INR {{ inr(v) }} |
+{% endfor %}
+### 1.3 Reconciliation
+
+Cardholders reconcile every transaction in the expense system within {{ c.reconcile_within_days }} days of the statement date. Cash withdrawal with the card is {{ c.cash_withdrawal }}.
+
+## 2. Travel advance
+
+### 2.1 Eligibility
+
+Travel advances are for {{ c.travel_advance_eligibility }}. An employee who holds a corporate card cannot take a travel advance.
+
+### 2.2 Amount and settlement
+
+The maximum advance is INR {{ inr(c.travel_advance_max_inr) }} per trip. The advance is settled against the expense claim within {{ c.travel_advance_settle_within_days }} days of returning; unsettled advances are recovered from salary.

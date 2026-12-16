@@ -1,4 +1,4 @@
-"""Build the cumulative corpus (P1 + P2): plan rows + document specs -> files in data/raw
+"""Build the cumulative corpus (P1 + P2 + P3): plan rows + document specs -> files in data/raw
 and data/metadata.csv.
 
 Steps per item: render (template or dataset) -> write native format -> hash -> metadata row.
@@ -22,6 +22,7 @@ from shank_assistant.auth.identity import GENERATED_DIR, Directory
 from shank_assistant.corpus import writers
 from shank_assistant.corpus.datasets import DATASETS, load_employees
 from shank_assistant.corpus.datasets_p2 import p2_datasets
+from shank_assistant.corpus.datasets_p3 import p3_datasets
 from shank_assistant.corpus.external import notice
 from shank_assistant.corpus.facts import DATA_DIR, fact, inr, load_facts, version
 from shank_assistant.corpus.markup import Element, parse_markup, plain_lines
@@ -136,7 +137,11 @@ def extracted_text_for_check(path: Path, fmt: str) -> str:
 PHASE_SPECS: dict[str, tuple[str, tuple[str, ...]]] = {
     "P1": ("p1_documents.yaml", ("P1",)),
     "P2": ("p2_documents.yaml", ("P3", "P5")),
+    "P3": ("p3_documents.yaml", ("P3",)),
 }
+# Plan rows whose planned_status is "quarantine" are delivered as files but carry classification
+# "unknown": the ingestion pipeline must quarantine them (trap T10), never publish them.
+QUARANTINE = "quarantine"
 
 
 def _phase_items(
@@ -211,7 +216,7 @@ def source_elements(doc_id: str) -> list[Element]:
 
 
 def build_corpus(
-    phase: str = "P2",
+    phase: str = "P3",
     out_root: Path = DATA_DIR / "raw",
     metadata_path: Path = DATA_DIR / "metadata.csv",
     generated_dir: Path = GENERATED_DIR,
@@ -223,7 +228,7 @@ def build_corpus(
     env = _jinja(facts)
     directory = Directory(generated_dir)
     emps = load_employees(generated_dir / "employees.csv")
-    datasets = {**DATASETS, **p2_datasets(generated_dir)}
+    datasets = {**DATASETS, **p2_datasets(generated_dir), **p3_datasets()}
     with open(DATA_DIR / "corpus_plan.csv", encoding="utf-8", newline="") as fh:
         plan_all = list(csv.DictReader(fh))
     phases = list(PHASE_SPECS)[: list(PHASE_SPECS).index(phase) + 1]
@@ -254,6 +259,7 @@ def build_corpus(
                     errors.append(f"{doc_id}: asserted fact '{expected}' missing from content")
             rows.append(_metadata_row(p, s, ph, path, rel_root, directory))
     errors.extend(validate_rows(rows))
+    errors.extend(_missing_plan_rows(plan_all, phases, rows))
     if not errors:
         with open(metadata_path, "w", encoding="utf-8", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=METADATA_FIELDS, lineterminator="\n")
@@ -302,6 +308,20 @@ def _metadata_row(
     }
 
 
+def _missing_plan_rows(
+    plan_all: list[dict[str, str]], phases: list[str], rows: list[dict[str, str]]
+) -> list[str]:
+    """Every plan row targeted at a delivered phase must be produced exactly once (P2 and P3 both
+    draw from the P3 batch, so completeness is checked on the cumulative result)."""
+    targets = {"P1"} | ({"P3"} if "P3" in phases else set())
+    want = {r["item_id"] for r in plan_all if r["target_phase"] in targets}
+    got = [r["doc_id"] for r in rows]
+    errs = [f"{d}: produced more than once" for d in sorted({d for d in got if got.count(d) > 1})]
+    missing = sorted(want - set(got))
+    errs += [f"{d}: planned for {sorted(targets)} but not produced" for d in missing]
+    return errs
+
+
 def validate_rows(rows: list[dict[str, str]]) -> list[str]:
     """Cross-field checks on the manifest (owner/scope/classification/ACL coherence)."""
     errs: list[str] = []
@@ -312,6 +332,8 @@ def validate_rows(rows: list[dict[str, str]]) -> list[str]:
         "named_sensitive": "restricted",
     }
     for r in rows:
+        if r["classification"] == "unknown":
+            continue  # planned quarantine item (trap T10): checked by ingestion, never published
         if scope_class.get(r["access_scope"]) != r["classification"]:
             errs.append(f"{r['doc_id']}: scope/classification mismatch")
         acl = r["read_principals"].split(";")

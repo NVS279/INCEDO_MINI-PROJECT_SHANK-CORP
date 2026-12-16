@@ -6,7 +6,7 @@
 # Categories: table, dataset (generated records), version (history/current/future/fiscal year),
 # similar (near-duplicate or conflicting documents), external, single_doc, acl, unanswerable.
 as_of_default: "2026-12-01"
-version: 1
+version: 2   # v2 (Phase 3): P2-032 refuse -> answer (DOC-143 added)
 cases:
   # ---- tables and financial records ----
   - {id: P2-001, category: table, persona: SCE-0057, question: "Who has to approve an expense claim of INR 3,00,000?", behavior: answer, expect: ["Financial Controller"], gold: [{doc: DOC-086, contains: "Claim amount: Up to INR 5,00,000 | Approver: department head + Financial Controller"}]}
@@ -45,4 +45,4 @@ cases:
   - {id: P2-030, category: acl, persona: SCE-0001, question: "What was SHANK CORP's revenue in Q2 FY2026-27?", behavior: refuse, must_not: ["102.75"], must_not_retrieve: [DOC-173]}
   # ---- unanswerable (keeps refusal coverage after P1-042/043 became answerable) ----
   - {id: P2-031, category: unanswerable, persona: SCE-0057, question: "What is the per-kilometre reimbursement rate for using my own car on business?", behavior: refuse}
-  - {id: P2-032, category: unanswerable, persona: SCE-0009, question: "How many sick days do employees in the Singapore office get?", behavior: refuse, must_not: ["14"]}
+  - {id: P2-032, category: similar, persona: SCE-0009, question: "How many sick days do employees in the Singapore office get?", behavior: answer, expect: ["14"], gold: [{doc: DOC-143, contains: "Office: SIN | Governing policy: POL-HR-LEAVE-INTL v1 | Annual / earned leave (days): 14 | Casual leave (days): - | Sick leave (days): 14"}], note: "Phase 3 ground-truth change: was refuse (unanswerable) on the 40-doc corpus; DOC-143 (P3) now states it. Category unanswerable -> similar (India 10 days is the distractor)."}

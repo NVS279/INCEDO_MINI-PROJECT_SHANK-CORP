@@ -49,7 +49,12 @@ def variant_settings(raw: dict[str, Any], variant: str | None) -> Settings:
 
 
 def run_all(
-    cfg_path: Path, mode: str, sample: int | None, only: list[str] | None, rebuild: bool
+    cfg_path: Path,
+    mode: str,
+    sample: int | None,
+    only: list[str] | None,
+    rebuild: bool,
+    resume: bool = False,
 ) -> int:
     """Run every variant in a fresh subprocess, then aggregate. Returns the failure count."""
     raw = load_experiment(cfg_path)
@@ -71,6 +76,8 @@ def run_all(
             cmd += ["--sample", str(sample)]
         if rebuild:
             cmd.append("--rebuild")
+        if resume:
+            cmd.append("--resume")
         print(f"=== {raw['id']} / {name} ===", flush=True)
         res = subprocess.run(cmd, cwd=PROJECT_ROOT, check=False)  # noqa: S603 - own script
         failures += res.returncode != 0

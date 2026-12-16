@@ -1,4 +1,12 @@
 # Changelog
+## 0.3.0 — Phase 3 hybrid retrieval, reranking and query understanding (2026-12-16, gate criteria not all met)
+- Corpus 40 → 63 items (62 published + 1 quarantined unknown scan) with look-alikes, identifiers, conflicts, multi-hop and unanswerables; dev set 145 cases (P3 + 14 multi-part cases written before any run).
+- Hybrid retrieval: SQLite FTS5 BM25 per index revision with ACL + effective dates inside SQL, weighted 0.5 fusion with dense (ADR 0014); fails closed on index inconsistency.
+- Cross-encoder reranking: none / MiniLM / bge-base / bge-v2-m3 measured; selected v2-m3 INT8, pool 5, 256 tokens, unloaded under RAM pressure before LLM admission (ADR 0015).
+- Rules router (11 intents), follow-up rewrite, glossary expansion, fiscal quarters, multi-part split; bounded adaptive retrieval implemented, not selected (ADR 0016).
+- Context assembly (dedupe, table-row trim, budget, authority labels, conflict notes, sub-question list); prompt answer_v2; source-side answer relevance (threshold 0.2) and verification refinements (ADR 0017).
+- Evaluation: answer-level reports, balanced serving benchmark, per-case checkpoint/resume and targeted `--ids` re-runs; exp_009–exp_019. Final: 93/120 correct (+0.108 significant vs Phase 2 config), multi-hop 6/12, 0 unauthorized access.
+- Fixed during the phase: OCR output decoded with the Windows code page (mojibake; ocr-2.2), workspaces ignoring parser changes, crash on empty assembled context, provider RAM probe outside error handling, P1-037 label.
 ## 0.2.0 — Phase 2 parsing, chunking and embedding experiments (2026-12-04)
 - Corpus 20 → 40 documents (cumulative build); 4 synthetic external stand-ins replaced by 6 U.S. federal public-domain pages with URL/licence/sha256 provenance; dev set v2 (76 cases, changelog in the YAML).
 - OCR: Tesseract 5.5 default (measured WER 1.7–5.9 % vs RapidOCR 7–24 %); parse cache keyed by file hash + parser + OCR engine/version/DPI/logic.

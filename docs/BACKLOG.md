@@ -23,7 +23,7 @@
 - [ ] Verify `py_rust_stemmers` licence (metadata UNKNOWN; fastembed transitive dependency).
 - [ ] Answer duplication (same claim twice) and run-to-run instability of the 3B model on CPU (P1-008) → P7.
 - [x] RAM estimate for the answer model measured (3.58 GB peak at 2.4k-token prompts); `est_ram_gb` 3.6; admission counts warm model via measured RSS.
-- [ ] **Re-test fixed_256 chunking and bge-base/nomic on the P3 corpus (~60 docs) with a larger dev set**: Phase 2 gains (+0.03–0.04 MRR) were not significant on 58 ranked cases (P3).
+- [ ] **Larger-corpus re-evaluation (Phase 5 item 5)**: semantic, parent-child, fixed_256 chunkers and BGE-base, BGE-M3, Nomic embedders are *not selected on current development corpus; pending larger-corpus re-evaluation*. Implementations, models and results preserved (exp_003–008). Phase 7 validates on frozen held-out data.
 - [ ] Serving retriever must hold one Qdrant client (`keep_open`) in the Phase 4 API process; embedded Qdrant's exclusive lock then blocks out-of-process ingestion → ingest through the API process or pause/resume (P4/P6).
 - [ ] Per-query store open cost (~50–500 ms, grows with number of collections) remains for CLI `ask` (default `keep_open=False`).
 - [ ] Latency of identical configurations varies 15–34 ms p50 between runs on this laptop → compare latency only within one run; repeat runs for final numbers (P9).
@@ -31,3 +31,9 @@
 - [ ] Parent expansion (`retrieval/parent.py`) implemented and tested but not wired: parent-child chunking was not selected. Wire only if a later phase selects it.
 - [ ] Dev set: acl (2 ranked), ocr (1) and external (3) categories too small for per-category conclusions → add cases in P3/P5 (never tune on test).
 - [ ] Tesseract is a system binary outside `uv.lock`; document install in RUNBOOK and check version at start-up (done per document) (P10).
+- [x] **OCR mojibake** (P3): Tesseract TSV decoded with the Windows code page ("°" → "Â°") in 4 scans → `encoding="utf-8"`, `ocr-2.2`, re-ingested; experiment workspaces now keyed on parser version (exp_016 finding).
+- [ ] **Multi-hop answers (gate criterion not met)**: best 7/12 even with every hop retrieved (exp_018). Bottleneck = 3B generator merging facts from two sources into one claim with one citation, or paraphrasing quotes. Candidates: per-part generation, claim splitting before verification, larger model bakeoff (P7). Retrieval side: adaptive decomposition lifts all-hops@5 8/12 → 11/12 but costs p95 ~5 s and hurts answers without part listing (exp_017/018).
+- [ ] **Unanswerable distractors** (P3-052): authorized document with a near-miss value (Sev1 "6 hours" for a Sev3 question) is answered instead of refused → claim–question entity match / NLI check (P5).
+- [ ] Model occasionally copies the prompt's `"..."` quote placeholder (1–2 per run; caught by verification) → replace with a non-copyable schema description (P7 prompt work).
+- [ ] In-run retrieval p95 (2.0–2.5 s with the LLM resident) exceeds the idle balanced benchmark (1.78 s) → final serving p95 measured in P9 load tests; MiniLM pool 10 (p95 0.71 s) is the measured fallback.
+- [ ] **Claims that are questions** (exp_019 P3-025): with `list_parts` the 3B model can echo a listed sub-question as the claim text while citing a verified quote → deterministic check that a claim is not an interrogative / not a copy of a sub-question (P5 verification).

@@ -83,3 +83,24 @@ def test_workspace_refuses_drifted_file(ingested: Any, corpus_root: Any) -> None
             open_workspace(ingested, s, root=corpus_root)
     finally:
         path.write_bytes(original)
+
+
+def test_corpus_signature_changes_when_parser_version_changes(ingested: Any) -> None:
+    """Same file bytes, new parser/OCR logic -> a different workspace (no stale parsed text)."""
+    from dataclasses import replace
+
+    from shank_assistant.evaluation.workspace import corpus_signature
+
+    docs = ingested.catalog.list_documents("published")
+
+    class _Cat:
+        def __init__(self, ds: list[Any]) -> None:
+            self.ds = ds
+
+        def list_documents(self, _state: str) -> list[Any]:
+            return self.ds
+
+    base = corpus_signature(_Cat(docs))  # type: ignore[arg-type]
+    bumped = [replace(docs[0], parser_version=f"{docs[0].parser_version}|ocr-x"), *docs[1:]]
+    assert corpus_signature(_Cat(bumped)) != base  # type: ignore[arg-type]
+    assert corpus_signature(_Cat(docs)) == base  # type: ignore[arg-type]

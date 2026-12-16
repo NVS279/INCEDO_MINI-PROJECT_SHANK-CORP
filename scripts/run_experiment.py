@@ -8,6 +8,9 @@ Usage:
       generated results table + docs/experiments/LEADERBOARD.md
   python scripts/run_experiment.py CONFIG --variant NAME   (one variant, in-process)
   python scripts/run_experiment.py CONFIG --report-only    (re-generate tables + report)
+  python scripts/run_experiment.py CONFIG --variant NAME --ids P3-066,P3-067
+      re-run named cases of one variant (e.g. lost to an infrastructure fault) into a separate
+      records_<variant>_ids_<mode>.jsonl; the original records are never overwritten
 Full mode needs a running local Ollama and takes several minutes (sequential, one model).
 """
 
@@ -49,6 +52,10 @@ def main() -> int:
     ap.add_argument("--variant", help="run one variant in this process")
     ap.add_argument("--only", default="", help="comma-separated variants (staged experiments)")
     ap.add_argument("--sample", type=int, default=None, help="screening: N evenly spaced cases")
+    ap.add_argument(
+        "--resume", action="store_true", help="reuse cases checkpointed by an interrupted run"
+    )
+    ap.add_argument("--ids", default="", help="with --variant: re-run only these case IDs")
     ap.add_argument("--rebuild", action="store_true", help="rebuild the variant workspace")
     ap.add_argument("--report-only", action="store_true", help="regenerate tables/reports only")
     ns = ap.parse_args()
@@ -59,7 +66,7 @@ def main() -> int:
         return 0
     if raw.get("variants") and not ns.variant:
         only = [x for x in ns.only.split(",") if x] or None
-        return run_all(Path(ns.config), ns.mode, ns.sample, only, ns.rebuild)
+        return run_all(Path(ns.config), ns.mode, ns.sample, only, ns.rebuild, ns.resume)
     datasets = raw["dataset"] if isinstance(raw["dataset"], list) else [raw["dataset"]]
     cfg = ExperimentConfig(
         raw["id"],
@@ -90,12 +97,24 @@ def main() -> int:
         target, name, manifest = ws.app, ns.variant, ws.manifest
     try:
         gs = _sample(load_golden([PROJECT_ROOT / d for d in datasets]), ns.sample)
+        ids = [x.strip() for x in ns.ids.split(",") if x.strip()]
+        if ids:
+            if name is None or ns.sample:
+                print("--ids needs --variant and no --sample")
+                return 2
+            missing = set(ids) - {c.id for c in gs.cases}
+            if missing:
+                print("unknown case IDs:", sorted(missing))
+                return 2
+            gs = GoldenSet(gs.as_of_default, [c for c in gs.cases if c.id in ids])
         errors = validate(gs, app.catalog, app.directory)  # labels checked on production
         if errors:
             print("Dev set INVALID:\n  " + "\n  ".join(errors))
             return 1
         print(f"dev set valid: {len(gs.cases)} cases")
         stem = None if name is None else name + (f"_s{ns.sample}" if ns.sample else "")
+        if stem is not None and ids:
+            stem += "_ids"  # separate file: a re-run never overwrites the original records
         summary = run_experiment(
             target,
             gs,
@@ -104,6 +123,7 @@ def main() -> int:
             PROJECT_ROOT / "docs" / "experiments" / (cfg.id if name else ""),
             name=stem,
             workspace=manifest,
+            resume=ns.resume,
         )
         print(json.dumps(summary["retrieval"], indent=1))
         return 0

@@ -74,6 +74,9 @@ def corpus_signature(catalog: Catalog) -> str:
                     d.effective_to,
                     d.policy_id,
                     d.policy_version,
+                    # parser/OCR logic: a fixed parser (e.g. OCR UTF-8 decoding, ocr-2.2) must
+                    # rebuild workspaces even though the source file bytes did not change
+                    d.parser_version,
                 ],
                 default=str,
             ).encode()
@@ -125,6 +128,13 @@ def open_workspace(
     app = App(ws_settings, engine, Catalog(engine), AuditLog(engine), prod.directory, embedder)
     mpath = path / MANIFEST
     if mpath.is_file():
+        # Idempotent: no re-embedding; adds the BM25 table to workspaces built before Phase 3.
+        build_and_activate(
+            app.catalog,
+            app.embedder,
+            ws_settings.qdrant_path,
+            contextual=ws_settings.embedding.contextual_prefix,
+        )
         return Workspace(key, path, app, json.loads(mpath.read_text(encoding="utf-8")))
     try:
         manifest = _build(prod, app, path, root)

@@ -1,0 +1,21 @@
+# exp_012b - Stage D follow-up (Phase 3): can bge-reranker-v2-m3 INT8 meet the 2 s p95 budget?
+# exp_012: pool 5 kept the full gain (MRR 0.903) at p50 1.4 s but p95 3.3 s. One variable per row
+# vs pool 5: a 256-token pair cap (micro-benchmark: 5 long pairs 2.7 s -> 1.7 s) or a pool of 3.
+id: exp_012b
+description: "Stage D follow-up (P3): v2-m3 INT8 pool 5 + 256-token cap, pool 3"
+dataset: [data/eval/seed_questions_p1.yaml, data/eval/dev_p2.yaml, data/eval/dev_p3.yaml]
+k: 5
+overrides:
+  retrieval: {strategy: weighted, dense_weight: 0.5}
+  reranking: {name: fastembed, model: BAAI/bge-reranker-v2-m3-int8}
+variants:
+  pool_5: {reranking: {max_candidates: 5}}
+  pool_5_len256: {reranking: {max_candidates: 5, max_length: 256}}
+  pool_3: {reranking: {max_candidates: 3}}
+reference: exp_012b/pool_5
+conclusion: |
+  Selected: bge-reranker-v2-m3 INT8, pool 5, 256-token pair cap. MRR 0.895 (vs 0.903 uncapped:
+  -0.007, CI [-0.021, 0], 1 hit@1 loss of 106), p50 1.42 s, p95 2.00 s (at the 2 s budget, no
+  margin), peak 1.30 GB. vs no reranker (exp_011): MRR +0.065. Pool 3 is faster at p50 (0.97 s)
+  but p95 2.27 s misses the budget. Load 2.5 s and +0.87 GB RSS (measured), so the model stays
+  resident; the answer service unloads it only when free RAM < LLM estimate + reserve.

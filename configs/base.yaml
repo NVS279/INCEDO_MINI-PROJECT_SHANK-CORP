@@ -85,14 +85,30 @@ embedding:
   threads: 4
 
 retrieval:
-  top_k: 5
+  top_k: 5                          # exp_015: top 3 -20 % LLM time but R@5 0.957; top 8 worse
   candidate_k: 20
-  min_score: 0.0                    # no calibrated threshold yet; LLM + verifier decide sufficiency
+  min_score: 0.0                    # no calibrated threshold; coverage sufficiency + verifier decide
+  strategy: "weighted"              # ADR 0014, exp_010: weighted min-max fusion of BM25 + dense
+  dense_weight: 0.5
+
+reranking:                          # ADR 0015, exp_011/012b + serving benchmark (p95 1.78 s)
+  name: "fastembed"
+  model: "BAAI/bge-reranker-v2-m3-int8"
+  max_candidates: 5
+  max_length: 256
+
+adaptive:
+  enabled: false                    # exp_014: no ranking gain, p95 x2 (re-tested on multi-hop in exp_017)
+
+context:
+  optimize: true                    # exp_015: dedupe / table-row trim / budget; verification on full chunks
+  list_parts: true                  # exp_018: sub-questions listed for multi-part questions (+0.087 n.s., no latency cost)
 
 generation:
   provider: "ollama"
   model: "qwen2.5:3b-instruct"
-  prompt: "answer_v1"               # configs/prompts/answer_v1.yaml
+  prompt: "answer_v2"               # configs/prompts/answer_v2.yaml (authority labels + source notes)
+  min_answer_relevance: 0.2         # ADR 0017; calibrated on exp_016 records (blocks 1 wrong + 1 should-refuse, 0 correct lost)
   num_ctx: 4096
   max_tokens: 512
   keep_alive: "0"                   # unload after each CLI answer; batch eval passes a longer value

@@ -1,0 +1,29 @@
+# exp_011 - Stage C (Phase 3): cross-encoder reranking. One variable: the reranker model.
+# Base = exp_010 leader (weighted fusion, dense_weight 0.5, fuse_k 30). Each reranker scores the
+# same re-authorized pool of the best 20 fused candidates (title > section + chunk text) and the
+# top 5 are kept. Sequential (one subprocess per variant), Ollama stopped, model loaded once per
+# run (load time is in the log, not in per-query latency). v2-m3 fp32 is the reference model.
+id: exp_011
+description: "Stage C (P3): rerankers none / MiniLM-L6 / bge-reranker-base / bge-reranker-v2-m3 (int8, fp32)"
+dataset: [data/eval/seed_questions_p1.yaml, data/eval/dev_p2.yaml, data/eval/dev_p3.yaml]
+k: 5
+overrides:
+  retrieval: {strategy: weighted, dense_weight: 0.5}
+variants:
+  none: {}
+  minilm_l6: {reranking: {name: fastembed, model: Xenova/ms-marco-MiniLM-L-6-v2, max_candidates: 20}}
+  bge_base: {reranking: {name: fastembed, model: BAAI/bge-reranker-base, max_candidates: 20}}
+  bge_v2_m3_int8: {reranking: {name: fastembed, model: BAAI/bge-reranker-v2-m3-int8, max_candidates: 20}}
+  bge_v2_m3_fp32: {reranking: {name: fastembed, model: BAAI/bge-reranker-v2-m3, max_candidates: 20}}
+reference: exp_011/none
+conclusion: |
+  Only bge-reranker-v2-m3 improves ranking significantly: MRR +0.073 (INT8, CI [+0.036, +0.114])
+  and +0.074 (fp32 reference), hit@1 13 wins / 1 loss. INT8 is at parity with fp32 (MRR 0.903 vs
+  0.904, identical R@1/R@5), so the 590 MB INT8 export is the candidate and fp32 stays a reference.
+  MiniLM-L6 (+0.023) and bge-reranker-base (+0.034) are within noise. Cost at a 20-candidate pool
+  on this CPU: MiniLM p50/p95 1.1/1.6 s; bge-base 6.5/51 s; v2-m3 INT8 9.4/57 s; fp32 19.5/30 s.
+  The long tails coincide in time with every query step slowing (embedding 12 ms -> 400 ms) after
+  ~15 min of sustained all-core load, consistent with thermal throttling; one fp32 case (P2-006,
+  3459 s) spans an idle sleep of the laptop and is a measurement artefact. Peak process RAM: 0.8 /
+  2.1 / 1.7 / 2.4 GB. No leaks in any variant. Pool size decides whether v2-m3 can fit the budget
+  (exp_012).

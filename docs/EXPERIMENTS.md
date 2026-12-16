@@ -39,8 +39,37 @@ excluded from the leaderboard. Two measurement bugs were found and fixed before 
 the store was re-opened per query (p50 150–950 ms) and the RAM sampler walked the Windows process
 list every 250 ms (p95 spikes 300–600 ms); all reported rows were re-run after the fixes.
 
+## Phase 3 — hybrid, reranking, query understanding (63 items, 131-case dev set: P1 v3 + P2 v2 + P3)
+Same evidence-level metrics and selection rule; 106 ranked cases. "Before" for Phase 3 = exp_009.
+Runner change between exp_009 and exp_010: retrieval-only mode now runs query understanding
+(quarters, follow-up rewrite) — the dense row rose from R@5 0.929 to 0.958 for that reason alone.
+
+| Stage | ID | Question | Result |
+|---|---|---|---|
+| A | exp_009 | Dense baseline on the P3 corpus | R@1 0.591, R@5 0.929, MRR 0.753; 1 version-selection error (not an access leak) |
+| B | exp_010 | Dense vs BM25 vs RRF vs weighted 0.3/0.5/0.7 | **weighted 0.5**: MRR 0.830 (+0.043 [−0.002, +0.088]), R@5 0.967; BM25 wins identifier/section; 0 leaks (ADR 0014) |
+| C | exp_011 | Rerankers: none / MiniLM-L6 / bge-base / v2-m3 INT8 / v2-m3 fp32 ref | only v2-m3 significant (+0.073 INT8, +0.074 fp32; parity); 9.4 s p50 at pool 20 |
+| D | exp_012, 012b | Rerank pool; 256-token pair cap | **v2-m3 INT8 pool 5 + 256 tokens**: MRR 0.895, p50 1.4 s, p95 2.0 s (re-measured 2.3–2.6 s in later runs) (ADR 0015) |
+| E | exp_013 | Ablate rewrite / glossary / router | rewrite −0.024 MRR (3 conversation losses, 0 wins); glossary neutral; router-off = rewrite-off |
+| F | exp_014 | Fixed vs adaptive, coverage 0 / 0.6 / 0.8 / 1.0 | **not selected**: hit@1 0/106/0, p95 ×2; coverage signal useful for abstention (16/24 refusals vs 3/106 answerable at 0.8) |
+| G | exp_015 | End-to-end screening (30 cases, 23 answerable): prompt v1/v2, context optimisation, abstain, top 3/5/8 | retrieval identical (hit@5 1.0); correctness v1 18/23, v2 raw 14/23, **v2 + context opt 18/23** (−5 % tokens vs v2 raw), abstain80 15/23, top3 18/23 (−20 % LLM time), top8 15/23; n.s. everywhere. Failure analysis found 4 verification/relevance defects → fixed with tests; 2 generator errors (`docs/experiments/exp_015_answers_s30_full.md`) |
+| — | serving | Retrieval + rerank latency, balanced order A B C C B A, 145 questions × 2, 60 s cool-downs, Ollama stopped | no rerank p95 58 ms; MiniLM pool 10 p95 709 ms; **v2-m3 pool 5 / 256 p95 1775 ms** (max 1912) (`docs/experiments/serving_latency.md`) |
+| H | exp_016 | Integrated, full dev (145 = 131 + 14 multi-part, local 3B): before (Phase 2 config) vs selected | correctness 80/120 → **94/120** (+0.117 [+0.033, +0.200] significant, 22 W / 8 L); multi-hop 5/12 → 4/12; refusals 23/24 → 20/24; 0 unauthorized access; R@5 0.946 → 0.958. Gate follow-ups below (`docs/experiments/exp_016_answers_full.md`) |
+| I | exp_017 | Multi-hop retrieval re-test, 145 cases (OCR fixed): fixed vs adaptive cov0 / cov60 | all-hops@5 multi-hop 8/12 → **11/12**, multi-part 18/23 → 21/23; R@5 0.958 → 0.971 / 0.979 (cov60 significant); single-query latency unchanged but decomposed questions p95 5.2 s → overall p95 2.0 → 5.1 s (above 2 s budget); answer effect in exp_018 (`configs/experiments/exp_017_multihop_retrieval.yaml`) |
+| J | exp_018 | Answer screen, 23 multi-part cases (2×2): list_parts × adaptive cov0 | correct selected 11/23, **+list_parts 13/23** (+0.087 n.s., multi-hop 4→6/12), adaptive 5/23 (**−0.261 significant**, more context → unverifiable merged claims), adaptive + list_parts 12/23 (multi-hop 7/12, retrieval p95 ~5 s); with all hops retrieved multi-hop still ≤ 7/12 → generator/verification bottleneck (`configs/experiments/exp_018_parts_screen.yaml`) |
+| K | exp_019 | **Final gate run**, selected config + list_parts, full dev (145), local 3B | correctness **93/120 (77.5 %)**: vs Phase 2 config +0.108 [+0.025, +0.192] significant; vs exp_016 selected −0.008 n.s.; multi-hop 6/12, multi-part 12/23, refusals 21/24, R@5 0.958, retrieval in-run p95 2.77 s, 0 unauthorized access (P3-052 distractor = wrong answer) (`docs/experiments/exp_019_answers_full.md`) |
+
+Multi-query and HyDE were not run (need an LLM call before retrieval; ADR 0016 records the
+deferral and its trigger).
+
 ## Failed / rejected experiments (kept on purpose)
 - fixed_512 / recursive_512 with bge-small: infeasible (no truncation).
 - nomic fixed_1024: worse (MRR 0.786, R@5 0.922) — longer chunks dilute the answer.
 - parent_child_300, semantic_300: no gain, more chunks / slower build.
 - RapidOCR as OCR engine: 7–24 % WER (ADR 0010).
+- bge-reranker-base: +0.034 MRR (n.s.) at 6.5 s p50 (exp_011).
+- MiniLM-L6 reranker: +0.023 MRR (n.s.); pool size changes only latency (exp_012). Kept as fallback.
+- Adaptive / corrective retrieval as default: no hit@1 change, p95 doubled, merge displaced a gold source (exp_014).
+- RRF fusion: no gain over dense; weighted fusion better (exp_010).
+- Abstain-without-LLM at coverage 0.8: refused 3 answerable cases in a 23-case sample (exp_015).
+- Evidence top 8: +46 % prompt tokens, quote verification 23/35, correctness 15/23 (exp_015).

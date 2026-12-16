@@ -39,7 +39,16 @@ def _sanitize(text: str) -> str:
     return text.replace("</evidence", "</ evidence").replace("<evidence", "< evidence")
 
 
-def render_evidence(p: PromptTemplate, evidence: list[Evidence]) -> tuple[str, dict[str, Evidence]]:
+def render_evidence(
+    p: PromptTemplate,
+    evidence: list[Evidence],
+    shown: list[str] | None = None,
+    authority_labels: list[str] | None = None,
+) -> tuple[str, dict[str, Evidence]]:
+    """`shown`: optional per-item text (whole lines of the chunk, from context assembly). The
+    mapping always points at the ORIGINAL chunk, so quotes are verified against the full chunk
+    text and document offsets stay exact. `authority_labels`: optional human labels (binding
+    policy / training material / external reference) that replace the raw authority field."""
     blocks, mapping = [], {}
     for i, ev in enumerate(evidence, start=1):
         eid = f"E{i}"
@@ -50,6 +59,8 @@ def render_evidence(p: PromptTemplate, evidence: list[Evidence]) -> tuple[str, d
             f"{d.effective_from} to {d.effective_to or 'present'}" if d.effective_from else "n/a"
         )
         authority = "external reference" if d.authority == "external_reference" else d.authority
+        if authority_labels is not None:
+            authority = authority_labels[i - 1]
         blocks.append(
             p.evidence_template.format(
                 eid=eid,
@@ -58,11 +69,18 @@ def render_evidence(p: PromptTemplate, evidence: list[Evidence]) -> tuple[str, d
                 authority=authority,
                 version=version,
                 effective=effective,
-                text=_sanitize(ev.chunk.text),
+                text=_sanitize(shown[i - 1] if shown is not None else ev.chunk.text),
             ).strip()
         )
     return "\n\n".join(blocks), mapping
 
 
-def render_user(p: PromptTemplate, evidence_text: str, question: str, as_of: str) -> str:
-    return p.user_template.format(evidence=evidence_text, question=_sanitize(question), as_of=as_of)
+def render_user(
+    p: PromptTemplate, evidence_text: str, question: str, as_of: str, notes: list[str] | None = None
+) -> str:
+    """`notes`: deterministic source notes (conflicts between readable sources). Templates
+    without a {notes} slot (answer_v1) simply ignore them."""
+    note_text = "\n".join(f"- {_sanitize(n)}" for n in notes or []) or "- none"
+    return p.user_template.format(
+        evidence=evidence_text, question=_sanitize(question), as_of=as_of, notes=note_text
+    )

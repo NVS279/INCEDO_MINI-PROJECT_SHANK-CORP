@@ -1,0 +1,17 @@
+# exp_013 - Stage E (Phase 3): query understanding ablations. One variable per row vs the full
+# pipeline: router + follow-up rewrite + glossary expansion (BM25 branch only).
+# Base = Stage D leader (weighted 0.5 + v2-m3 INT8 rerank, pool 5, 256 tokens). Multi-query and HyDE are not run: both need
+# an LLM call before retrieval (ADR 0016 records the deferral and its trigger).
+id: exp_013
+description: "Stage E (P3): rewrite / glossary / router ablations"
+dataset: [data/eval/seed_questions_p1.yaml, data/eval/dev_p2.yaml, data/eval/dev_p3.yaml]
+k: 5
+overrides:
+  retrieval: {strategy: weighted, dense_weight: 0.5}
+  reranking: {name: fastembed, model: BAAI/bge-reranker-v2-m3-int8, max_candidates: 5, max_length: 256}
+variants:
+  full: {}
+  no_rewrite: {query: {rewrite_followups: false}}
+  no_glossary: {query: {glossary_expansion: false}}
+  no_router: {query: {router: false}}
+reference: exp_013/full

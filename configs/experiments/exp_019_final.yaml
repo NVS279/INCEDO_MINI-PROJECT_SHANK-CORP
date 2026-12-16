@@ -1,0 +1,38 @@
+# exp_019 - Phase 3 FINAL gate run: one clean full-dev run (145 cases) of the selected serving
+# configuration, current code (OCR ocr-2.2, relevance 0.2, no_usable_evidence guard, list_parts).
+# Selection evidence: exp_010-015 (retrieval/context), exp_017 (adaptive rejected for latency),
+# exp_018 (list_parts +0.087 n.s., no latency cost; adaptive alone significantly worse).
+# Reference exp_016/before = Phase 2 configuration (run on earlier code: before/after of the whole
+# phase, not a one-variable comparison).
+id: exp_019
+description: "Phase 3 final gate run: selected configuration, full dev set (145), local 3B"
+dataset:
+  - data/eval/seed_questions_p1.yaml
+  - data/eval/dev_p2.yaml
+  - data/eval/dev_p3.yaml
+  - data/eval/dev_p3_multihop.yaml
+k: 5
+keep_alive: "10m"
+overrides:
+  adaptive: {enabled: false}
+variants:
+  final:
+    retrieval: {strategy: weighted, dense_weight: 0.5}
+    reranking: {name: fastembed, model: BAAI/bge-reranker-v2-m3-int8, max_candidates: 5, max_length: 256}
+    generation: {prompt: answer_v2, min_answer_relevance: 0.2}
+    context: {optimize: true, list_parts: true}
+reference: exp_016/before
+conclusion: >
+  Measured 2026-12-16 (paused at 81/145 by the user and resumed from the per-case checkpoint;
+  0 unavailable). Answer correctness 93/120 (77.5 %) - vs Phase 2 configuration (exp_016/before)
+  +0.108 [+0.025, +0.192] significant (21 W / 8 L); vs exp_016/selected (no list_parts, old OCR,
+  no relevance threshold) -0.008 [-0.058, +0.042] n.s. (4 W / 5 L): the gate fixes did not move
+  overall correctness. Multi-hop 6/12 (exp_016 selected 4/12), multi-part 12/23, refusals 21/24
+  (20/24). Evidence R@5 0.958. Retrieval in-run p50/p95 1754/2766 ms with the LLM resident (2
+  reranker reloads); idle balanced benchmark p95 1.78 s. Total answer p50/p95 36.9/67.3 s.
+  0 unauthorized access; 1 forbidden-string case P3-052 = authorized near-miss distractor (Sev1
+  "6 hours" answered for a Sev3 question), a wrong answer not an ACL breach. New defect: with
+  list_parts the 3B model sometimes uses the listed sub-question text as the claim text (P3-025:
+  both quotes verified, claims are questions) - verification checks quotes, not that a claim
+  asserts something. P1-009 (OCR) now has clean source text but the model edited the quote.
+  Failure reasons: wrong_content 14, no_verified_claims 9, model_not_answerable 3, off_target 1.

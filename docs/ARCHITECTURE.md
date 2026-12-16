@@ -1,4 +1,4 @@
-# Architecture (Phase 2: measured retrieval configuration — boxes marked ⏳ are not built yet)
+# Architecture (Phase 3: hybrid + reranked + adaptive retrieval — boxes marked ⏳ are not built yet)
 
 ## Components
 ```mermaid
@@ -7,10 +7,15 @@ flowchart LR
   UI[React UI ⏳ P4] -.-> API[FastAPI ⏳ P4]
   API -.-> SVC
   SVC --> DIR[Directory → trusted UserContext ✅]
-  SVC --> RET[DenseRetriever ✅ access + as-of filter, re-auth, version select]
+  SVC --> QP[Query plan ✅ P3: router 11 intents, follow-up rewrite, glossary, FY/quarter dates]
+  SVC --> AD[AdaptiveRetriever ✅ P3: ≤3 subqueries, ≤2 corrections, deadline, sufficiency]
+  AD --> HY[HybridRetriever ✅ P3: dense + BM25 → weighted fusion → re-auth → rerank]
+  HY --> RET[DenseRetriever ✅ access + as-of filter, re-auth, version select]
   RET --> QD[(Qdrant embedded ✅ revisioned collections)]
   RET --> CAT[(SQLite catalog ✅ documents/chunks/approvals/audit)]
-  RET -.-> FTS[(FTS5 BM25 ⏳ P3)]
+  HY --> FTS[(FTS5 BM25 ✅ P3: fts_rev table, ACL + dates in SQL)]
+  HY --> RR[Cross-encoder reranker ✅ P3, under HeavyModelLock]
+  SVC --> CTX[Context assembly ✅ P3: dedupe, table trim, budget, authority + conflict notes]
   SVC --> LOCK[HeavyModelLock ✅]
   SVC --> OC[OllamaClient ✅] --> EG{EgressPolicy ✅} -->|loopback only| OLL[Ollama qwen2.5:3b]
   EG -. denied offline .-> HOST[Gemini / Groq / OpenRouter — disabled]
@@ -71,7 +76,15 @@ flowchart TD
   PUB --> IX[index_build: embed → new Qdrant collection → count check → activate]
 ```
 
-## Query flow (implemented P1)
+## Query flow (implemented P1, extended P3)
+P3 inserts, after step 1: route (non-retrieval intents get a static/honest reply: no retrieval, no
+model) → standalone rewrite from the same user's earlier questions → glossary terms for BM25 →
+adaptive retrieval (each subquery and correction goes through the hybrid retriever with the
+trusted user context) → optional abstention when evidence is insufficient → context assembly. After
+verification, an answer-relevance check refuses quote-verified answers to a different question.
+Fail-closed points: BM25 table inconsistent with the dense revision ⇒ "unavailable"; reranker
+unavailable ⇒ fused order, recorded in `degraded`.
+
 1. `Directory.resolve(employee_id)` builds the trusted principals (never from the question text).
 2. `parse_temporal` → as-of date, compare intent, or a fiscal-year range [1 Apr, 31 Mar] (P2).
 3. Qdrant search with one filter: principals ∩ ACL, published, known classification, effective window

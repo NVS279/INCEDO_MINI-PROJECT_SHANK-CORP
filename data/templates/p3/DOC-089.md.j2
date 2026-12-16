@@ -1,0 +1,30 @@
+{% set a = F.finance_audit %}{% set win = ver('expenses.submission_window_days', 2) %}
+# Finance Team Guide: Expense Audit and Exceptions
+
+Internal guide for the Finance department's accounts payable and audit team. It does not change the Expense Reimbursement Policy (POL-FIN-EXPENSE, DOC-086); it explains how Finance checks claims against it.
+
+## 1. Audit sampling
+
+Every month the audit team checks a random sample of {{ a.sample_pct_claims_above_inr_25000 }}% of approved claims above INR 25,000, plus every claim flagged by the expense system. Claims of a department head are always checked.
+
+## 2. Exception codes
+
+Each finding is logged with one exception code:
+
+| Code | Meaning |
+|---|---|
+{% for code, meaning in a.exception_codes.items() %}| {{ code }} | {{ meaning }} |
+{% endfor %}
+Late claims are coded EXC-01 when they arrive after the submission window set in Section 3.1 of the Expense Reimbursement Policy. The window length is not repeated here: always read the policy version in force on the expense date.
+
+## 3. Closing findings
+
+Findings must be closed within {{ a.findings_closure_days }} days: the claimant corrects the claim, the approver confirms the exception, or the claim is rejected.
+
+## 4. Currency checks
+
+Foreign-currency claims are re-checked at the fiscal-year planning rate, not the card statement rate. Differences above INR 500 are recorded as EXC-04 only if a cap is exceeded; otherwise the claim is corrected silently.
+
+## 5. Escalation
+
+Repeated EXC-03 (split claim) findings for the same employee are escalated to the Financial Controller and the employee's department head.

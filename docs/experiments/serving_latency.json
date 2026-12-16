@@ -1,0 +1,78 @@
+{
+ "config": "configs/experiments/serving_latency.yaml",
+ "measured_utc": "2026-12-04T21:58:35Z",
+ "questions": 145,
+ "order": [
+  "hybrid_no_rerank",
+  "hybrid_minilm_pool10",
+  "hybrid_v2m3_pool5_len256",
+  "hybrid_v2m3_pool5_len256",
+  "hybrid_minilm_pool10",
+  "hybrid_no_rerank"
+ ],
+ "cooldown_s": 60.0,
+ "blocks": [
+  {
+   "variant": "hybrid_no_rerank",
+   "p50": 46,
+   "p95": 61,
+   "ram_available_start_gb": 6.69
+  },
+  {
+   "variant": "hybrid_minilm_pool10",
+   "p50": 413,
+   "p95": 632,
+   "ram_available_start_gb": 6.66
+  },
+  {
+   "variant": "hybrid_v2m3_pool5_len256",
+   "p50": 1162,
+   "p95": 1737,
+   "ram_available_start_gb": 6.58
+  },
+  {
+   "variant": "hybrid_v2m3_pool5_len256",
+   "p50": 1193,
+   "p95": 1804,
+   "ram_available_start_gb": 6.61
+  },
+  {
+   "variant": "hybrid_minilm_pool10",
+   "p50": 495,
+   "p95": 731,
+   "ram_available_start_gb": 6.6
+  },
+  {
+   "variant": "hybrid_no_rerank",
+   "p50": 36,
+   "p95": 52,
+   "ram_available_start_gb": 6.65
+  }
+ ],
+ "summary": {
+  "hybrid_no_rerank": {
+   "queries": 290,
+   "p50_ms": 42,
+   "p95_ms": 58,
+   "max_ms": 113,
+   "mean_ms": 42,
+   "within_2s_share": 1.0
+  },
+  "hybrid_minilm_pool10": {
+   "queries": 290,
+   "p50_ms": 463,
+   "p95_ms": 709,
+   "max_ms": 987,
+   "mean_ms": 450,
+   "within_2s_share": 1.0
+  },
+  "hybrid_v2m3_pool5_len256": {
+   "queries": 290,
+   "p50_ms": 1173,
+   "p95_ms": 1775,
+   "max_ms": 1912,
+   "mean_ms": 1271,
+   "within_2s_share": 1.0
+  }
+ }
+}

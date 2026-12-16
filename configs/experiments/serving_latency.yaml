@@ -1,0 +1,12 @@
+# Serving-latency benchmark (scripts/bench_serving.py): candidate serving configurations for the
+# Phase 3 gate "retrieval + rerank p95 <= 2 s". Same dev questions, top_k 5 (service default).
+dataset: [data/eval/seed_questions_p1.yaml, data/eval/dev_p2.yaml, data/eval/dev_p3.yaml, data/eval/dev_p3_multihop.yaml]
+variants:
+  hybrid_no_rerank:
+    retrieval: {strategy: weighted, dense_weight: 0.5}
+  hybrid_minilm_pool10:
+    retrieval: {strategy: weighted, dense_weight: 0.5}
+    reranking: {name: fastembed, model: Xenova/ms-marco-MiniLM-L-6-v2, max_candidates: 10}
+  hybrid_v2m3_pool5_len256:
+    retrieval: {strategy: weighted, dense_weight: 0.5}
+    reranking: {name: fastembed, model: BAAI/bge-reranker-v2-m3-int8, max_candidates: 5, max_length: 256}

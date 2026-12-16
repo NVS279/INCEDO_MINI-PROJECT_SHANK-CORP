@@ -48,9 +48,21 @@ the FP32 reference model is **unverified**; it is used here as a quality referen
 about BGE-M3. None of the quality differences is statistically significant (paired bootstrap,
 `docs/experiments/exp_005.md`); cost differences are large and consistent.
 
+## Rerankers (Phase 3; `configs/rerankers.yaml`, fetched by `tasks.py fetch-models --rerankers all`)
+| Model | Pin (HF repo @ rev) | Disk | Licence | Status | MRR (pool 20) | p50 / p95 | Peak RAM |
+|---|---|---|---|---|---|---|---|
+| `Xenova/ms-marco-MiniLM-L-6-v2` | @ `a0914435` | 92 MB | Apache-2.0 | measured · fallback (pool 10: MRR 0.853, p95 1.1 s) | 0.852 | 1.1 / 1.6 s | 0.80 GB |
+| `BAAI/bge-reranker-base` | @ `2cfc18c9` | 1.1 GB (approved) | MIT | measured · not selected (gain n.s., too slow) | 0.863 | 6.5 / 51 s | 2.05 GB |
+| `bge-reranker-v2-m3` INT8 | `onnx-community/bge-reranker-v2-m3-ONNX` @ `6f5ff652` | 590 MB | Apache-2.0 | **measured · selected: pool 5, 256-token pairs → MRR 0.895, p50 1.42 / p95 2.00 s, 1.30 GB** (ADR 0015); idle balanced benchmark p95 1.78 s; in-run beside the LLM p95 2.0–2.8 s (exp_017/019) | 0.903 | 9.4 / 57 s | 1.73 GB |
+| `bge-reranker-v2-m3` fp32 | same repo/rev | 2.3 GB (approved) | Apache-2.0 | measured · quality reference only (parity with INT8) | 0.904 | 19.5 / 30 s | 2.39 GB |
+
+Chunkers semantic / parent-child / fixed_256 and embedders BGE-base, BGE-M3 and Nomic (tables above):
+**not selected on current development corpus; pending larger-corpus re-evaluation** (Phase 5 item 5).
+
+### OCR
 | OCR | Pin | Licence | Status | Measured |
 |---|---|---|---|---|
-| **Tesseract 5.5.0** (system CLI, user install; version recorded per document) | binary version in parse/idempotence key | Apache-2.0 | **measured · default OCR (ADR 0010)** | WER 1.7–5.9 % on 4 scans, 1.1–2.7 s/doc |
+| **Tesseract 5.5.0** (system CLI, user install; version recorded per document) | binary version in parse/idempotence key | Apache-2.0 | **measured · default OCR (ADR 0010)** | WER 1.7–5.9 % on 4 scans, 1.1–2.7 s/doc; TSV decoded as UTF-8 since ocr-2.2 (Phase 3 mojibake fix) |
 | RapidOCR det/cls PP-OCRv4 + English rec `PP-OCRv3` | wheel in `uv.lock`; HF `SWHL/RapidOCR` @ `1cfba2e9` | Apache-2.0 | measured · fallback option | WER 7.0–24.1 %, 9–17 s/doc, over-confident (≥0.95) |
 
 Reranker/NLI/guard candidates (spec 03-A) remain Phase 3+ work; none downloaded.

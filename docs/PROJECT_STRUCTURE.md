@@ -17,18 +17,24 @@ src/shank_assistant/                          the Python package (one sub-packag
                  plugin registry, hash-chained audit log (audit.py)
   auth/          identity.py (trusted UserContext + principals from master data), access.py (can_read +
                  Qdrant filter), authority.py (submit/approve/publish rules)            [P1]
-  corpus/        deterministic corpus generator: facts helpers, markup, format writers, datasets(_p2), cumulative
-                 build (P1+P2 = 40 docs), external.py (public-domain references + provenance) [P1/P2]
+  corpus/        deterministic corpus generator: facts helpers, markup, format writers, datasets(_p2, _p3),
+                 cumulative build (P1+P2+P3 = 63 items), external.py (public-domain references + provenance) [P1/P2]
   ingestion/     safety.py (pre-parse checks), parsers/ (pdf, ocr [Tesseract default], office, tabular, markup),
                  normalize.py, parse_cache.py (sha+parser+OCR keyed) [P2], pipeline.py (submit → check →
                  parse → quarantine/review → publish)   [P1]
   chunking/      base.py (shared spans/table rows), recursive [P1], fixed, parent_child, semantic [P2] + registry
   embeddings/    Embedder protocol, fastembed (catalogue models + truncation guard), hashing (tests), cache
   indexing/      catalog.py (documents/chunks/approvals/meta), vector_store.py (Qdrant), index_build.py
-                 (revisioned build + atomic activation), probes, qdrant_local.py
+                 (revisioned build + atomic activation; Qdrant + BM25 built together), fts.py (SQLite FTS5
+                 table per revision) [P3], probes, qdrant_local.py
   retrieval/     as_of.py (date / fiscal-year range), dense.py (filtered search + re-auth + version select),
-                 parent.py (re-checked parent expansion for parent-child chunks) [P2]
-  generation/    gateway contract, ollama_client.py, prompts.py, verification.py, answer_service.py
+                 parent.py (re-checked parent expansion for parent-child chunks) [P2]; sparse.py (BM25, ACL +
+                 dates inside SQL, safe MATCH), fusion.py (RRF / weighted), hybrid.py (branches → fuse →
+                 re-auth → rerank, fail-closed), adaptive.py (bounded subqueries + corrective steps) [P3]
+  query/         router.py (11 intents, rules), rewrite.py (follow-ups), glossary.py, plan.py (QueryPlan) [P3]
+  reranking/     cross-encoder protocol + fastembed ONNX reranker under the admission lock [P3]
+  generation/    gateway contract, ollama_client.py, prompts.py, verification.py, answer_service.py,
+                 context.py (dedupe / table trim / token budget / authority + conflict notes) [P3]
   guardrails/    egress policy (P0); input/output/PII/injection guards (P6/P8)
   evaluation/    golden.py, metrics.py (evidence-level), runner.py [P1]; workspace.py (isolated per-variant
                  index), experiments.py (staged variants, leaderboard), compare.py (paired bootstrap),
@@ -36,23 +42,24 @@ src/shank_assistant/                          the Python package (one sub-packag
   app/           container.py: wires settings → DB → catalog → embedder → services      [P1]
   structured/    canonical schemas, master-data + corpus-plan generator, validators; safe SQL (P5)
   migrations/    Alembic env + versions (0001 app_meta, 0002 catalog)
-  (later)        reranking/, attachments/, multimodal/, observability/, api/ — created when their phase starts
+  (later)        attachments/, multimodal/, observability/, api/ — created when their phase starts
 frontend/        React + Vite + TS (Phase 4)
 data/
   facts.yaml, glossary.yaml, authority.yaml, policy_registry.yaml   business rules + authority (source of truth)
   company_bible.md, intentional_traps.md                              narrative + designed difficulty
   corpus_plan_spec.yaml -> corpus_plan.csv                            180-item plan (spec -> generated, committed)
   structured/generated/                                               generated canonical tables (git-ignored)
-  templates/p{1,2}_documents.yaml + templates/p{1,2}/*.md.j2          per-phase document specs + prose templates
+  templates/p{1,2,3}_documents.yaml + templates/p{1,2,3}/*.md.j2          per-phase document specs + prose templates
   templates/external/*.md + external_sources.yaml                     public-domain reference text + URL/licence/sha [P2]
   metadata.csv                                                        generated corpus manifest (committed; sha256 per file)
   raw/<owner>/DOC-xxx.*                                               generated corpus files (git-ignored, byte-deterministic)
   fixtures/security/                                                  adversarial fixtures kept OUT of the corpus (wrong owner…)
-  eval/                                                               llm_smoke_prompts.yaml, seed_questions_p1.yaml + dev_p2.yaml (dev-only)
+  eval/                                                               llm_smoke_prompts.yaml, seed_questions_p1.yaml + dev_p2.yaml + dev_p3.yaml
+                                                                      (dev-only), router_p3.yaml (router labels)
 scripts/          tasks.py (all commands), check_resources, probe_storage, generate/validate master data, benchmark_local_llm,
                   generate_corpus, fetch_models, fetch_public_refs, ingest, ask, run_experiment, compare_runs,
-                  ocr_quality, cleanup
-tests/            unit/, integration/, security/ (+ eval/, e2e/ later); conftest blocks non-loopback network
+                  ocr_quality, cleanup, bench_serving (balanced latency), answer_report (answer-level gate report)
+tests/            unit/, integration/, security/, eval/ (+ e2e/ later); conftest blocks non-loopback network
 docs/             PROJECT_STATE (start here), specs/, phase_plans/, adr/, phases/, living docs, generated/
 var/              runtime state: DBs, Qdrant, models/, locks, reports, experiments/ records (git-ignored)
 docs/experiments/ committed experiment summaries (no answer text)
@@ -80,9 +87,14 @@ docs/experiments/ committed experiment summaries (no answer text)
 | Who may read a document | ACL macros in `p1_documents.yaml`; principal rules in `auth/identity.py`; check in `auth/access.py` |
 | Parser behaviour | `ingestion/parsers/<format>.py` (+ bump its `PARSER_VERSION` so dedup re-processes) |
 | Chunk size / embedder | `configs/base.yaml` `chunking`, `embedding` (new index revision is built automatically); add a model to `configs/embedders.yaml` + `tasks.py fetch-models --embedders NAME` |
-| Try a retrieval variant | new `configs/experiments/exp_NNN.yaml` with `variants`; `tasks.py experiment CONFIG [--sample N]`; compare with `scripts/compare_runs.py` |
+| Try a retrieval variant | new `configs/experiments/exp_NNN.yaml` with `variants`; `tasks.py experiment CONFIG [--sample N]` (`run_experiment.py --resume` continues a checkpointed run, `--variant V --ids A,B` re-runs named cases into a separate file); answers: `tasks.py answer-report CONFIG` |
 | OCR engine | `ingestion.ocr_engine` (tesseract / rapidocr); logic changes bump `OCR_LOGIC_VERSION` |
 | Remove old indexes / workspaces | `tasks.py cleanup [--workspaces] [--apply]` |
+| Retrieval strategy / fusion weight | `configs/base.yaml` `retrieval.strategy`, `dense_weight` (ADR 0014) |
+| Reranker | `configs/base.yaml` `reranking`; models in `configs/rerankers.yaml` + `tasks.py fetch-models --rerankers NAME` (ADR 0015) |
+| Router rules / follow-up slots | `query/router.py`, `query/rewrite.py` (+ `data/eval/router_p3.yaml`, `tests/unit/test_phase3_query.py`) |
+| Adaptive / corrective limits | `configs/base.yaml` `adaptive` (ADR 0016) |
+| Context budget / table trimming | `configs/base.yaml` `context`; logic in `generation/context.py` |
 | Answer prompt | new file `configs/prompts/answer_vN.yaml` + `generation.prompt` |
 | What counts as verified | `generation/verification.py` (+ `tests/security/test_answer_security.py`) |
 | Evaluation questions / metrics | `data/eval/seed_questions_p1.yaml`, `evaluation/metrics.py`; new `configs/experiments/exp_NNN.yaml` |

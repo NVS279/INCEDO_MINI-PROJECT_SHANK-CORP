@@ -9,6 +9,8 @@ Pipeline for one query (trusted user context in, evidence out):
   4. Deterministic version selection: per policy_id keep only the version in force on the
      as-of date (latest effective_from <= as_of), unless compare mode is on.
   5. Return the top_k with catalog text (the payload is never used as citation text).
+Phase 3: steps 1-2 are `dense_hits` and steps 3-4 `authorize_and_select`, shared with the sparse
+and hybrid paths (retrieval/hybrid.py) so every strategy runs the same security checks.
 """
 
 from __future__ import annotations
@@ -26,7 +28,7 @@ from shank_assistant.core.config import RetrievalConfig
 from shank_assistant.core.errors import ResourceUnavailable
 from shank_assistant.embeddings.base import Embedder
 from shank_assistant.indexing.catalog import Catalog, ChunkRecord, DocumentRecord
-from shank_assistant.indexing.index_build import get_active
+from shank_assistant.indexing.index_build import ActiveIndex, get_active
 from shank_assistant.indexing.vector_store import QdrantVectorStore
 from shank_assistant.retrieval.as_of import TemporalScope
 
@@ -47,6 +49,53 @@ class RetrievalResult:
     reauth_dropped: int
     version_dropped: int
     timings_ms: dict[str, float] = field(default_factory=dict)
+    strategy: str = "dense"
+    # Branch/reranker failures that were tolerated (safe fallback); never authorization failures.
+    degraded: list[str] = field(default_factory=list)
+    # Reranker score of each returned item (same order as evidence), when a reranker ran.
+    rerank_scores: list[float] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class Hit:
+    """A candidate from any branch, before catalog re-authorization."""
+
+    chunk_id: str
+    doc_id: str
+    score: float
+
+
+def authorize_and_select(
+    catalog: Catalog,
+    user: UserContext,
+    hits: list[Hit],
+    scope: TemporalScope,
+    min_score: float = -1e9,
+    audit: AuditLog | None = None,
+) -> tuple[list[Evidence], int, int]:
+    """Re-authorize every candidate against the catalog (defense in depth), attach catalog text,
+    then apply deterministic version selection. Returns (evidence in input order, reauth drops,
+    version drops). Shared by the dense, sparse and fused paths so they cannot drift apart."""
+    docs = catalog.get_documents(h.doc_id for h in hits)
+    chunks = catalog.get_chunks(h.chunk_id for h in hits)
+    out: list[Evidence] = []
+    dropped = 0
+    for h in hits:
+        doc, ch = docs.get(h.doc_id), chunks.get(h.chunk_id)
+        if h.score < min_score:
+            continue
+        if doc is None or ch is None or ch.doc_id != doc.doc_id or not can_read(user, doc):
+            dropped += 1
+            if audit is not None:
+                audit.record(user.employee_id, "retrieval_reauth_drop", "dropped", h.chunk_id)
+            continue
+        out.append(Evidence(ch, doc, h.score, 0))
+    out, vdrop = select_versions(out, scope.as_of, scope.compare, scope.range_start)
+    return out, dropped, vdrop
+
+
+def ranked(items: list[Evidence], k: int) -> list[Evidence]:
+    return [Evidence(e.chunk, e.doc, e.score, i + 1) for i, e in enumerate(items[:k])]
 
 
 def version_filter(
@@ -110,23 +159,39 @@ class DenseRetriever:
             self._store.close()
             self._store = None
 
-    def _search(self, collection: str, qvec: list[float], flt: dict[str, Any]) -> list[Any]:
+    def _search(
+        self, collection: str, qvec: list[float], flt: dict[str, Any], limit: int
+    ) -> list[Any]:
         if not self._keep_open:
             with QdrantVectorStore(self._path) as store:
-                return store.search(collection, qvec, flt, self._cfg.candidate_k)
+                return store.search(collection, qvec, flt, limit)
         if self._store is None:
             self._store = QdrantVectorStore(self._path)
-        return self._store.search(collection, qvec, flt, self._cfg.candidate_k)
+        return self._store.search(collection, qvec, flt, limit)
 
-    def retrieve(
-        self, query: str, user: UserContext, scope: TemporalScope, top_k: int | None = None
-    ) -> RetrievalResult:
-        timings: dict[str, float] = {}
+    @property
+    def catalog(self) -> Catalog:
+        return self._catalog
+
+    def active_index(self) -> ActiveIndex:
+        """The active revision, checked against the configured embedder (never mix spaces)."""
         active = get_active(self._catalog)
         if active is None:
             raise ResourceUnavailable("no active index; run ingestion first")
         if active.embedder != self._embedder.model_id or active.dim != self._embedder.dim:
             raise ResourceUnavailable("active index embedder mismatch; re-index required")
+        return active
+
+    def dense_hits(
+        self,
+        query: str,
+        user: UserContext,
+        scope: TemporalScope,
+        active: ActiveIndex,
+        limit: int | None = None,
+    ) -> tuple[list[Hit], dict[str, float]]:
+        """Vector search with the access + effective-date filter INSIDE Qdrant."""
+        timings: dict[str, float] = {}
         t = time.perf_counter()
         qvec = self._embedder.embed_query(query)
         timings["embed_ms"] = (time.perf_counter() - t) * 1000
@@ -136,30 +201,20 @@ class DenseRetriever:
             *version_filter(scope.as_of, scope.compare, scope.range_start),
         ]
         t = time.perf_counter()
-        hits = self._search(active.collection, qvec, flt)
+        hits = self._search(active.collection, qvec, flt, limit or self._cfg.candidate_k)
         timings["search_ms"] = (time.perf_counter() - t) * 1000
+        return [Hit(h.chunk_id, h.doc_id, h.score) for h in hits], timings
+
+    def retrieve(
+        self, query: str, user: UserContext, scope: TemporalScope, top_k: int | None = None
+    ) -> RetrievalResult:
+        active = self.active_index()
+        hits, timings = self.dense_hits(query, user, scope, active)
         t = time.perf_counter()
-        docs = self._catalog.get_documents(h.doc_id for h in hits)
-        chunks = self._catalog.get_chunks(h.chunk_id for h in hits)
-        out: list[Evidence] = []
-        dropped = 0
-        for h in hits:
-            doc, ch = docs.get(h.doc_id), chunks.get(h.chunk_id)
-            if (
-                doc is None
-                or ch is None
-                or not can_read(user, doc)
-                or h.score < self._cfg.min_score
-            ):
-                dropped += int(h.score >= self._cfg.min_score)
-                if self._audit is not None and h.score >= self._cfg.min_score:
-                    self._audit.record(
-                        user.employee_id, "retrieval_reauth_drop", "dropped", h.chunk_id
-                    )
-                continue
-            out.append(Evidence(ch, doc, h.score, 0))
-        out, vdrop = select_versions(out, scope.as_of, scope.compare, scope.range_start)
-        k = top_k or self._cfg.top_k
-        ranked = [Evidence(e.chunk, e.doc, e.score, i + 1) for i, e in enumerate(out[:k])]
+        out, dropped, vdrop = authorize_and_select(
+            self._catalog, user, hits, scope, self._cfg.min_score, self._audit
+        )
         timings["reauth_ms"] = (time.perf_counter() - t) * 1000
-        return RetrievalResult(ranked, scope, len(hits), dropped, vdrop, timings)
+        return RetrievalResult(
+            ranked(out, top_k or self._cfg.top_k), scope, len(hits), dropped, vdrop, timings
+        )

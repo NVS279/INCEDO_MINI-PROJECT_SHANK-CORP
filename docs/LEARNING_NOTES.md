@@ -99,3 +99,48 @@ the small model is the engineering choice, not a compromise.
 2. What does a paired-bootstrap interval of [−0.02, +0.09] for MRR tell you?
 3. Why must the contextual prefix be on the embedding input but never in the citation text?
 4. A fiscal-year question spans a policy change in July. Which versions should retrieval keep?
+
+## Phase 3 — hybrid, reranked, query-aware retrieval
+
+**Why BM25 next to embeddings.** Dense vectors capture meaning but blur exact tokens: "POL-IT-SEC
+4.2", "PRJ-001", "Sev1". BM25 matches them literally. On the dev set BM25 alone won identifier
+(hit@1 1.00 vs 0.60) and section questions (1.00 vs 0.33) and lost multi-hop ones (0.25 vs 0.75);
+weighted fusion kept most of both. RRF lost here because it throws away score magnitude.
+
+**Security has to live inside every retrieval branch.** The BM25 SQL joins the documents table
+and applies the same principal, lifecycle, classification and date filters as Qdrant; the fused
+pool is re-authorized again. User text never reaches SQL or FTS syntax: values are bound
+parameters and every MATCH token is quoted. If the BM25 table does not match the dense index
+revision, the request fails closed - mixing two corpus states could cite text that is gone.
+
+**Rerankers: measure, don't assume.** A cross-encoder reads query and passage together. Only
+bge-reranker-v2-m3 helped significantly (+0.073 MRR). Its INT8 export matched the fp32
+reference, so quantization cost nothing in quality. On CPU it was 9 s per query at 20
+candidates; because fusion already put the right chunk in the top 5 for 96.7 % of cases,
+reranking only 5 kept the gain and cut latency ~7x. Pool size is a latency knob, not just a
+quality knob.
+
+**Long benchmark runs heat the laptop.** After ~15 minutes of all-core load every step slowed
+(even the 12 ms embedding took 400 ms). Compare latency only within one run, and report p95 with
+the conditions under which it was measured.
+
+**Deterministic query understanding.** Routing and follow-up rewriting are regex rules, not an
+LLM: ~0 ms, explainable (the rule name is logged) and incapable of changing who the user is.
+The rewrite only sees the same user's earlier questions; identity and permissions travel
+separately as the trusted user context, so a rewrite cannot widen access.
+
+**Negative results count.** Adaptive retrieval (subqueries + corrections) did not beat the
+fixed pipeline here and doubled p95, so it ships switched off. Its coverage signal turned out
+useful anyway: it separates many should-refuse questions from answerable ones.
+
+**Verification must see the original text.** Context optimisation shows the model only the
+relevant table rows, but quotes are verified against the full chunk, so citation offsets stay
+exact. A test caught an inverted condition in conflict detection that would have hidden genuine
+cross-policy conflicts - small deterministic helpers need their own tests.
+
+### Quiz
+1. Why might RRF under-perform weighted fusion when one branch has a very confident match?
+2. Why must the BM25 branch filter by ACL in SQL rather than after fusion only?
+3. The INT8 and fp32 rerankers give the same MRR. What does that let you conclude, and what not?
+4. Why does reranking 5 candidates keep almost all of the gain of reranking 20 here?
+5. Why is the follow-up rewriter given only the user's own earlier questions, not the answers?

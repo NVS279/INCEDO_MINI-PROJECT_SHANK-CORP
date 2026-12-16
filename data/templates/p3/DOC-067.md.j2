@@ -1,0 +1,35 @@
+{% set s = F.client_ops.severities %}
+# Major Incident SOP (Client Services)
+
+Standard operating procedure for Sev1 and Sev2 client incidents. Owner: Services & Operations. Read with the Client Service Operations Manual (DOC-052).
+
+## Step 1 - Declare
+
+- The service desk analyst declares Sev1 when a client production service is completely down.
+- Open the bridge within {{ s.Sev1.bridge_within }} for Sev1 and {{ s.Sev2.bridge_within }} for Sev2.
+
+## Step 2 - Communicate
+
+- Sev1: client status update every {{ s.Sev1.update_every }}.
+- Sev2: client status update every {{ s.Sev2.update_every }}.
+- Use the incident template; never speculate about cause on the first update.
+
+## Step 3 - Restore, then fix
+
+- Restore service first (rollback, failover, workaround).
+- The permanent fix goes through change management, even during the change freeze.
+
+## Step 4 - Close and learn
+
+- Sev1 RCA to the client within {{ s.Sev1.rca_within }}.
+- Sev2 RCA within {{ s.Sev2.rca_within }}.
+- Actions tracked in the monthly service review.
+
+## Appendix B - Escalation contacts
+
+| Stage | Who | When |
+|---|---|---|
+| Level 1 | Service desk analyst on duty | At declaration |
+| Level 2 | Duty service manager | Sev1 not restored after {{ F.client_ops.escalate_to_service_manager_after_hours }} hours |
+| Level 3 | Head of Service Delivery | Sev1 not restored after {{ F.client_ops.escalate_to_head_of_delivery_after_hours }} hours |
+| Executive | Head of Services & Operations | Client executive sponsor involved |

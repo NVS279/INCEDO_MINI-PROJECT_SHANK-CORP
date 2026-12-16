@@ -62,7 +62,23 @@ def typecheck(a: list[str]) -> int:
 
 
 def test(a: list[str]) -> int:
-    return _uvrun("pytest", "--cov", "--cov-report=term", *a)
+    """Full suite with coverage (the gate). Slowest 15 tests are listed for profiling."""
+    return _uvrun("pytest", "--cov", "--cov-report=term", "--durations=15", *a)
+
+
+def test_fast(a: list[str]) -> int:
+    """Pure unit + router eval tests: seconds, no corpus fixture (inner dev loop)."""
+    return _uvrun("pytest", "tests/unit", "tests/eval", *a)
+
+
+def test_security(a: list[str]) -> int:
+    """Authorization, egress, evidence-integrity and citation regression tests."""
+    return _uvrun("pytest", "tests/security", *a)
+
+
+def test_integration(a: list[str]) -> int:
+    """Real SQLite/Qdrant/OCR on temporary paths (slowest: corpus generation + ingestion)."""
+    return _uvrun("pytest", "tests/integration", *a)
 
 
 def check(a: list[str]) -> int:
@@ -159,6 +175,11 @@ TASKS = {
     "format": fmt,
     "typecheck": typecheck,
     "test": test,
+    "test-fast": test_fast,
+    "test-security": test_security,
+    "test-integration": test_integration,
+    "bench-serving": lambda a: _uvrun("python", "scripts/bench_serving.py", *a),
+    "answer-report": lambda a: _uvrun("python", "scripts/answer_report.py", *a),
     "check": check,
     "resources": resources,
     "seed": seed,

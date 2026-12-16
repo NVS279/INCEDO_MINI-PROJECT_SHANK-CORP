@@ -126,3 +126,89 @@ def test_quote_matching_ignores_whitespace_and_ellipsis_only() -> None:
     assert len(parts.claims) == 1 and parts.claims[0].citations[0].quote.startswith("Grade")
     changed = verify(_draft("L3 INR 3,500", "E1", "l3 inr3,500"), {"E1": ev}, "q")
     assert changed.claims == []  # case and characters must still match exactly
+
+
+ROWS = (
+    "Office: BLR | Governing policy: POL-HR-LEAVE v3 | Annual leave (days): 18 | Sick: 10\n\n"
+    "Office: PNQ | Governing policy: POL-HR-LEAVE v3 | Annual leave (days): 20 | Sick: 12"
+)
+
+
+def _ev(text: str, title: str = "Travel") -> Evidence:
+    doc = DOC.__class__(**{**DOC.__dict__, "title": title})
+    return Evidence(
+        ChunkRecord("DOC-143#000", "DOC-143", 0, text, "", {}, 0, len(text), 9, "h", "c"), doc, 1, 1
+    )
+
+
+def test_table_row_quote_may_skip_cells_within_one_row_only() -> None:
+    """exp_015 P3-012: the model dropped the 'Governing policy' cell of the PNQ row."""
+    ev = _ev(ROWS)
+    ok = verify(
+        _draft("PNQ staff get 20 days.", "E1", "Office: PNQ | Annual leave (days): 20"),
+        {"E1": ev},
+        "q",
+    )
+    assert len(ok.claims) == 1
+    assert ok.claims[0].citations[0].quote.startswith("Office: PNQ")
+    # cells from two different rows can never be stitched into one quote
+    stitched = verify(
+        _draft("BLR staff get 20 days.", "E1", "Office: BLR | Annual leave (days): 20"),
+        {"E1": ev},
+        "q",
+    )
+    assert stitched.claims == [] and "quote_not_found" in stitched.failures
+    # out-of-order cells and invented cells still fail
+    for bad in ("Annual leave (days): 20 | Office: PNQ", "Office: PNQ | Annual leave (days): 25"):
+        assert verify(_draft("x", "E1", bad), {"E1": ev}, "q").claims == []
+
+
+def test_ocr_noise_glyph_is_ignored_but_digits_are_not() -> None:
+    """exp_015 P1-009: Tesseract wrote 'L1° INR 2,000'; the model quoted 'L1 INR 2,000'."""
+    ev = _ev("Grade: Domestic per diem | :\n\nL1° INR 2,000 | ;\n\nL2 INR 2,500")
+    ok = verify(_draft("L1 got INR 2,000.", "E1", "L1 INR 2,000"), {"E1": ev}, "q")
+    assert len(ok.claims) == 1 and ok.claims[0].citations[0].quote == "L1° INR 2,000"
+    assert verify(_draft("L1 got INR 2,500.", "E1", "L1 INR 2,500"), {"E1": ev}, "q").claims == []
+
+
+def test_cited_title_is_not_a_claimed_number_but_other_numbers_are() -> None:
+    """exp_015 P3-025: '(Version 2)' copied from the cited title is not a value claim."""
+    ev = _ev("Claims must be submitted within 30 days.", "Expense Policy (Version 2)")
+    ok = verify(
+        _draft(
+            "Per the Expense Policy (Version 2), the window is 30 days.", "E1", "within 30 days"
+        ),
+        {"E1": ev},
+        "q",
+    )
+    assert len(ok.claims) == 1
+    bad = verify(
+        _draft("Per the Expense Policy (Version 2), the window is 2 days.", "E1", "within 30 days"),
+        {"E1": ev},
+        "q",
+    )
+    assert bad.claims == [] and "number_not_in_source_line" in bad.failures
+
+
+def test_relevance_ignores_question_words_repeated_in_claim_text() -> None:
+    """exp_015 P3-047: 'The payment terms for the Bluefin MSA are ...' over a payroll quote."""
+    from shank_assistant.generation.answer_service import answer_relevance
+    from shank_assistant.generation.verification import (
+        VerificationReport,
+        VerifiedClaim,
+        cited_line,
+    )
+
+    text = "Approved claims are paid with the next monthly payroll run."
+    ev = _ev(text, "Expense Reimbursement Policy")
+    rep = verify(
+        _draft("The payment terms for the Bluefin MSA are the next payroll run.", "E1", text),
+        {"E1": ev},
+        "q",
+    )
+    assert isinstance(rep, VerificationReport) and isinstance(rep.claims[0], VerifiedClaim)
+    assert cited_line(rep.claims[0].citations[0]) == text
+    q = "What are the payment terms in the Bluefin MSA?"
+    assert answer_relevance(q, rep) < 0.5
+    on_topic = verify(_draft("Claims are paid monthly.", "E1", text), {"E1": ev}, "q")
+    assert answer_relevance("When are approved expense claims paid?", on_topic) >= 0.5
