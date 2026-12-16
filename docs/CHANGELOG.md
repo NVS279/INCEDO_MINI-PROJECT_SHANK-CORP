@@ -1,4 +1,10 @@
 # Changelog
+## 0.4.0 — Phase 4 local API, React UI and citation viewer (2026-12-16)
+- V4.1 execution amendment recorded (`docs/V4_1_AMENDMENT.md`, ADR 0018); Phase 3 approved with deferrals D3-1…D3-7.
+- FastAPI app: dev personas (local only), owner-scoped conversations, SSE ask (stage progress + verified answer only), cancel, CSRF guard, security headers (ADR 0019, `docs/API.md`).
+- Citation viewer: server-side span → PDF page image with exact/approximate boxes or exact text span; reauthorized page images.
+- React/Vite/TS/Tailwind UI with accessible states; vitest (7) + live Playwright on system Edge (4).
+- Tests 231 → 250 (coverage 84 %); answer service gains a stage-only `progress` hook.
 ## 0.3.0 — Phase 3 hybrid retrieval, reranking and query understanding (2026-12-16, gate criteria not all met)
 - Corpus 40 → 63 items (62 published + 1 quarantined unknown scan) with look-alikes, identifiers, conflicts, multi-hop and unanswerables; dev set 145 cases (P3 + 14 multi-part cases written before any run).
 - Hybrid retrieval: SQLite FTS5 BM25 per index revision with ACL + effective dates inside SQL, weighted 0.5 fusion with dense (ADR 0014); fails closed on index inconsistency.

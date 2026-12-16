@@ -196,7 +196,9 @@ TASKS = {
     "eval": evaluate,
     "experiment": experiment,
     "cleanup": cleanup,
-    "run": _not_yet("Phase 4 (API + chat UI)"),
+    "run": lambda a: _uvrun("python", "scripts/run_api.py", *a),
+    "ui-build": lambda a: _run("npm", "--prefix", "frontend", "run", "build", *a),
+    "ui-test": lambda a: _run("npm", "--prefix", "frontend", "run", "test", *a),
 }
 
 

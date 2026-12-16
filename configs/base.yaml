@@ -114,3 +114,15 @@ generation:
   keep_alive: "0"                   # unload after each CLI answer; batch eval passes a longer value
   est_ram_gb: 3.6  # measured peak 3.53-3.58 GB Ollama-tree RSS at ~2.4k prompt tokens (exp_001)
   timeout_s: 180
+
+# ---- Phase 4 local API + React UI (ADR 0019) ----
+api:
+  host: "127.0.0.1"                 # loopback only; dev personas refuse any other bind host
+  port: 8000
+  cors_origins: ["http://127.0.0.1:5173", "http://localhost:5173"]
+  dev_identities: true              # LOCAL DEVELOPMENT ONLY; replaced by real login in Phase 6
+  dev_personas: ["SCE-0057", "SCE-0361", "SCE-0157", "SCE-0276", "SCE-0271", "SCE-0411"]  # synthetic demo employees
+  session_ttl_min: 480
+  history_turns: 4
+  retention_days: 30
+  max_queue: 4

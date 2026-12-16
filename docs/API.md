@@ -1,0 +1,25 @@
+# API (Phase 4, local only — `http://127.0.0.1:8000`)
+OpenAPI JSON: `GET /api/openapi.json` (interactive docs disabled). Contracts: `src/shank_assistant/api/schemas.py`.
+All `/api` responses: `Cache-Control: no-store`, CSP, `nosniff`, `X-Frame-Options: DENY`.
+Writes (POST/DELETE) require header `X-Shank-Client: web` and a same/allowed origin (else 403).
+Identity: dev persona cookie `shank_dev_session` (httpOnly, SameSite=Strict, path `/api`) — **local
+development only, not authentication** (Phase 6 replaces it). No session → 401.
+
+| Method | Path | Access | Result / errors |
+|---|---|---|---|
+| GET | `/api/health` | public | `{status, index_ready, generator}` — no config details |
+| GET | `/api/dev/personas` | public (dev only) | allow-listed synthetic personas; 404 when `api.dev_identities=false` |
+| POST | `/api/dev/login` `{employee_id}` | loopback, dev only | `Me` + cookie; 403 persona not offered/inactive |
+| POST | `/api/dev/logout` | — | 204, token revoked |
+| GET | `/api/me` | session | `Me` (roles, `auth_mode: dev_persona`) |
+| GET/POST | `/api/conversations` | session | own conversations only / create (201; 409 at limit) |
+| GET/DELETE | `/api/conversations/{id}` | owner | messages re-authorized on read; others' IDs → 404 |
+| POST | `/api/conversations/{id}/ask` `{question ≤1000}` | owner | `text/event-stream`: `accepted` (user turn) → `progress {stage}`* → one `answer {message}` or `error`; 422 invalid, 503 busy |
+| GET | `/api/messages/{mid}/citations/{n}` | owner + `can_read` | `SourceOut` (quote, version, effective, owner, classification, location, `precision` exact/approximate, page boxes or text context); 404 otherwise |
+| GET | `/api/documents/{doc_id}/pages/{p}.png` | `can_read` | page image; 404 for forbidden, missing, non-PDF or out-of-range |
+
+Stages: `queued, understanding, retrieving, generating, verifying` (names only, never content).
+Answer `status`: `answered, partial, refused, unavailable, clarify, info`; history may show
+`withdrawn` (a cited source is no longer readable — the whole answer is hidden).
+Example: `curl -N -X POST -H "X-Shank-Client: web" -H "Content-Type: application/json" -b cookies.txt -d '{"question":"What is the L3 domestic per diem?"}' http://127.0.0.1:8000/api/conversations/<id>/ask`
+Reserved for Phase 5: `SqlCitationContract` (`source_type: "sql"`, snapshot, tables, fields, query template, row count).

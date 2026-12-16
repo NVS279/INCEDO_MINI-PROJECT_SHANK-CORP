@@ -1,0 +1,457 @@
+"""Phase 4 local API: chat over the existing RAG pipeline, verified-only delivery, citations.
+
+Request flow (POST /api/conversations/{id}/ask, Server-Sent Events):
+  identity (dev persona token -> directory.resolve, every request) -> owner check on conversation
+  -> store user turn -> AnswerService.ask in a worker thread (one answer at a time, process-wide)
+  -> `progress` events carry only a stage name -> the verified, re-authorized answer is sent once
+  as a single `answer` event. Unverified model text is never streamed (spec 02-C).
+
+Every document-facing read (history, citation, page image) re-checks `can_read` for the current
+identity and answers "not found" identically for missing and forbidden items (no existence leak).
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import threading
+from collections.abc import AsyncIterator, Callable
+from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
+from typing import Any, Protocol
+
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
+
+from shank_assistant.api.dev_sessions import COOKIE, LOOPBACK_HOSTS, DevSessions
+from shank_assistant.api.history import ConversationStore, StoredMessage
+from shank_assistant.api.schemas import (
+    AskRequest,
+    CitationOut,
+    ConversationDetail,
+    ConversationOut,
+    DevLogin,
+    Health,
+    Me,
+    MessageOut,
+    PageOut,
+    Persona,
+    SourceOut,
+    WhyOut,
+)
+from shank_assistant.auth.access import can_read
+from shank_assistant.auth.identity import Directory, UserContext
+from shank_assistant.citations.resolver import CitationResolver
+from shank_assistant.core.audit import AuditLog
+from shank_assistant.core.config import PROJECT_ROOT, Settings
+from shank_assistant.core.errors import AccessDenied, ConfigError
+from shank_assistant.generation.answer_service import AnswerResult
+from shank_assistant.indexing.catalog import Catalog
+
+log = logging.getLogger("shank.api")
+NOT_FOUND = "Not found"
+CLIENT_HEADER = "x-shank-client"  # required on state-changing requests (CSRF defence in depth)
+SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
+CSP = (
+    "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
+    "script-src 'self'; connect-src 'self'; font-src 'self'; object-src 'none'; "
+    "frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+)
+FRONTEND_DIST = PROJECT_ROOT / "frontend" / "dist"
+
+
+class AskCancelled(Exception):
+    """Raised from the progress hook when the client went away: stops before the next stage."""
+
+
+class Answerer(Protocol):
+    def ask(
+        self,
+        question: str,
+        employee_id: str,
+        today: date | None = None,
+        history: tuple[str, ...] | list[str] = (),
+        progress: Callable[[str], None] | None = None,
+    ) -> AnswerResult: ...
+
+
+@dataclass
+class ApiServices:
+    settings: Settings
+    catalog: Catalog
+    directory: Directory
+    answers: Answerer
+    resolver: CitationResolver
+    store: ConversationStore
+    sessions: DevSessions
+    model_name: str = ""
+    prompt_name: str = ""
+    audit: AuditLog | None = None
+
+
+def _sse(event: str, data: dict[str, Any]) -> bytes:
+    return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n".encode()
+
+
+def _citations_payload(res: AnswerResult, catalog: Catalog) -> list[dict[str, Any]]:
+    docs = catalog.get_documents({c.doc_id for c in res.citations})
+    out = []
+    for c in res.citations:
+        d = docs.get(c.doc_id)
+        out.append(
+            {
+                "number": c.number,
+                "doc_id": c.doc_id,
+                "title": c.title,
+                "owner": d.owner if d else "",
+                "version": c.version,
+                "effective": c.effective,
+                "section": c.section,
+                "quote": c.quote,
+                "span": [c.span[0], c.span[1]],  # server-side only (not in CitationOut)
+            }
+        )
+    return out
+
+
+def _why(res: AnswerResult, model: str, prompt: str) -> dict[str, Any]:
+    v = res.verification
+    return WhyOut(
+        intent=str(res.route.get("intent", "")),
+        as_of=res.as_of or str(res.route.get("as_of", "")),
+        rewritten_question=str(res.route.get("rewrite") or ""),
+        retrieved_count=len(res.retrieved),
+        sources_cited=len({c.doc_id for c in res.citations}),
+        claims_verified=int(v.get("claims_kept", 0)),
+        claims_removed=int(v.get("claims_dropped", 0)),
+        reason=res.reason,
+        model=model if res.llm_stats else "",
+        prompt=prompt if res.llm_stats else "",
+        total_ms=round(res.timings_ms.get("total_ms", 0.0), 1),
+    ).model_dump()
+
+
+def _message_out(m: StoredMessage) -> MessageOut:
+    p = m.payload
+    return MessageOut(
+        message_id=m.message_id,
+        role="user" if m.role == "user" else "assistant",
+        text=m.text,
+        status=m.status,
+        created_at=m.created_at,
+        citations=[
+            CitationOut(**{k: v for k, v in c.items() if k != "span"})
+            for c in p.get("citations", [])
+        ],
+        why=WhyOut(**p["why"]) if p.get("why") else None,
+        label=str(p.get("label", "")),
+    )
+
+
+def create_app(svc: ApiServices) -> FastAPI:
+    s = svc.settings.api
+    if s.dev_identities and s.host not in LOOPBACK_HOSTS:
+        raise ConfigError("dev personas are local-only: bind the API to a loopback host")
+    app = FastAPI(
+        title="SHANK CORP Knowledge Assistant API",
+        version="0.4.0",
+        docs_url=None,
+        redoc_url=None,
+        openapi_url="/api/openapi.json",
+    )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(s.cors_origins),
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "DELETE"],
+        allow_headers=["content-type", CLIENT_HEADER],
+    )
+    gen_lock = threading.Lock()  # one answer at a time (one heavy model; resource manager too)
+    waiting = {"n": 0}
+    waiting_lock = threading.Lock()
+
+    @app.middleware("http")
+    async def guard(request: Request, call_next: Callable[[Request], Any]) -> Response:
+        if request.url.path.startswith("/api/") and request.method not in SAFE_METHODS:
+            origin = request.headers.get("origin")
+            if request.headers.get(CLIENT_HEADER) != "web" or (
+                origin is not None and origin not in s.cors_origins and origin != _self(request)
+            ):
+                return JSONResponse({"detail": "Forbidden"}, status_code=403)
+        resp: Response = await call_next(request)
+        resp.headers["Content-Security-Policy"] = CSP
+        resp.headers["X-Content-Type-Options"] = "nosniff"
+        resp.headers["X-Frame-Options"] = "DENY"
+        resp.headers["Referrer-Policy"] = "no-referrer"
+        if request.url.path.startswith("/api/"):
+            resp.headers["Cache-Control"] = "no-store"
+        return resp
+
+    # -- identity --------------------------------------------------------------------------------
+    def current_user(request: Request) -> UserContext:
+        emp = svc.sessions.employee_for(request.cookies.get(COOKIE))
+        if emp is None:
+            raise HTTPException(401, "Sign in required")
+        try:
+            return svc.directory.resolve(emp)  # fresh every request: deactivation is immediate
+        except AccessDenied:
+            svc.sessions.revoke(request.cookies.get(COOKIE))
+            raise HTTPException(401, "Sign in required") from None
+
+    def _persona(emp: str) -> Persona:
+        u = svc.directory.resolve(emp)
+        return Persona(
+            employee_id=u.employee_id, full_name=u.full_name, department=u.department, grade=u.grade
+        )
+
+    @app.get("/api/health", response_model=Health)
+    def health() -> Health:
+        return Health(index_ready=svc.catalog.get_meta("active_index") is not None)
+
+    @app.get("/api/dev/personas", response_model=list[Persona])
+    def personas() -> list[Persona]:
+        if not s.dev_identities:
+            raise HTTPException(404, NOT_FOUND)
+        out = []
+        for emp in s.dev_personas:
+            try:
+                out.append(_persona(emp))
+            except AccessDenied:
+                continue  # inactive persona: simply not offered
+        return out
+
+    @app.post("/api/dev/login", response_model=Me)
+    def dev_login(body: DevLogin, request: Request, response: Response) -> Me:
+        client = request.client.host if request.client else ""
+        if not s.dev_identities or client not in LOOPBACK_HOSTS | {"testclient"}:
+            raise HTTPException(404, NOT_FOUND)
+        emp = body.employee_id.strip().upper()
+        if emp not in s.dev_personas:
+            raise HTTPException(403, "Persona not available")
+        try:
+            user = svc.directory.resolve(emp)
+        except AccessDenied:
+            raise HTTPException(403, "Persona not available") from None
+        svc.sessions.revoke(request.cookies.get(COOKIE))
+        token = svc.sessions.create(user.employee_id)
+        response.set_cookie(
+            COOKIE,
+            token,
+            httponly=True,
+            samesite="strict",
+            secure=False,
+            path="/api",
+            max_age=s.session_ttl_min * 60,
+        )
+        return _me(user)
+
+    @app.post("/api/dev/logout", status_code=204)
+    def dev_logout(request: Request, response: Response) -> Response:
+        svc.sessions.revoke(request.cookies.get(COOKIE))
+        response.delete_cookie(COOKIE, path="/api")
+        response.status_code = 204
+        return response
+
+    def _me(u: UserContext) -> Me:
+        roles = sorted({f"{g.role}:{g.scope}" for g in u.roles if g.active(date.today())})
+        return Me(
+            employee_id=u.employee_id,
+            full_name=u.full_name,
+            department=u.department,
+            grade=u.grade,
+            roles=roles,
+        )
+
+    @app.get("/api/me", response_model=Me)
+    def me(user: UserContext = Depends(current_user)) -> Me:
+        return _me(user)
+
+    # -- conversations ---------------------------------------------------------------------------
+    @app.get("/api/conversations", response_model=list[ConversationOut])
+    def list_conversations(user: UserContext = Depends(current_user)) -> list[ConversationOut]:
+        return [ConversationOut(**c) for c in svc.store.list_for(user.employee_id)]
+
+    @app.post("/api/conversations", response_model=ConversationOut, status_code=201)
+    def new_conversation(user: UserContext = Depends(current_user)) -> ConversationOut:
+        if len(svc.store.list_for(user.employee_id)) >= s.max_conversations:
+            raise HTTPException(409, "Conversation limit reached; delete an old conversation")
+        cid = svc.store.create(user.employee_id)
+        c = next(c for c in svc.store.list_for(user.employee_id) if c["conversation_id"] == cid)
+        return ConversationOut(**c)
+
+    @app.get("/api/conversations/{cid}", response_model=ConversationDetail)
+    def get_conversation(cid: str, user: UserContext = Depends(current_user)) -> ConversationDetail:
+        conv = next(
+            (c for c in svc.store.list_for(user.employee_id) if c["conversation_id"] == cid), None
+        )
+        if conv is None:
+            raise HTTPException(404, NOT_FOUND)
+        msgs = [_message_out(m) for m in svc.store.messages_for(user, cid)]
+        return ConversationDetail(**conv, messages=msgs)
+
+    @app.delete("/api/conversations/{cid}", status_code=204)
+    def delete_conversation(cid: str, user: UserContext = Depends(current_user)) -> Response:
+        if not svc.store.delete(user.employee_id, cid):
+            raise HTTPException(404, NOT_FOUND)
+        return Response(status_code=204)
+
+    # -- ask (SSE) -------------------------------------------------------------------------------
+    @app.post("/api/conversations/{cid}/ask")
+    async def ask(
+        cid: str, body: AskRequest, request: Request, user: UserContext = Depends(current_user)
+    ) -> StreamingResponse:
+        if not svc.store.owns(user.employee_id, cid):
+            raise HTTPException(404, NOT_FOUND)
+        with waiting_lock:
+            if waiting["n"] >= s.max_queue:
+                raise HTTPException(503, "The assistant is busy. Please try again shortly.")
+            waiting["n"] += 1
+        history = svc.store.user_questions(user.employee_id, cid, s.history_turns)
+        user_msg = svc.store.add(user.employee_id, cid, "user", body.question.strip())
+        loop = asyncio.get_running_loop()
+        queue: asyncio.Queue[str] = asyncio.Queue()
+        cancel = threading.Event()
+
+        def progress(stage: str) -> None:
+            if cancel.is_set():
+                raise AskCancelled
+            loop.call_soon_threadsafe(queue.put_nowait, stage)
+
+        def work() -> AnswerResult:
+            try:
+                with gen_lock:
+                    if cancel.is_set():
+                        raise AskCancelled
+                    return svc.answers.ask(
+                        body.question, user.employee_id, history=history, progress=progress
+                    )
+            finally:
+                with waiting_lock:
+                    waiting["n"] -= 1
+
+        async def stream() -> AsyncIterator[bytes]:
+            yield _sse("accepted", {"user_message": _message_out(user_msg).model_dump()})
+            if gen_lock.locked():
+                yield _sse("progress", {"stage": "queued"})
+            task = asyncio.ensure_future(run_in_threadpool(work))
+            task.add_done_callback(lambda t: t.cancelled() or t.exception())
+            try:
+                while True:
+                    getter = asyncio.ensure_future(queue.get())
+                    done, _ = await asyncio.wait(
+                        {task, getter}, return_when=asyncio.FIRST_COMPLETED
+                    )
+                    if getter in done:
+                        yield _sse("progress", {"stage": getter.result()})
+                    else:
+                        getter.cancel()
+                    if task in done:
+                        break
+                while not queue.empty():
+                    yield _sse("progress", {"stage": queue.get_nowait()})
+                try:
+                    res = task.result()
+                except AskCancelled:
+                    if svc.audit is not None:  # stopped by the user: no answer was stored
+                        svc.audit.record(user.employee_id, "ask", "cancelled", None, {})
+                    return
+                except Exception:  # never leak internals; the service already fails closed
+                    log.exception("ask failed")
+                    yield _sse("error", {"message": "The assistant is temporarily unavailable."})
+                    return
+                payload = {
+                    "citations": _citations_payload(res, svc.catalog),
+                    "why": _why(res, svc.model_name, svc.prompt_name),
+                    "label": res.label if res.citations else "",
+                }
+                msg = svc.store.add(
+                    user.employee_id, cid, "assistant", res.answer, res.status, payload
+                )
+                # Re-read through the authorizing path: what is sent is what history would show.
+                shown = svc.store.get_message(user, msg.message_id)
+                if shown is not None:
+                    yield _sse("answer", {"message": _message_out(shown).model_dump()})
+            finally:
+                cancel.set()  # client gone or finished: stop before the next pipeline stage
+
+        return StreamingResponse(
+            stream(), media_type="text/event-stream", headers={"X-Accel-Buffering": "no"}
+        )
+
+    # -- citations & source viewer ---------------------------------------------------------------
+    @app.get("/api/messages/{mid}/citations/{n}", response_model=SourceOut)
+    def citation(mid: str, n: int, user: UserContext = Depends(current_user)) -> SourceOut:
+        msg = svc.store.get_message(user, mid)  # owner-scoped + re-authorized
+        cite = next(
+            (c for c in (msg.payload if msg else {}).get("citations", []) if c.get("number") == n),
+            None,
+        )
+        if cite is None:
+            raise HTTPException(404, NOT_FOUND)
+        doc = svc.catalog.get_document(cite["doc_id"])
+        if doc is None or not can_read(user, doc):
+            raise HTTPException(404, NOT_FOUND)
+        try:
+            view = svc.resolver.resolve(doc, (cite["span"][0], cite["span"][1]), cite["quote"])
+        except (ValueError, OSError):
+            raise HTTPException(404, NOT_FOUND) from None  # document changed since the answer
+        return SourceOut(
+            number=n,
+            doc_id=doc.doc_id,
+            title=doc.title,
+            owner=doc.owner,
+            version=cite["version"],
+            effective=cite["effective"],
+            classification=doc.classification,
+            source_format=doc.format,
+            quote=cite["quote"],
+            viewer=view.viewer,
+            precision=view.precision,
+            precision_note=view.precision_note,
+            location=view.location,
+            section=view.section,
+            pages=[
+                PageOut(
+                    page=p.page,
+                    width=p.width,
+                    height=p.height,
+                    boxes=p.boxes,
+                    image_url=f"/api/documents/{doc.doc_id}/pages/{p.page}.png",
+                )
+                for p in view.pages
+            ],
+            text_before=view.text_before,
+            text_after=view.text_after,
+        )
+
+    @app.get("/api/documents/{doc_id}/pages/{page}.png")
+    def page_png(doc_id: str, page: int, user: UserContext = Depends(current_user)) -> Response:
+        doc = svc.catalog.get_document(doc_id)
+        if doc is None or not can_read(user, doc) or Path(doc.file_relpath).suffix != ".pdf":
+            raise HTTPException(404, NOT_FOUND)
+        try:
+            png = svc.resolver.render_page_png(doc, page)
+        except (ValueError, OSError):
+            raise HTTPException(404, NOT_FOUND) from None
+        return Response(png, media_type="image/png", headers={"Cache-Control": "private, no-store"})
+
+    # -- built frontend (same origin) ------------------------------------------------------------
+    if FRONTEND_DIST.is_dir():
+        app.mount("/assets", StaticFiles(directory=FRONTEND_DIST / "assets"), name="assets")
+
+        @app.get("/{path:path}", include_in_schema=False)
+        def spa(path: str) -> Response:
+            if path.startswith("api/"):
+                raise HTTPException(404, NOT_FOUND)
+            return FileResponse(FRONTEND_DIST / "index.html")
+
+    return app
+
+
+def _self(request: Request) -> str:
+    return f"{request.url.scheme}://{request.url.netloc}"

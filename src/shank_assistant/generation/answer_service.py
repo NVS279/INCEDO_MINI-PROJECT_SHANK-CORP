@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import hashlib
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Any, Protocol
@@ -97,6 +98,13 @@ ROUTE_REPLIES: dict[str, tuple[str, str]] = {
     ),
 }
 MAX_HISTORY_CHARS = 1000
+# Progress hook (API SSE): called with a stage name between pipeline steps. It carries no content,
+# only the stage, so the UI never shows unverified text. It may raise to cancel cooperatively.
+Progress = Callable[[str], None]
+
+
+def _no_progress(_: str) -> None:
+    return None
 
 
 class AnswerLLM(Protocol):
@@ -170,13 +178,16 @@ class AnswerService:
         employee_id: str,
         today: date | None = None,
         history: tuple[str, ...] | list[str] = (),
+        progress: Progress | None = None,
     ) -> AnswerResult:
         """`history`: the SAME user's earlier questions in this conversation (oldest first). The
         caller must pass only that user's own turns; answers are never re-injected."""
         with request_scope() as rid:
             t0 = time.perf_counter()
             hist = tuple(h.strip()[:MAX_HISTORY_CHARS] for h in history if h and h.strip())
-            res = self._ask(rid, question, employee_id, today or date.today(), hist)
+            res = self._ask(
+                rid, question, employee_id, today or date.today(), hist, progress or _no_progress
+            )
             res.timings_ms["total_ms"] = (time.perf_counter() - t0) * 1000
             self.audit.record(
                 employee_id,
@@ -196,7 +207,13 @@ class AnswerService:
             return res
 
     def _ask(
-        self, rid: str, question: str, employee_id: str, today: date, history: tuple[str, ...]
+        self,
+        rid: str,
+        question: str,
+        employee_id: str,
+        today: date,
+        history: tuple[str, ...],
+        progress: Progress,
     ) -> AnswerResult:
         q = question.strip()
         if not q or len(q) > MAX_QUESTION_CHARS:
@@ -205,6 +222,7 @@ class AnswerService:
             user = self.directory.resolve(employee_id, today)
         except AccessDenied:
             return AnswerResult(rid, "refused", REFUSAL, reason="unknown_identity")
+        progress("understanding")
         t = time.perf_counter()
         plan = understand(q, history, today, self.s.query)
         route: dict[str, Any] = {**plan.trace(), "attempts": []}
@@ -219,6 +237,7 @@ class AnswerService:
                 route=route,
                 timings_ms={"plan_ms": plan_ms},
             )
+        progress("retrieving")
         try:
             ad = self.adaptive.run(plan, user, today, self.s.retrieval.top_k)
         except ResourceUnavailable:
@@ -248,7 +267,7 @@ class AnswerService:
         if self.s.adaptive.abstain_without_llm and not ad.sufficiency.sufficient:
             base.reason = "insufficient_evidence"  # calibrated abstention: no model call
             return base
-        return self._generate(base, plan, ad.evidence, ad.scope, user.employee_id)
+        return self._generate(base, plan, ad.evidence, ad.scope, user.employee_id, progress)
 
     def _generate(
         self,
@@ -257,6 +276,7 @@ class AnswerService:
         evidence: list[Evidence],
         scope: TemporalScope,
         employee_id: str,
+        progress: Progress = _no_progress,
     ) -> AnswerResult:
         question = plan.standalone
         t = time.perf_counter()
@@ -308,6 +328,7 @@ class AnswerService:
             temperature=0.0,
             deadline_s=g.timeout_s,
         )
+        progress("generating")
         t = time.perf_counter()
         draft: AnswerDraft | None = None
         # One heavy model at a time in RAM terms too: if the resident reranker would leave the LLM
@@ -349,6 +370,7 @@ class AnswerService:
         if not draft.answerable or not draft.claims:
             base.reason = "model_not_answerable"
             return base
+        progress("verifying")
         t = time.perf_counter()
         report = verify(draft, mapping, question)
         base.verification = _summary(report)

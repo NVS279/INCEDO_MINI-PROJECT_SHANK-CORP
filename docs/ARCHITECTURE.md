@@ -96,6 +96,27 @@ unavailable ⇒ fused order, recorded in `degraded`.
 6. Verify quotes/numbers/ids; strip links; re-authorise cited docs; build citations from the catalog.
 7. Status answered / partial / refused / unavailable; audit records only a question hash + length.
 
+## Web request flow (implemented P4, ADR 0019)
+```mermaid
+sequenceDiagram
+  participant B as Browser (React, same origin)
+  participant A as FastAPI (127.0.0.1:8000)
+  participant S as AnswerService (thread, 1 at a time)
+  participant H as History (SQLite)
+  B->>A: POST /api/conversations/{id}/ask (cookie + X-Shank-Client)
+  A->>A: token -> employee -> Directory.resolve (every request); owner check
+  A->>H: store user turn; load own earlier questions
+  A-->>B: SSE accepted, progress{stage}...
+  A->>S: ask(question, employee, history, progress)
+  S-->>A: verified + re-authorized AnswerResult
+  A->>H: store shown text + server citations (doc_id, span, quote)
+  A->>H: re-read through authorizing path
+  A-->>B: SSE answer{message} (once)
+  B->>A: GET /api/messages/{mid}/citations/{n}
+  A->>A: owner + can_read; resolver: span -> page boxes / text span
+  A-->>B: SourceOut; B->>A: GET page PNG (can_read again)
+```
+
 ## Data model (Phase 1)
 Alembic 0001 `app_meta` (also holds `active_index`); 0002 `documents` (metadata, ACL principals,
 lifecycle, policy version + effective dates, sha256, parser version, normalised text),

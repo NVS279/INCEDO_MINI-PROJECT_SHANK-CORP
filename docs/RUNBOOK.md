@@ -1,4 +1,4 @@
-# Runbook (Phase 3 scope)
+# Runbook (Phase 4 scope)
 | Task | Command | Notes |
 |---|---|---|
 | Fresh setup | `python scripts/tasks.py setup` | Creates `.tools/` (uv) and `.venv` from `uv.lock`; no admin |
@@ -16,6 +16,9 @@
 | Generate corpus | `python scripts/tasks.py corpus` | Writes `data/raw/` + `data/metadata.csv`; byte-deterministic |
 | Ingest + index | `python scripts/tasks.py ingest` | Authorised scripted import (same checks as upload); report `var/reports/ingestion_<rev>.json`; re-run is idempotent |
 | Ask (dev CLI) | `python scripts/tasks.py ask --as SCE-0057 "What is the L3 domestic per diem?"` | `--as-of YYYY-MM-DD`, `--show-evidence`, `--json`; needs Ollama running; ~15–40 s per answer on CPU |
+| Run the app (P4) | 1) start Ollama (row above) 2) `python scripts/tasks.py ui-build` (once per UI change) 3) `python scripts/tasks.py run` → open http://127.0.0.1:8000 | Loopback only; pick a synthetic **dev persona** (not real sign-in). The API owns the embedded Qdrant store: do not run `ingest` while it is up. Stop with Ctrl+C, then stop Ollama |
+| UI dev server | `npm --prefix frontend run dev` (with `tasks.py run` running) → http://127.0.0.1:5173 | Vite proxies `/api` to :8000 (same origin) |
+| UI tests | `python scripts/tasks.py ui-test` (vitest) · live: `npm --prefix frontend run e2e` | e2e drives the real app in system Microsoft Edge; needs the app + Ollama running; ~50 s per project |
 | Retrieval eval | `python scripts/tasks.py eval` | exp_001 retrieval-only, no LLM, ~1 min |
 | Fast / security / integration tests | `python scripts/tasks.py test-fast` · `test-security` · `test-integration` | Subsets for iteration; `test` (full + coverage + 15 slowest) and `check` before a gate |
 | Rerankers | `python scripts/tasks.py fetch-models --rerankers` | Pinned in `configs/rerankers.yaml` (v2-m3 INT8 ~590 MB, MiniLM ~92 MB) |

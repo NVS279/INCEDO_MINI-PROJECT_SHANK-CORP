@@ -144,3 +144,11 @@ cross-policy conflicts - small deterministic helpers need their own tests.
 3. The INT8 and fp32 rerankers give the same MRR. What does that let you conclude, and what not?
 4. Why does reranking 5 candidates keep almost all of the gain of reranking 20 here?
 5. Why is the follow-up rewriter given only the user's own earlier questions, not the answers?
+
+## Phase 4 — API and UI
+- **Verified-only delivery:** streaming tokens feels fast but would show claims before they are checked. We stream *stage names* and send the answer once. Example: the user sees "Checking every claim…" — never half an answer.
+- **Indirect object references:** the browser asks for "citation 1 of message M", not "page 3 of DOC-124"; the server looks up what M actually cited and re-checks access, so a copied/forged URL gets 404.
+- **Exact vs approximate highlight:** exact only when we can point at the quoted words (pdfplumber word match) or the whole quoted block; otherwise the containing block, labelled approximate.
+- **Re-authorize on read:** history stores what was shown, but access can change later; if a source is withdrawn, the old answer is hidden too, because its text came from that source.
+- **Dev persona ≠ authentication:** convenient for testing, so it is loopback-only, allow-listed, and clearly labelled.
+- Quiz: (1) Why not put `doc_id` and page in the citation URL? (2) Why is a partially quoted table row "approximate"? (3) Why hide the whole earlier answer instead of only its citation?

@@ -242,6 +242,22 @@ class GenerationConfig(_Strict):
     min_answer_relevance: float = Field(default=0.0, ge=0.0, le=1.0)
 
 
+class ApiConfig(_Strict):
+    """Phase 4 local API. Bound to loopback; dev personas are a local-only stand-in for the
+    Phase 6 login and are refused unless the bind host is loopback (spec 05-A)."""
+
+    host: str = "127.0.0.1"
+    port: int = Field(default=8000, gt=0, lt=65536)
+    cors_origins: tuple[str, ...] = ("http://127.0.0.1:5173", "http://localhost:5173")
+    dev_identities: bool = True
+    dev_personas: tuple[str, ...] = ()  # employee IDs offered in the persona picker
+    session_ttl_min: int = Field(default=480, gt=0, le=1440)
+    max_conversations: int = Field(default=200, gt=0)
+    history_turns: int = Field(default=4, ge=0, le=20)  # earlier questions passed to rewrite
+    retention_days: int = Field(default=30, gt=0)  # chat history expiry (spec 02-C)
+    max_queue: int = Field(default=4, gt=0, le=50)  # waiting asks before "busy" (one LLM at a time)
+
+
 class Settings(_Strict):
     app: AppConfig
     mode: Literal["offline", "hosted"] = "offline"
@@ -260,6 +276,7 @@ class Settings(_Strict):
     adaptive: AdaptiveConfig = AdaptiveConfig()
     context: ContextConfig = ContextConfig()
     generation: GenerationConfig
+    api: ApiConfig = ApiConfig()
 
     @model_validator(mode="after")
     def _hosted_mode_gate(self) -> Settings:

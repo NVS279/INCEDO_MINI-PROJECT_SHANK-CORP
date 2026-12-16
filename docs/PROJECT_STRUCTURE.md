@@ -40,10 +40,14 @@ src/shank_assistant/                          the Python package (one sub-packag
                  index), experiments.py (staged variants, leaderboard), compare.py (paired bootstrap),
                  ocr_quality.py [P2]
   app/           container.py: wires settings → DB → catalog → embedder → services      [P1]
+  api/           app.py (FastAPI routes, SSE, security headers, CSRF guard), schemas.py (contracts), history.py
+                 (owner-scoped conversations, re-authorized reads), dev_sessions.py (LOCAL dev personas), server.py [P4]
+  citations/     resolver.py: verified span → PDF page boxes (exact/approximate) or text span; page PNG [P4]
   structured/    canonical schemas, master-data + corpus-plan generator, validators; safe SQL (P5)
   migrations/    Alembic env + versions (0001 app_meta, 0002 catalog)
   (later)        attachments/, multimodal/, observability/, api/ — created when their phase starts
-frontend/        React + Vite + TS (Phase 4)
+frontend/        React 19 + Vite 8 + TS 5.9 + Tailwind 4: src/App.tsx (persona gate, chat), src/api.ts (typed client,
+                 SSE), src/components/ (AnswerText, MessageView, SourceViewer), src/ui.test.tsx (vitest), e2e/ (Playwright, system Edge) [P4]
 data/
   facts.yaml, glossary.yaml, authority.yaml, policy_registry.yaml   business rules + authority (source of truth)
   company_bible.md, intentional_traps.md                              narrative + designed difficulty
@@ -98,4 +102,7 @@ docs/experiments/ committed experiment summaries (no answer text)
 | Answer prompt | new file `configs/prompts/answer_vN.yaml` + `generation.prompt` |
 | What counts as verified | `generation/verification.py` (+ `tests/security/test_answer_security.py`) |
 | Evaluation questions / metrics | `data/eval/seed_questions_p1.yaml`, `evaluation/metrics.py`; new `configs/experiments/exp_NNN.yaml` |
+| API endpoint / contract | `api/app.py` + `api/schemas.py` + mirror type in `frontend/src/api.ts` (+ `tests/integration/test_api.py`, `tests/security/test_api_security.py`) |
+| How a citation is highlighted | `citations/resolver.py` (+ `tests/integration/test_citation_resolver.py`) |
+| UI screens | `frontend/src/` → `tasks.py ui-build`; tests `tasks.py ui-test`, live `npm --prefix frontend run e2e` |
 | DB schema | new Alembic revision in `src/shank_assistant/migrations/versions/` |

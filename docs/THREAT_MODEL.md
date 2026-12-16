@@ -26,3 +26,13 @@ STRIDE + LLM-specific. "Test" = where it is (or will be) verified. Residual risk
 | TH20 | Restricted text reaching the model for an unauthorised user | Filter before scoring; generic refusal without model call when no evidence | **P1 canary tests** (Kestrel, 560, Dubai never in prompt) | — |
 
 No absolute security claim; results reported per tested surface.
+
+### Phase 4 additions (web surface)
+| ID | Threat | Mitigation | Test | Residual |
+|---|---|---|---|---|
+| TH-W1 | IDOR on conversations / citations / page images | owner-scoped queries; citation by (message, n); `can_read` on every view; identical 404 | `test_other_user_cannot_reach_conversation_or_citation`, `test_page_image_requires_read_access`, e2e copied-URL test | — |
+| TH-W2 | Revoked/withdrawn source still visible in history | history re-authorizes cited docs on every read; whole answer hidden | `test_revoked_source_hides_history_and_citation` | doc text already seen by the user cannot be unseen |
+| TH-W3 | CSRF / cross-origin writes | SameSite=Strict cookie, required `X-Shank-Client` header, origin check | `test_csrf_guard_and_security_headers` | dev-only until P6 sessions |
+| TH-W4 | Dev identity exposed off-box / forged | loopback-only start-up check, allow-list, opaque random token, per-request re-resolve | `test_dev_identities_refused_off_loopback`, `test_session_token_is_opaque_and_not_forgeable`, `test_persona_allow_list_and_inactive_identity` | anyone at this keyboard can pick a persona (by design, P6) |
+| TH-W5 | Model output rendering links/scripts (XSS, egress via images) | plain-text rendering only, CSP `default-src 'self'` | vitest "never renders HTML or links" | — |
+| TH-W6 | Unverified text leaked via streaming | stage-only progress; one verified answer event | `test_verified_answer_is_delivered_once_after_progress` | — |

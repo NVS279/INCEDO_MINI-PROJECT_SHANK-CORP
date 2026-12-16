@@ -1,7 +1,9 @@
 # PROJECT STATE (read first each session; keep ≤ 60 lines)
-**Current phase:** 3 — gate reached 2026-12-16, criteria NOT all met (multi-hop, answer correctness)
-**Last approved gate:** Phase 2 · **Last commit:** see `git log -1` (Phase 3 local commit; never pushed)
-**Next decision:** user decides on Phase 4 (`docs/phases/phase-03-report.md` → Gate assessment)
+**Current phase:** 4 — gate reached 2026-12-16 (all Phase 4 gate items met; awaiting approval)
+**Last approved gate:** Phase 3 (APPROVED WITH DEFERRALS D3-1…D3-7, 2026-12-16) · **Last commit:** `git log -1` (local only; never pushed)
+**Execution rules:** V4.1 amendment `docs/V4_1_AMENDMENT.md` (ADR 0018): ~20 h budget, selective experimentation, 10B/10C deferred.
+**Budget used:** V4.1 docs + P4 ≈ 0.8 h of 20 h (P4 budget 2 h) → ≈ 19.2 h left; contingency ≈ 2.7 h.
+**Next decision:** user approves Phase 5 (`docs/phases/phase-04-report.md`).
 
 ## Active configuration (production, `configs/base.yaml`)
 - Profile `offline`; hosted gate closed; Gemini/Groq/OpenRouter `pending_phase6` (none excluded).
@@ -15,7 +17,10 @@
 - Corpus 63 items (62 published + 1 quarantined). Dev set 145 cases (4 files in `data/eval/`).
 - Ollama: start manually (RUNBOOK); stopped after runs. Never run `ollama list` first.
 
-## Completed — FEATURES F0.x–F3.9; ADRs 0001–0017; experiments exp_002–exp_019
+## Completed — FEATURES F0.x–F4.5; ADRs 0001–0019; experiments exp_002–exp_019
+P4: FastAPI (`tasks.py run`, loopback, dev personas ≠ auth), SSE stage progress + verified answer once, owner-scoped
+re-authorized history (migration 0003), citation viewer (exact/approximate page boxes, text spans), React UI,
+vitest 7 + live Playwright (system Edge) 4. API owns embedded Qdrant: don't `ingest` while it runs.
 P3: hybrid BM25 + dense · cross-encoder reranking · rules router (11 intents), rewrite, glossary,
 quarters, multi-part split · bounded adaptive retrieval (not selected) · context assembly, authority
 labels, conflict notes · verification refinements + source-side relevance · serving benchmark ·
@@ -29,7 +34,7 @@ answer-level reports · per-case checkpoint/resume (`--resume`, `--ids`) · OCR 
 - Adaptive: multi-hop all-hops 8/12 → 11/12 but answers −0.261 (sig.) and p95 ~5 s → rejected.
 
 ## Commands
-`python scripts/tasks.py setup|check|test|test-fast|test-security|test-integration|lint|typecheck|ingest|ask|eval|experiment|answer-report|bench-serving|cleanup|fetch-models`
+`python scripts/tasks.py setup|run|ui-build|ui-test|check|test|test-fast|test-security|test-integration|lint|typecheck|ingest|ask|eval|experiment|answer-report|bench-serving|cleanup|fetch-models`
 Experiment: `scripts/run_experiment.py CONFIG --mode retrieval|full [--variant V] [--resume] [--ids A,B]`.
 
 ## Open risks / deferred (details: BACKLOG.md)
@@ -37,10 +42,10 @@ Experiment: `scripts/run_experiment.py CONFIG --mode retrieval|full [--variant V
 2. P3-052: authorized near-miss distractor answered instead of refused → claim–question entity check (P5).
 3. Claims that echo sub-questions pass verification (P3-025) → claim-form check (P5).
 4. In-run retrieval p95 > 2 s beside the LLM; MiniLM pool 10 (p95 0.71 s) is the measured fallback (P9).
-5. Embedded Qdrant exclusive lock: API process must own the store (`keep_open`) (P4).
+5. API owns the embedded Qdrant store; ingestion through the API in P6. Cancel can't abort an in-flight LLM call (P9).
 6. Dev set assistant-labelled, small categories; held-out set in P5. 3B noise ±4 cases run to run.
 7. Test suite ~1 h with coverage; use split targets in the inner loop.
 8. 360 Total Security blocks assistant PowerShell → use Bash/Python.
 
-## Next phase (4) — only after the user's decision
-`docs/phase_plans/04.md` + its spec refs, this file, `docs/phases/phase-03-report.md`, ADRs 0014–0017.
+## Next phase (5) — only after `APPROVED, begin Phase 5`
+`docs/phase_plans/05.md` (item 5 superseded by V4.1 §5/§7) + its spec refs, this file, BACKLOG "Phase 3 deferrals".

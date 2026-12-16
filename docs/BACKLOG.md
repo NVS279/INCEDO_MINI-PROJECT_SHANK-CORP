@@ -24,7 +24,7 @@
 - [ ] Answer duplication (same claim twice) and run-to-run instability of the 3B model on CPU (P1-008) → P7.
 - [x] RAM estimate for the answer model measured (3.58 GB peak at 2.4k-token prompts); `est_ram_gb` 3.6; admission counts warm model via measured RSS.
 - [ ] **Larger-corpus re-evaluation (Phase 5 item 5)**: semantic, parent-child, fixed_256 chunkers and BGE-base, BGE-M3, Nomic embedders are *not selected on current development corpus; pending larger-corpus re-evaluation*. Implementations, models and results preserved (exp_003–008). Phase 7 validates on frozen held-out data.
-- [ ] Serving retriever must hold one Qdrant client (`keep_open`) in the Phase 4 API process; embedded Qdrant's exclusive lock then blocks out-of-process ingestion → ingest through the API process or pause/resume (P4/P6).
+- [x] (P4: API process holds the client via `api/server.py`; ingestion-through-API still P6) Serving retriever must hold one Qdrant client (`keep_open`) in the Phase 4 API process; embedded Qdrant's exclusive lock then blocks out-of-process ingestion → ingest through the API process or pause/resume (P4/P6).
 - [ ] Per-query store open cost (~50–500 ms, grows with number of collections) remains for CLI `ask` (default `keep_open=False`).
 - [ ] Latency of identical configurations varies 15–34 ms p50 between runs on this laptop → compare latency only within one run; repeat runs for final numbers (P9).
 - [ ] bge-m3 measured only as the INT8 Xenova dense export; parity with FP32 BGE-M3 (and its sparse head for hybrid) unverified (P3 hybrid).
@@ -49,3 +49,11 @@ Targets unchanged; each stays **unmet** until re-measured. Owner phase in bracke
 | D3-5 | Missing evidence in some multi-hop cases (all-hops@5 8/12) | single-query retrieval; adaptive costs p95 ~5 s | P5 investigation; P7 selective adaptive reassessment | unmet |
 | D3-6 | Generator failures despite complete evidence | 3B capacity, quote copying, sub-question echo (P3-025) | P7 (bakeoff, prompts, claim-form check) | unmet |
 | D3-7 | Final retrieval config unvalidated on expanded corpus | 63-doc dev corpus only | P5 regression (comparable vs new populations), P7 held-out | unverified |
+
+## Phase 4 follow-ups
+- [ ] Cancel cannot interrupt an in-flight Ollama generation (lock held ~30–60 s); abort the HTTP call to Ollama on cancel (P9 resilience).
+- [ ] Dev sessions in memory and no login rate limit → replaced by real auth/sessions/rate limits (P6).
+- [ ] Scanned PDFs and partially quoted table rows get approximate (block) highlights; OCR word boxes would allow exact (P10B/optional).
+- [ ] `StarletteDeprecationWarning` (TestClient on httpx) — switch when FastAPI's TestClient moves (no runtime impact).
+- [ ] Reviewer screenshots: capture from the real app in P11 (Playwright `screenshot`), none committed in P4.
+- [ ] Rate limiting / request-size middleware beyond Pydantic limits (P6/P8).
