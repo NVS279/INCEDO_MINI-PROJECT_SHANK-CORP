@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import time
 from typing import Any
 
 from shank_assistant.app.container import build_routed, open_app
@@ -43,6 +44,7 @@ def main() -> int:
     ap.add_argument("--model", default="")
     ap.add_argument("--batch", type=int, default=5)
     ap.add_argument("--replay", action="store_true")
+    ap.add_argument("--pace", type=float, default=20.0, help="seconds between judge calls (TPM)")
     ns = ap.parse_args()
     over: dict[str, Any] = {"generation": {"local_fallback": False}, "providers": {
         p: {"enabled": p == ns.judge} for p in ("groq", "gemini", "openrouter")}}  # fmt: skip
@@ -70,11 +72,17 @@ def main() -> int:
             skipped[rid] = "protected"
         elif family(rec["provider"], rec.get("model", "")) == jfam:
             skipped[rid] = "same_family"
+        elif not build_request(
+            [(case, rec)], eligibility(case, rec, app.catalog)[1]
+        ).payload_scan_passed:
+            skipped[rid] = "payload_scan"  # would be egress-denied; never sent, never batched
         else:
             todo.append((case, rec))
     verdicts: dict[str, Any] = {}
     calls = 0
     for i in range(0, len(todo), ns.batch):
+        if i:
+            time.sleep(ns.pace)
         batch = todo[i : i + ns.batch]
         req = build_request(batch, max(eligibility(c, r, app.catalog)[1] for c, r in batch))
         try:

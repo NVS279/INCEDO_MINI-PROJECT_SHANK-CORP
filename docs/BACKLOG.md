@@ -82,8 +82,8 @@ Approximate highlights (scans, partially quoted table rows) are acceptable when 
 ## Phase 5 corrective pass (2026-12-17)
 - [x] Mixed questions dropped the document part; rate questions hit the expense table; headcount never reached SQL → clause routing + mixed orchestration (`sql/routing.py`), app-level eval (`scripts/eval_app.py`).
 - [x] SQL answered broader questions silently (person/office/period ignored; value vs listing; "in INR" as filter) → guards return `unsupported` (G5-R002, G5-R032 fixed).
-- [ ] Real-model mixed-answer correctness not measured (RAM admission refused with other apps open) → re-run `scripts/eval_app.py --real-model --ids G5-D028..D033` in P7 with apps closed.
-- [ ] End-to-end held-out SQL correctness unmeasured (earlier scores parser-level) → P7 final held-out pass.
+- [x] (P7: mixed measured end-to-end on held-out, 2/4) Real-model mixed-answer correctness not measured (RAM admission refused with other apps open) → re-run `scripts/eval_app.py --real-model --ids G5-D028..D033` in P7 with apps closed.
+- [x] End-to-end held-out SQL correctness → P7 held-out: SQL 10/10, mixed 2/4 (heldout_p7).
 - [ ] Policy for "document readable, data scope denied" (G5-R072 now answers only the document part) → P7 decision with the user.
 - [ ] Template parser coverage: value aggregates asked as nouns ("Silver attainment in April") fall back to documents → P7 parser/LLM-SQL review.
 
@@ -105,3 +105,14 @@ Approximate highlights (scans, partially quoted table rows) are acceptable when 
 - [ ] No audit screen for the auditor (API only) → optional, P10 UI polish.
 - [ ] Local G5-R002 (restricted leave register) refused at verification → P7 generator/verifier.
 - [ ] Local latency 35–122 s per answer → P9.
+
+## Phase 7 (2026-12-17) findings and deferrals (phase-07-report.md)
+- [ ] **Version-conflict answering 3/10 on held-out (material)**: hosted models say "not answerable" for archived-version questions with the v1 row in context; local gives the current value for a past year; range/number checks drop "from 180 to 90" change claims. Fix on DEV fixtures only (archived-version, as-of-year, change questions), then confirm on a NEW unseen set (held-out now exposed).
+- [ ] Negation check false drop (G5-T013: NLI neutral < 0.5 entailment bar) → dev fixture, refine governance or the bar.
+- [ ] Payload scan "account" false positive on the public CISA document (G5-R057 always local) → P8 guardrail precision.
+- [ ] Finish held-out judging after the quota reset (Groq judges Gemini-served, Gemini judges Groq-served; batch 3, pace 20 s); judge–human agreement after the user reviews `var/review/judge_calibration_calib_local_v3.md`.
+- [ ] Likely scorer false negatives (T023 "12 months" vs "12-month", C002 paraphrase, T043 "does not specify") → judge/human review; labels unchanged.
+- [ ] Local 4B challenger (qwen3:4b Apache-2.0 / phi4-mini MIT, ~2.5 GB) — needs the user's download approval; also resolves the Qwen research-licence item.
+- [ ] Regression suite (145) not re-run in P7.
+- [ ] Part-coverage note off: lexical sub-question coverage scores correct answers 0.33–0.5 → better measure.
+- [ ] Supplementary unseen confirmation set still not built (needed after any corrective tuning).

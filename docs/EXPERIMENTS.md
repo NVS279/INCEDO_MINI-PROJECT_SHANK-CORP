@@ -91,3 +91,10 @@ deferral and its trigger).
 - Pool 10 for multi_hop/compare intents only (exp_027): no change.
 - Bounded decomposition for multi_hop/compare (exp_027/028): multi-hop 5/11 → 7/11 (adjudicated), dev 8/17 → 10/17, no losses, but balanced p95 5.40 s vs 2.20 s → off by default (P7 answer-level test, P9 latency).
 - Not run, by diagnosis: RRF (0 fusion losses), BGE-M3 and fixed_256 (3 never-retrieved refs; not embedding/chunking failures).
+
+## Phase 7 (2026-12-17; `docs/experiments/p7/README.md`)
+- Hosted screen (12 dev cases, fallback off): Groq gpt-oss-20b 11/12, Gemini 3.1-flash-lite 11/12 → order groq → gemini → local. Not selected: OpenRouter Nemotron (empty content, no `response_format`), Gemma-4-31B:free (upstream 429).
+- Prompt answer_v3 vs v2: local 3B 15/20 → 17/20 (+2, 0 lost, +4.6 s p50); Groq 11/12 = 11/12 → v3 selected for all.
+- Bounded multi-hop decomposition (8 dev multi-hop, hybrid): 6/8 → 5/8, slower → stays off (P5 retrieval gain did not become answer gain).
+- Quote repair: 0/2 rescued on local failures, +25 s → off. Uncovered-part notes: correct answers scored 0.33–0.5 part coverage → off.
+- Not run: local 4B/8B challenger (download needs approval; 8B unsafe at measured RAM), Groq gpt-oss-120b (no failure to fix), DeBERTa-base NLI (xsmall separated the fixtures).

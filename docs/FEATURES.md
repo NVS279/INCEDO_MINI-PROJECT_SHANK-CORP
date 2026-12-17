@@ -65,3 +65,19 @@
 | F6.7 | Sign-in form + Documents panel | `frontend/src/App.tsx`, `components/Governance.tsx` | `frontend/src/auth.test.tsx` | UI tests + build |
 | F6.8 | Why panel: actual provider/model, local vs hosted, fallback, verification | `api/app.py` `_served`, `MessageView.tsx` | `test_api.py`, live closing run | browser-verified (hosted + local) |
 | F6.9 | Manage published documents: retire / remove access (UI) | `governance.py` `managed`, `governance_routes.py`, `Governance.tsx` | `test_governance.py` | browser-verified |
+
+## Phase 7
+| ID | Feature | Code | Tests | Status |
+|---|---|---|---|---|
+| F7.1 | Deterministic claim checks: claim form, unit binding, entity alignment, range check for question values, negation | `generation/claim_checks.py`, `generation/verification.py`, `data/verification_entities.yaml` | `tests/unit/test_claim_checks_p7.py` (negative fixtures) | verified (unit) + dev replay |
+| F7.2 | Local NLI claim check (deberta-v3-xsmall INT8 ONNX, pinned) — removes contradicted claims only | `generation/nli.py`, `configs/base.yaml` `verification` | `tests/integration/test_nli_model.py` | verified (real model) |
+| F7.3 | Hosted reasoning/thinking budgets, provider error codes, empty-content errors | `generation/hosted_clients.py`, provider config | `tests/security/test_hosted_egress.py` (P7 section) | live-verified (screen) |
+| F7.4 | Hosted order groq → gemini → local; OpenRouter disabled; no-silent-substitution switch for comparisons | `configs/profiles/hosted.yaml`, `routed_llm.py` `local_fallback` | same | live-verified |
+| F7.5 | Egress approval: PUBLIC documents no longer force local | `answer_service.egress_approved` | `test_claim_checks_p7.py::test_egress_approval_public_or_synthetic_only` | verified |
+| F7.6 | Prompt `answer_v3` (part split, entity check, one fact per claim, non-copyable schema) | `configs/prompts/answer_v3.yaml` | dev runs (docs/experiments/p7) | measured |
+| F7.7 | Tolerant JSON envelope (null refusal_reason, fences, stray claim entries) | `verification.parse_draft` | `test_claim_checks_p7.py` | verified |
+| F7.8 | Bounded quote repair (config, default off) | `answer_service._generate` | `tests/integration/test_quote_repair_p7.py` | implemented, measured 0/2 → off |
+| F7.9 | Uncovered-part notes (config, default off: false positives measured) | `answer_service.uncovered_parts` | — | implemented, disabled |
+| F7.10 | Application-level answer evaluation, replay, judge, calibration review sheet, RAM sampler | `evaluation/p7_eval.py`, `replay.py`, `judge.py`, `scripts/eval_p7.py`, `replay_p7.py`, `judge_p7.py`, `calibration_sheet.py`, `ram_sampler.py` | `tests/unit/test_p7_eval_scoring.py` | used for all P7 numbers |
+| F7.11 | Evaluation metric fix: unit bound to its number | `evaluation/metrics._unit_near` | `tests/unit/test_strict_matching.py` | verified |
+| F7.12 | Committed eval records redact protected answer text | `p7_eval.public_record` | — | applied to all P7 JSON |

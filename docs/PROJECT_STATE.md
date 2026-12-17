@@ -1,26 +1,24 @@
 # PROJECT STATE (read first each session; keep ≤ 60 lines)
-**Current phase:** 6 — GATE REACHED 2026-12-17 (self-assessed APPROVED WITH DEFERRALS in a
-user-authorised conditional autonomous run; `docs/phases/phase-06-report.md`). **Awaiting the user's
-explicit approval before Phase 7.** P5 self-assessed APPROVED WITH DEFERRALS (phase-05-report.md).
-**Closing pass DONE (20:06–20:50 IST, ≈0.75 h):** defects fixed (why-panel attribution, retry/
-failed-call quota accounting, retire/revoke UI); 19 live dev checks (real local model); browser
-walkthrough 18/18; hosted use 2 Groq requests; temporary caps profile deleted. Self-assessed
-APPROVED WITH DEFERRALS — **awaiting the user's Phase 6 approval; do not start Phase 7.**
-**Last approved gate (by the user):** Phase 5 (accepted with deferrals, 2026-12-17); Phase 4 · **Last commit:** `git log -1` (local only; never pushed)
+**Current phase:** 7 — GATE REACHED 2026-12-17 ~23:35 IST (`docs/phases/phase-07-report.md`).
+Self-assessed **NOT APPROVED as-is** (version-conflict answering 3/10 held-out; answer 76.9 % < 85 %;
+citation ≈92–94 % < 95 %; refusal 86.7 % < 90 %; 0 leaks, no security defect). Corrective pass
+(~1 h, dev-only) or user acceptance of the limitation = APPROVED WITH DEFERRALS. **Awaiting the
+user's decision; do not start Phase 8.**
+**Last approved gate (by the user):** Phase 6 (approved with deferrals, P7 instruction); Phase 5 (accepted with deferrals, 2026-12-17); Phase 4 · **Last commit:** `git log -1` (local only; never pushed)
 **Execution rules:** V4.1 amendment (ADR 0018). Standing rule: report component-, integration- AND
 live-application-level verification separately in every phase.
 **Budget used:** P5 4.3 h + corrective ≈0.65 h; P6 ≈0.8 h + closing ≈0.75 h (commit/`date` times).
-Total ≈ 7.3 h of 20 h → ≈ 12.7 h left. Deadline 2026-12-19 10:00 IST.
+P7 ≈2.5 h (21:09–23:35). Total ≈ 9.8 h of 20 h → ≈ 10.2 h left. Deadline 2026-12-19 10:00 IST.
 **Sign-in:** real login (ADR 0022). Demo passwords: `tasks.py accounts seed-demo` →
 `var/secrets/demo_credentials.local.txt` (git-ignored; never print/commit).
-**Hosted:** default OFFLINE; opt-in `SHANK_PROFILE=hosted` (ADR 0023): groq `openai/gpt-oss-20b` →
-gemini `gemini-3.1-flash-lite` → openrouter `nvidia/nemotron-3.5-lightning:free` → Ollama.
-15 live hosted calls used in P6. Keys only in `.env` (never read by the assistant).
+**Hosted:** default OFFLINE; opt-in `SHANK_PROFILE=hosted` (ADR 0023/0025): groq `openai/gpt-oss-20b` →
+gemini `gemini-3.1-flash-lite` → Ollama (openrouter disabled; reasoning_effort low, output budgets).
+P7 used Groq 69 req/98,992 tok, Gemini 49, OpenRouter 12 (UTC day 2026-12-17). Keys only in `.env` (never read by the assistant).
 **Never:** click/override 360 Total Security prompts; push; paid resources.
 
 ## Active configuration (production, `configs/base.yaml`)
 - Profile `offline` (default); `hosted` profile = opt-in, gate passed (P6); providers allowlisted with quotas.
-- Answer model `qwen2.5:3b-instruct` (research licence; P7 bakeoff), prompt `answer_v2`, num_ctx 4096,
+- Answer model `qwen2.5:3b-instruct` (research licence; P7 bakeoff), prompt `answer_v3` (P7), num_ctx 4096,
   `est_ram_gb` 3.6, `min_answer_relevance` 0.2 (ADR 0017).
 - Chunker `recursive-1.1:300/380/30` table-aware; embedder `BAAI/bge-small-en-v1.5`, contextual prefix.
 - Retrieval: **weighted 0.5 BM25 (FTS5, ACL in SQL) + dense** (ADR 0014); reranker
@@ -29,16 +27,16 @@ gemini `gemini-3.1-flash-lite` → openrouter `nvidia/nemotron-3.5-lightning:fre
 - SQL route on (`sql:`): template NL→SQL over `var/business.sqlite` (`tasks.py business-db`), ADR 0020.
 - OCR Tesseract 5.5.0, `OCR_LOGIC_VERSION` ocr-2.2 (UTF-8 decoding fix). Workspaces keyed on parser version.
 - Corpus 180 items (178 published + DOC-097/117 quarantined). Eval: FROZEN `data/eval/golden_p5.yaml` (200: dev 120 / test 60 / confirm 20) + the 145 exposed cases as regression suite.
+- Verification (ADR 0024): claim form, numbers, unit-bound, entity/relabel, range, local NLI deberta-v3-xsmall ONNX (contradiction ≥0.8 drops; negation needs entailment ≥0.5). Quote repair, part-coverage note, decomposition: off.
 - Ollama: start manually (RUNBOOK); stopped after runs. Never run `ollama list` first.
 
-## Completed — FEATURES F0.x–F5.6; ADRs 0001–0021; experiments exp_002–exp_030
+## Key measured numbers (P7 held-out, hybrid, frozen) — 63/80 overall; answers 50/65; multi-hop 11/12; SQL 10/10, mixed 2/4; refuse 13/15; citations 44/48 (gold) 45/48 (support); 0 leaks; p50 6.7 s p95 42.5 s. Judge: 3 cases only (quota) — provisional.
+
+## Completed — FEATURES F0.x–F7.12; ADRs 0001–0025; experiments exp_002–exp_030
 P4: FastAPI (`tasks.py run`, loopback, dev personas ≠ auth), SSE stage progress + verified answer once, owner-scoped
 re-authorized history (migration 0003), citation viewer (exact/approximate page boxes, text spans), React UI,
 vitest 7 + live Playwright (system Edge) 4. API owns embedded Qdrant: don't `ingest` while it runs.
-P3: hybrid BM25 + dense · cross-encoder reranking · rules router (11 intents), rewrite, glossary,
-quarters, multi-part split · bounded adaptive retrieval (not selected) · context assembly, authority
-labels, conflict notes · verification refinements + source-side relevance · serving benchmark ·
-answer-level reports · per-case checkpoint/resume (`--resume`, `--ids`) · OCR UTF-8 fix.
+P3 details: phase-03-report.md.
 
 ## Key measured numbers (P5, evidence-level; ADR 0020)
 - Regression (145 historical labels): R@1/R@5/MRR 0.750/0.958/0.893 (P3, 63 items) → 0.625/0.917/0.809 (180 items).
@@ -46,13 +44,6 @@ answer-level reports · per-case checkpoint/resume (`--resume`, `--ids`) · OCR 
 - Serving p95 2.20 s (> 2 s, P9). SQL (structured scoring, hardened parser) dev 21/21, held-out 14/14, 0 leaks.
 - Hardening (ADR 0021): post-hoc adjudicated 145: 0.758/0.958/0.902, multi-hop 5/11 (7/11 with decomposition, off: p95 5.4 s).
   Eval views: errata `golden_p5_v1_2.yaml`, `regression_145_adjudicated.yaml` (post-hoc), `sql_expectations_p5.yaml`.
-
-## Key measured numbers (P3, dev, evidence-level)
-- Retrieval (exp_017 fixed): R@1 0.750, R@5 0.958, MRR 0.893, 0 leaks; p95 1.78 s idle benchmark,
-  2.0–2.8 s in-run with LLM resident.
-- Final answers (exp_019): 93/120 (77.5 %), +0.108 significant vs Phase 2 config; multi-hop 6/12,
-  multi-part 12/23, refusals 21/24, 0 unauthorized access; answer p50/p95 37/67 s.
-- Adaptive: multi-hop all-hops 8/12 → 11/12 but answers −0.261 (sig.) and p95 ~5 s → rejected.
 
 ## Commands
 `python scripts/tasks.py setup|run|ui-build|ui-test|check|test|test-fast|test-security|test-integration|lint|typecheck|ingest|ask|eval|experiment|answer-report|bench-serving|cleanup|fetch-models`
@@ -68,5 +59,5 @@ Experiment: `scripts/run_experiment.py CONFIG --mode retrieval|full [--variant V
 7. `tasks.py check` ≈ 2.5 min (377 tests, coverage 84 %).
 8. 360 Total Security blocks assistant PowerShell → use Bash/Python.
 
-## Next phase (6) — only after `APPROVED, begin Phase 6`
-`docs/phase_plans/06.md` + its spec refs, this file, BACKLOG (P4 deferrals owned by P6, Phase 5 findings).
+## Next — only after the user's Phase 7 decision
+Corrective pass (BACKLOG "Phase 7") or `APPROVED, begin Phase 8` (`docs/phase_plans/08.md`). After 05:30 IST: finish held-out judging (`scripts/judge_p7.py`).

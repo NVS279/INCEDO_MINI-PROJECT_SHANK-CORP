@@ -39,11 +39,14 @@ src/shank_assistant/                          the Python package (one sub-packag
   generation/    gateway contract, ollama_client.py, prompts.py, verification.py, answer_service.py,
                  context.py (dedupe / table trim / token budget / authority + conflict notes) [P3]
                  hosted_clients.py (Groq/Gemini/OpenRouter), quota.py (quota + circuit), routed_llm.py [P6]
+                 claim_checks.py (units, entities, claim form, negation, range), nli.py (local ONNX NLI) [P7]
   guardrails/    egress policy (P0); payload_scan.py (PII/secret/canary scan before egress) [P6]; injection guards (P8)
   evaluation/    golden.py, metrics.py (evidence-level), runner.py [P1]; workspace.py (isolated per-variant
                  index), experiments.py (staged variants, leaderboard), compare.py (paired bootstrap),
                  ocr_quality.py [P2]; golden_p5.py (assemble/freeze 200-case set, families, calibration pack),
                  sql_eval.py (structured NL->SQL scoring: intent + result + unit + leak) [P5];
+                 p7_eval.py (application-level answer scoring), replay.py (re-verify saved outputs),
+                 judge.py (independent batched judge, egress-gated) [P7];
                  stage_diagnosis.py (per-stage retrieval tracing, loss classification) [P5 hardening];
                  app_eval.py (application-level routing/SQL/mixed/citation scoring via AnswerService) [P5 corrective]
   app/           container.py: wires settings → DB → catalog → embedder → services      [P1]
@@ -125,7 +128,9 @@ docs/experiments/ committed experiment summaries (no answer text)
 | Adaptive / corrective limits | `configs/base.yaml` `adaptive` (ADR 0016) |
 | Context budget / table trimming | `configs/base.yaml` `context`; logic in `generation/context.py` |
 | Answer prompt | new file `configs/prompts/answer_vN.yaml` + `generation.prompt` |
-| What counts as verified | `generation/verification.py` (+ `tests/security/test_answer_security.py`) |
+| What counts as verified | `generation/verification.py`, `generation/claim_checks.py`, NLI `configs/base.yaml` `verification` (+ `tests/unit/test_claim_checks_p7.py`, `tests/security/test_answer_security.py`) |
+| Entity families for the claim-question check | `data/verification_entities.yaml` |
+| Answer-level evaluation (P7) | `scripts/eval_p7.py` (run), `scripts/replay_p7.py` (re-verify), `scripts/judge_p7.py` (judge), `scripts/calibration_sheet.py` (human review) |
 | Evaluation questions / metrics | `data/eval/seed_questions_p1.yaml`, `evaluation/metrics.py`; new `configs/experiments/exp_NNN.yaml` |
 | API endpoint / contract | `api/app.py` + `api/schemas.py` + mirror type in `frontend/src/api.ts` (+ `tests/integration/test_api.py`, `tests/security/test_api_security.py`) |
 | How a citation is highlighted | `citations/resolver.py` (+ `tests/integration/test_citation_resolver.py`) |

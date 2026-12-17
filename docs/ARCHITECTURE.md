@@ -19,7 +19,7 @@ flowchart LR
   SVC --> LOCK[HeavyModelLock ✅]
   SVC --> OC[OllamaClient ✅] --> EG{EgressPolicy ✅} -->|loopback only| OLL[Ollama qwen2.5:3b]
   EG -. denied offline .-> HOST[Gemini / Groq / OpenRouter — disabled]
-  SVC --> VER[Verification ✅ quote/number/link] --> CIT[Server-built citations]
+  SVC --> VER[Verification ✅ quote/number/unit/entity/claim-form/range + local NLI P7] --> CIT[Server-built citations]
   ING[Ingestor ✅] --> SAFE[Safety checks] --> PARSE[Parsers + Tesseract OCR ✅ P2] --> PC[(Parse cache ✅ P2)]
   PARSE --> CH[Chunker registry ✅ recursive/fixed/parent-child/semantic, table-aware] --> CAT
   IDX[index_build ✅] --> EMB[Embedder catalogue ✅ bge-small selected; no-truncation guard] --> QD
@@ -93,7 +93,9 @@ unavailable ⇒ fused order, recorded in `degraded`.
    force during a FY range).
 5. No evidence ⇒ generic refusal (no model call). Else prompt with E1..En, JSON schema, temp 0,
    inside the heavy-model lock; egress ticket checked per request.
-6. Verify quotes/numbers/ids; strip links; re-authorise cited docs; build citations from the catalog.
+6. Verify quotes/numbers/ids; strip links; (P7) claim form, unit binding, entity alignment, range
+   check for question values, then local NLI (contradiction / negation flip) — deterministic first,
+   NLI can only remove claims (ADR 0024); re-authorise cited docs; build citations from the catalog.
 7. Status answered / partial / refused / unavailable; audit records only a question hash + length.
 
 ## Web request flow (implemented P4, ADR 0019)

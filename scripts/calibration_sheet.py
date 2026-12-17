@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import sys
+from typing import Any
 
 import yaml
 
@@ -42,8 +43,9 @@ def main() -> int:
     pack = yaml.safe_load((PROJECT_ROOT / "data/eval/judge_calibration_p7.yaml").read_text("utf-8"))
     cases = {c.id: c for c in load_golden(PROJECT_ROOT / "data/eval/golden_p5_v1_2.yaml").cases}
     recs = load_checkpoint(s.data_path / "eval_p7" / f"{run}.jsonl")
-    jpath = PROJECT_ROOT / f"docs/experiments/p7/{run}__judge_openrouter.json"
-    verdicts = json.loads(jpath.read_text("utf-8"))["verdicts"] if jpath.exists() else {}
+    verdicts: dict[str, Any] = {}
+    for jpath in sorted((PROJECT_ROOT / "docs/experiments/p7").glob(f"{run}__judge_*.json")):
+        verdicts.update(json.loads(jpath.read_text("utf-8"))["verdicts"])
     prio = {"multi_hop", "version_conflict", "unanswerable", "acl"}
     out = [
         f"# Judge-calibration review sheet - run `{run}`",

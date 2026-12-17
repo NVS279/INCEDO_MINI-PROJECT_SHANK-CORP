@@ -183,3 +183,13 @@ compared with the human-reviewed calibration labels (`data/eval/judge_calibratio
 Reuse rule: an output is reused only for the same model, prompt, evidence (context chunk ids)
 and dataset version; re-verification of saved outputs with a newer verifier is allowed and
 labelled `__replay` (`scripts/replay_p7.py`).
+
+## Phase 7 results (frozen held-out, `docs/experiments/p7/heldout_p7.json`)
+Hybrid production routing, 80 cases (test 60 + confirm 20), run once after the freeze.
+Overall 63/80 (78.8 %); answer 50/65 (76.9 %, target 85 %); conditional 87.7 %; multi-hop 11/12;
+refusal 13/15; SQL 10/10, mixed 2/4; citation accuracy 91.7 % gold-doc / 93.8 % value-support
+(target 95 %); quotes verified 69/72; 0 leaks; 0 unavailable; wall p50 6.7 s / p95 42.5 s.
+Hosted-served 28/40 vs local-served 25/29 are different case populations (not a model comparison;
+the controlled comparison is the dev common subset). Judge: 3 cases (quota) — provisional;
+judge–human agreement unmeasured until the 40-case pack is reviewed. Details and failure analysis:
+`docs/experiments/p7/README.md` §5–6, `docs/phases/phase-07-report.md`.

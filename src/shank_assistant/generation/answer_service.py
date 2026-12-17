@@ -688,5 +688,5 @@ def _summary(r: VerificationReport) -> dict[str, Any]:
         "citations_total": r.citations_total,
         "citations_verified": r.citations_verified,
         "failures": sorted(set(r.failures)),
-        "nli": r.nli_labels if r.nli_used else "unavailable",
+        "nli": r.nli_labels if r.nli_used else "not_run",  # no claim reached NLI
     }
