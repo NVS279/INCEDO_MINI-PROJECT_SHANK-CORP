@@ -40,6 +40,8 @@ providers:                       # order = candidate fallback order; final order
     rpd: 80
     tpm: 6000
     tpd: 100000
+    reasoning_effort: "low"            # P7: gpt-oss reasoning tokens count against max_tokens
+    max_output_tokens: 1024
   gemini:
     enabled: false
     kind: hosted
@@ -51,17 +53,22 @@ providers:                       # order = candidate fallback order; final order
     rpd: 50
     tpm: 100000
     tpd: 200000
+    reasoning_effort: "low"            # P7: thinking tokens truncated the JSON at 512 tokens
+    max_output_tokens: 1024
   openrouter:
     enabled: false
     kind: hosted
     host: "openrouter.ai"
     model: "nvidia/nemotron-3.5-lightning:free"
     eligibility: "eligible"            # ':free' only, $0 pricing verified, account is_free_tier=true, no credits
-    models_allowed: ["nvidia/nemotron-3.5-lightning:free"]
+    # P7: gemma-4-31b-it:free added (re-verified $0/$0 and response_format support, 2026-12-17)
+    models_allowed: ["nvidia/nemotron-3.5-lightning:free", "google/gemma-4-31b-it:free"]
     rpm: 10
     rpd: 40
     tpm: 0
     tpd: 0
+    reasoning_effort: "low"            # P7: Nemotron returned empty content (finish=length) at 512
+    max_output_tokens: 2048
   ollama:
     enabled: true
     kind: local
@@ -126,7 +133,8 @@ context:
 generation:
   provider: "ollama"
   model: "qwen2.5:3b-instruct"
-  prompt: "answer_v2"               # configs/prompts/answer_v2.yaml (authority labels + source notes)
+  prompt: "answer_v3"               # P7: v2 -> v3 (local 15/20 -> 17/20, Groq 11/12 = 11/12; docs/experiments/p7)
+  quote_repair: false               # P7: implemented + tested; 0/2 rescued on dev, +25 s locally -> off
   min_answer_relevance: 0.2         # ADR 0017; calibrated on exp_016 records (blocks 1 wrong + 1 should-refuse, 0 correct lost)
   num_ctx: 4096
   max_tokens: 512

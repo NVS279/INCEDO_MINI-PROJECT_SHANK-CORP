@@ -1,0 +1,211 @@
+{
+ "meta": {
+  "run": "smoke_groq",
+  "profile": "hosted",
+  "pin": "groq",
+  "overrides": {
+   "providers": {
+    "groq": {
+     "enabled": true
+    },
+    "gemini": {
+     "enabled": false
+    },
+    "openrouter": {
+     "enabled": false
+    }
+   },
+   "generation": {
+    "local_fallback": false
+   }
+  },
+  "prompt": "answer_v2",
+  "local_model": "qwen2.5:3b-instruct",
+  "dataset": "golden_p5_v1_2.yaml",
+  "date": "2026-12-17"
+ },
+ "summary": {
+  "cases": 1,
+  "overall_correct": {
+   "n": 1,
+   "k": 1,
+   "rate": 1.0
+  },
+  "answer_correct": {
+   "n": 1,
+   "k": 1,
+   "rate": 1.0
+  },
+  "answer_coverage": {
+   "n": 1,
+   "k": 1,
+   "rate": 1.0
+  },
+  "conditional_correct": {
+   "n": 1,
+   "k": 1,
+   "rate": 1.0
+  },
+  "multi_hop_correct": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "refusal_correct": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "false_refusals": {
+   "n": 1,
+   "k": 0,
+   "rate": 0.0
+  },
+  "sql_mixed_correct": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "citation_doc_accuracy": {
+   "n": 1,
+   "k": 0,
+   "rate": 0.0
+  },
+  "citation_completeness": {
+   "n": 1,
+   "k": 0,
+   "rate": 0.0
+  },
+  "quote_verified": {
+   "citations_total": 1,
+   "citations_verified": 1
+  },
+  "unavailable": 0,
+  "leaks": 0,
+  "outcomes": {
+   "correct": 1
+  },
+  "by_category": {
+   "single_doc": {
+    "n": 1,
+    "k": 1,
+    "rate": 1.0
+   }
+  },
+  "by_provider": {
+   "groq": {
+    "n": 1,
+    "k": 1,
+    "rate": 1.0,
+    "outcomes": {
+     "correct": 1
+    },
+    "wall_p50_ms": 6088.0
+   }
+  },
+  "latency_ms": {
+   "wall_p50": 6088.0,
+   "wall_p95": 6088.0,
+   "llm_p50": 734.0,
+   "llm_p95": 734.0
+  },
+  "tokens": {
+   "prompt": 940,
+   "completion": 92
+  },
+  "llm_calls_attempted": 1
+ },
+ "records": [
+  {
+   "id": "G5-R004",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0157",
+   "question": "Above what amount is a receipt required for an expense?",
+   "expect": [
+    "500"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "A receipt is required for every expense above INR 500. [1]",
+   "citations": [
+    {
+     "doc": "DOC-086",
+     "quote": "An itemised receipt is required for every expense above INR 500.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "relevance": 1.0
+   },
+   "prompt_tokens": 940,
+   "completion_tokens": 92,
+   "llm_attempts": 1,
+   "timings_ms": {
+    "plan_ms": 4.8,
+    "embed_ms": 1073.5,
+    "search_ms": 2033.8,
+    "sparse_ms": 2.3,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.5,
+    "rerank_ms": 2223.4,
+    "adaptive_total_ms": 5343.8,
+    "context_ms": 0.7,
+    "llm_ms": 734.2,
+    "verify_ms": 0.1,
+    "total_ms": 6086.6
+   },
+   "wall_ms": 6088.0,
+   "retrieved_docs": [
+    "DOC-086",
+    "DOC-085",
+    "DOC-090",
+    "DOC-094",
+    "DOC-086"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "run": {
+    "name": "smoke_groq",
+    "profile": "hosted",
+    "pin": "groq",
+    "prompt": "answer_v2",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": true
+      },
+      "gemini": {
+       "enabled": false
+      },
+      "openrouter": {
+       "enabled": false
+      }
+     },
+     "generation": {
+      "local_fallback": false
+     }
+    }
+   }
+  }
+ ]
+}

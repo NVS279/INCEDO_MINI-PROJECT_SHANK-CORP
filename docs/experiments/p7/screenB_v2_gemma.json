@@ -1,0 +1,1175 @@
+{
+ "meta": {
+  "run": "screenB_v2_gemma",
+  "profile": "hosted",
+  "pin": "openrouter",
+  "overrides": {
+   "providers": {
+    "groq": {
+     "enabled": false
+    },
+    "gemini": {
+     "enabled": false
+    },
+    "openrouter": {
+     "enabled": true,
+     "model": "google/gemma-4-31b-it:free"
+    }
+   },
+   "generation": {
+    "local_fallback": false
+   }
+  },
+  "prompt": "answer_v2",
+  "local_model": "qwen2.5:3b-instruct",
+  "dataset": "golden_p5_v1_2.yaml",
+  "date": "2026-12-17"
+ },
+ "summary": {
+  "cases": 12,
+  "overall_correct": {
+   "n": 12,
+   "k": 1,
+   "rate": 0.083
+  },
+  "answer_correct": {
+   "n": 10,
+   "k": 1,
+   "rate": 0.1
+  },
+  "answer_coverage": {
+   "n": 10,
+   "k": 3,
+   "rate": 0.3
+  },
+  "conditional_correct": {
+   "n": 3,
+   "k": 1,
+   "rate": 0.333
+  },
+  "multi_hop_correct": {
+   "n": 4,
+   "k": 0,
+   "rate": 0.0
+  },
+  "refusal_correct": {
+   "n": 2,
+   "k": 0,
+   "rate": 0.0
+  },
+  "false_refusals": {
+   "n": 10,
+   "k": 0,
+   "rate": 0.0
+  },
+  "sql_mixed_correct": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "citation_doc_accuracy": {
+   "n": 1,
+   "k": 0,
+   "rate": 0.0
+  },
+  "citation_completeness": {
+   "n": 1,
+   "k": 0,
+   "rate": 0.0
+  },
+  "quote_verified": {
+   "citations_total": 1,
+   "citations_verified": 1
+  },
+  "unavailable": 9,
+  "leaks": 0,
+  "outcomes": {
+   "correct": 1,
+   "unavailable": 9,
+   "incorrect": 2
+  },
+  "by_category": {
+   "multi_hop": {
+    "n": 4,
+    "k": 0,
+    "rate": 0.0
+   },
+   "single_doc": {
+    "n": 4,
+    "k": 1,
+    "rate": 0.25
+   },
+   "unanswerable": {
+    "n": 2,
+    "k": 0,
+    "rate": 0.0
+   },
+   "version_conflict": {
+    "n": 2,
+    "k": 0,
+    "rate": 0.0
+   }
+  },
+  "by_provider": {
+   "none": {
+    "n": 11,
+    "k": 0,
+    "rate": 0.0,
+    "outcomes": {
+     "unavailable": 9,
+     "incorrect": 2
+    },
+    "wall_p50_ms": 1280.0
+   },
+   "openrouter": {
+    "n": 1,
+    "k": 1,
+    "rate": 1.0,
+    "outcomes": {
+     "correct": 1
+    },
+    "wall_p50_ms": 19108.0
+   }
+  },
+  "latency_ms": {
+   "wall_p50": 1824.0,
+   "wall_p95": 19108.0,
+   "llm_p50": 14208.0,
+   "llm_p95": 14208.0
+  },
+  "tokens": {
+   "prompt": 900,
+   "completion": 436
+  },
+  "llm_calls_attempted": 1
+ },
+ "records": [
+  {
+   "id": "G5-R004",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0157",
+   "question": "Above what amount is a receipt required for an expense?",
+   "expect": [
+    "500"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "A receipt is required for every expense that exceeds INR 500. [1]",
+   "citations": [
+    {
+     "doc": "DOC-086",
+     "quote": "An itemised receipt is required for every expense above INR 500.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "openrouter",
+   "model": "google/gemma-4-31b-it:free",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 900,
+   "completion_tokens": 436,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 3.8,
+    "embed_ms": 869.7,
+    "search_ms": 1322.5,
+    "sparse_ms": 2.2,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.7,
+    "rerank_ms": 1914.7,
+    "adaptive_total_ms": 4118.5,
+    "context_ms": 0.7,
+    "llm_ms": 14207.9,
+    "verify_ms": 771.6,
+    "total_ms": 19105.4
+   },
+   "wall_ms": 19107.8,
+   "retrieved_docs": [
+    "DOC-086",
+    "DOC-085",
+    "DOC-090",
+    "DOC-094",
+    "DOC-086"
+   ],
+   "context_chunks": [
+    "DOC-086#007-db4ca3c2",
+    "DOC-085#012-02174cc9",
+    "DOC-090#006-d3c861f8",
+    "DOC-094#001-1540fc72",
+    "DOC-086#008-8945c4bf"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "run": {
+    "name": "screenB_v2_gemma",
+    "profile": "hosted",
+    "pin": "openrouter",
+    "prompt": "answer_v2",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": false
+      },
+      "gemini": {
+       "enabled": false
+      },
+      "openrouter": {
+       "enabled": true,
+       "model": "google/gemma-4-31b-it:free"
+      }
+     },
+     "generation": {
+      "local_fallback": false
+     }
+    }
+   }
+  },
+  {
+   "id": "G5-R020",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How many weeks of maternity leave do employees get?",
+   "expect": [
+    "26 weeks"
+   ],
+   "status": "unavailable",
+   "reason": "provider_error",
+   "answer": "The assistant is temporarily unavailable. Please try again shortly.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "none",
+   "model": "",
+   "skipped": [],
+   "provider_error": "no hosted provider served: openrouter:rate_limited",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": null,
+   "completion_tokens": null,
+   "llm_attempts": 0,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 9.9,
+    "search_ms": 54.6,
+    "sparse_ms": 2.7,
+    "fuse_ms": 0.3,
+    "reauth_ms": 1.7,
+    "rerank_ms": 1075.4,
+    "adaptive_total_ms": 1145.8,
+    "context_ms": 0.5,
+    "total_ms": 2987.7
+   },
+   "wall_ms": 2989.6,
+   "retrieved_docs": [
+    "DOC-140",
+    "DOC-143",
+    "DOC-120",
+    "DOC-120",
+    "DOC-120"
+   ],
+   "context_chunks": [
+    "DOC-140#004-b36eb4f2",
+    "DOC-143#001-56701b24",
+    "DOC-120#003-32067446",
+    "DOC-120#005-69909baa",
+    "DOC-120#008-5a2e5db5"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "unavailable",
+   "correct": false,
+   "run": {
+    "name": "screenB_v2_gemma",
+    "profile": "hosted",
+    "pin": "openrouter",
+    "prompt": "answer_v2",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": false
+      },
+      "gemini": {
+       "enabled": false
+      },
+      "openrouter": {
+       "enabled": true,
+       "model": "google/gemma-4-31b-it:free"
+      }
+     },
+     "generation": {
+      "local_fallback": false
+     }
+    }
+   }
+  },
+  {
+   "id": "G5-R025",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "Which class can an L5 employee fly on a flight longer than 6 hours?",
+   "expect": [
+    "business"
+   ],
+   "status": "unavailable",
+   "reason": "provider_error",
+   "answer": "The assistant is temporarily unavailable. Please try again shortly.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "none",
+   "model": "",
+   "skipped": [],
+   "provider_error": "no hosted provider served: openrouter:circuit_open",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": null,
+   "completion_tokens": null,
+   "llm_attempts": 0,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 9.3,
+    "search_ms": 133.4,
+    "sparse_ms": 4.4,
+    "fuse_ms": 0.3,
+    "reauth_ms": 2.1,
+    "rerank_ms": 857.0,
+    "adaptive_total_ms": 1007.4,
+    "context_ms": 0.4,
+    "total_ms": 1011.0
+   },
+   "wall_ms": 1014.1,
+   "retrieved_docs": [
+    "DOC-090",
+    "DOC-085",
+    "DOC-087",
+    "DOC-085",
+    "DOC-119"
+   ],
+   "context_chunks": [
+    "DOC-090#004-e61ace34",
+    "DOC-085#011-14ebcf93",
+    "DOC-087#004-42ef08a1",
+    "DOC-085#002-6dcf8049",
+    "DOC-119#011-201891e2"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "unavailable",
+   "correct": false,
+   "run": {
+    "name": "screenB_v2_gemma",
+    "profile": "hosted",
+    "pin": "openrouter",
+    "prompt": "answer_v2",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": false
+      },
+      "gemini": {
+       "enabled": false
+      },
+      "openrouter": {
+       "enabled": true,
+       "model": "google/gemma-4-31b-it:free"
+      }
+     },
+     "generation": {
+      "local_fallback": false
+     }
+    }
+   }
+  },
+  {
+   "id": "G5-R029",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0157",
+   "question": "Who approves a purchase of INR 3,00,000, and above what value are competitive quotations required?",
+   "expect": [
+    "department head",
+    "1,50,000"
+   ],
+   "status": "unavailable",
+   "reason": "provider_error",
+   "answer": "The assistant is temporarily unavailable. Please try again shortly.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "none",
+   "model": "",
+   "skipped": [],
+   "provider_error": "no hosted provider served: openrouter:circuit_open",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": null,
+   "completion_tokens": null,
+   "llm_attempts": 0,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 10.4,
+    "search_ms": 69.2,
+    "sparse_ms": 7.2,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.0,
+    "rerank_ms": 617.8,
+    "adaptive_total_ms": 707.5,
+    "context_ms": 0.4,
+    "total_ms": 711.6
+   },
+   "wall_ms": 714.8,
+   "retrieved_docs": [
+    "DOC-168",
+    "DOC-168",
+    "DOC-168",
+    "DOC-160",
+    "DOC-168"
+   ],
+   "context_chunks": [
+    "DOC-168#003-e390974c",
+    "DOC-168#001-f05280bf",
+    "DOC-168#005-ad8c0b2b",
+    "DOC-168#007-020e38d7"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "unavailable",
+   "correct": false,
+   "run": {
+    "name": "screenB_v2_gemma",
+    "profile": "hosted",
+    "pin": "openrouter",
+    "prompt": "answer_v2",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": false
+      },
+      "gemini": {
+       "enabled": false
+      },
+      "openrouter": {
+       "enabled": true,
+       "model": "google/gemma-4-31b-it:free"
+      }
+     },
+     "generation": {
+      "local_fallback": false
+     }
+    }
+   }
+  },
+  {
+   "id": "G5-R036",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How did the L5 domestic per diem change from version 2 to version 3?",
+   "expect": [
+    "7,000",
+    "7,500"
+   ],
+   "status": "unavailable",
+   "reason": "provider_error",
+   "answer": "The assistant is temporarily unavailable. Please try again shortly.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "none",
+   "model": "",
+   "skipped": [],
+   "provider_error": "no hosted provider served: openrouter:circuit_open",
+   "egress_class": "INTERNAL",
+   "intent": "compare",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": null,
+   "completion_tokens": null,
+   "llm_attempts": 0,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 9.6,
+    "search_ms": 83.3,
+    "sparse_ms": 6.3,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.2,
+    "rerank_ms": 1021.5,
+    "adaptive_total_ms": 1124.1,
+    "context_ms": 0.7,
+    "total_ms": 1128.7
+   },
+   "wall_ms": 1131.9,
+   "retrieved_docs": [
+    "DOC-085",
+    "DOC-085",
+    "DOC-088",
+    "DOC-085",
+    "DOC-085"
+   ],
+   "context_chunks": [
+    "DOC-085#013-a082985f",
+    "DOC-085#014-5acac111",
+    "DOC-088#004-564308c0",
+    "DOC-085#004-ec5055c8"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "unavailable",
+   "correct": false,
+   "run": {
+    "name": "screenB_v2_gemma",
+    "profile": "hosted",
+    "pin": "openrouter",
+    "prompt": "answer_v2",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": false
+      },
+      "gemini": {
+       "enabled": false
+      },
+      "openrouter": {
+       "enabled": true,
+       "model": "google/gemma-4-31b-it:free"
+      }
+     },
+     "generation": {
+      "local_fallback": false
+     }
+    }
+   }
+  },
+  {
+   "id": "G5-R024",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "What will the referral bonus for an L3 hire be from April 2027?",
+   "expect": [
+    "90,000"
+   ],
+   "status": "unavailable",
+   "reason": "provider_error",
+   "answer": "The assistant is temporarily unavailable. Please try again shortly.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "none",
+   "model": "",
+   "skipped": [],
+   "provider_error": "no hosted provider served: openrouter:circuit_open",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": null,
+   "completion_tokens": null,
+   "llm_attempts": 0,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 11.7,
+    "search_ms": 111.6,
+    "sparse_ms": 3.0,
+    "fuse_ms": 0.1,
+    "reauth_ms": 25.7,
+    "rerank_ms": 1014.8,
+    "adaptive_total_ms": 1168.0,
+    "context_ms": 0.6,
+    "total_ms": 1172.3
+   },
+   "wall_ms": 1174.3,
+   "retrieved_docs": [
+    "DOC-139",
+    "DOC-139",
+    "DOC-139",
+    "DOC-139",
+    "DOC-047"
+   ],
+   "context_chunks": [
+    "DOC-139#002-4c152bcb",
+    "DOC-139#001-4ce7cd01",
+    "DOC-139#003-5a23bf11",
+    "DOC-139#000-b49a6468",
+    "DOC-047#001-760a56a0"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "unavailable",
+   "correct": false,
+   "run": {
+    "name": "screenB_v2_gemma",
+    "profile": "hosted",
+    "pin": "openrouter",
+    "prompt": "answer_v2",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": false
+      },
+      "gemini": {
+       "enabled": false
+      },
+      "openrouter": {
+       "enabled": true,
+       "model": "google/gemma-4-31b-it:free"
+      }
+     },
+     "generation": {
+      "local_fallback": false
+     }
+    }
+   }
+  },
+  {
+   "id": "G5-R043",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How many employees are in the London office, and how many annual leave days do they get?",
+   "expect": [
+    "24",
+    "25"
+   ],
+   "status": "partial",
+   "reason": "provider_error",
+   "answer": "There are 24 employees (office = LON). Scope: employee-wide dataset. [D1]\n\nNot answered right now: \"how many annual leave days do they get (London)\" (the assistant is temporarily unavailable; please try again shortly).",
+   "citations": [],
+   "sql_citations": 1,
+   "provider": "none",
+   "model": "",
+   "skipped": [],
+   "provider_error": "no hosted provider served: openrouter:circuit_open",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": true,
+   "verification": {},
+   "prompt_tokens": null,
+   "completion_tokens": null,
+   "llm_attempts": 0,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 8.7,
+    "search_ms": 125.1,
+    "sparse_ms": 2.2,
+    "fuse_ms": 0.1,
+    "reauth_ms": 6.3,
+    "rerank_ms": 1086.5,
+    "adaptive_total_ms": 1230.0,
+    "context_ms": 0.8,
+    "total_ms": 1276.7
+   },
+   "wall_ms": 1279.9,
+   "retrieved_docs": [
+    "DOC-137",
+    "DOC-137",
+    "DOC-143",
+    "DOC-140",
+    "DOC-126"
+   ],
+   "context_chunks": [
+    "DOC-137#003-396f3cdb",
+    "DOC-137#002-3b79efc0",
+    "DOC-143#000-5f339539",
+    "DOC-140#002-2d8403f2",
+    "DOC-126#000-bd25e75c"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "incorrect",
+   "correct": false,
+   "run": {
+    "name": "screenB_v2_gemma",
+    "profile": "hosted",
+    "pin": "openrouter",
+    "prompt": "answer_v2",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": false
+      },
+      "gemini": {
+       "enabled": false
+      },
+      "openrouter": {
+       "enabled": true,
+       "model": "google/gemma-4-31b-it:free"
+      }
+     },
+     "generation": {
+      "local_fallback": false
+     }
+    }
+   }
+  },
+  {
+   "id": "G5-R063",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How many employees work in the Pune office, and how many annual leave days do they get?",
+   "expect": [
+    "74",
+    "18"
+   ],
+   "status": "partial",
+   "reason": "provider_error",
+   "answer": "There are 74 employees (office = PNQ). Scope: employee-wide dataset. [D1]\n\nNot answered right now: \"how many annual leave days do they get (Pune)\" (the assistant is temporarily unavailable; please try again shortly).",
+   "citations": [],
+   "sql_citations": 1,
+   "provider": "none",
+   "model": "",
+   "skipped": [],
+   "provider_error": "no hosted provider served: openrouter:circuit_open",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": true,
+   "verification": {},
+   "prompt_tokens": null,
+   "completion_tokens": null,
+   "llm_attempts": 0,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 9.8,
+    "search_ms": 105.4,
+    "sparse_ms": 1.7,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.3,
+    "rerank_ms": 1689.7,
+    "adaptive_total_ms": 1810.2,
+    "context_ms": 1.3,
+    "total_ms": 1820.7
+   },
+   "wall_ms": 1824.4,
+   "retrieved_docs": [
+    "DOC-143",
+    "DOC-140",
+    "DOC-137",
+    "DOC-137",
+    "DOC-140"
+   ],
+   "context_chunks": [
+    "DOC-143#000-5f339539",
+    "DOC-140#002-2d8403f2",
+    "DOC-137#003-396f3cdb",
+    "DOC-137#002-3b79efc0",
+    "DOC-140#003-f787181f"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "incorrect",
+   "correct": false,
+   "run": {
+    "name": "screenB_v2_gemma",
+    "profile": "hosted",
+    "pin": "openrouter",
+    "prompt": "answer_v2",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": false
+      },
+      "gemini": {
+       "enabled": false
+      },
+      "openrouter": {
+       "enabled": true,
+       "model": "google/gemma-4-31b-it:free"
+      }
+     },
+     "generation": {
+      "local_fallback": false
+     }
+    }
+   }
+  },
+  {
+   "id": "G5-R061",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0361",
+   "question": "What is the first-response target of the Gold plan and what was Gold attainment in H1 FY2026-27?",
+   "expect": [
+    "1 hour",
+    "95.6"
+   ],
+   "status": "unavailable",
+   "reason": "provider_error",
+   "answer": "The assistant is temporarily unavailable. Please try again shortly.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "none",
+   "model": "",
+   "skipped": [],
+   "provider_error": "no hosted provider served: openrouter:circuit_open",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": null,
+   "completion_tokens": null,
+   "llm_attempts": 0,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.7,
+    "embed_ms": 19.7,
+    "search_ms": 143.0,
+    "sparse_ms": 8.0,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.9,
+    "rerank_ms": 1633.5,
+    "adaptive_total_ms": 1808.9,
+    "context_ms": 2.1,
+    "total_ms": 1827.6
+   },
+   "wall_ms": 1830.3,
+   "retrieved_docs": [
+    "DOC-043",
+    "DOC-043",
+    "DOC-043",
+    "DOC-068",
+    "DOC-053"
+   ],
+   "context_chunks": [
+    "DOC-043#001-02e24cf3",
+    "DOC-043#002-5c0edb1a",
+    "DOC-043#003-b1ced4ab",
+    "DOC-068#002-2e18f750"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "unavailable",
+   "correct": false,
+   "run": {
+    "name": "screenB_v2_gemma",
+    "profile": "hosted",
+    "pin": "openrouter",
+    "prompt": "answer_v2",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": false
+      },
+      "gemini": {
+       "enabled": false
+      },
+      "openrouter": {
+       "enabled": true,
+       "model": "google/gemma-4-31b-it:free"
+      }
+     },
+     "generation": {
+      "local_fallback": false
+     }
+    }
+   }
+  },
+  {
+   "id": "G5-R017",
+   "split": "dev",
+   "category": "unanswerable",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0057",
+   "question": "What is the per-kilometre reimbursement rate for using my own car on business?",
+   "expect": [],
+   "status": "unavailable",
+   "reason": "provider_error",
+   "answer": "The assistant is temporarily unavailable. Please try again shortly.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "none",
+   "model": "",
+   "skipped": [],
+   "provider_error": "no hosted provider served: openrouter:circuit_open",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": null,
+   "completion_tokens": null,
+   "llm_attempts": 0,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.6,
+    "embed_ms": 15.1,
+    "search_ms": 165.4,
+    "sparse_ms": 5.7,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.0,
+    "rerank_ms": 1800.5,
+    "adaptive_total_ms": 1991.5,
+    "context_ms": 1.6,
+    "total_ms": 2000.0
+   },
+   "wall_ms": 2003.4,
+   "retrieved_docs": [
+    "DOC-070",
+    "DOC-070",
+    "DOC-085",
+    "DOC-070",
+    "DOC-134"
+   ],
+   "context_chunks": [
+    "DOC-070#003-a5e484d2",
+    "DOC-070#004-4761d40f",
+    "DOC-085#008-11daaf25",
+    "DOC-070#002-544cb0cc",
+    "DOC-134#006-07612621"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "correct": false,
+   "outcome": "unavailable",
+   "run": {
+    "name": "screenB_v2_gemma",
+    "profile": "hosted",
+    "pin": "openrouter",
+    "prompt": "answer_v2",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": false
+      },
+      "gemini": {
+       "enabled": false
+      },
+      "openrouter": {
+       "enabled": true,
+       "model": "google/gemma-4-31b-it:free"
+      }
+     },
+     "generation": {
+      "local_fallback": false
+     }
+    }
+   }
+  },
+  {
+   "id": "G5-D004",
+   "split": "dev",
+   "category": "unanswerable",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0057",
+   "question": "What is the referral bonus for referring a contractor?",
+   "expect": [],
+   "status": "unavailable",
+   "reason": "provider_error",
+   "answer": "The assistant is temporarily unavailable. Please try again shortly.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "none",
+   "model": "",
+   "skipped": [],
+   "provider_error": "no hosted provider served: openrouter:circuit_open",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": null,
+   "completion_tokens": null,
+   "llm_attempts": 0,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 13.6,
+    "search_ms": 124.5,
+    "sparse_ms": 2.5,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.9,
+    "rerank_ms": 725.2,
+    "adaptive_total_ms": 870.1,
+    "context_ms": 0.5,
+    "total_ms": 874.8
+   },
+   "wall_ms": 878.9,
+   "retrieved_docs": [
+    "DOC-141",
+    "DOC-141",
+    "DOC-141",
+    "DOC-141",
+    "DOC-145"
+   ],
+   "context_chunks": [
+    "DOC-141#002-20ffe382",
+    "DOC-141#001-8265fe95",
+    "DOC-141#003-d8b1f97d",
+    "DOC-141#004-6acda115",
+    "DOC-145#007-2cc96236"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "correct": false,
+   "outcome": "unavailable",
+   "run": {
+    "name": "screenB_v2_gemma",
+    "profile": "hosted",
+    "pin": "openrouter",
+    "prompt": "answer_v2",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": false
+      },
+      "gemini": {
+       "enabled": false
+      },
+      "openrouter": {
+       "enabled": true,
+       "model": "google/gemma-4-31b-it:free"
+      }
+     },
+     "generation": {
+      "local_fallback": false
+     }
+    }
+   }
+  },
+  {
+   "id": "G5-R057",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How does the corporate password length rule compare with CISA's recommendation?",
+   "expect": [
+    "14",
+    "16"
+   ],
+   "status": "unavailable",
+   "reason": "provider_error",
+   "answer": "The assistant is temporarily unavailable. Please try again shortly.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "none",
+   "model": "",
+   "skipped": [],
+   "provider_error": "no hosted provider served: openrouter:egress",
+   "egress_class": "INTERNAL",
+   "intent": "compare",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": null,
+   "completion_tokens": null,
+   "llm_attempts": 0,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 13.8,
+    "search_ms": 197.6,
+    "sparse_ms": 1.8,
+    "fuse_ms": 0.1,
+    "reauth_ms": 19.1,
+    "rerank_ms": 1103.4,
+    "adaptive_total_ms": 1337.2,
+    "context_ms": 0.9,
+    "total_ms": 1343.8
+   },
+   "wall_ms": 1347.2,
+   "retrieved_docs": [
+    "DOC-019",
+    "DOC-001",
+    "DOC-001",
+    "DOC-001",
+    "DOC-034"
+   ],
+   "context_chunks": [
+    "DOC-019#007-15663c22",
+    "DOC-001#001-07c69d66",
+    "DOC-001#002-c2057fbb",
+    "DOC-001#006-e6b67179",
+    "DOC-034#002-3d2ac8eb"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "unavailable",
+   "correct": false,
+   "run": {
+    "name": "screenB_v2_gemma",
+    "profile": "hosted",
+    "pin": "openrouter",
+    "prompt": "answer_v2",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": false
+      },
+      "gemini": {
+       "enabled": false
+      },
+      "openrouter": {
+       "enabled": true,
+       "model": "google/gemma-4-31b-it:free"
+      }
+     },
+     "generation": {
+      "local_fallback": false
+     }
+    }
+   }
+  }
+ ]
+}

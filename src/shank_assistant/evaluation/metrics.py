@@ -77,10 +77,23 @@ def _value_positions(answer: str, value: float) -> list[tuple[int, int]]:
     return spans
 
 
+UNIT_PREFIX_WINDOW = 12
+_CURRENCY_TAIL = re.compile(r"(?:inr|rs\.?|₹|£|\$|usd|gbp|sgd)\s*$")
+
+
 def _unit_near(answer: str, span: tuple[int, int], unit: str) -> bool:
-    lo, hi = max(0, span[0] - UNIT_WINDOW), span[1] + UNIT_WINDOW
-    window = answer[lo:hi].lower()
-    return any(syn in window for syn in UNIT_SYNONYMS.get(unit.lower(), (unit.lower(),)))
+    """The unit must belong to THIS number (P7 fix of the documented limitation): it follows the
+    number before the next number (within UNIT_WINDOW chars) or shortly precedes it ("INR 500",
+    "(days): 18") after the previous number. A neighbouring number's unit no longer counts."""
+    syns = UNIT_SYNONYMS.get(unit.lower(), (unit.lower(),))
+    nxt = _NUM_TOKEN.search(answer, span[1])
+    end = min(span[1] + UNIT_WINDOW, nxt.start() if nxt else len(answer))
+    prev_end = max((m.end() for m in _NUM_TOKEN.finditer(answer, 0, span[0])), default=0)
+    start = max(span[0] - UNIT_PREFIX_WINDOW, prev_end)
+    after, before = answer[span[1] : end].lower(), answer[start : span[0]].lower()
+    if nxt is not None and end == nxt.start():  # "45 or INR 500": INR is 500's prefix
+        after = _CURRENCY_TAIL.sub("", after)
+    return any(x in after or x in before for x in syns)
 
 
 def strict_match(answer: str, expected: str, unit: str | None = None) -> bool:

@@ -46,9 +46,11 @@ from shank_assistant.generation.llm_client import (
     GenerationResult,
     Role,
 )
+from shank_assistant.generation.nli import NliModel
 from shank_assistant.generation.prompts import load_prompt, render_evidence, render_user
 from shank_assistant.generation.verification import (
     ANSWER_SCHEMA,
+    NO_NLI_LABEL,
     PROVISIONAL_LABEL,
     AnswerDraft,
     VerificationReport,
@@ -75,6 +77,11 @@ REFUSAL = (
 UNAVAILABLE = "The assistant is temporarily unavailable. Please try again shortly."
 MAX_QUESTION_CHARS = 1000
 REPAIR_INSTRUCTION = "Your reply was not valid JSON for the schema. Reply again with JSON only."
+QUOTE_REPAIR = (
+    "None of your quotes was found word for word in the evidence. Reply again with the same JSON "
+    "shape. Every quote must be copied exactly from one evidence block (a sentence or table row), "
+    '"..." is not a quote. If no evidence supports a claim, leave that claim out.'
+)
 # Honest static replies for routes that must not run retrieval or the model (router.py).
 ROUTE_REPLIES: dict[str, tuple[str, str]] = {
     "chit_chat": (
@@ -177,6 +184,10 @@ class AnswerService:
         self.retriever, self.llm, self.audit = retriever, llm, audit
         self.adaptive = AdaptiveRetriever(retriever, settings.adaptive)
         self.prompt = load_prompt(settings.generation.prompt)
+        v = settings.verification
+        nli = NliModel(v.model_dir(settings.data_path / settings.reranking.cache_dir), v.nli_file,
+                       v.nli_max_tokens)  # fmt: skip
+        self.nli: NliModel | None = nli if v.nli_enabled and nli.available() else None
         r = settings.resources
         self.lock = HeavyModelLock(settings.lock_path, r.min_free_ram_gb, r.heavy_lock_timeout_s)
 
@@ -372,9 +383,12 @@ class AnswerService:
             max_tokens=g.max_tokens,
             temperature=0.0,
             deadline_s=g.timeout_s,
-            # item-level approval: only the synthetic corpus is ever approved for egress; the
-            # config switch (egress.allow_internal_with_approval) is still required on top.
-            internal_egress_approved=all(e.doc.synthetic for e in shown_ev),
+            # item-level approval: only the synthetic corpus is ever approved for INTERNAL egress;
+            # PUBLIC documents (e.g. external government guidance) need no approval (P7 fix: one
+            # public reference no longer forced the whole question local). The config switch
+            # (egress.allow_internal_with_approval) is still required on top, and CONFIDENTIAL+
+            # evidence is refused by classification regardless of this flag.
+            internal_egress_approved=egress_approved(shown_ev),
             payload_scan_passed=not scan_payload(m.content for m in messages),
         )
         base.route["egress"] = {
@@ -384,51 +398,11 @@ class AnswerService:
         }
         progress("generating")
         t = time.perf_counter()
-        draft: AnswerDraft | None = None
-        # One heavy model at a time in RAM terms too: if the resident reranker would leave the LLM
-        # short of RAM (est + reserve), unload it first instead of refusing the answer.
-        r = self.s.resources
         try:
-            # Inside the try: the provider status probe is egress too; a denied probe must give
-            # "unavailable", never an unhandled error (exp_019 check: offline + external host).
-            routed = getattr(self.llm, "self_admits", False)  # Phase 6 RoutedLLM admits itself
-            if routed:
-                self.llm.release_heavy = self.retriever.release_heavy  # type: ignore[attr-defined]
-            llm_need = max(0.0, g.est_ram_gb - self.llm.resident_gb()) + r.min_free_ram_gb
-            if not routed and available_ram_gb() < llm_need and self.retriever.release_heavy():
-                base.route["reranker_unloaded"] = True
-            admit = (
-                contextlib.nullcontext()
-                if routed
-                else self.lock.admit(g.model, g.est_ram_gb, self.llm.resident_gb())
-            )
-            with admit:
-                for attempt in range(2):  # one bounded repair attempt for invalid JSON
-                    out = self.llm.generate(req)
-                    base.route["provider"] = {
-                        "name": out.provider,
-                        "model": out.model,
-                        "skipped": list(out.fallback_from),
-                    }
-                    base.llm_stats = {**self.llm.last_stats, "attempts": attempt + 1}
-                    base.model_output = out.text
-                    draft = parse_draft(out.text)
-                    if draft is not None:
-                        break
-                    req = req.model_copy(
-                        update={
-                            "messages": (
-                                *messages,
-                                ChatMessage(
-                                    role=Role.USER,
-                                    classification=Classification.PUBLIC,
-                                    content=REPAIR_INSTRUCTION,
-                                ),
-                            )
-                        }
-                    )
+            draft = self._call_llm(base, req, messages)
         except (ProviderError, ResourceUnavailable, EgressDenied) as exc:
             base.status, base.answer, base.reason = "unavailable", UNAVAILABLE, exc.code
+            base.route["provider_error"] = str(exc)[:200]  # status/code only, never content
             return base
         base.timings_ms["llm_ms"] = (time.perf_counter() - t) * 1000
         if draft is None:
@@ -439,8 +413,32 @@ class AnswerService:
             return base
         progress("verifying")
         t = time.perf_counter()
-        report = verify(draft, mapping, question)
+        report = self._verify(draft, mapping, plan)
+        if not report.claims and g.quote_repair and "quote_not_found" in report.failures:
+            # One bounded repair (P7): the claims were dropped because their quotes were not in
+            # the evidence (often a copied "..." placeholder). Re-ask ONCE with the model's own
+            # draft; the repaired draft is verified from scratch like any other.
+            fix = (
+                *messages,
+                ChatMessage(role=Role.ASSISTANT, content=base.model_output[:4000],
+                            classification=messages[1].classification),
+                ChatMessage(role=Role.USER, content=QUOTE_REPAIR,
+                            classification=Classification.PUBLIC),
+            )  # fmt: skip
+            base.route["quote_repair"] = "attempted"
+            prior = int(base.llm_stats.get("attempts", 1))
+            try:
+                fixed = self._call_llm(base, req.model_copy(update={"messages": fix}), fix)
+            except (ProviderError, ResourceUnavailable, EgressDenied):
+                fixed = None
+            base.llm_stats["attempts"] = prior + int(base.llm_stats.get("attempts", 1))
+            if fixed is not None and fixed.answerable and fixed.claims:
+                repaired = self._verify(fixed, mapping, plan)
+                if repaired.claims:
+                    report, base.route["quote_repair"] = repaired, "succeeded"
         base.verification = _summary(report)
+        if not report.nli_used:
+            base.label = NO_NLI_LABEL
         base.timings_ms["verify_ms"] = (time.perf_counter() - t) * 1000
         if not report.claims:
             base.reason = "no_verified_claims"
@@ -457,9 +455,76 @@ class AnswerService:
         if set(docs) != cited or not all(can_read(user, d) for d in docs.values()):
             base.reason = "release_reauthorization_failed"
             return base
-        return self._compose(base, report)
+        missing = uncovered_parts(plan, report, self.s.context.part_coverage_min)
+        base.route["uncovered_parts"] = len(missing)
+        return self._compose(base, report, missing)
 
-    def _compose(self, base: AnswerResult, report: VerificationReport) -> AnswerResult:
+    def _verify(
+        self, draft: AnswerDraft, mapping: dict[str, Evidence], plan: QueryPlan
+    ) -> VerificationReport:
+        v = self.s.verification
+        return verify(
+            draft,
+            mapping,
+            plan.standalone,
+            subquestions=tuple(plan.subqueries),
+            nli=self.nli,
+            contradiction_threshold=v.contradiction_threshold,
+            negation_entailment=v.negation_entailment,
+        )
+
+    def _call_llm(
+        self, base: AnswerResult, req: GenerationRequest, messages: tuple[ChatMessage, ...]
+    ) -> AnswerDraft | None:
+        """One model call (+ one JSON repair) inside the RAM admission rules. Raises provider /
+        resource / egress errors to the caller. Records provider, stats and raw output."""
+        g, r = self.s.generation, self.s.resources
+        draft: AnswerDraft | None = None
+        # Inside the caller's try: the provider status probe is egress too; a denied probe must
+        # give "unavailable", never an unhandled error (exp_019 check: offline + external host).
+        routed = getattr(self.llm, "self_admits", False)  # Phase 6 RoutedLLM admits itself
+        if routed:
+            self.llm.release_heavy = self.retriever.release_heavy  # type: ignore[attr-defined]
+        # One heavy model at a time in RAM terms too: if the resident reranker would leave the
+        # LLM short of RAM (est + reserve), unload it first instead of refusing the answer.
+        llm_need = max(0.0, g.est_ram_gb - self.llm.resident_gb()) + r.min_free_ram_gb
+        if not routed and available_ram_gb() < llm_need and self.retriever.release_heavy():
+            base.route["reranker_unloaded"] = True
+        admit = (
+            contextlib.nullcontext()
+            if routed
+            else self.lock.admit(g.model, g.est_ram_gb, self.llm.resident_gb())
+        )
+        with admit:
+            for attempt in range(2):  # one bounded repair attempt for invalid JSON
+                out = self.llm.generate(req)
+                base.route["provider"] = {
+                    "name": out.provider,
+                    "model": out.model,
+                    "skipped": list(out.fallback_from),
+                }
+                base.llm_stats = {**self.llm.last_stats, "attempts": attempt + 1}
+                base.model_output = out.text
+                draft = parse_draft(out.text)
+                if draft is not None:
+                    break
+                req = req.model_copy(
+                    update={
+                        "messages": (
+                            *messages,
+                            ChatMessage(
+                                role=Role.USER,
+                                classification=Classification.PUBLIC,
+                                content=REPAIR_INSTRUCTION,
+                            ),
+                        )
+                    }
+                )
+        return draft
+
+    def _compose(
+        self, base: AnswerResult, report: VerificationReport, missing: tuple[str, ...] = ()
+    ) -> AnswerResult:
         numbers: dict[str, int] = {}
         cites: list[Citation] = []
         sentences = []
@@ -500,6 +565,12 @@ class AnswerService:
             )
         else:
             base.status = "answered"
+        if missing:
+            # The text is the user's own sub-question (router split), never model output.
+            base.status = "partial"
+            base.answer += "".join(
+                f'\n\nNot answered from the documents available to you: "{m}".' for m in missing
+            )
         return base
 
 
@@ -569,6 +640,27 @@ def _merge_sql(res: AnswerResult, part: SqlAnswer, doc_part: str) -> AnswerResul
     return res
 
 
+def uncovered_parts(
+    plan: QueryPlan, report: VerificationReport, min_coverage: float
+) -> tuple[str, ...]:
+    """Router sub-questions that no verified claim's cited sources cover (key-term share below
+    `min_coverage`). Only for multi-part plans; deterministic; 0 disables."""
+    if min_coverage <= 0 or len(plan.subqueries) < 2:
+        return ()
+    return tuple(
+        q.strip().rstrip("?") for q in plan.subqueries if answer_relevance(q, report) < min_coverage
+    )
+
+
+def egress_approved(evidence: list[Evidence]) -> bool:
+    """Item-level approval for INTERNAL content: every shown item is either synthetic (the
+    approved corpus) or PUBLIC. Anything else (real internal text, unknown) is not approved."""
+    return all(
+        e.doc.synthetic or Classification.parse(e.doc.classification) == Classification.PUBLIC
+        for e in evidence
+    )
+
+
 def answer_relevance(
     question: str, report: VerificationReport, expansions: tuple[str, ...] = ()
 ) -> float:
@@ -596,4 +688,5 @@ def _summary(r: VerificationReport) -> dict[str, Any]:
         "citations_total": r.citations_total,
         "citations_verified": r.citations_verified,
         "failures": sorted(set(r.failures)),
+        "nli": r.nli_labels if r.nli_used else "unavailable",
     }

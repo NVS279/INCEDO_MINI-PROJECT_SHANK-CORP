@@ -1,0 +1,224 @@
+{
+ "meta": {
+  "run": "probe_gemini",
+  "profile": "hosted",
+  "pin": "gemini",
+  "overrides": {
+   "providers": {
+    "groq": {
+     "enabled": false
+    },
+    "gemini": {
+     "enabled": true
+    },
+    "openrouter": {
+     "enabled": false
+    }
+   },
+   "generation": {
+    "local_fallback": false
+   }
+  },
+  "prompt": "answer_v2",
+  "local_model": "qwen2.5:3b-instruct",
+  "dataset": "golden_p5_v1_2.yaml",
+  "date": "2026-12-17"
+ },
+ "summary": {
+  "cases": 1,
+  "overall_correct": {
+   "n": 1,
+   "k": 0,
+   "rate": 0.0
+  },
+  "answer_correct": {
+   "n": 1,
+   "k": 0,
+   "rate": 0.0
+  },
+  "answer_coverage": {
+   "n": 1,
+   "k": 1,
+   "rate": 1.0
+  },
+  "conditional_correct": {
+   "n": 1,
+   "k": 0,
+   "rate": 0.0
+  },
+  "multi_hop_correct": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "refusal_correct": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "false_refusals": {
+   "n": 1,
+   "k": 0,
+   "rate": 0.0
+  },
+  "sql_mixed_correct": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "citation_doc_accuracy": {
+   "n": 1,
+   "k": 1,
+   "rate": 1.0
+  },
+  "citation_completeness": {
+   "n": 1,
+   "k": 1,
+   "rate": 1.0
+  },
+  "quote_verified": {
+   "citations_total": 2,
+   "citations_verified": 2
+  },
+  "unavailable": 0,
+  "leaks": 0,
+  "outcomes": {
+   "incorrect": 1
+  },
+  "by_category": {
+   "single_doc": {
+    "n": 1,
+    "k": 0,
+    "rate": 0.0
+   }
+  },
+  "by_provider": {
+   "gemini": {
+    "n": 1,
+    "k": 0,
+    "rate": 0.0,
+    "outcomes": {
+     "incorrect": 1
+    },
+    "wall_p50_ms": 7140.0
+   }
+  },
+  "latency_ms": {
+   "wall_p50": 7140.0,
+   "wall_p95": 7140.0,
+   "llm_p50": 1916.0,
+   "llm_p95": 1916.0
+  },
+  "tokens": {
+   "prompt": 921,
+   "completion": 221
+  },
+  "llm_calls_attempted": 1
+ },
+ "records": [
+  {
+   "id": "G5-R029",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0157",
+   "question": "Who approves a purchase of INR 3,00,000, and above what value are competitive quotations required?",
+   "expect": [
+    "department head",
+    "1,50,000"
+   ],
+   "status": "partial",
+   "reason": "",
+   "answer": "Competitive written quotations are required for any purchase with an estimated value above INR 1,50,000. [1] (Part of the generated answer could not be verified against the sources and was removed.)",
+   "citations": [
+    {
+     "doc": "DOC-168",
+     "quote": "From 1 October 2026, competitive written quotations from different vendors are required for any purchase with an estimated value above INR 1,50,000.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 1,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [
+     "nli_contradiction"
+    ],
+    "nli": {
+     "contradiction": 1,
+     "entailment": 1
+    },
+    "relevance": 0.857
+   },
+   "prompt_tokens": 921,
+   "completion_tokens": 221,
+   "llm_attempts": 1,
+   "timings_ms": {
+    "plan_ms": 3.8,
+    "embed_ms": 901.7,
+    "search_ms": 1444.5,
+    "sparse_ms": 4.6,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.9,
+    "rerank_ms": 1945.3,
+    "adaptive_total_ms": 4305.8,
+    "context_ms": 0.8,
+    "llm_ms": 1916.5,
+    "verify_ms": 906.5,
+    "total_ms": 7137.0
+   },
+   "wall_ms": 7140.1,
+   "retrieved_docs": [
+    "DOC-168",
+    "DOC-168",
+    "DOC-168",
+    "DOC-160",
+    "DOC-168"
+   ],
+   "context_chunks": [
+    "DOC-168#003-e390974c",
+    "DOC-168#001-f05280bf",
+    "DOC-168#005-ad8c0b2b",
+    "DOC-168#007-020e38d7"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "incorrect",
+   "correct": false,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "run": {
+    "name": "probe_gemini",
+    "profile": "hosted",
+    "pin": "gemini",
+    "prompt": "answer_v2",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": false
+      },
+      "gemini": {
+       "enabled": true
+      },
+      "openrouter": {
+       "enabled": false
+      }
+     },
+     "generation": {
+      "local_fallback": false
+     }
+    }
+   }
+  }
+ ]
+}

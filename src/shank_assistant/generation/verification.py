@@ -11,27 +11,54 @@ The model proposes claims with (evidence id, quote). Code then decides what surv
      (the table row / OCR line / paragraph) or in the question; a cited document's own title
      quoted in the claim ("... Policy (Version 2)") is not a claimed number;
   5. output guard: URLs, markdown links/images and HTML are stripped from claim text.
-A claim failing 2-4 is dropped; no claim survives => refusal. There is no semantic entailment
-check yet (NLI arrives in Phase 7), so "supported" here means "quoted and numerically
-consistent", which is necessary but not sufficient. The result is labelled accordingly.
+  Phase 7 (generation/claim_checks.py, generation/nli.py):
+  6. claim form: a question or a copied sub-question is not a claim;
+  7. units: each claim number carries the unit its source gives that number;
+  8. entities: a claim answering about Sev1 / L2 / Silver / Pune for a question about Sev3 / L4 /
+     Gold / London is dropped;
+  9. NLI (local cross-encoder, if installed): a claim the cited source lines CONTRADICT
+     (p >= threshold) is dropped; a negation flip (quote negated, claim not) needs entailment.
+A claim failing any check is dropped; no claim survives => refusal. Deterministic checks always
+run first and win; NLI can only remove claims, never rescue them.
 """
 
 from __future__ import annotations
 
+import json
 import re
 import unicodedata
 from bisect import bisect_left
 from dataclasses import dataclass, field
+from typing import Any, Protocol
 
 from pydantic import BaseModel, Field, ValidationError
 
+from shank_assistant.generation.claim_checks import (
+    claim_form_problem,
+    entity_mismatch,
+    negation_flip,
+    number_units,
+    range_check,
+    unit_mismatch,
+)
 from shank_assistant.ingestion.normalize import ASCII_PUNCT
 from shank_assistant.retrieval.dense import Evidence
 
 PROVISIONAL_LABEL = (
-    "Provisional baseline verification: exact-quote and number checks only, no entailment (NLI) "
-    "check yet. Local developer testing only."
+    "Verified against the cited sources: exact quotes, numbers with units, entities and a local "
+    "entailment (NLI) check. Automated verification can still miss errors; check the citations."
 )
+NO_NLI_LABEL = (
+    "Verified against the cited sources: exact quotes, numbers with units and entities. The "
+    "entailment (NLI) check was unavailable for this answer; check the citations."
+)
+NLI_PREMISE_CHARS = 700
+
+
+class NliScorer(Protocol):
+    def score(self, pairs: list[tuple[str, str]]) -> list[Any]: ...
+
+
 MAX_QUOTE_CHARS = 400
 
 
@@ -54,9 +81,28 @@ class AnswerDraft(BaseModel):
 ANSWER_SCHEMA = AnswerDraft.model_json_schema()
 
 
+_FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.I)
+
+
 def parse_draft(raw: str) -> AnswerDraft | None:
+    """Strict schema, tolerant envelope (P7): a ```json fence, JSON null for the optional
+    "refusal_reason" (Gemini) and stray non-object entries in "claims" (gpt-oss) are normalised;
+    every claim and citation must still match the schema exactly."""
+    text = _FENCE.sub("", raw.strip())
     try:
-        return AnswerDraft.model_validate_json(raw.strip())
+        data = json.loads(text)
+    except ValueError:
+        return None
+    if isinstance(data, dict):
+        if data.get("refusal_reason") is None:
+            data["refusal_reason"] = ""
+        if data.get("claims") is None:
+            data["claims"] = []
+        elif isinstance(data["claims"], list):
+            # stray non-object entries ("", null) carry no claim; observed from gpt-oss (P7)
+            data["claims"] = [c for c in data["claims"] if isinstance(c, dict)]
+    try:
+        return AnswerDraft.model_validate(data)
     except ValidationError:
         return None
 
@@ -99,6 +145,7 @@ class VerifiedCitation:
 class VerifiedClaim:
     text: str
     citations: list[VerifiedCitation]
+    nli: str = ""  # entailment | neutral | contradiction | "" (not run)
 
 
 @dataclass
@@ -108,6 +155,8 @@ class VerificationReport:
     citations_total: int = 0
     citations_verified: int = 0
     failures: list[str] = field(default_factory=list)
+    nli_used: bool = False
+    nli_labels: dict[str, int] = field(default_factory=dict)
 
 
 # Tesseract noise glyphs that carry no meaning in this corpus ("L1° INR 2,000"); ignored on BOTH
@@ -209,9 +258,29 @@ def _without_titles(text: str, cites: list[VerifiedCitation]) -> str:
     return text
 
 
-def verify(draft: AnswerDraft, mapping: dict[str, Evidence], question: str) -> VerificationReport:
+def _premise(vc: VerifiedCitation) -> str:
+    """NLI premise: the cited source line, cut around the quote when the line is long."""
+    line = cited_line(vc)
+    if len(line) <= NLI_PREMISE_CHARS:
+        return line
+    pos = max(0, line.find(vc.quote[:40]))
+    lo = max(0, pos - NLI_PREMISE_CHARS // 3)
+    return line[lo : lo + NLI_PREMISE_CHARS]
+
+
+def verify(
+    draft: AnswerDraft,
+    mapping: dict[str, Evidence],
+    question: str,
+    *,
+    subquestions: tuple[str, ...] = (),
+    nli: NliScorer | None = None,
+    contradiction_threshold: float = 0.8,
+    negation_entailment: float = 0.5,
+) -> VerificationReport:
     rep = VerificationReport()
     allowed_numbers = numbers_in(question)
+    pending: list[tuple[str, list[VerifiedCitation], bool, bool]] = []
     for claim in draft.claims:
         text = clean_claim_text(claim.text)
         good: list[VerifiedCitation] = []
@@ -235,10 +304,54 @@ def verify(draft: AnswerDraft, mapping: dict[str, Evidence], question: str) -> V
             rep.dropped_claims += 1
             rep.failures.append("claim_without_verified_citation" if text else "empty_claim")
             continue
-        supported = set().union(*(numbers_in(x) for x in support))
-        if numbers_in(_without_titles(text, good)) - supported - allowed_numbers:
+        reason = claim_form_problem(text, subquestions)
+        if reason is None:
+            supported = set().union(*(numbers_in(x) for x in support))
+            bare = _without_titles(text, good)
+            if numbers_in(bare) - supported - allowed_numbers:
+                reason = "number_not_in_source_line"
+            elif unit_mismatch(bare, support, question):
+                reason = "unit_mismatch"
+            elif entity_mismatch(question, bare, support + [c.evidence.doc.title for c in good]):
+                reason = "entity_mismatch"
+        if reason is not None:
             rep.dropped_claims += 1
-            rep.failures.append("number_not_in_source_line")
+            rep.failures.append(reason)
             continue
-        rep.claims.append(VerifiedClaim(text, good))
+        # A claim applying a source RULE to a value from the question ("a purchase of INR
+        # 3,00,000 is approved by the department head" over "Up to 5,00,000 | Approver: ...")
+        # needs range reasoning NLI cannot do: the range is checked HERE, deterministically; a
+        # value inside every stated bound makes an NLI contradiction non-decisive.
+        q_vals = [(n, u) for n, u in number_units(bare)
+                  if n in allowed_numbers and n not in supported]  # fmt: skip
+        q_only = False
+        if q_vals:
+            verdict = range_check(q_vals, support)
+            if verdict == "violates":
+                rep.dropped_claims += 1
+                rep.failures.append("range_mismatch")
+                continue
+            q_only = verdict == "within"
+        pending.append((text, good, negation_flip(text, [g.quote for g in good]), q_only))
+    labels: list[Any] = []
+    if nli is not None and pending:
+        pairs = [(" ".join(_premise(g) for g in good), text) for text, good, _, _ in pending]
+        try:
+            labels = nli.score(pairs)
+            rep.nli_used = True
+        except (MemoryError, OSError, RuntimeError, ValueError):
+            labels = []  # NLI unavailable: deterministic result stands, labelled as such
+    for i, (text, good, flip, q_only) in enumerate(pending):
+        sc = labels[i] if labels else None
+        if sc is not None:
+            rep.nli_labels[sc.label] = rep.nli_labels.get(sc.label, 0) + 1
+            if sc.contradiction >= contradiction_threshold and not q_only:
+                rep.dropped_claims += 1
+                rep.failures.append("nli_contradiction")
+                continue
+        if flip and (sc is None or sc.entailment < negation_entailment):
+            rep.dropped_claims += 1
+            rep.failures.append("negation_flip")
+            continue
+        rep.claims.append(VerifiedClaim(text, good, sc.label if sc is not None else ""))
     return rep

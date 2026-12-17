@@ -1,0 +1,17 @@
+# Typed entity families for the claim-question entity check (generation/claim_checks.py, P7).
+# A question naming one member of a family must not be answered by a source about another
+# member. canonical: [aliases]. Offices come from data/facts.yaml (id + city); plan tiers from the
+# support-plan documents. Regex families (Sev1-5, L1-L9, Q1-4, H1-2) live in code.
+families:
+  office:
+    HYD: [Hyderabad]
+    BLR: [Bengaluru, Bangalore]
+    PNQ: [Pune]
+    SIN: [Singapore]
+    LON: [London]
+    DXB: [Dubai]          # not a SHANK CORP office: false-premise questions name it
+  support_plan:
+    Platinum: []
+    Gold: []
+    Silver: []
+    Bronze: []

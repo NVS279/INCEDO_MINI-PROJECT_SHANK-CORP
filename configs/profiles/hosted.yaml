@@ -1,4 +1,5 @@
-# OPT-IN hosted profile (Phase 6 gate, ADR 0023). Use: SHANK_PROFILE=hosted
+# OPT-IN hosted profile (Phase 6 gate, ADR 0023; P7 order ADR 0025). Use: SHANK_PROFILE=hosted
+# Production order (P7): groq openai/gpt-oss-20b -> gemini gemini-3.1-flash-lite -> local Ollama.
 # Only PUBLIC evidence, or INTERNAL synthetic evidence with item approval, that passes the PII/secret
 # scan may be sent to a free hosted model. CONFIDENTIAL/RESTRICTED/UNKNOWN and anything with PII
 # always run on local Ollama. SQL results are never sent to any model.
@@ -13,4 +14,6 @@ providers:
   gemini:
     enabled: true
   openrouter:
-    enabled: true
+    # P7 screen (docs/experiments/p7/): Nemotron returned empty content (no response_format
+    # support); Gemma-4-31B:free hit upstream 429 after one call. Not in the production order.
+    enabled: false

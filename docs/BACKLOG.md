@@ -33,10 +33,10 @@
 - [ ] Tesseract is a system binary outside `uv.lock`; document install in RUNBOOK and check version at start-up (done per document) (P10).
 - [x] **OCR mojibake** (P3): Tesseract TSV decoded with the Windows code page ("°" → "Â°") in 4 scans → `encoding="utf-8"`, `ocr-2.2`, re-ingested; experiment workspaces now keyed on parser version (exp_016 finding).
 - [ ] **Multi-hop answers (gate criterion not met)**: best 7/12 even with every hop retrieved (exp_018). Bottleneck = 3B generator merging facts from two sources into one claim with one citation, or paraphrasing quotes. Candidates: per-part generation, claim splitting before verification, larger model bakeoff (P7). Retrieval side: adaptive decomposition lifts all-hops@5 8/12 → 11/12 but costs p95 ~5 s and hurts answers without part listing (exp_017/018).
-- [ ] **Unanswerable distractors** (P3-052): authorized document with a near-miss value (Sev1 "6 hours" for a Sev3 question) is answered instead of refused → claim–question entity match / NLI check (moved P5 → P7: not in the P5 instruction scope).
-- [ ] Model occasionally copies the prompt's `"..."` quote placeholder (1–2 per run; caught by verification) → replace with a non-copyable schema description (P7 prompt work).
+- [x] **Unanswerable distractors** (P3-052) → P7 entity-alignment check + NLI (ADR 0024; fixture `test_correct_value_wrong_entity_fails`). Original note: authorized document with a near-miss value (Sev1 "6 hours" for a Sev3 question) is answered instead of refused → claim–question entity match / NLI check (moved P5 → P7: not in the P5 instruction scope).
+- [x] Model occasionally copies the prompt's `"..."` quote placeholder → P7: `answer_v3` uses a non-copyable `<...>` schema description + one bounded quote repair (`generation.quote_repair`, ADR 0024; measured in docs/experiments/p7/README.md).
 - [ ] In-run retrieval p95 (2.0–2.5 s with the LLM resident) exceeds the idle balanced benchmark (1.78 s) → final serving p95 measured in P9 load tests; MiniLM pool 10 (p95 0.71 s) is the measured fallback.
-- [ ] **Claims that are questions** (exp_019 P3-025): with `list_parts` the 3B model can echo a listed sub-question as the claim text while citing a verified quote → deterministic check that a claim is not an interrogative / not a copy of a sub-question (moved P5 → P7).
+- [x] **Claims that are questions** (exp_019 P3-025) → P7 claim-form check (`claim_checks.claim_form_problem`, negative fixtures). Original note: with `list_parts` the 3B model can echo a listed sub-question as the claim text while citing a verified quote → deterministic check that a claim is not an interrogative / not a copy of a sub-question (moved P5 → P7).
 
 ## Phase 3 deferrals (Phase 3 APPROVED WITH DEFERRALS, 2026-12-16; V4.1 amendment)
 Targets unchanged; each stays **unmet** until re-measured. Owner phase in brackets.
@@ -73,7 +73,7 @@ Approximate highlights (scans, partially quoted table rows) are acceptable when 
 - [x] **16 unchanged documents re-published**: all PDFs; cause = OCR logic version ocr-2.1 → ocr-2.2 in the idempotence key (intended re-processing, harmless: same chunks, no duplicates). Investigation found a REAL defect: metadata-only changes (same bytes) were skipped as 'unchanged' → DOC-168 kept a stale `supersedes`; the same path would keep a stale ACL. Fixed (`ingestion/pipeline.governed_changes`, re-approval + audit of changed field names) + test.
 - [ ] **Experiment-run latency unreliable under background load** (exp_020 p50 19 s vs balanced benchmark 1.48 s at the same time of night) → use `bench_serving.py` numbers for latency decisions only (as since P3).
 - [x] **Superseded version in a current answer** (G5-C011 → DOC-152): the temporal parser treated the noun "chat history" as a comparison request (compare mode keeps superseded versions). Fixed: only version-sense "history" phrases switch on compare + regression test. C011's held-out result after the fix is not independent.
-- [ ] **Weak answer labels**: strict value/unit matching (`metrics.strict_match`) + errata units for 53 cases; unit window can be satisfied by a neighbouring number's unit (documented) → full semantic answer scoring in P7.
+- [x] **Weak answer labels**: unit window fixed in P7 (the unit must belong to that number; `test_neighbouring_numbers_unit_does_not_count`); semantic scoring = independent judge, provisional until human calibration (EVALUATION.md P7 criteria).
 - [ ] **False-premise questions** (G5-R014 Dubai office, G5-R070 L1 card limit): refusal label kept; P7 answer scoring should also accept a cited correction.
 - [ ] **Supplementary unseen confirmation set** (planned in EVALUATION.md): needs ~10-15 new internal documents (only ~5 internal families unused) → P7, before any P7 tuning.
 - [ ] **External-reference hashes**: 5/20 re-verified from retained raw bytes; 15 recorded hashes not re-checkable offline (only reviewed text copies kept) → keep raw HTML for future fetches (P11 or next corpus change).
@@ -88,7 +88,7 @@ Approximate highlights (scans, partially quoted table rows) are acceptable when 
 - [ ] Template parser coverage: value aggregates asked as nouns ("Silver attainment in April") fall back to documents → P7 parser/LLM-SQL review.
 
 ## Phase 6 (2026-12-17) deferrals
-- [ ] Groq `gpt-oss-20b` errored on 2/4 live answer calls (fallback to Gemini worked) → P7 generator screening decides hosted order/model.
+- [x] Groq `gpt-oss-20b` errored on 2/4 live answer calls → P7 root cause: hidden reasoning tokens exhausted the 512-token budget; fixed (`reasoning_effort: low`, 1,024 tokens); screen 11/12, 0 errors (ADR 0025).
 - [ ] Classifier benign false-mismatch 7.5 % (held-out half) → P8 adversarial review; consider metadata/semantic signals.
 - [ ] No MFA / self-service reset; coarse address throttling → documented limitation (local prototype).
 - [ ] Quota day boundary UTC vs Gemini Pacific reset → margin kept; revisit if quotas tighten (P7).

@@ -136,7 +136,14 @@ def build_routed(app: App, local: OllamaClient) -> OllamaClient | RoutedLLM:
             continue  # missing key => that provider stays disabled; others continue
         hosted.append(
             (
-                cls(prov.model, key, policy, prov.models_allowed),
+                cls(
+                    prov.model,
+                    key,
+                    policy,
+                    prov.models_allowed,
+                    reasoning_effort=prov.reasoning_effort,
+                    max_output_tokens=prov.max_output_tokens,
+                ),
                 Limits(prov.rpm, prov.rpd, prov.tpm, prov.tpd),
             )
         )
@@ -152,6 +159,7 @@ def build_routed(app: App, local: OllamaClient) -> OllamaClient | RoutedLLM:
         s.generation.est_ram_gb,
         r.min_free_ram_gb,
         audit=app.audit,
+        local_fallback=s.generation.local_fallback,
     )
 
 

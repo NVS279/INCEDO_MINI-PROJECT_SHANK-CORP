@@ -1,0 +1,301 @@
+{
+ "meta": {
+  "source_run": "local_v3_repair",
+  "threshold": 0.8,
+  "nli": true
+ },
+ "summary": {
+  "cases": 2,
+  "overall_correct": {
+   "n": 2,
+   "k": 0,
+   "rate": 0.0
+  },
+  "answer_correct": {
+   "n": 2,
+   "k": 0,
+   "rate": 0.0
+  },
+  "answer_coverage": {
+   "n": 2,
+   "k": 0,
+   "rate": 0.0
+  },
+  "conditional_correct": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "multi_hop_correct": {
+   "n": 1,
+   "k": 0,
+   "rate": 0.0
+  },
+  "refusal_correct": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "false_refusals": {
+   "n": 2,
+   "k": 2,
+   "rate": 1.0
+  },
+  "sql_mixed_correct": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "citation_doc_accuracy": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "citation_completeness": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "citation_support_accuracy": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "citation_support_completeness": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "quote_verified": {
+   "citations_total": 3,
+   "citations_verified": 1
+  },
+  "unavailable": 0,
+  "leaks": 0,
+  "outcomes": {
+   "wrong_refusal": 2
+  },
+  "by_category": {
+   "multi_hop": {
+    "n": 1,
+    "k": 0,
+    "rate": 0.0
+   },
+   "single_doc": {
+    "n": 1,
+    "k": 0,
+    "rate": 0.0
+   }
+  },
+  "by_provider": {
+   "ollama": {
+    "n": 2,
+    "k": 0,
+    "rate": 0.0,
+    "outcomes": {
+     "wrong_refusal": 2
+    },
+    "wall_p50_ms": 50849.0
+   }
+  },
+  "latency_ms": {
+   "wall_p50": 50849.0,
+   "wall_p95": 55857.0,
+   "llm_p50": 37963.0,
+   "llm_p95": 45740.0
+  },
+  "latency_by_complexity_ms": {
+   "simple": {
+    "n": 1,
+    "p50": 50849.0,
+    "p95": 50849.0
+   },
+   "complex": {
+    "n": 1,
+    "p50": 55857.0,
+    "p95": 55857.0
+   }
+  },
+  "tokens": {
+   "prompt": 2640,
+   "completion": 323
+  },
+  "llm_calls_attempted": 3
+ },
+ "records": [
+  {
+   "id": "G5-R029",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0157",
+   "question": "Who approves a purchase of INR 3,00,000, and above what value are competitive quotations required?",
+   "expect": [
+    "department head",
+    "1,50,000"
+   ],
+   "status": "refused",
+   "reason": "no_verified_claims",
+   "answer": "",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 0,
+    "claims_dropped": 2,
+    "citations_total": 2,
+    "citations_verified": 1,
+    "failures": [
+     "claim_without_verified_citation",
+     "quote_not_found",
+     "range_mismatch"
+    ],
+    "nli": "unavailable"
+   },
+   "prompt_tokens": 1162,
+   "completion_tokens": 210,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 3.8,
+    "embed_ms": 856.0,
+    "search_ms": 1391.5,
+    "sparse_ms": 4.9,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.5,
+    "rerank_ms": 1839.9,
+    "adaptive_total_ms": 4101.3,
+    "context_ms": 0.8,
+    "llm_ms": 45740.3,
+    "verify_ms": 993.0,
+    "total_ms": 50842.9
+   },
+   "wall_ms": 50849.2,
+   "retrieved_docs": [
+    "DOC-168",
+    "DOC-168",
+    "DOC-168",
+    "DOC-160",
+    "DOC-168"
+   ],
+   "context_chunks": [
+    "DOC-168#003-e390974c",
+    "DOC-168#001-f05280bf",
+    "DOC-168#005-ad8c0b2b",
+    "DOC-168#007-020e38d7"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "local_v3_repair",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {
+     "generation": {
+      "prompt": "answer_v3",
+      "quote_repair": true
+     }
+    }
+   },
+   "outcome": "wrong_refusal",
+   "correct": false,
+   "replayed": true
+  },
+  {
+   "id": "G5-R066",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0497",
+   "question": "Who approves a purchase above the CFO's limit, and what is the CFO's limit?",
+   "expect": [
+    "CEO",
+    "25,00,000"
+   ],
+   "status": "refused",
+   "reason": "no_verified_claims",
+   "answer": "",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 0,
+    "claims_dropped": 1,
+    "citations_total": 1,
+    "citations_verified": 0,
+    "failures": [
+     "claim_without_verified_citation",
+     "quote_not_found"
+    ],
+    "nli": "unavailable"
+   },
+   "prompt_tokens": 1478,
+   "completion_tokens": 113,
+   "llm_attempts": 2,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 13.8,
+    "search_ms": 69.1,
+    "sparse_ms": 6.9,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.1,
+    "rerank_ms": 1211.1,
+    "adaptive_total_ms": 1304.3,
+    "context_ms": 0.9,
+    "llm_ms": 37962.7,
+    "verify_ms": 16581.7,
+    "total_ms": 55852.9
+   },
+   "wall_ms": 55856.7,
+   "retrieved_docs": [
+    "DOC-179",
+    "DOC-168",
+    "DOC-179",
+    "DOC-086",
+    "DOC-168"
+   ],
+   "context_chunks": [
+    "DOC-179#007-3f930d71",
+    "DOC-168#005-ad8c0b2b",
+    "DOC-179#006-8ff4d595",
+    "DOC-086#017-54c5ef13",
+    "DOC-168#004-d2e1a726"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "local_v3_repair",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {
+     "generation": {
+      "prompt": "answer_v3",
+      "quote_repair": true
+     }
+    }
+   },
+   "outcome": "wrong_refusal",
+   "correct": false,
+   "replayed": true
+  }
+ ]
+}

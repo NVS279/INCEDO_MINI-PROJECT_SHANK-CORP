@@ -4,6 +4,8 @@ Runtime code loads models with `local_files_only=True`, so the app never fetches
 own. This script fetches permissively licensed assets listed in configs/embedders.yaml (each
 well under the 1 GB approval threshold) and the RapidOCR recogniser (pinned revision):
   * default: the configured embedder (BAAI/bge-small-en-v1.5, ~67 MB) + RapidOCR (~9 MB)
+  * --nli: the Phase 7 claim-verification NLI model (cross-encoder/nli-deberta-v3-xsmall,
+    INT8 ONNX, ~98 MB, Apache-2.0, pinned revision)
   * --embedders all | name[,name]: Phase 2 experiment candidates (bge-base 218 MB, nomic 138 MB,
     bge-m3 int8 590 MB)
 After each download the resolved Hugging Face revision is compared with the catalogue pin; a
@@ -34,6 +36,9 @@ def main() -> int:
     ap.add_argument(
         "--rerankers", default="", help="'all' or comma-separated configs/rerankers.yaml names"
     )
+    ap.add_argument(
+        "--nli", action="store_true", help="the claim-verification NLI model (~98 MB, Apache-2.0)"
+    )
     ns = ap.parse_args()
     s = load_settings()
     ing = s.ingestion
@@ -60,6 +65,12 @@ def main() -> int:
         r = rcat[n]
         src = f"{r['hf_repo']}@{r['revision'][:12]}"
         print(f"reranker : {n} <- {src} ({r['disk_mb']} MB, {r['license']})")
+    v = s.verification
+    nli_files = ("config.json", "tokenizer.json", v.nli_file)
+    if ns.nli:
+        print(
+            f"nli      : {v.nli_repo}@{v.nli_revision[:12]} {list(nli_files)} (~98 MB, Apache-2.0)"
+        )
     if ns.dry_run:
         return 0
     from fastembed import TextEmbedding
@@ -84,6 +95,17 @@ def main() -> int:
             ok = got == r["revision"]
             failed += not ok
             print(f"{'ok' if ok else 'REVISION MISMATCH'}: {n} revision {got}")
+    if ns.nli:  # pinned revision: a different upstream revision is never fetched silently
+        for f in nli_files:
+            hf_hub_download(
+                v.nli_repo,
+                f,
+                revision=v.nli_revision,
+                cache_dir=str(s.data_path / s.reranking.cache_dir),
+            )
+        ok = v.model_dir(s.data_path / s.reranking.cache_dir).joinpath(v.nli_file).is_file()
+        failed += not ok
+        print(f"{'ok' if ok else 'MISSING'}: NLI {v.nli_repo}@{v.nli_revision[:12]}")
     path = hf_hub_download(
         ing.ocr_rec_repo, ing.ocr_rec_file, revision=ing.ocr_rec_revision, cache_dir=str(ocr_dir)
     )

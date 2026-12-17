@@ -41,7 +41,9 @@ class RoutedLLM:
         min_free_ram_gb: float,
         breaker: CircuitBreaker | None = None,
         audit: AuditLog | None = None,
+        local_fallback: bool = True,
     ) -> None:
+        self.local_fallback = local_fallback
         self._hosted, self._local, self._policy = list(hosted), local, policy
         self._quota, self._lock, self._est, self._reserve = quota, lock, est_ram_gb, min_free_ram_gb
         self._breaker = breaker or CircuitBreaker()
@@ -72,8 +74,9 @@ class RoutedLLM:
     ) -> GenerationResult:
         skipped: list[str] = []
         # conservative admission estimate: ~3 chars/token for the input + the full output allowance
-        est = sum(len(m.content) for m in request.messages) // 3 + request.max_tokens
+        est_in = sum(len(m.content) for m in request.messages) // 3
         for client, limits in self._hosted:
+            est = est_in + client.out_tokens(request)
             decision = self._policy.decide(client.host, client.ticket(request))
             if not decision.allowed:
                 skipped.append(f"{client.name}:egress")
@@ -105,6 +108,9 @@ class RoutedLLM:
             self.last_stats = {**client.last_stats, "skipped": skipped}
             self._log(out.provider, request, skipped)
             return out.model_copy(update={"fallback_from": tuple(skipped)})
+        if not self.local_fallback:
+            # controlled comparison: never substitute the local model silently
+            raise ProviderError("no hosted provider served: " + ",".join(skipped)[:120])
         # local (offline / sensitive / fallback path): admitted like any heavy model
         if available_ram_gb() < self._est + self._reserve and self.release_heavy is not None:
             self.release_heavy()

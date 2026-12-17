@@ -54,11 +54,13 @@ def test_secrets_never_in_yaml() -> None:
 def test_hosted_profile_is_opt_in_and_offline_default_stays_offline() -> None:
     s = load_settings("hosted")
     assert s.mode == "hosted" and s.security_gate.hosted_approved
+    # P7 order (ADR 0025): groq -> gemini -> local; OpenRouter screened unreliable, disabled
     assert [n for n, p in s.providers.items() if p.kind == "hosted" and p.enabled] == [
         "groq",
         "gemini",
-        "openrouter",
     ]
+    assert not s.providers["openrouter"].enabled
+    assert s.providers["groq"].reasoning_effort == "low"
     assert s.providers["openrouter"].model is not None
     assert s.providers["openrouter"].model.endswith(":free")
     assert load_settings("offline").mode == "offline"

@@ -66,6 +66,11 @@ class ProviderConfig(_Strict):
     rpd: int = Field(default=0, ge=0)
     tpm: int = Field(default=0, ge=0)
     tpd: int = Field(default=0, ge=0)
+    # Phase 7: reasoning models (Groq gpt-oss) spend output tokens on hidden reasoning; "low"
+    # keeps the JSON answer inside the budget. None = provider default (parameter not sent).
+    reasoning_effort: Literal["low", "medium", "high"] | None = None
+    # Output-token budget for this provider; 0 = generation.max_tokens.
+    max_output_tokens: int = Field(default=0, ge=0, le=8192)
 
     @model_validator(mode="after")
     def _hosted_needs_eligibility(self) -> ProviderConfig:
@@ -250,6 +255,10 @@ class ContextConfig(_Strict):
     # Multi-part questions: list the router's sub-questions in the source notes so the model
     # answers every part (exp_016 screening). Text only; never changes retrieval or access.
     list_parts: bool = False
+    # Phase 7: a listed part whose key terms are covered below this share by the verified claims'
+    # cited sources is NAMED as not answered (status partial) instead of silently omitted.
+    # 0 disables.
+    part_coverage_min: float = Field(default=0.0, ge=0.0, le=1.0)
 
 
 class GenerationConfig(_Strict):
@@ -264,6 +273,35 @@ class GenerationConfig(_Strict):
     # Answer-relevance check (P1-044): share of the question's key terms that the verified
     # claims + their source lines + cited titles must mention. 0 disables; calibrated in exp_015.
     min_answer_relevance: float = Field(default=0.0, ge=0.0, le=1.0)
+    # Phase 7: False = a hosted failure yields "unavailable" instead of silently answering with
+    # the local model. Used for controlled provider comparisons; production keeps True (local is
+    # also the only path for protected evidence, which never reaches a hosted candidate).
+    local_fallback: bool = True
+    # Phase 7: one bounded re-ask when EVERY claim failed because its quote was not found
+    # (e.g. a copied "..." placeholder). Costs one extra model call in that case only.
+    quote_repair: bool = False
+
+
+class VerificationConfig(_Strict):
+    """Phase 7 claim verification. NLI = local cross-encoder (generation/nli.py); pinned files are
+    fetched only by `tasks.py fetch-models --nli`. Missing files => deterministic checks only, and
+    the answer label says so (never a silent pass)."""
+
+    nli_enabled: bool = True
+    nli_repo: str = "cross-encoder/nli-deberta-v3-xsmall"
+    nli_revision: str = "a150876415327c80daeff35ca6f68f5ed8cf5c24"
+    nli_file: str = "onnx/model_quint8_avx2.onnx"
+    nli_max_tokens: int = Field(default=256, ge=64, le=512)
+    contradiction_threshold: float = Field(default=0.8, gt=0.0, le=1.0)
+    negation_entailment: float = Field(default=0.5, gt=0.0, le=1.0)
+
+    def model_dir(self, cache_root: Path) -> Path:
+        return (
+            cache_root
+            / f"models--{self.nli_repo.replace('/', '--')}"
+            / "snapshots"
+            / self.nli_revision
+        )
 
 
 class ApiConfig(_Strict):
@@ -329,6 +367,7 @@ class Settings(_Strict):
     adaptive: AdaptiveConfig = AdaptiveConfig()
     context: ContextConfig = ContextConfig()
     generation: GenerationConfig
+    verification: VerificationConfig = VerificationConfig()
     api: ApiConfig = ApiConfig()
     auth: AuthConfig = AuthConfig()
     sql: SqlConfig = SqlConfig()

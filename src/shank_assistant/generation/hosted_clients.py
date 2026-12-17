@@ -14,6 +14,7 @@ Bounded retry: one retry on 429/5xx, honouring Retry-After up to `max_backoff_s`
 from __future__ import annotations
 
 import json
+import re
 import threading
 import time
 from typing import Any
@@ -56,10 +57,13 @@ class _Hosted:
         timeout_s: float = 30.0,
         max_backoff_s: float = 5.0,
         transport: httpx.BaseTransport | None = None,
+        reasoning_effort: str | None = None,
+        max_output_tokens: int = 0,
     ) -> None:
         if model not in allowlist:
             raise ProviderError(f"model not in allowlist: {model}", provider=self.name)
         self.model, self._key, self._policy = model, key, policy
+        self.reasoning_effort, self.max_output_tokens = reasoning_effort, max_output_tokens
         self._timeout, self._backoff = timeout_s, max_backoff_s
         self._client = httpx.Client(
             transport=GuardedTransport(policy, transport), timeout=timeout_s
@@ -128,16 +132,24 @@ class _Hosted:
         if resp.status_code == 429:
             raise RateLimited("rate limited (429)", provider=self.name)
         if resp.status_code >= 400:
-            raise ProviderError(f"HTTP {resp.status_code}", provider=self.name)
+            # Phase 7 diagnostics: the provider's machine-readable error code/type only (never
+            # the message, which may echo our payload; never headers, which carry the key).
+            raise ProviderError(
+                f"HTTP {resp.status_code} {error_code(resp)}".strip(), provider=self.name
+            )
         try:
             text, usage, finish = self._parse(resp.json())
         except (ValueError, KeyError, IndexError, TypeError):
             raise ProviderError("malformed provider response", provider=self.name) from None
+        if not text.strip():
+            # A reasoning model that spent its whole budget thinking returns no content.
+            raise ProviderError(f"empty content (finish={finish})", provider=self.name)
         self.last_stats = {
             "provider": self.name,
             "model": self.model,
             "prompt_tokens": usage.prompt_tokens,
             "completion_tokens": usage.completion_tokens,
+            "finish_reason": finish,
             # the provider's own limits for THIS account (authoritative quota evidence)
             "ratelimit": {k: v for k, v in resp.headers.items() if k.startswith("x-ratelimit")},
         }
@@ -150,11 +162,31 @@ class _Hosted:
             finish_reason=finish,
         )
 
+    def out_tokens(self, request: GenerationRequest) -> int:
+        return self.max_output_tokens or request.max_tokens
+
     def resident_gb(self) -> float:
         return 0.0
 
     def unload(self) -> None:
         return None
+
+
+_SAFE_CODE = re.compile(r"[^A-Za-z0-9_.:-]")
+
+
+def error_code(resp: httpx.Response) -> str:
+    """`error.code` / `error.type` / `error.status` of a JSON error body, sanitised, <= 48 chars."""
+    try:
+        err = resp.json().get("error")
+    except (ValueError, AttributeError):
+        return ""
+    if isinstance(err, list) and err:
+        err = err[0]
+    if not isinstance(err, dict):
+        return ""
+    vals = [str(err[k]) for k in ("code", "type", "status") if err.get(k) not in (None, "")]
+    return _SAFE_CODE.sub("", "/".join(vals))[:48]
 
 
 def _retry_after(value: str | None, cap: float) -> float | None:
@@ -178,10 +210,12 @@ class _OpenAICompatible(_Hosted):
             "model": self.model,
             "messages": [{"role": m.role.value, "content": m.content} for m in request.messages],
             "temperature": request.temperature,
-            "max_tokens": request.max_tokens,
+            "max_tokens": self.out_tokens(request),
         }
         if request.response_schema is not None:
             body["response_format"] = {"type": "json_object"}
+        if self.reasoning_effort:
+            body["reasoning_effort"] = self.reasoning_effort
         return self.path, body
 
     def _parse(self, data: dict[str, Any]) -> tuple[str, Usage, str | None]:
@@ -200,6 +234,12 @@ class GroqClient(_OpenAICompatible):
     name = "groq"
     host = "api.groq.com"
     base = "https://api.groq.com/openai/v1"
+
+    def _payload(self, request: GenerationRequest) -> tuple[str, dict[str, Any]]:
+        path, body = super()._payload(request)
+        if self.reasoning_effort:  # gpt-oss: keep reasoning out of the returned content
+            body["include_reasoning"] = False
+        return path, body
 
 
 class OpenRouterClient(_OpenAICompatible):
@@ -225,6 +265,8 @@ class OpenRouterClient(_OpenAICompatible):
         path, body = super()._payload(request)
         # one model, no alternates: OpenRouter can never route to a different (paid) model
         body["provider"] = {"allow_fallbacks": False}
+        if body.pop("reasoning_effort", None):  # OpenRouter's unified reasoning control
+            body["reasoning"] = {"effort": self.reasoning_effort, "exclude": True}
         return path, body
 
 
@@ -248,10 +290,12 @@ class GeminiClient(_Hosted):
         ]
         cfg: dict[str, Any] = {
             "temperature": request.temperature,
-            "maxOutputTokens": request.max_tokens,
+            "maxOutputTokens": self.out_tokens(request),
         }
         if request.response_schema is not None:
             cfg["responseMimeType"] = "application/json"
+        if self.reasoning_effort:  # Gemini 3: thinking tokens share the output budget
+            cfg["thinkingConfig"] = {"thinkingLevel": self.reasoning_effort}
         body: dict[str, Any] = {"contents": contents, "generationConfig": cfg}
         if system:
             body["systemInstruction"] = {"parts": [{"text": system}]}

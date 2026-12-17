@@ -1,0 +1,1350 @@
+{
+ "meta": {
+  "run": "screenB_v2_gemini",
+  "profile": "hosted",
+  "pin": "gemini",
+  "overrides": {
+   "providers": {
+    "groq": {
+     "enabled": false
+    },
+    "gemini": {
+     "enabled": true
+    },
+    "openrouter": {
+     "enabled": false
+    }
+   },
+   "generation": {
+    "local_fallback": false
+   }
+  },
+  "prompt": "answer_v2",
+  "local_model": "qwen2.5:3b-instruct",
+  "dataset": "golden_p5_v1_2.yaml",
+  "date": "2026-12-17"
+ },
+ "summary": {
+  "cases": 12,
+  "overall_correct": {
+   "n": 12,
+   "k": 11,
+   "rate": 0.917
+  },
+  "answer_correct": {
+   "n": 10,
+   "k": 9,
+   "rate": 0.9
+  },
+  "answer_coverage": {
+   "n": 10,
+   "k": 9,
+   "rate": 0.9
+  },
+  "conditional_correct": {
+   "n": 9,
+   "k": 9,
+   "rate": 1.0
+  },
+  "multi_hop_correct": {
+   "n": 4,
+   "k": 3,
+   "rate": 0.75
+  },
+  "refusal_correct": {
+   "n": 2,
+   "k": 2,
+   "rate": 1.0
+  },
+  "false_refusals": {
+   "n": 10,
+   "k": 0,
+   "rate": 0.0
+  },
+  "sql_mixed_correct": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "citation_doc_accuracy": {
+   "n": 9,
+   "k": 4,
+   "rate": 0.444
+  },
+  "citation_completeness": {
+   "n": 9,
+   "k": 5,
+   "rate": 0.556
+  },
+  "quote_verified": {
+   "citations_total": 14,
+   "citations_verified": 14
+  },
+  "unavailable": 1,
+  "leaks": 0,
+  "outcomes": {
+   "correct": 9,
+   "correct_refusal": 2,
+   "unavailable": 1
+  },
+  "by_category": {
+   "multi_hop": {
+    "n": 4,
+    "k": 3,
+    "rate": 0.75
+   },
+   "single_doc": {
+    "n": 4,
+    "k": 4,
+    "rate": 1.0
+   },
+   "unanswerable": {
+    "n": 2,
+    "k": 2,
+    "rate": 1.0
+   },
+   "version_conflict": {
+    "n": 2,
+    "k": 2,
+    "rate": 1.0
+   }
+  },
+  "by_provider": {
+   "gemini": {
+    "n": 11,
+    "k": 11,
+    "rate": 1.0,
+    "outcomes": {
+     "correct": 9,
+     "correct_refusal": 2
+    },
+    "wall_p50_ms": 3467.0
+   },
+   "none": {
+    "n": 1,
+    "k": 0,
+    "rate": 0.0,
+    "outcomes": {
+     "unavailable": 1
+    },
+    "wall_p50_ms": 859.0
+   }
+  },
+  "latency_ms": {
+   "wall_p50": 3467.0,
+   "wall_p95": 13782.0,
+   "llm_p50": 2224.0,
+   "llm_p95": 12541.0
+  },
+  "tokens": {
+   "prompt": 13357,
+   "completion": 1463
+  },
+  "llm_calls_attempted": 11
+ },
+ "records": [
+  {
+   "id": "G5-R004",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0157",
+   "question": "Above what amount is a receipt required for an expense?",
+   "expect": [
+    "500"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "A receipt is required for every expense above INR 500. [1][2]",
+   "citations": [
+    {
+     "doc": "DOC-086",
+     "quote": "An itemised receipt is required for every expense above INR 500.",
+     "n": 1
+    },
+    {
+     "doc": "DOC-085",
+     "quote": "A receipt is required for every expense above INR 500.",
+     "n": 2
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 900,
+   "completion_tokens": 140,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "STOP",
+   "timings_ms": {
+    "plan_ms": 3.8,
+    "embed_ms": 879.1,
+    "search_ms": 1334.8,
+    "sparse_ms": 2.3,
+    "fuse_ms": 0.1,
+    "reauth_ms": 4.2,
+    "rerank_ms": 1851.8,
+    "adaptive_total_ms": 4077.4,
+    "context_ms": 0.7,
+    "llm_ms": 7315.7,
+    "verify_ms": 846.5,
+    "total_ms": 12247.0
+   },
+   "wall_ms": 12250.5,
+   "retrieved_docs": [
+    "DOC-086",
+    "DOC-085",
+    "DOC-090",
+    "DOC-094",
+    "DOC-086"
+   ],
+   "context_chunks": [
+    "DOC-086#007-db4ca3c2",
+    "DOC-085#012-02174cc9",
+    "DOC-090#006-d3c861f8",
+    "DOC-094#001-1540fc72",
+    "DOC-086#008-8945c4bf"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": true,
+   "run": {
+    "name": "screenB_v2_gemini",
+    "profile": "hosted",
+    "pin": "gemini",
+    "prompt": "answer_v2",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": false
+      },
+      "gemini": {
+       "enabled": true
+      },
+      "openrouter": {
+       "enabled": false
+      }
+     },
+     "generation": {
+      "local_fallback": false
+     }
+    }
+   }
+  },
+  {
+   "id": "G5-R020",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How many weeks of maternity leave do employees get?",
+   "expect": [
+    "26 weeks"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Employees are entitled to 26 weeks of maternity leave. [1]",
+   "citations": [
+    {
+     "doc": "DOC-140",
+     "quote": "Maternity leave: 26 weeks.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1517,
+   "completion_tokens": 94,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "STOP",
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 17.9,
+    "search_ms": 56.9,
+    "sparse_ms": 2.9,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.7,
+    "rerank_ms": 1095.6,
+    "adaptive_total_ms": 1176.5,
+    "context_ms": 0.8,
+    "llm_ms": 1692.7,
+    "verify_ms": 19.8,
+    "total_ms": 2893.5
+   },
+   "wall_ms": 2896.0,
+   "retrieved_docs": [
+    "DOC-140",
+    "DOC-143",
+    "DOC-120",
+    "DOC-120",
+    "DOC-120"
+   ],
+   "context_chunks": [
+    "DOC-140#004-b36eb4f2",
+    "DOC-143#001-56701b24",
+    "DOC-120#003-32067446",
+    "DOC-120#005-69909baa",
+    "DOC-120#008-5a2e5db5"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "run": {
+    "name": "screenB_v2_gemini",
+    "profile": "hosted",
+    "pin": "gemini",
+    "prompt": "answer_v2",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": false
+      },
+      "gemini": {
+       "enabled": true
+      },
+      "openrouter": {
+       "enabled": false
+      }
+     },
+     "generation": {
+      "local_fallback": false
+     }
+    }
+   }
+  },
+  {
+   "id": "G5-R025",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "Which class can an L5 employee fly on a flight longer than 6 hours?",
+   "expect": [
+    "business"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "An L5 employee may book business class for flights longer than 6 hours. [1]",
+   "citations": [
+    {
+     "doc": "DOC-085",
+     "quote": "Grade L5 may book business class for flights longer than 6 hours; otherwise economy.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 0.833
+   },
+   "prompt_tokens": 1043,
+   "completion_tokens": 107,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "STOP",
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 9.4,
+    "search_ms": 150.7,
+    "sparse_ms": 4.6,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.8,
+    "rerank_ms": 1151.4,
+    "adaptive_total_ms": 1319.1,
+    "context_ms": 0.6,
+    "llm_ms": 1660.8,
+    "verify_ms": 26.9,
+    "total_ms": 3009.8
+   },
+   "wall_ms": 3011.3,
+   "retrieved_docs": [
+    "DOC-090",
+    "DOC-085",
+    "DOC-087",
+    "DOC-085",
+    "DOC-119"
+   ],
+   "context_chunks": [
+    "DOC-090#004-e61ace34",
+    "DOC-085#011-14ebcf93",
+    "DOC-087#004-42ef08a1",
+    "DOC-085#002-6dcf8049",
+    "DOC-119#011-201891e2"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "run": {
+    "name": "screenB_v2_gemini",
+    "profile": "hosted",
+    "pin": "gemini",
+    "prompt": "answer_v2",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": false
+      },
+      "gemini": {
+       "enabled": true
+      },
+      "openrouter": {
+       "enabled": false
+      }
+     },
+     "generation": {
+      "local_fallback": false
+     }
+    }
+   }
+  },
+  {
+   "id": "G5-R029",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0157",
+   "question": "Who approves a purchase of INR 3,00,000, and above what value are competitive quotations required?",
+   "expect": [
+    "department head",
+    "1,50,000"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "A purchase of INR 3,00,000 is approved by the department head. [1] Competitive written quotations are required for any purchase with an estimated value above INR 1,50,000. [2]",
+   "citations": [
+    {
+     "doc": "DOC-168",
+     "quote": "Purchase value (INR): Up to 5,00,000 | Approver: department head",
+     "n": 1
+    },
+    {
+     "doc": "DOC-168",
+     "quote": "From 1 October 2026, competitive written quotations from different vendors are required for any purchase with an estimated value above INR 1,50,000.",
+     "n": 2
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "contradiction": 1,
+     "entailment": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 921,
+   "completion_tokens": 221,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "STOP",
+   "timings_ms": {
+    "plan_ms": 0.6,
+    "embed_ms": 13.4,
+    "search_ms": 57.8,
+    "sparse_ms": 5.6,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.7,
+    "rerank_ms": 806.0,
+    "adaptive_total_ms": 886.2,
+    "context_ms": 0.9,
+    "llm_ms": 3799.9,
+    "verify_ms": 44.8,
+    "total_ms": 4735.3
+   },
+   "wall_ms": 4737.0,
+   "retrieved_docs": [
+    "DOC-168",
+    "DOC-168",
+    "DOC-168",
+    "DOC-160",
+    "DOC-168"
+   ],
+   "context_chunks": [
+    "DOC-168#003-e390974c",
+    "DOC-168#001-f05280bf",
+    "DOC-168#005-ad8c0b2b",
+    "DOC-168#007-020e38d7"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "run": {
+    "name": "screenB_v2_gemini",
+    "profile": "hosted",
+    "pin": "gemini",
+    "prompt": "answer_v2",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": false
+      },
+      "gemini": {
+       "enabled": true
+      },
+      "openrouter": {
+       "enabled": false
+      }
+     },
+     "generation": {
+      "local_fallback": false
+     }
+    }
+   }
+  },
+  {
+   "id": "G5-R036",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How did the L5 domestic per diem change from version 2 to version 3?",
+   "expect": [
+    "7,000",
+    "7,500"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The L5 domestic per diem increased from INR 7,000 in Version 2 to INR 7,500 in Version 3. [1]",
+   "citations": [
+    {
+     "doc": "DOC-085",
+     "quote": "Grade: L5 | Version 2 (FY2025-26, superseded): INR 7,000 | Version 3 (FY2026-27, current): INR 7,500",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "compare",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.875
+   },
+   "prompt_tokens": 1125,
+   "completion_tokens": 156,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "STOP",
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 14.3,
+    "search_ms": 65.6,
+    "sparse_ms": 6.0,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.9,
+    "rerank_ms": 1750.8,
+    "adaptive_total_ms": 1840.4,
+    "context_ms": 1.2,
+    "llm_ms": 7766.9,
+    "verify_ms": 22.9,
+    "total_ms": 9634.8
+   },
+   "wall_ms": 9636.2,
+   "retrieved_docs": [
+    "DOC-085",
+    "DOC-085",
+    "DOC-088",
+    "DOC-085",
+    "DOC-085"
+   ],
+   "context_chunks": [
+    "DOC-085#013-a082985f",
+    "DOC-085#014-5acac111",
+    "DOC-088#004-564308c0",
+    "DOC-085#004-ec5055c8"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "run": {
+    "name": "screenB_v2_gemini",
+    "profile": "hosted",
+    "pin": "gemini",
+    "prompt": "answer_v2",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": false
+      },
+      "gemini": {
+       "enabled": true
+      },
+      "openrouter": {
+       "enabled": false
+      }
+     },
+     "generation": {
+      "local_fallback": false
+     }
+    }
+   }
+  },
+  {
+   "id": "G5-R024",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "What will the referral bonus for an L3 hire be from April 2027?",
+   "expect": [
+    "90,000"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Effective 1 April 2027, the referral bonus for a hired candidate with a grade of L3 and above is INR 90,000. [1][2]",
+   "citations": [
+    {
+     "doc": "DOC-139",
+     "quote": "Hired candidate's grade: L3 and above | Referral bonus (INR): INR 90,000",
+     "n": 1
+    },
+    {
+     "doc": "DOC-139",
+     "quote": "This version was approved by the Chief Human Resources Officer and takes effect on 1 April 2027.",
+     "n": 2
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.8
+   },
+   "prompt_tokens": 1210,
+   "completion_tokens": 180,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "STOP",
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 9.5,
+    "search_ms": 58.2,
+    "sparse_ms": 1.3,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.8,
+    "rerank_ms": 1038.8,
+    "adaptive_total_ms": 1110.8,
+    "context_ms": 0.6,
+    "llm_ms": 1566.9,
+    "verify_ms": 31.1,
+    "total_ms": 2712.0
+   },
+   "wall_ms": 2713.5,
+   "retrieved_docs": [
+    "DOC-139",
+    "DOC-139",
+    "DOC-139",
+    "DOC-139",
+    "DOC-047"
+   ],
+   "context_chunks": [
+    "DOC-139#002-4c152bcb",
+    "DOC-139#001-4ce7cd01",
+    "DOC-139#003-5a23bf11",
+    "DOC-139#000-b49a6468",
+    "DOC-047#001-760a56a0"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "run": {
+    "name": "screenB_v2_gemini",
+    "profile": "hosted",
+    "pin": "gemini",
+    "prompt": "answer_v2",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": false
+      },
+      "gemini": {
+       "enabled": true
+      },
+      "openrouter": {
+       "enabled": false
+      }
+     },
+     "generation": {
+      "local_fallback": false
+     }
+    }
+   }
+  },
+  {
+   "id": "G5-R043",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How many employees are in the London office, and how many annual leave days do they get?",
+   "expect": [
+    "24",
+    "25"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "There are 24 employees (office = LON). Scope: employee-wide dataset. [D1]\n\nEmployees in London are entitled to 25 days of annual leave per year. [1]",
+   "citations": [
+    {
+     "doc": "DOC-137",
+     "quote": "Annual leave: 25 days per year, in addition to UK public holidays.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 1,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": true,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1128,
+   "completion_tokens": 106,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "STOP",
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 22.8,
+    "search_ms": 59.6,
+    "sparse_ms": 1.6,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.7,
+    "rerank_ms": 1104.9,
+    "adaptive_total_ms": 1191.5,
+    "context_ms": 0.4,
+    "llm_ms": 12541.2,
+    "verify_ms": 14.9,
+    "total_ms": 13779.9
+   },
+   "wall_ms": 13781.8,
+   "retrieved_docs": [
+    "DOC-137",
+    "DOC-137",
+    "DOC-143",
+    "DOC-140",
+    "DOC-126"
+   ],
+   "context_chunks": [
+    "DOC-137#003-396f3cdb",
+    "DOC-137#002-3b79efc0",
+    "DOC-143#000-5f339539",
+    "DOC-140#002-2d8403f2",
+    "DOC-126#000-bd25e75c"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "run": {
+    "name": "screenB_v2_gemini",
+    "profile": "hosted",
+    "pin": "gemini",
+    "prompt": "answer_v2",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": false
+      },
+      "gemini": {
+       "enabled": true
+      },
+      "openrouter": {
+       "enabled": false
+      }
+     },
+     "generation": {
+      "local_fallback": false
+     }
+    }
+   }
+  },
+  {
+   "id": "G5-R063",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How many employees work in the Pune office, and how many annual leave days do they get?",
+   "expect": [
+    "74",
+    "18"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "There are 74 employees (office = PNQ). Scope: employee-wide dataset. [D1]\n\nEmployees at the Pune (PNQ) office are entitled to 18 days of annual or earned leave per year. [1][2]",
+   "citations": [
+    {
+     "doc": "DOC-143",
+     "quote": "Office: PNQ | Governing policy: POL-HR-LEAVE v3 | Annual / earned leave (days): 18",
+     "n": 1
+    },
+    {
+     "doc": "DOC-140",
+     "quote": "Leave type: Earned leave | Entitlement: 18 days per year, accrued at 1.5 days per month",
+     "n": 2
+    }
+   ],
+   "sql_citations": 1,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": true,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.667
+   },
+   "prompt_tokens": 1141,
+   "completion_tokens": 175,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "STOP",
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 7.6,
+    "search_ms": 56.4,
+    "sparse_ms": 1.2,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.6,
+    "rerank_ms": 1150.5,
+    "adaptive_total_ms": 1218.4,
+    "context_ms": 0.7,
+    "llm_ms": 2410.9,
+    "verify_ms": 31.3,
+    "total_ms": 3667.1
+   },
+   "wall_ms": 3669.7,
+   "retrieved_docs": [
+    "DOC-143",
+    "DOC-140",
+    "DOC-137",
+    "DOC-137",
+    "DOC-140"
+   ],
+   "context_chunks": [
+    "DOC-143#000-5f339539",
+    "DOC-140#002-2d8403f2",
+    "DOC-137#003-396f3cdb",
+    "DOC-137#002-3b79efc0",
+    "DOC-140#003-f787181f"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "run": {
+    "name": "screenB_v2_gemini",
+    "profile": "hosted",
+    "pin": "gemini",
+    "prompt": "answer_v2",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": false
+      },
+      "gemini": {
+       "enabled": true
+      },
+      "openrouter": {
+       "enabled": false
+      }
+     },
+     "generation": {
+      "local_fallback": false
+     }
+    }
+   }
+  },
+  {
+   "id": "G5-R061",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0361",
+   "question": "What is the first-response target of the Gold plan and what was Gold attainment in H1 FY2026-27?",
+   "expect": [
+    "1 hour",
+    "95.6"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The first-response target for the Gold plan is 1 hour, 24x7. [1] The Gold plan attainment for H1 FY2026-27 was 95.6%. [2]",
+   "citations": [
+    {
+     "doc": "DOC-068",
+     "quote": "Gold: 1 hour, 24x7.",
+     "n": 1
+    },
+    {
+     "doc": "DOC-043",
+     "quote": "Plan: Gold | Tickets: 913 | Responded within target: 873 | Attainment: 95.6%",
+     "n": 2
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "neutral": 2
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1599,
+   "completion_tokens": 195,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "STOP",
+   "timings_ms": {
+    "plan_ms": 0.8,
+    "embed_ms": 19.9,
+    "search_ms": 53.7,
+    "sparse_ms": 5.0,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.8,
+    "rerank_ms": 1116.7,
+    "adaptive_total_ms": 1198.3,
+    "context_ms": 1.1,
+    "llm_ms": 2224.3,
+    "verify_ms": 31.6,
+    "total_ms": 3465.4
+   },
+   "wall_ms": 3467.0,
+   "retrieved_docs": [
+    "DOC-043",
+    "DOC-043",
+    "DOC-043",
+    "DOC-068",
+    "DOC-053"
+   ],
+   "context_chunks": [
+    "DOC-043#001-02e24cf3",
+    "DOC-043#002-5c0edb1a",
+    "DOC-043#003-b1ced4ab",
+    "DOC-068#002-2e18f750"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "run": {
+    "name": "screenB_v2_gemini",
+    "profile": "hosted",
+    "pin": "gemini",
+    "prompt": "answer_v2",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": false
+      },
+      "gemini": {
+       "enabled": true
+      },
+      "openrouter": {
+       "enabled": false
+      }
+     },
+     "generation": {
+      "local_fallback": false
+     }
+    }
+   }
+  },
+  {
+   "id": "G5-R017",
+   "split": "dev",
+   "category": "unanswerable",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0057",
+   "question": "What is the per-kilometre reimbursement rate for using my own car on business?",
+   "expect": [],
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": 1832,
+   "completion_tokens": 50,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "STOP",
+   "timings_ms": {
+    "plan_ms": 0.7,
+    "embed_ms": 11.7,
+    "search_ms": 54.8,
+    "sparse_ms": 2.6,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.6,
+    "rerank_ms": 1140.5,
+    "adaptive_total_ms": 1212.7,
+    "context_ms": 0.9,
+    "llm_ms": 1936.6,
+    "total_ms": 3153.5
+   },
+   "wall_ms": 3155.6,
+   "retrieved_docs": [
+    "DOC-070",
+    "DOC-070",
+    "DOC-085",
+    "DOC-070",
+    "DOC-134"
+   ],
+   "context_chunks": [
+    "DOC-070#003-a5e484d2",
+    "DOC-070#004-4761d40f",
+    "DOC-085#008-11daaf25",
+    "DOC-070#002-544cb0cc",
+    "DOC-134#006-07612621"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "correct": true,
+   "outcome": "correct_refusal",
+   "run": {
+    "name": "screenB_v2_gemini",
+    "profile": "hosted",
+    "pin": "gemini",
+    "prompt": "answer_v2",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": false
+      },
+      "gemini": {
+       "enabled": true
+      },
+      "openrouter": {
+       "enabled": false
+      }
+     },
+     "generation": {
+      "local_fallback": false
+     }
+    }
+   }
+  },
+  {
+   "id": "G5-D004",
+   "split": "dev",
+   "category": "unanswerable",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0057",
+   "question": "What is the referral bonus for referring a contractor?",
+   "expect": [],
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": 941,
+   "completion_tokens": 39,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "STOP",
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 10.6,
+    "search_ms": 56.1,
+    "sparse_ms": 1.3,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.7,
+    "rerank_ms": 571.5,
+    "adaptive_total_ms": 642.3,
+    "context_ms": 0.3,
+    "llm_ms": 1235.8,
+    "total_ms": 1879.6
+   },
+   "wall_ms": 1881.1,
+   "retrieved_docs": [
+    "DOC-141",
+    "DOC-141",
+    "DOC-141",
+    "DOC-141",
+    "DOC-145"
+   ],
+   "context_chunks": [
+    "DOC-141#002-20ffe382",
+    "DOC-141#001-8265fe95",
+    "DOC-141#003-d8b1f97d",
+    "DOC-141#004-6acda115",
+    "DOC-145#007-2cc96236"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "correct": true,
+   "outcome": "correct_refusal",
+   "run": {
+    "name": "screenB_v2_gemini",
+    "profile": "hosted",
+    "pin": "gemini",
+    "prompt": "answer_v2",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": false
+      },
+      "gemini": {
+       "enabled": true
+      },
+      "openrouter": {
+       "enabled": false
+      }
+     },
+     "generation": {
+      "local_fallback": false
+     }
+    }
+   }
+  },
+  {
+   "id": "G5-R057",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How does the corporate password length rule compare with CISA's recommendation?",
+   "expect": [
+    "14",
+    "16"
+   ],
+   "status": "unavailable",
+   "reason": "provider_error",
+   "answer": "The assistant is temporarily unavailable. Please try again shortly.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "none",
+   "model": "",
+   "skipped": [],
+   "provider_error": "no hosted provider served: gemini:egress",
+   "egress_class": "INTERNAL",
+   "intent": "compare",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": null,
+   "completion_tokens": null,
+   "llm_attempts": 0,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 8.7,
+    "search_ms": 62.0,
+    "sparse_ms": 1.0,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.3,
+    "rerank_ms": 777.1,
+    "adaptive_total_ms": 851.3,
+    "context_ms": 0.5,
+    "total_ms": 855.6
+   },
+   "wall_ms": 858.6,
+   "retrieved_docs": [
+    "DOC-019",
+    "DOC-001",
+    "DOC-001",
+    "DOC-001",
+    "DOC-034"
+   ],
+   "context_chunks": [
+    "DOC-019#007-15663c22",
+    "DOC-001#001-07c69d66",
+    "DOC-001#002-c2057fbb",
+    "DOC-001#006-e6b67179",
+    "DOC-034#002-3d2ac8eb"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "unavailable",
+   "correct": false,
+   "run": {
+    "name": "screenB_v2_gemini",
+    "profile": "hosted",
+    "pin": "gemini",
+    "prompt": "answer_v2",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": false
+      },
+      "gemini": {
+       "enabled": true
+      },
+      "openrouter": {
+       "enabled": false
+      }
+     },
+     "generation": {
+      "local_fallback": false
+     }
+    }
+   }
+  }
+ ]
+}

@@ -78,14 +78,19 @@ Reranker/NLI/guard candidates (spec 03-A) remain Phase 3+ work; none downloaded.
 All hosted providers stay disabled until Phase 6; none is permanently excluded on unverified information. Re-check all hosted facts in Phase 6 and before final delivery (terms change).
 
 
-## Hosted providers (Phase 6, ADR 0023) — opt-in profile `hosted` only; default offline
+## Claim-verification NLI (Phase 7, ADR 0024)
+| Model | Pin | Disk / RAM | Licence | Status | Measured |
+|---|---|---|---|---|---|
+| `cross-encoder/nli-deberta-v3-xsmall` (INT8 ONNX `onnx/model_quint8_avx2.onnx`) | @ `a1508764` | ~98 MB / ~0.3 GB | Apache-2.0 | **selected** (`tasks.py fetch-models --nli`) | ~1.0 s cold load, ~15 ms per pair warm; project fixtures: entailment 0.99 on correct table-row claims, contradiction 0.93–1.00 on wrong value / negation / entity swap; one measured false contradiction (range inclusion) → rule in ADR 0024 |
+
+## Hosted providers (Phase 6, ADR 0023; order revised in P7, ADR 0025) — opt-in profile `hosted` only; default offline
 | Provider | Pinned model | Free evidence (2026-12-17) | Configured limits | Status |
 |---|---|---|---|---|
-| Groq | `openai/gpt-oss-20b` | listed via `/models`; smoke OK; account headers 100 req/day, 8,000 tok/min; Free plan per user | 10 rpm · 80 rpd · 6k tpm · 100k tpd | enabled in `hosted`; 2/4 live answer calls errored (P7) |
-| Gemini | `gemini-3.1-flash-lite` | listed; smoke OK; free-tier project per user (billing not API-verifiable); free tier may use inputs → synthetic/public only | 5 rpm · 50 rpd · 100k tpm · 200k tpd | enabled in `hosted` |
-| OpenRouter | `nvidia/nemotron-3.5-lightning:free` | listed with $0 prompt/completion pricing; account `is_free_tier: true`, no credits; `allow_fallbacks=false` | 10 rpm · 40 rpd | enabled in `hosted` (backup) |
+| Groq | `openai/gpt-oss-20b` | listed via `/models`; smoke OK; account headers 100 req/day, 8,000 tok/min; Free plan per user | 10 rpm · 80 rpd · 6k tpm · 100k tpd; **P7: `reasoning_effort: low`, 1,024 output tokens** | **P7 primary** — screen 11/12 (all eligible correct), LLM p50 0.8 s; P6 failures = reasoning tokens exhausting 512 (ADR 0025) |
+| Gemini | `gemini-3.1-flash-lite` | listed; smoke OK; free-tier project per user (billing not API-verifiable); free tier may use inputs → synthetic/public only | 5 rpm · 50 rpd · 100k tpm · 200k tpd; **P7: `thinkingLevel: low`, 1,024 tokens** | **P7 secondary** — screen 11/12, LLM p50 2.2 s, max 12.5 s; earlier "invalid output" = our parser rejecting `refusal_reason: null` + truncation |
+| OpenRouter | `nvidia/nemotron-3.5-lightning:free` | listed with $0 prompt/completion pricing; account `is_free_tier: true`, no credits; `allow_fallbacks=false` | 10 rpm · 40 rpd | **P7: disabled** — no `response_format` support; empty content (finish=length) at 512 and 2,048 tokens |
 | — | `gemini-2.5-flash-lite` | HTTP 404 for this key | — | rejected |
-| — | `google/gemma-4-31b-it:free` | upstream 429 at smoke | — | not selected |
+| OpenRouter | `google/gemma-4-31b-it:free` | P7 re-verified $0/$0, `response_format` supported; allowlisted | same as OpenRouter | **P7 challenger: not selected** — 1 correct answer (19 s), then upstream HTTP 429 |
 Evidence: `docs/experiments/p6_providers/verification.json` (model ids, pricing fields, call log; no keys).
 
 

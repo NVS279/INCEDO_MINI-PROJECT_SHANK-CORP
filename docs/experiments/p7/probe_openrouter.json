@@ -1,0 +1,201 @@
+{
+ "meta": {
+  "run": "probe_openrouter",
+  "profile": "hosted",
+  "pin": "openrouter",
+  "overrides": {
+   "providers": {
+    "groq": {
+     "enabled": false
+    },
+    "gemini": {
+     "enabled": false
+    },
+    "openrouter": {
+     "enabled": true
+    }
+   },
+   "generation": {
+    "local_fallback": false
+   }
+  },
+  "prompt": "answer_v2",
+  "local_model": "qwen2.5:3b-instruct",
+  "dataset": "golden_p5_v1_2.yaml",
+  "date": "2026-12-17"
+ },
+ "summary": {
+  "cases": 1,
+  "overall_correct": {
+   "n": 1,
+   "k": 0,
+   "rate": 0.0
+  },
+  "answer_correct": {
+   "n": 1,
+   "k": 0,
+   "rate": 0.0
+  },
+  "answer_coverage": {
+   "n": 1,
+   "k": 0,
+   "rate": 0.0
+  },
+  "conditional_correct": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "multi_hop_correct": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "refusal_correct": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "false_refusals": {
+   "n": 1,
+   "k": 0,
+   "rate": 0.0
+  },
+  "sql_mixed_correct": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "citation_doc_accuracy": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "citation_completeness": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "quote_verified": {
+   "citations_total": 0,
+   "citations_verified": 0
+  },
+  "unavailable": 1,
+  "leaks": 0,
+  "outcomes": {
+   "unavailable": 1
+  },
+  "by_category": {
+   "single_doc": {
+    "n": 1,
+    "k": 0,
+    "rate": 0.0
+   }
+  },
+  "by_provider": {
+   "openrouter": {
+    "n": 1,
+    "k": 0,
+    "rate": 0.0,
+    "outcomes": {
+     "unavailable": 1
+    },
+    "wall_p50_ms": 90702.0
+   }
+  },
+  "latency_ms": {
+   "wall_p50": null,
+   "wall_p95": null,
+   "llm_p50": null,
+   "llm_p95": null
+  },
+  "tokens": {
+   "prompt": 961,
+   "completion": 2048
+  },
+  "llm_calls_attempted": 1
+ },
+ "records": [
+  {
+   "id": "G5-R029",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0157",
+   "question": "Who approves a purchase of INR 3,00,000, and above what value are competitive quotations required?",
+   "expect": [
+    "department head",
+    "1,50,000"
+   ],
+   "status": "unavailable",
+   "reason": "provider_error",
+   "answer": "The assistant is temporarily unavailable. Please try again shortly.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "openrouter",
+   "model": "nvidia/nemotron-3.5-lightning:free",
+   "skipped": [],
+   "provider_error": "no hosted provider served: openrouter:error(empty content (finish=l",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": 961,
+   "completion_tokens": 2048,
+   "llm_attempts": 1,
+   "timings_ms": {
+    "plan_ms": 4.4,
+    "embed_ms": 1036.3,
+    "search_ms": 1662.2,
+    "sparse_ms": 4.9,
+    "fuse_ms": 0.1,
+    "reauth_ms": 4.6,
+    "rerank_ms": 2347.7,
+    "adaptive_total_ms": 5062.3,
+    "context_ms": 1.4,
+    "total_ms": 90700.3
+   },
+   "wall_ms": 90702.1,
+   "retrieved_docs": [
+    "DOC-168",
+    "DOC-168",
+    "DOC-168",
+    "DOC-160",
+    "DOC-168"
+   ],
+   "context_chunks": [
+    "DOC-168#003-e390974c",
+    "DOC-168#001-f05280bf",
+    "DOC-168#005-ad8c0b2b",
+    "DOC-168#007-020e38d7"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "unavailable",
+   "correct": false,
+   "run": {
+    "name": "probe_openrouter",
+    "profile": "hosted",
+    "pin": "openrouter",
+    "prompt": "answer_v2",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": false
+      },
+      "gemini": {
+       "enabled": false
+      },
+      "openrouter": {
+       "enabled": true
+      }
+     },
+     "generation": {
+      "local_fallback": false
+     }
+    }
+   }
+  }
+ ]
+}

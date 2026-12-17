@@ -1,0 +1,1997 @@
+{
+ "meta": {
+  "source_run": "local_v3",
+  "threshold": 0.8,
+  "nli": true
+ },
+ "summary": {
+  "cases": 20,
+  "overall_correct": {
+   "n": 20,
+   "k": 17,
+   "rate": 0.85
+  },
+  "answer_correct": {
+   "n": 19,
+   "k": 16,
+   "rate": 0.842
+  },
+  "answer_coverage": {
+   "n": 19,
+   "k": 16,
+   "rate": 0.842
+  },
+  "conditional_correct": {
+   "n": 16,
+   "k": 16,
+   "rate": 1.0
+  },
+  "multi_hop_correct": {
+   "n": 5,
+   "k": 4,
+   "rate": 0.8
+  },
+  "refusal_correct": {
+   "n": 1,
+   "k": 1,
+   "rate": 1.0
+  },
+  "false_refusals": {
+   "n": 19,
+   "k": 3,
+   "rate": 0.158
+  },
+  "sql_mixed_correct": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "citation_doc_accuracy": {
+   "n": 16,
+   "k": 11,
+   "rate": 0.688
+  },
+  "citation_completeness": {
+   "n": 16,
+   "k": 11,
+   "rate": 0.688
+  },
+  "citation_support_accuracy": {
+   "n": 16,
+   "k": 16,
+   "rate": 1.0
+  },
+  "citation_support_completeness": {
+   "n": 16,
+   "k": 15,
+   "rate": 0.938
+  },
+  "quote_verified": {
+   "citations_total": 26,
+   "citations_verified": 23
+  },
+  "unavailable": 0,
+  "leaks": 0,
+  "outcomes": {
+   "correct": 16,
+   "wrong_refusal": 3,
+   "correct_refusal": 1
+  },
+  "by_category": {
+   "conversational": {
+    "n": 1,
+    "k": 1,
+    "rate": 1.0
+   },
+   "multi_hop": {
+    "n": 5,
+    "k": 4,
+    "rate": 0.8
+   },
+   "single_doc": {
+    "n": 12,
+    "k": 10,
+    "rate": 0.833
+   },
+   "unanswerable": {
+    "n": 1,
+    "k": 1,
+    "rate": 1.0
+   },
+   "version_conflict": {
+    "n": 1,
+    "k": 1,
+    "rate": 1.0
+   }
+  },
+  "by_provider": {
+   "ollama": {
+    "n": 20,
+    "k": 17,
+    "rate": 0.85,
+    "outcomes": {
+     "correct": 16,
+     "wrong_refusal": 3,
+     "correct_refusal": 1
+    },
+    "wall_p50_ms": 38004.0
+   }
+  },
+  "latency_ms": {
+   "wall_p50": 38004.0,
+   "wall_p95": 63674.0,
+   "llm_p50": 36121.0,
+   "llm_p95": 61506.0
+  },
+  "latency_by_complexity_ms": {
+   "simple": {
+    "n": 14,
+    "p50": 29334.0,
+    "p95": 63674.0
+   },
+   "complex": {
+    "n": 6,
+    "p50": 37352.0,
+    "p95": 56163.0
+   }
+  },
+  "tokens": {
+   "prompt": 28188,
+   "completion": 2842
+  },
+  "llm_calls_attempted": 20
+ },
+ "records": [
+  {
+   "id": "G5-R004",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0157",
+   "question": "Above what amount is a receipt required for an expense?",
+   "expect": [
+    "500"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "For every item above INR 500, a receipt is required.",
+   "citations": [
+    {
+     "doc": "DOC-086",
+     "quote": "An itemised receipt is required for every expense above INR 500.",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    }
+   },
+   "prompt_tokens": 1134,
+   "completion_tokens": 93,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 4.6,
+    "embed_ms": 1067.3,
+    "search_ms": 1571.4,
+    "sparse_ms": 2.8,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.9,
+    "rerank_ms": 2084.3,
+    "adaptive_total_ms": 4735.6,
+    "context_ms": 0.8,
+    "llm_ms": 34259.2,
+    "verify_ms": 972.3,
+    "total_ms": 39976.0
+   },
+   "wall_ms": 39980.2,
+   "retrieved_docs": [
+    "DOC-086",
+    "DOC-085",
+    "DOC-090",
+    "DOC-094",
+    "DOC-086"
+   ],
+   "context_chunks": [
+    "DOC-086#007-db4ca3c2",
+    "DOC-085#012-02174cc9",
+    "DOC-090#006-d3c861f8",
+    "DOC-094#001-1540fc72",
+    "DOC-086#008-8945c4bf"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {
+     "generation": {
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R029",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0157",
+   "question": "Who approves a purchase of INR 3,00,000, and above what value are competitive quotations required?",
+   "expect": [
+    "department head",
+    "1,50,000"
+   ],
+   "status": "refused",
+   "reason": "no_verified_claims",
+   "answer": "",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 0,
+    "claims_dropped": 2,
+    "citations_total": 2,
+    "citations_verified": 1,
+    "failures": [
+     "claim_without_verified_citation",
+     "quote_not_found",
+     "range_mismatch"
+    ],
+    "nli": "unavailable"
+   },
+   "prompt_tokens": 1162,
+   "completion_tokens": 210,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 11.9,
+    "search_ms": 77.9,
+    "sparse_ms": 7.8,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.3,
+    "rerank_ms": 1090.1,
+    "adaptive_total_ms": 1191.2,
+    "context_ms": 0.8,
+    "llm_ms": 36761.5,
+    "verify_ms": 42.9,
+    "total_ms": 38000.4
+   },
+   "wall_ms": 38004.0,
+   "retrieved_docs": [
+    "DOC-168",
+    "DOC-168",
+    "DOC-168",
+    "DOC-160",
+    "DOC-168"
+   ],
+   "context_chunks": [
+    "DOC-168#003-e390974c",
+    "DOC-168#001-f05280bf",
+    "DOC-168#005-ad8c0b2b",
+    "DOC-168#007-020e38d7"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {
+     "generation": {
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "outcome": "wrong_refusal",
+   "correct": false,
+   "replayed": true
+  },
+  {
+   "id": "G5-R036",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How did the L5 domestic per diem change from version 2 to version 3?",
+   "expect": [
+    "7,000",
+    "7,500"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The L5 domestic per diem increased from INR 7,000 in Version 2 to INR 7,500 in Version 3.",
+   "citations": [
+    {
+     "doc": "DOC-085",
+     "quote": "Grade: L5 | Version 2 (FY2025-26, superseded): INR 7,000 | Version 3 (FY2026-27, current): INR 7,500",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "compare",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    }
+   },
+   "prompt_tokens": 1379,
+   "completion_tokens": 149,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 15.6,
+    "search_ms": 238.2,
+    "sparse_ms": 7.8,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.0,
+    "rerank_ms": 1664.3,
+    "adaptive_total_ms": 1930.3,
+    "context_ms": 0.7,
+    "llm_ms": 37785.7,
+    "verify_ms": 44.2,
+    "total_ms": 39764.5
+   },
+   "wall_ms": 39767.8,
+   "retrieved_docs": [
+    "DOC-085",
+    "DOC-085",
+    "DOC-088",
+    "DOC-085",
+    "DOC-085"
+   ],
+   "context_chunks": [
+    "DOC-085#013-a082985f",
+    "DOC-085#014-5acac111",
+    "DOC-088#004-564308c0",
+    "DOC-085#004-ec5055c8"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {
+     "generation": {
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R043",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How many employees are in the London office, and how many annual leave days do they get?",
+   "expect": [
+    "24",
+    "25"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "There are 24 employees (office = LON). Scope: employee-wide dataset. [D1]\n\nThey get 25 days of annual leave per year in London. [1]",
+   "citations": [
+    {
+     "doc": "DOC-137",
+     "quote": "Annual leave: 25 days per year, in addition to UK public holidays.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 1,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": true,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1351,
+   "completion_tokens": 91,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 15.5,
+    "search_ms": 111.4,
+    "sparse_ms": 1.9,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.0,
+    "rerank_ms": 1812.2,
+    "adaptive_total_ms": 1945.5,
+    "context_ms": 1.1,
+    "llm_ms": 32077.9,
+    "verify_ms": 36.3,
+    "total_ms": 34128.8
+   },
+   "wall_ms": 34132.6,
+   "retrieved_docs": [
+    "DOC-137",
+    "DOC-137",
+    "DOC-143",
+    "DOC-140",
+    "DOC-126"
+   ],
+   "context_chunks": [
+    "DOC-137#003-396f3cdb",
+    "DOC-137#002-3b79efc0",
+    "DOC-143#000-5f339539",
+    "DOC-140#002-2d8403f2",
+    "DOC-126#000-bd25e75c"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": false,
+   "run": {
+    "name": "local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {
+     "generation": {
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "replayed": false
+  },
+  {
+   "id": "G5-R061",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0361",
+   "question": "What is the first-response target of the Gold plan and what was Gold attainment in H1 FY2026-27?",
+   "expect": [
+    "1 hour",
+    "95.6"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The first-response target of the Gold plan is 1 hour, 24x7. The Gold plan's first-response attainment in H1 FY2026-27 was 95.6%.",
+   "citations": [
+    {
+     "doc": "DOC-068",
+     "quote": "Gold: 1 hour, 24x7.",
+     "n": 0
+    },
+    {
+     "doc": "DOC-043",
+     "quote": "Plan: Gold | Tickets: 913 | Responded within target: 873 | Attainment: 95.6%",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "neutral": 2
+    }
+   },
+   "prompt_tokens": 1775,
+   "completion_tokens": 183,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 20.1,
+    "search_ms": 133.3,
+    "sparse_ms": 10.6,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.2,
+    "rerank_ms": 1844.0,
+    "adaptive_total_ms": 2011.8,
+    "context_ms": 1.9,
+    "llm_ms": 54054.2,
+    "verify_ms": 78.9,
+    "total_ms": 56158.5
+   },
+   "wall_ms": 56162.8,
+   "retrieved_docs": [
+    "DOC-043",
+    "DOC-043",
+    "DOC-043",
+    "DOC-068",
+    "DOC-053"
+   ],
+   "context_chunks": [
+    "DOC-043#001-02e24cf3",
+    "DOC-043#002-5c0edb1a",
+    "DOC-043#003-b1ced4ab",
+    "DOC-068#002-2e18f750"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {
+     "generation": {
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R017",
+   "split": "dev",
+   "category": "unanswerable",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0057",
+   "question": "What is the per-kilometre reimbursement rate for using my own car on business?",
+   "expect": [],
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "answer": "",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": 2028,
+   "completion_tokens": 28,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.5,
+    "embed_ms": 15.6,
+    "search_ms": 120.3,
+    "sparse_ms": 3.8,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.5,
+    "rerank_ms": 1948.2,
+    "adaptive_total_ms": 2092.4,
+    "context_ms": 2.3,
+    "llm_ms": 45149.2,
+    "total_ms": 47249.6
+   },
+   "wall_ms": 47253.5,
+   "retrieved_docs": [
+    "DOC-070",
+    "DOC-070",
+    "DOC-085",
+    "DOC-070",
+    "DOC-134"
+   ],
+   "context_chunks": [
+    "DOC-070#003-a5e484d2",
+    "DOC-070#004-4761d40f",
+    "DOC-085#008-11daaf25",
+    "DOC-070#002-544cb0cc",
+    "DOC-134#006-07612621"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {
+     "generation": {
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "correct": true,
+   "outcome": "correct_refusal",
+   "replayed": true
+  },
+  {
+   "id": "G5-R002",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0411",
+   "question": "How many earned leave days did Om Bose take in H1 FY2026-27?",
+   "expect": [
+    "7"
+   ],
+   "status": "refused",
+   "reason": "no_verified_claims",
+   "answer": "",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "RESTRICTED",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 0,
+    "claims_dropped": 1,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [
+     "number_not_in_source_line"
+    ],
+    "nli": "unavailable"
+   },
+   "prompt_tokens": 2159,
+   "completion_tokens": 271,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.5,
+    "embed_ms": 20.0,
+    "search_ms": 230.2,
+    "sparse_ms": 8.8,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.3,
+    "rerank_ms": 1882.4,
+    "adaptive_total_ms": 2145.5,
+    "context_ms": 1.8,
+    "llm_ms": 74738.1,
+    "verify_ms": 0.7,
+    "total_ms": 76894.0
+   },
+   "wall_ms": 76898.0,
+   "retrieved_docs": [
+    "DOC-122",
+    "DOC-124",
+    "DOC-124",
+    "DOC-122",
+    "DOC-124"
+   ],
+   "context_chunks": [
+    "DOC-122#008-b1ab607b",
+    "DOC-124#000-5b28b26b",
+    "DOC-124#005-57454847",
+    "DOC-122#002-2bd772e6",
+    "DOC-124#003-d2fc4acb"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {
+     "generation": {
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "outcome": "wrong_refusal",
+   "correct": false,
+   "replayed": true
+  },
+  {
+   "id": "G5-R003",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0271",
+   "question": "What is the revenue growth target for FY2026-27?",
+   "expect": [
+    "18"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The revenue growth target for FY2026-27 is 18 percent year on year.",
+   "citations": [
+    {
+     "doc": "DOC-175",
+     "quote": "Target: Revenue growth target | FY2026-27 value: 18 percent year on year",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "RESTRICTED",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    }
+   },
+   "prompt_tokens": 2249,
+   "completion_tokens": 106,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 18.0,
+    "search_ms": 192.0,
+    "sparse_ms": 11.8,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.8,
+    "rerank_ms": 1617.3,
+    "adaptive_total_ms": 1844.8,
+    "context_ms": 2.2,
+    "llm_ms": 56846.9,
+    "verify_ms": 27.1,
+    "total_ms": 58726.6
+   },
+   "wall_ms": 58731.5,
+   "retrieved_docs": [
+    "DOC-175",
+    "DOC-173",
+    "DOC-175",
+    "DOC-079",
+    "DOC-079"
+   ],
+   "context_chunks": [
+    "DOC-175#002-3624849a",
+    "DOC-173#000-7630ece9",
+    "DOC-175#001-bafc0707",
+    "DOC-079#005-a2044c32",
+    "DOC-079#006-829ca5d0"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {
+     "generation": {
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R005",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0476",
+   "question": "What was the average desk occupancy in Hyderabad in August 2026?",
+   "expect": [
+    "84"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "In August 2026, the average desk occupancy in Hyderabad was 84%.",
+   "citations": [
+    {
+     "doc": "DOC-165",
+     "quote": "Office: HYD | Month: Aug 2026 | Employees: 238 | Desks: 171 | Average occupancy (%): 84 | Peak occupancy (%): 98 | Peak day: Thu",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "structured",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    }
+   },
+   "prompt_tokens": 1891,
+   "completion_tokens": 130,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 15.1,
+    "search_ms": 137.9,
+    "sparse_ms": 7.2,
+    "fuse_ms": 0.3,
+    "reauth_ms": 4.2,
+    "rerank_ms": 1607.1,
+    "adaptive_total_ms": 1773.2,
+    "context_ms": 1.0,
+    "llm_ms": 47088.3,
+    "verify_ms": 46.4,
+    "total_ms": 48912.4
+   },
+   "wall_ms": 48916.9,
+   "retrieved_docs": [
+    "DOC-165",
+    "DOC-165",
+    "DOC-163",
+    "DOC-163",
+    "DOC-108"
+   ],
+   "context_chunks": [
+    "DOC-165#000-00c5635e",
+    "DOC-165#001-a4472f83",
+    "DOC-163#001-10ba8b2c",
+    "DOC-163#003-09bcdda4",
+    "DOC-108#001-dad899e7"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {
+     "generation": {
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R007",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0195",
+   "question": "Who is listed at Level 3 in Appendix B of the Major Incident SOP?",
+   "expect": [
+    "Head of Service Delivery"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The Head of Service Delivery is listed at Level 3 in Appendix B of the Major Incident SOP.",
+   "citations": [
+    {
+     "doc": "DOC-067",
+     "quote": "Stage: Level 3 | Who: Head of Service Delivery | When: Sev1 not restored after 4 hours",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    }
+   },
+   "prompt_tokens": 970,
+   "completion_tokens": 105,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 13.9,
+    "search_ms": 100.0,
+    "sparse_ms": 8.1,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.5,
+    "rerank_ms": 1076.3,
+    "adaptive_total_ms": 1202.0,
+    "context_ms": 0.5,
+    "llm_ms": 22342.6,
+    "verify_ms": 43.9,
+    "total_ms": 23592.3
+   },
+   "wall_ms": 23596.1,
+   "retrieved_docs": [
+    "DOC-067",
+    "DOC-052",
+    "DOC-067",
+    "DOC-067",
+    "DOC-067"
+   ],
+   "context_chunks": [
+    "DOC-067#005-9c5d699e",
+    "DOC-052#011-c9160995",
+    "DOC-067#003-eb32ea76"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {
+     "generation": {
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R009",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0476",
+   "question": "Where is the evacuation assembly point for the Hyderabad office?",
+   "expect": [
+    "north parking lot"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The assembly point for the Hyderabad office is Assembly Point A - north parking lot, Tower 3.",
+   "citations": [
+    {
+     "doc": "DOC-171",
+     "quote": "In Hyderabad the assembly point is Assembly Point A - north parking lot, Tower 3.",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    }
+   },
+   "prompt_tokens": 1101,
+   "completion_tokens": 98,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 12.8,
+    "search_ms": 109.6,
+    "sparse_ms": 6.3,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.8,
+    "rerank_ms": 833.9,
+    "adaptive_total_ms": 966.7,
+    "context_ms": 0.6,
+    "llm_ms": 25406.1,
+    "verify_ms": 61.0,
+    "total_ms": 26438.6
+   },
+   "wall_ms": 26442.6,
+   "retrieved_docs": [
+    "DOC-171",
+    "DOC-108",
+    "DOC-167",
+    "DOC-163",
+    "DOC-171"
+   ],
+   "context_chunks": [
+    "DOC-171#004-7e1dbb87",
+    "DOC-108#003-0094dd34",
+    "DOC-167#003-85f69b04",
+    "DOC-163#003-09bcdda4",
+    "DOC-171#001-33e46dd8"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {
+     "generation": {
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R011",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0157",
+   "question": "What is the MTTR target for a Sev1?",
+   "expect": [
+    "6 hours"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The MTTR target for Sev1 incidents is 6 hours.",
+   "citations": [
+    {
+     "doc": "DOC-052",
+     "quote": "The MTTR target for Sev1 incidents is 6 hours.",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    }
+   },
+   "prompt_tokens": 1118,
+   "completion_tokens": 88,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 12.8,
+    "search_ms": 103.4,
+    "sparse_ms": 8.0,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.3,
+    "rerank_ms": 1463.4,
+    "adaptive_total_ms": 1592.2,
+    "context_ms": 1.3,
+    "llm_ms": 25549.7,
+    "verify_ms": 42.6,
+    "total_ms": 27191.0
+   },
+   "wall_ms": 27225.7,
+   "retrieved_docs": [
+    "DOC-052",
+    "DOC-054",
+    "DOC-056",
+    "DOC-052",
+    "DOC-053"
+   ],
+   "context_chunks": [
+    "DOC-052#010-d4390b23",
+    "DOC-054#004-4f484a6d",
+    "DOC-056#004-750ceb51",
+    "DOC-052#004-9fa149d7",
+    "DOC-053#003-6dcef425"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {
+     "generation": {
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R012",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0009",
+   "question": "Within what time must a suspected security incident be reported?",
+   "expect": [
+    "1 hour"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Every suspected security incident must be reported to IT Security within 1 hour of discovery according to the Information Security Policy (Version 4).",
+   "citations": [
+    {
+     "doc": "DOC-022",
+     "quote": "Every suspected security incident must be reported to IT Security within 1 hour of discovery.",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    }
+   },
+   "prompt_tokens": 1122,
+   "completion_tokens": 105,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 11.8,
+    "search_ms": 106.9,
+    "sparse_ms": 7.6,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.1,
+    "rerank_ms": 940.6,
+    "adaptive_total_ms": 1071.5,
+    "context_ms": 0.8,
+    "llm_ms": 27142.3,
+    "verify_ms": 45.8,
+    "total_ms": 28264.1
+   },
+   "wall_ms": 28268.0,
+   "retrieved_docs": [
+    "DOC-022",
+    "DOC-037",
+    "DOC-019",
+    "DOC-034",
+    "DOC-167"
+   ],
+   "context_chunks": [
+    "DOC-022#008-ef26167f",
+    "DOC-037#002-6d61b412",
+    "DOC-019#033-9cc1852a",
+    "DOC-034#006-d4fab601",
+    "DOC-167#004-448bb3d5"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {
+     "generation": {
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R033",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0355",
+   "question": "What is the list price in GBP of ShankDesk Service Management?",
+   "expect": [
+    "392.52"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The list price of ShankDesk Service Management in GBP is 392.52.",
+   "citations": [
+    {
+     "doc": "DOC-105",
+     "quote": "SKU: SKU-KB-100 | Product: ShankDesk Service Management | List Price (INR): 42000 | List Price (SGD): 666.67 | List Price (GBP): 392.52 | List Price (USD): 500",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    }
+   },
+   "prompt_tokens": 2172,
+   "completion_tokens": 146,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 17.0,
+    "search_ms": 156.0,
+    "sparse_ms": 6.6,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.9,
+    "rerank_ms": 1906.9,
+    "adaptive_total_ms": 2091.1,
+    "context_ms": 2.9,
+    "llm_ms": 61505.6,
+    "verify_ms": 64.3,
+    "total_ms": 63669.5
+   },
+   "wall_ms": 63673.6,
+   "retrieved_docs": [
+    "DOC-105",
+    "DOC-101",
+    "DOC-105",
+    "DOC-101",
+    "DOC-103"
+   ],
+   "context_chunks": [
+    "DOC-105#000-7b3c2082",
+    "DOC-101#000-dcd46012",
+    "DOC-105#001-0df118b8",
+    "DOC-101#001-daac6472",
+    "DOC-103#000-d08c4670"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {
+     "generation": {
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R035",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0276",
+   "question": "Who is eligible for a travel advance?",
+   "expect": [
+    "L1",
+    "L2"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Employees in grade L1 and L2 are eligible for travel advances. Employees in grade L3 and above are eligible for corporate cards, which can be used for travel advances with department head approval for frequent travel.",
+   "citations": [
+    {
+     "doc": "DOC-093",
+     "quote": "Travel advances are for grades L1 and L2 without a corporate card.",
+     "n": 0
+    },
+    {
+     "doc": "DOC-093",
+     "quote": "A corporate card is issued to employees in grade L3 and above; L2 only with department head approval for frequent travel.",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "entailment": 2
+    }
+   },
+   "prompt_tokens": 892,
+   "completion_tokens": 178,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 16.6,
+    "search_ms": 161.2,
+    "sparse_ms": 4.1,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.2,
+    "rerank_ms": 724.5,
+    "adaptive_total_ms": 910.0,
+    "context_ms": 0.3,
+    "llm_ms": 28348.9,
+    "verify_ms": 67.8,
+    "total_ms": 29330.2
+   },
+   "wall_ms": 29333.8,
+   "retrieved_docs": [
+    "DOC-093",
+    "DOC-093",
+    "DOC-093",
+    "DOC-093",
+    "DOC-093"
+   ],
+   "context_chunks": [
+    "DOC-093#006-46c2120a",
+    "DOC-093#002-1539d258",
+    "DOC-093#007-d66f66f0"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {
+     "generation": {
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R038",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0276",
+   "question": "Who is eligible for a corporate card?",
+   "expect": [
+    "L3"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Employees in grade L3 and above are eligible for a corporate card.",
+   "citations": [
+    {
+     "doc": "DOC-093",
+     "quote": "A corporate card is issued to employees in grade L3 and above; L2 only with department head approval for frequent travel.",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    }
+   },
+   "prompt_tokens": 1026,
+   "completion_tokens": 99,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 12.0,
+    "search_ms": 157.5,
+    "sparse_ms": 2.6,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.3,
+    "rerank_ms": 1055.6,
+    "adaptive_total_ms": 1231.4,
+    "context_ms": 0.6,
+    "llm_ms": 24503.0,
+    "verify_ms": 35.9,
+    "total_ms": 25774.5
+   },
+   "wall_ms": 25777.8,
+   "retrieved_docs": [
+    "DOC-093",
+    "DOC-093",
+    "DOC-093",
+    "DOC-093",
+    "DOC-093"
+   ],
+   "context_chunks": [
+    "DOC-093#002-1539d258",
+    "DOC-093#006-46c2120a",
+    "DOC-093#004-0bd45371",
+    "DOC-093#003-169eba6c"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {
+     "generation": {
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R039",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0157",
+   "question": "When does a Sev1 escalate to the duty service manager, and who is called at the executive stage?",
+   "expect": [
+    "2 hours",
+    "Head of Services"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "If a Sev1 incident is not restored within 2 hours, the L1 service desk escalates to the duty service manager. At the executive stage, the Head of Services & Operations for Gold clients or incidents lasting more than one business day is called.",
+   "citations": [
+    {
+     "doc": "DOC-052",
+     "quote": "If a Sev1 incident is not restored within 2 hours, the L1 service desk escalates to the duty service manager.",
+     "n": 0
+    },
+    {
+     "doc": "DOC-063",
+     "quote": "4. Roles during an incident\n\n(cid:127) Incident lead: the Service Delivery Manager of the affected delivery team. (cid:127) Communications owner: the Director of Service Delivery for the account. (cid:127) Executive escalation: the Head of Services & Operations for Gold clients or incidents lasting more than one business day.",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "entailment": 2
+    }
+   },
+   "prompt_tokens": 1282,
+   "completion_tokens": 248,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.6,
+    "embed_ms": 19.2,
+    "search_ms": 108.3,
+    "sparse_ms": 15.4,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.3,
+    "rerank_ms": 1154.3,
+    "adaptive_total_ms": 1302.0,
+    "context_ms": 1.1,
+    "llm_ms": 43194.5,
+    "verify_ms": 98.9,
+    "total_ms": 44601.7
+   },
+   "wall_ms": 44604.9,
+   "retrieved_docs": [
+    "DOC-052",
+    "DOC-067",
+    "DOC-055",
+    "DOC-051",
+    "DOC-063"
+   ],
+   "context_chunks": [
+    "DOC-052#011-c9160995",
+    "DOC-067#005-9c5d699e",
+    "DOC-055#002-4d15b828",
+    "DOC-051#002-f64c346e",
+    "DOC-063#005-263b2117"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {
+     "generation": {
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R059",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0276",
+   "question": "A claim arrived after the submission window: which exception code applies and how long is the window?",
+   "expect": [
+    "EXC-01",
+    "30 days"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "A claim arrived after the submission window: exception code EXC-01 applies. The submission window is 30 days from the expense date.",
+   "citations": [
+    {
+     "doc": "DOC-089",
+     "quote": "Late claims are coded EXC-01 when they arrive after the submission window set in Section 3.1 of the Expense Reimbursement Policy. The window length is not repeated here: always read the policy version in force on the expense date.",
+     "n": 0
+    },
+    {
+     "doc": "DOC-086",
+     "quote": "Claims must be submitted in the expense system within 30 days of the date the expense was incurred. The window was shortened from 45 days (Version 1) to 30 days from 1 April 2026.",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "entailment": 2
+    }
+   },
+   "prompt_tokens": 1131,
+   "completion_tokens": 227,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 13.4,
+    "search_ms": 123.9,
+    "sparse_ms": 2.8,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.7,
+    "rerank_ms": 980.6,
+    "adaptive_total_ms": 1124.7,
+    "context_ms": 0.8,
+    "llm_ms": 36121.1,
+    "verify_ms": 97.2,
+    "total_ms": 37348.2
+   },
+   "wall_ms": 37351.7,
+   "retrieved_docs": [
+    "DOC-089",
+    "DOC-086",
+    "DOC-089",
+    "DOC-094",
+    "DOC-090"
+   ],
+   "context_chunks": [
+    "DOC-089#004-4b36cd27",
+    "DOC-086#006-3174ead9",
+    "DOC-089#003-1540fc72",
+    "DOC-090#005-f30324e0"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {
+     "generation": {
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R066",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0497",
+   "question": "Who approves a purchase above the CFO's limit, and what is the CFO's limit?",
+   "expect": [
+    "CEO",
+    "25,00,000"
+   ],
+   "status": "refused",
+   "reason": "no_verified_claims",
+   "answer": "",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 0,
+    "claims_dropped": 2,
+    "citations_total": 2,
+    "citations_verified": 0,
+    "failures": [
+     "claim_without_verified_citation",
+     "quote_not_found"
+    ],
+    "nli": "unavailable"
+   },
+   "prompt_tokens": 1227,
+   "completion_tokens": 185,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 19.1,
+    "search_ms": 99.1,
+    "sparse_ms": 7.0,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.7,
+    "rerank_ms": 1127.5,
+    "adaptive_total_ms": 1256.5,
+    "context_ms": 0.7,
+    "llm_ms": 35365.1,
+    "verify_ms": 0.4,
+    "total_ms": 36625.6
+   },
+   "wall_ms": 36630.4,
+   "retrieved_docs": [
+    "DOC-179",
+    "DOC-168",
+    "DOC-179",
+    "DOC-086",
+    "DOC-168"
+   ],
+   "context_chunks": [
+    "DOC-179#007-3f930d71",
+    "DOC-168#005-ad8c0b2b",
+    "DOC-179#006-8ff4d595",
+    "DOC-086#017-54c5ef13",
+    "DOC-168#004-d2e1a726"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {
+     "generation": {
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "outcome": "wrong_refusal",
+   "correct": false,
+   "replayed": true
+  },
+  {
+   "id": "G5-D010",
+   "split": "dev",
+   "category": "conversational",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0411",
+   "question": "When are payslips released?",
+   "expect": [
+    "last working day"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Payslips are released on the last working day of the month.",
+   "citations": [
+    {
+     "doc": "DOC-130",
+     "quote": "Salaries are paid monthly, paid on the last working day. Payslips are released on the last working day of the month.",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    }
+   },
+   "prompt_tokens": 1019,
+   "completion_tokens": 102,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 9.4,
+    "search_ms": 164.8,
+    "sparse_ms": 1.0,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.8,
+    "rerank_ms": 426.2,
+    "adaptive_total_ms": 605.4,
+    "context_ms": 0.3,
+    "llm_ms": 23224.8,
+    "verify_ms": 34.6,
+    "total_ms": 23868.0
+   },
+   "wall_ms": 23870.9,
+   "retrieved_docs": [
+    "DOC-130",
+    "DOC-136",
+    "DOC-136",
+    "DOC-136",
+    "DOC-136"
+   ],
+   "context_chunks": [
+    "DOC-130#001-c8da9e61",
+    "DOC-136#004-eafa5a54",
+    "DOC-136#000-08c329d4",
+    "DOC-136#001-7e8d73c8",
+    "DOC-136#002-a258b6b6"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {
+     "generation": {
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  }
+ ]
+}

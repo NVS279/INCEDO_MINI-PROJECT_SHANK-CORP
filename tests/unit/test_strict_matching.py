@@ -52,10 +52,18 @@ def test_legacy_substring_rule_would_accept_what_strict_rejects() -> None:
 
 
 def test_unit_must_be_near_the_number() -> None:
-    """Proximity rule (window 30 chars either side). Known limitation, documented in
-    EVALUATION.md: a unit belonging to a NEIGHBOURING number inside the window also counts;
-    full semantic scoring of document answers is a Phase 7 item."""
+    """Proximity rule: the unit follows the number (before the next number, <= 30 chars) or
+    shortly precedes it. Phase 7 fixed the limitation that a NEIGHBOURING number's unit counted."""
     ok = "Reduced from 180 days to 90 days."
     assert strict_contains_all(ok, ["180", "90"], {"180": "days", "90": "days"})
     far = "The answer is 90. " + "Other unrelated policy text goes here for a while. " + "days"
     assert not strict_match(far, "90", "days")
+
+
+def test_neighbouring_numbers_unit_does_not_count() -> None:
+    """P7 negative fixture: right number, but the unit belongs to the next number."""
+    assert not strict_match("Report within 2 and escalate after 3 days.", "2", "days")
+    assert not strict_match("Fee 45 or INR 500 per claim.", "45", "inr")
+    assert strict_match("Report within 2 days and escalate after 3 hours.", "2", "days")
+    assert strict_match("The limit is INR 500 per claim.", "500", "inr")
+    assert strict_match("Annual leave (days): 18", "18", "days")

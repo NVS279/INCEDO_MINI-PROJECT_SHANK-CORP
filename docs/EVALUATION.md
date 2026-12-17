@@ -153,3 +153,33 @@ Real authenticated API, real local generator. Evidence: `docs/experiments/p6_clo
   correctness or faithfulness score; that is Phase 7 (judge calibration, full mixed/multi-hop).
 - Parser-level SQL (dev 21/21, test 11/11, confirm 3/3) and end-to-end SQL (dev 20/20 via
   `scripts/eval_app.py`) remain separate numbers; held-out end-to-end SQL is unmeasured (P7).
+
+## Phase 7 assessment criteria (fixed 2026-12-17, BEFORE the frozen runs and any judging)
+Harness: `scripts/eval_p7.py` → `evaluation/p7_eval.py` runs every case through the real
+`AnswerService.ask` (identity, authorization, routing, retrieval, version filter, generation,
+verification, SQL, mixed orchestration, citations). Labels are never edited to fit outputs.
+
+| Metric | Definition (deterministic unless stated) |
+|---|---|
+| Answer correctness | answer case: status answered/partial AND every expected value present (`strict_match`: whole values, unit **bound to that number** — P7 fix, ADR 0024) |
+| Outcome classes | correct · partial_correct (correct values, some claims dropped) · incorrect · wrong_refusal · unavailable · correct_refusal · answered_should_refuse · leak |
+| Overall correctness | over ALL attempted cases; unavailable and refusals count as not correct |
+| Conditional correctness | correct / answered (reported separately, never instead of overall) |
+| Coverage | answer cases with status answered/partial |
+| Multi-hop correctness | answer correctness on `category: multi_hop` |
+| Refusal correctness | refuse cases: status refused and no leak. False refusals = answer cases refused |
+| SQL / mixed correctness | correctness on `sql` + `mixed` cases (expected values come from the frozen labels; SQL values are computed locally) |
+| Citation accuracy (gold-doc view) | every cited document ∈ gold documents (strict; under-counts restated facts) |
+| Citation accuracy (value-support view) | every citation is a verified quote, no superseded document used, and from a gold document or containing an expected value |
+| Citation completeness | gold-doc view: every gold document cited; value-support view: every expected value supported by some cited quote |
+| Faithfulness | deterministic floor = verified quotes / proposed citations + NLI label counts; semantic = judge `faithful` (provisional until human calibration) |
+| Judge correctness | independent judge (different model family from the generator), structured verdict: correctness, faithful, missing, incorrect, reason |
+| Latency | wall time per case (includes routing, retrieval, generation, verification), LLM time, simple vs complex split |
+
+Judge eligibility: only cases whose cited documents AND gold labels are PUBLIC or INTERNAL
+synthetic (and no SQL result) may go to a hosted judge, through the same egress gate; others are
+"protected — deterministic + human review only". Judge verdicts stay **provisional** until
+compared with the human-reviewed calibration labels (`data/eval/judge_calibration_p7.yaml`).
+Reuse rule: an output is reused only for the same model, prompt, evidence (context chunk ids)
+and dataset version; re-verification of saved outputs with a newer verifier is allowed and
+labelled `__replay` (`scripts/replay_p7.py`).

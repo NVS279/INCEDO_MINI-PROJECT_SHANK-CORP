@@ -450,3 +450,98 @@ def test_answer_path_egress_invariant(
     assert CANARY.encode() not in handler.bytes()
     assert b"ABCDE1234F" not in handler.bytes()
     assert {p for _, p in served} == {"groq", "ollama"}, served  # both paths exercised
+
+
+# ---- Phase 7: diagnostics, reasoning budgets, no silent substitution ---------------------------
+def test_no_local_fallback_switch_reports_unavailable_instead_of_substituting(
+    rig: Any, offline_settings: Settings
+) -> None:
+    """Controlled comparisons: a hosted failure must not be silently answered by the local model."""
+    routed, g, _o, local = rig(hosted_settings(offline_settings), Capture(500), Capture(500))
+    routed.local_fallback = False
+    with pytest.raises(ProviderError, match="no hosted provider served"):
+        routed.generate(req(Classification.PUBLIC))
+    assert local.calls == 0
+    # protected data is never sent anywhere, and with the switch off it is not answered either
+    with pytest.raises(ProviderError):
+        routed.generate(req(Classification.CONFIDENTIAL, f"payroll {CANARY}"))
+    assert local.calls == 0 and all(CANARY.encode() not in r.content for r in g.requests)
+
+
+def test_provider_error_code_is_reported_without_message_or_key(
+    offline_settings: Settings,
+) -> None:
+    s = hosted_settings(offline_settings)
+
+    def reply(request: httpx.Request) -> httpx.Response:
+        body = {
+            "error": {
+                "message": f"echo {CANARY} {KEY.get_secret_value()}",
+                "type": "invalid_request_error",
+                "code": "json_validate_failed",
+            }
+        }
+        return httpx.Response(400, json=body)
+
+    c = GroqClient(
+        GROQ_MODEL, KEY, EgressPolicy(s), (GROQ_MODEL,), transport=httpx.MockTransport(reply)
+    )
+    with pytest.raises(ProviderError) as exc:
+        c.generate(req(Classification.PUBLIC))
+    text = str(exc.value)
+    assert "json_validate_failed" in text and "HTTP 400" in text
+    assert CANARY not in text and KEY.get_secret_value() not in text
+
+
+def test_reasoning_controls_and_output_budget_are_sent(offline_settings: Settings) -> None:
+    s = hosted_settings(offline_settings)
+    seen: list[dict[str, Any]] = []
+
+    def reply(request: httpx.Request) -> httpx.Response:
+        seen.append(json.loads(request.content))
+        if "generativelanguage" in str(request.url):
+            return httpx.Response(
+                200,
+                json={
+                    "candidates": [{"content": {"parts": [{"text": "{}"}]}, "finishReason": "STOP"}]
+                },
+            )
+        return httpx.Response(
+            200, json={"choices": [{"message": {"content": "{}"}, "finish_reason": "stop"}]}
+        )
+
+    t = httpx.MockTransport(reply)
+    pol = EgressPolicy(s)
+    GroqClient(
+        GROQ_MODEL,
+        KEY,
+        pol,
+        (GROQ_MODEL,),
+        transport=t,
+        reasoning_effort="low",
+        max_output_tokens=1024,
+    ).generate(req(Classification.PUBLIC))
+    OpenRouterClient(
+        OR_MODEL, KEY, pol, (OR_MODEL,), transport=t, reasoning_effort="low", max_output_tokens=2048
+    ).generate(req(Classification.PUBLIC))
+    assert seen[0]["reasoning_effort"] == "low" and seen[0]["include_reasoning"] is False
+    assert seen[0]["max_tokens"] == 1024
+    assert seen[1]["reasoning"] == {"effort": "low", "exclude": True}
+    assert "reasoning_effort" not in seen[1] and seen[1]["max_tokens"] == 2048
+    assert seen[1]["provider"] == {"allow_fallbacks": False}
+
+
+def test_empty_content_is_a_provider_error(offline_settings: Settings) -> None:
+    """Reasoning models that spend the budget thinking return no content (P7 Nemotron)."""
+    s = hosted_settings(offline_settings)
+
+    def reply(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200, json={"choices": [{"message": {"content": None}, "finish_reason": "length"}]}
+        )
+
+    c = OpenRouterClient(
+        OR_MODEL, KEY, EgressPolicy(s), (OR_MODEL,), transport=httpx.MockTransport(reply)
+    )
+    with pytest.raises(ProviderError, match="empty content"):
+        c.generate(req(Classification.PUBLIC))
