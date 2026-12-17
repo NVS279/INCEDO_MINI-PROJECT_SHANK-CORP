@@ -1,0 +1,56 @@
+{
+ "config": "configs/experiments/serving_latency_p5.yaml",
+ "measured_utc": "2026-12-17T06:11:34Z",
+ "questions": 145,
+ "order": [
+  "hybrid_v2m3_pool5_len256",
+  "hybrid_minilm_pool10",
+  "hybrid_minilm_pool10",
+  "hybrid_v2m3_pool5_len256"
+ ],
+ "cooldown_s": 45.0,
+ "blocks": [
+  {
+   "variant": "hybrid_v2m3_pool5_len256",
+   "p50": 1497,
+   "p95": 2324,
+   "ram_available_start_gb": 6.69
+  },
+  {
+   "variant": "hybrid_minilm_pool10",
+   "p50": 578,
+   "p95": 770,
+   "ram_available_start_gb": 6.98
+  },
+  {
+   "variant": "hybrid_minilm_pool10",
+   "p50": 594,
+   "p95": 853,
+   "ram_available_start_gb": 7.11
+  },
+  {
+   "variant": "hybrid_v2m3_pool5_len256",
+   "p50": 1314,
+   "p95": 2177,
+   "ram_available_start_gb": 7.0
+  }
+ ],
+ "summary": {
+  "hybrid_v2m3_pool5_len256": {
+   "queries": 290,
+   "p50_ms": 1477,
+   "p95_ms": 2250,
+   "max_ms": 3632,
+   "mean_ms": 1499,
+   "within_2s_share": 0.828
+  },
+  "hybrid_minilm_pool10": {
+   "queries": 290,
+   "p50_ms": 580,
+   "p95_ms": 806,
+   "max_ms": 1039,
+   "mean_ms": 565,
+   "within_2s_share": 1.0
+  }
+ }
+}

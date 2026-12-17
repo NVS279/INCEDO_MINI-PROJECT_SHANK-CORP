@@ -1,0 +1,17 @@
+# exp_023 - Phase 5 primary set held-out TEST + CONFIRM splits (80 new cases), retrieval-only,
+# reported, never tuned on. Run 1 (records moved to var/experiments/exp_023_cap2) used the
+# dev-selected max_chunks_per_doc 2; the 145-case regression (exp_025, not held-out) then showed a
+# borderline-significant R@5 loss, so production reverted to the PRE-REGISTERED Phase 3 baseline
+# (cap off). Run 2 = this config = the shipped baseline. Both runs are reported (ADR 0020).
+id: exp_023
+description: "P5 primary set test+confirm splits, shipped Phase 3 baseline, retrieval-only"
+dataset: data/eval/golden_p5.yaml
+splits: [test, confirm]
+k: 5
+conclusion: >
+  Run 2 (shipped baseline), 80 cases, 57 with evidence labels: R@1 0.763 / R@5 0.956 / MRR 0.905
+  (test 42: 0.774 / 0.976 / 0.926; confirm 15: 0.733 / 0.900 / 0.848); multi_hop all-hops@5 11/12;
+  0 leaks; 1 version-selection miss (G5-C011 retrieved superseded DOC-152 in the top 5).
+  Misses: G5-T002, G5-C002 (right external document, answer chunk not in top 5), G5-C008 (IRS hop).
+  Run 1 (cap 2, before the decision to revert): R@5 0.921, MRR 0.865, same leaks/version result;
+  its extra misses were single-document chunk crowding (G5-T013, G5-T014) - consistent with exp_025.

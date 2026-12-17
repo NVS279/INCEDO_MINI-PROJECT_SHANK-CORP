@@ -21,6 +21,19 @@ from shank_assistant.generation.verification import norm_for_match
 from shank_assistant.indexing.catalog import Catalog
 
 BEHAVIORS = {"answer", "refuse", "no_leak"}
+# Phase 5 primary dataset: eight primary categories, three splits (spec 03-D distribution).
+P5_CATEGORIES = (
+    "single_doc",
+    "multi_hop",
+    "sql",
+    "version_conflict",
+    "unanswerable",
+    "acl",
+    "conversational",
+    "mixed",
+)
+SPLITS = ("dev", "test", "confirm")
+SQL_STATUSES = {"answered", "empty", "denied", "partial_denied", "unsupported"}
 
 
 @dataclass(frozen=True)
@@ -44,6 +57,15 @@ class Case:
     # Phase 3: earlier user turns of the conversation (oldest first) and expected router intent.
     history: tuple[str, ...] = ()
     route: str = "policy"
+    # Phase 5 fields (optional for the older dev files; required in golden_p5.yaml).
+    split: str = ""
+    family: str = ""
+    difficulty: str = ""
+    provenance: str = ""  # "new" | "reused"
+    reuse_of: str = ""  # original case id when reused (original label kept in its own file)
+    verification_status: str = ""  # "assistant_validated" (never claims human approval)
+    sql_status: str = ""  # expected SQL route status for sql/mixed cases
+    sql_datasets: tuple[str, ...] = ()
 
 
 @dataclass
@@ -77,6 +99,14 @@ def load_golden(path: Path | list[Path]) -> GoldenSet:
                 note=c.get("note", ""),
                 history=tuple(c.get("history", [])),
                 route=c.get("route", "policy"),
+                split=c.get("split", ""),
+                family=c.get("family", ""),
+                difficulty=c.get("difficulty", ""),
+                provenance=c.get("provenance", ""),
+                reuse_of=c.get("reuse_of", ""),
+                verification_status=c.get("verification_status", ""),
+                sql_status=(c.get("sql") or {}).get("status", ""),
+                sql_datasets=tuple((c.get("sql") or {}).get("datasets", [])),
             )
         )
     return GoldenSet(str(data["as_of_default"]), cases)
@@ -111,8 +141,12 @@ def validate(gs: GoldenSet, catalog: Catalog, directory: Directory) -> list[str]
         except AccessDenied:
             errs.append(f"{c.id}: unknown persona {c.persona}")
             continue
-        if c.behavior == "answer" and (not c.gold or not c.expect):
+        # SQL answers are grounded in the business database, not in documents.
+        needs_gold = c.category != "sql"
+        if c.behavior == "answer" and ((needs_gold and not c.gold) or not c.expect):
             errs.append(f"{c.id}: answer case needs gold and expect")
+        if c.category in ("sql", "mixed") and c.sql_status not in SQL_STATUSES:
+            errs.append(f"{c.id}: sql/mixed case needs sql.status in {sorted(SQL_STATUSES)}")
         readable_gold = False
         for g in c.gold:
             doc = catalog.get_document(g.doc)
@@ -129,4 +163,50 @@ def validate(gs: GoldenSet, catalog: Catalog, directory: Directory) -> list[str]
             doc = catalog.get_document(d)
             if doc is not None and can_read(user, doc) and c.category == "acl":
                 errs.append(f"{c.id}: persona CAN read must_not_retrieve doc {d}")
+    return errs
+
+
+def split_integrity(gs: GoldenSet, plan: dict[str, dict[str, int]]) -> list[str]:
+    """Held-out integrity of the Phase 5 primary set.
+
+    - every case has a known category, split and family;
+    - reused (previously exposed) cases appear only in the dev split;
+    - a family (policy / document cluster / dataset) belongs to exactly one split, so held-out
+      questions never share evidence families with dev questions;
+    - category x split counts equal the frozen plan; (persona, history, question) is unique.
+    """
+    errs: list[str] = []
+    fam_split: dict[str, set[str]] = {}
+    counts: dict[str, dict[str, int]] = {}
+    questions: set[str] = set()
+    for c in gs.cases:
+        if c.category not in P5_CATEGORIES:
+            errs.append(f"{c.id}: category {c.category} not a primary P5 category")
+        if c.split not in SPLITS:
+            errs.append(f"{c.id}: unknown split {c.split!r}")
+        if not c.family:
+            errs.append(f"{c.id}: missing family")
+        if c.provenance not in ("new", "reused"):
+            errs.append(f"{c.id}: provenance must be new or reused")
+        if c.provenance == "reused" and (c.split != "dev" or not c.reuse_of):
+            errs.append(f"{c.id}: reused cases must be dev-only and name reuse_of")
+        if c.verification_status != "assistant_validated":
+            errs.append(f"{c.id}: verification_status must be assistant_validated")
+        # ACL pairs deliberately ask the same question as different personas.
+        q = " | ".join([c.persona, *c.history, " ".join(c.question.lower().split())])
+        if q in questions:
+            errs.append(f"{c.id}: duplicate question (same persona, history and text)")
+        questions.add(q)
+        for fam in c.family.split("+"):
+            fam_split.setdefault(fam, set()).add(c.split)
+        counts.setdefault(c.category, {}).setdefault(c.split, 0)
+        counts[c.category][c.split] += 1
+    errs += [
+        f"family {f} spans splits {sorted(s)}" for f, s in sorted(fam_split.items()) if len(s) > 1
+    ]
+    for cat, per in plan.items():
+        for split, n in per.items():
+            got = counts.get(cat, {}).get(split, 0)
+            if got != n:
+                errs.append(f"{cat}/{split}: {got} cases, plan {n}")
     return errs

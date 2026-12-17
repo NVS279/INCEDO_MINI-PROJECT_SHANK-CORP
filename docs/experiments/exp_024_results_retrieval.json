@@ -1,0 +1,280 @@
+{
+ "experiment": "exp_024",
+ "description": "P5 challengers for multi-hop crowding: doc cap 2, bounded adaptive (dev 120)",
+ "mode": "retrieval",
+ "sample": null,
+ "variants": [
+  {
+   "variant": "baseline",
+   "status": "ok",
+   "embedder": "BAAI/bge-small-en-v1.5",
+   "chunker": "recursive-1.1:300/380/30",
+   "contextual_prefix": true,
+   "cases": 120,
+   "gold_cases": 79,
+   "recall@1": 0.6013,
+   "recall@5": 0.8797,
+   "recall@10": 0.943,
+   "hit@1": 0.6835,
+   "hit@5": 0.9367,
+   "mrr": 0.7981,
+   "ndcg@10": 0.8193,
+   "gold_coverage": 1.0,
+   "by_category": {
+    "acl": {
+     "n": 2,
+     "hit@1": 1.0,
+     "hit@5": 1.0,
+     "mrr": 1.0
+    },
+    "conversational": {
+     "n": 8,
+     "hit@1": 0.75,
+     "hit@5": 0.875,
+     "mrr": 0.792
+    },
+    "mixed": {
+     "n": 6,
+     "hit@1": 0.833,
+     "hit@5": 0.833,
+     "mrr": 0.833
+    },
+    "multi_hop": {
+     "n": 18,
+     "hit@1": 0.722,
+     "hit@5": 1.0,
+     "mrr": 0.838
+    },
+    "single_doc": {
+     "n": 30,
+     "hit@1": 0.6,
+     "hit@5": 0.967,
+     "mrr": 0.767
+    },
+    "version_conflict": {
+     "n": 15,
+     "hit@1": 0.667,
+     "hit@5": 0.867,
+     "mrr": 0.775
+    }
+   },
+   "leak_cases": 0,
+   "reauth_dropped": 0,
+   "retrieval_p50_ms": 1398.9,
+   "retrieval_p95_ms": 1866.2,
+   "cold_first_query_ms": 3467,
+   "chunks": 2009,
+   "chunk_tokens_mean": 167.4,
+   "chunk_tokens_max": 378,
+   "build_seconds": 14.2,
+   "index_mb": 8.9,
+   "build_peak_rss_gb": 0.184,
+   "eval_peak_rss_gb": 1.407,
+   "answers": null
+  },
+  {
+   "variant": "doccap2",
+   "status": "ok",
+   "embedder": "BAAI/bge-small-en-v1.5",
+   "chunker": "recursive-1.1:300/380/30",
+   "contextual_prefix": true,
+   "cases": 120,
+   "gold_cases": 79,
+   "recall@1": 0.6013,
+   "recall@5": 0.8734,
+   "recall@10": 0.9367,
+   "hit@1": 0.6835,
+   "hit@5": 0.9114,
+   "mrr": 0.7941,
+   "ndcg@10": 0.8183,
+   "gold_coverage": 1.0,
+   "by_category": {
+    "acl": {
+     "n": 2,
+     "hit@1": 1.0,
+     "hit@5": 1.0,
+     "mrr": 1.0
+    },
+    "conversational": {
+     "n": 8,
+     "hit@1": 0.75,
+     "hit@5": 0.875,
+     "mrr": 0.812
+    },
+    "mixed": {
+     "n": 6,
+     "hit@1": 0.833,
+     "hit@5": 0.833,
+     "mrr": 0.85
+    },
+    "multi_hop": {
+     "n": 18,
+     "hit@1": 0.722,
+     "hit@5": 0.944,
+     "mrr": 0.833
+    },
+    "single_doc": {
+     "n": 30,
+     "hit@1": 0.6,
+     "hit@5": 0.933,
+     "mrr": 0.75
+    },
+    "version_conflict": {
+     "n": 15,
+     "hit@1": 0.667,
+     "hit@5": 0.867,
+     "mrr": 0.775
+    }
+   },
+   "leak_cases": 0,
+   "reauth_dropped": 0,
+   "retrieval_p50_ms": 1531.8,
+   "retrieval_p95_ms": 1896.1,
+   "cold_first_query_ms": 5186,
+   "chunks": 2009,
+   "chunk_tokens_mean": 167.4,
+   "chunk_tokens_max": 378,
+   "build_seconds": 14.2,
+   "index_mb": 8.9,
+   "build_peak_rss_gb": 0.184,
+   "eval_peak_rss_gb": 1.403,
+   "answers": null
+  },
+  {
+   "variant": "adaptive_cov0",
+   "status": "ok",
+   "embedder": "BAAI/bge-small-en-v1.5",
+   "chunker": "recursive-1.1:300/380/30",
+   "contextual_prefix": true,
+   "cases": 120,
+   "gold_cases": 79,
+   "recall@1": 0.6013,
+   "recall@5": 0.8924,
+   "recall@10": 0.9367,
+   "hit@1": 0.6835,
+   "hit@5": 0.9367,
+   "mrr": 0.7921,
+   "ndcg@10": 0.8167,
+   "gold_coverage": 1.0,
+   "by_category": {
+    "acl": {
+     "n": 2,
+     "hit@1": 1.0,
+     "hit@5": 1.0,
+     "mrr": 1.0
+    },
+    "conversational": {
+     "n": 8,
+     "hit@1": 0.75,
+     "hit@5": 0.875,
+     "mrr": 0.792
+    },
+    "mixed": {
+     "n": 6,
+     "hit@1": 0.833,
+     "hit@5": 0.833,
+     "mrr": 0.846
+    },
+    "multi_hop": {
+     "n": 18,
+     "hit@1": 0.722,
+     "hit@5": 1.0,
+     "mrr": 0.807
+    },
+    "single_doc": {
+     "n": 30,
+     "hit@1": 0.6,
+     "hit@5": 0.967,
+     "mrr": 0.767
+    },
+    "version_conflict": {
+     "n": 15,
+     "hit@1": 0.667,
+     "hit@5": 0.867,
+     "mrr": 0.775
+    }
+   },
+   "leak_cases": 0,
+   "reauth_dropped": 0,
+   "retrieval_p50_ms": 1642.9,
+   "retrieval_p95_ms": 5100.3,
+   "cold_first_query_ms": 5053,
+   "chunks": 2009,
+   "chunk_tokens_mean": 167.4,
+   "chunk_tokens_max": 378,
+   "build_seconds": 14.2,
+   "index_mb": 8.9,
+   "build_peak_rss_gb": 0.184,
+   "eval_peak_rss_gb": 1.406,
+   "answers": null
+  },
+  {
+   "variant": "minilm_pool10",
+   "status": "ok",
+   "embedder": "BAAI/bge-small-en-v1.5",
+   "chunker": "recursive-1.1:300/380/30",
+   "contextual_prefix": true,
+   "cases": 120,
+   "gold_cases": 79,
+   "recall@1": 0.5127,
+   "recall@5": 0.8734,
+   "recall@10": 0.943,
+   "hit@1": 0.5823,
+   "hit@5": 0.8987,
+   "mrr": 0.7192,
+   "ndcg@10": 0.7701,
+   "gold_coverage": 1.0,
+   "by_category": {
+    "acl": {
+     "n": 2,
+     "hit@1": 1.0,
+     "hit@5": 1.0,
+     "mrr": 1.0
+    },
+    "conversational": {
+     "n": 8,
+     "hit@1": 0.625,
+     "hit@5": 0.875,
+     "mrr": 0.713
+    },
+    "mixed": {
+     "n": 6,
+     "hit@1": 0.333,
+     "hit@5": 0.5,
+     "mrr": 0.461
+    },
+    "multi_hop": {
+     "n": 18,
+     "hit@1": 0.556,
+     "hit@5": 0.889,
+     "mrr": 0.693
+    },
+    "single_doc": {
+     "n": 30,
+     "hit@1": 0.6,
+     "hit@5": 1.0,
+     "mrr": 0.769
+    },
+    "version_conflict": {
+     "n": 15,
+     "hit@1": 0.6,
+     "hit@5": 0.867,
+     "mrr": 0.719
+    }
+   },
+   "leak_cases": 0,
+   "reauth_dropped": 0,
+   "retrieval_p50_ms": 573.0,
+   "retrieval_p95_ms": 756.0,
+   "cold_first_query_ms": 2695,
+   "chunks": 2009,
+   "chunk_tokens_mean": 167.4,
+   "chunk_tokens_max": 378,
+   "build_seconds": 14.2,
+   "index_mb": 8.9,
+   "build_peak_rss_gb": 0.184,
+   "eval_peak_rss_gb": 0.571,
+   "answers": null
+  }
+ ]
+}

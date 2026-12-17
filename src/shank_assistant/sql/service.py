@@ -18,7 +18,14 @@ from shank_assistant.auth.data_access import DATASETS, RowKind
 from shank_assistant.auth.identity import UserContext
 from shank_assistant.core.errors import AccessDenied
 from shank_assistant.corpus.facts import inr
-from shank_assistant.sql.nl2sql import VOCAB, QuerySpec, build_sql, detect_dataset, parse
+from shank_assistant.sql.nl2sql import (
+    VOCAB,
+    QuerySpec,
+    build_sql,
+    data_clause,
+    detect_dataset,
+    parse,
+)
 from shank_assistant.sql.sandbox import SqlResult, SqlSandbox, SqlTimeout
 from shank_assistant.sql.validator import SqlRejected
 
@@ -103,6 +110,8 @@ class SqlAnswerService:
     def answer(self, question: str, user: UserContext) -> SqlAnswer:
         scopes = self.sandbox.scopes(user)
         readable = set(scopes)
+        # Compound question: parse only the clause about records (mixed SQL + document answers).
+        question = data_clause(question, set(DATASETS))
         wanted = detect_dataset(question, set(DATASETS))
         if wanted is None:
             return SqlAnswer("unsupported", UNSUPPORTED_TEXT, reason="no_dataset")

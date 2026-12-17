@@ -344,6 +344,53 @@ ASSET_TYPES = (
 )
 
 
+FY_QUARTER_STARTS = (date(2026, 4, 1), date(2026, 7, 1), date(2026, 10, 1), date(2027, 1, 1))
+
+
+def _align_laptop_refresh(
+    facts: dict[str, Any], emps: list[Emp], rows: list[tuple[Any, ...]]
+) -> list[tuple[Any, ...]]:
+    """Make laptop refresh dates agree with the published hardware catalogue (DOC-038, P3).
+
+    DOC-038 states how many laptops per office fall due in each quarter of FY2026-27; it is a
+    published (historical) document, so the canonical table follows it: exactly that many laptops
+    per office/quarter are due in FY2026-27, every other laptop is due after 31 March 2027.
+    """
+    from shank_assistant.corpus.datasets_p3 import hardware_sheets
+
+    sched = {
+        r[0]: r[2:6]
+        for r in hardware_sheets(facts, emps, "DOC-038")[1].rows  # "Refresh FY2026-27"
+    }
+    years = int(fact(facts, "hardware_standard.refresh_cycle_years")["laptop"])
+    out: list[tuple[Any, ...]] = []
+    seen: dict[str, int] = {}
+    for r in rows:
+        if r[1] != "Laptop":
+            out.append(r)
+            continue
+        office = str(r[3])
+        i = seen.get(office, 0)
+        seen[office] = i + 1
+        quotas = sched.get(office, (0, 0, 0, 0))
+        q, before = None, 0
+        for k, n in enumerate(quotas):
+            if i < before + int(n):
+                q, slot = k, i - before
+                break
+            before += int(n)
+        if q is not None:
+            due = FY_QUARTER_STARTS[q] + timedelta(days=(slot * 7) % 85)
+        else:
+            due = date.fromisoformat(str(r[8]))
+            if due <= date(2027, 3, 31):  # not in the catalogue's FY schedule: due 2028-2029
+                due = date(2028 + i % 2, due.month, due.day)
+        bought = date(due.year - years, due.month, due.day)
+        status = "Refresh due" if due <= date(2027, 3, 31) else "In service"
+        out.append((*r[:6], bought.isoformat(), r[7], due.isoformat(), status))
+    return out
+
+
 def asset_table(facts: dict[str, Any], emps: list[Emp]) -> Table:
     rng = _rng(int(facts["meta"]["seed"]), 504)
     cycle = fact(facts, "hardware_standard.refresh_cycle_years")
@@ -376,6 +423,7 @@ def asset_table(facts: dict[str, Any], emps: list[Emp]) -> Table:
                     "Refresh due" if due <= date(2027, 3, 31) else "In service",
                 )
             )
+    rows = _align_laptop_refresh(facts, emps, rows)
     cols = (
         ("asset_tag", "TEXT"),
         ("asset_type", "TEXT"),
@@ -481,6 +529,42 @@ def leave_table(facts: dict[str, Any], emps: list[Emp]) -> Table:
     )
 
 
+def _split(total: int, weights: list[int]) -> list[int]:
+    """Integer split of `total` proportional to `weights` (largest remainder; sums exactly)."""
+    w = sum(weights)
+    raw = [total * x / w for x in weights]
+    parts = [int(r) for r in raw]
+    for i in sorted(range(len(raw)), key=lambda i: parts[i] - raw[i])[: total - sum(parts)]:
+        parts[i] += 1
+    return parts
+
+
+def _align_h1_plan_totals(
+    facts: dict[str, Any], rows: list[tuple[Any, ...]]
+) -> list[tuple[Any, ...]]:
+    """April-September plan totals must equal the published H1 SLA report (DOC-043, Phase 2):
+    each plan's monthly tickets / responded-within-target are split across that plan's clients
+    in proportion to the generated per-client volumes. October-November are not in DOC-043."""
+    from shank_assistant.corpus.datasets import _rng as doc_rng
+    from shank_assistant.corpus.datasets_p2 import sla_monthly
+
+    label = {"Apr": "04", "May": "05", "Jun": "06", "Jul": "07", "Aug": "08", "Sep": "09"}
+    target = {
+        (f"2026-{label[m[:3]]}", plan): (t, met)
+        for m, plan, t, met in sla_monthly(facts, doc_rng(facts, "DOC-043"))
+    }
+    out = list(rows)
+    for (month, plan), (tickets, met) in target.items():
+        idx = [i for i, r in enumerate(out) if r[3] == month and r[2] == plan]
+        t_parts = _split(tickets, [int(out[i][4]) for i in idx])
+        missed = _split(tickets - met, [max(1, int(out[i][4]) - int(out[i][5])) for i in idx])
+        for i, t, x in zip(idx, t_parts, missed, strict=True):
+            x = min(x, t)
+            pct = round(100 * (t - x) / t, 1) if t else 100.0
+            out[i] = (*out[i][:4], t, t - x, pct, "yes" if pct < 95.0 else "no")
+    return out
+
+
 def client_sla_table(facts: dict[str, Any], emps: list[Emp]) -> Table:
     """Monthly first-response attainment per project client; service credit due when attainment
     is below the facts trigger (95 %)."""
@@ -495,6 +579,7 @@ def client_sla_table(facts: dict[str, Any], emps: list[Emp]) -> Table:
             met = tickets - missed
             pct = round(100 * met / tickets, 1)
             rows.append((p[2], p[0], plan, m, tickets, met, pct, "yes" if pct < 95.0 else "no"))
+    rows = _align_h1_plan_totals(facts, rows)
     cols = (
         ("client", "TEXT"),
         ("project_id", "TEXT"),

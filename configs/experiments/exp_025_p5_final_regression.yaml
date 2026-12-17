@@ -1,0 +1,20 @@
+# exp_025 - dev-selected candidate (Phase 3 baseline + max_chunks_per_doc 2, ADR 0020) on
+# the 145 exposed cases with their ORIGINAL labels (historical comparability; compare exp_020 =
+# Phase 3 baseline on the same corpus and exp_017/fixed = Phase 3 reference on 63 items).
+id: exp_025
+description: "P5 final config on 145 historical labels (180-item corpus)"
+dataset:
+  - data/eval/seed_questions_p1.yaml
+  - data/eval/dev_p2.yaml
+  - data/eval/dev_p3.yaml
+  - data/eval/dev_p3_multihop.yaml
+k: 5
+overrides:
+  retrieval: {max_chunks_per_doc: 2}   # production reverted to 0 after this run
+conclusion: >
+  Measured 2026-12-17 with max_chunks_per_doc 2 (then the production value). vs exp_020 (baseline,
+  same corpus/labels): R@5 0.917 -> 0.879, diff -0.038 [-0.079, 0.000] W/T/L 2/112/6 (borderline
+  significant), MRR -0.025 n.s., hit@1 -0.017 n.s.; multi_hop all-hops@5 3/11 -> 4/11. Losses are
+  single-document questions whose answer is the 3rd+ chunk of the right document (P1-013, P1-028,
+  P2-004, P2-005, P3-008, P3-028). Decision: cap rejected, production back to the Phase 3 baseline.
+  The config file states the override explicitly so a re-run reproduces the measured variant.

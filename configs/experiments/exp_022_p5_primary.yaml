@@ -1,0 +1,7 @@
+# exp_022 - Phase 5 primary set, DEV split (120 = 87 reused + 33 new), Phase 3 baseline,
+# retrieval-only. Held-out test/confirm are scored once by exp_023 after dev decisions.
+id: exp_022
+description: "P5 primary set dev split, Phase 3 baseline, retrieval-only"
+dataset: data/eval/golden_p5.yaml
+splits: [dev]
+k: 5

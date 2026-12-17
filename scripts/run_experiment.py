@@ -96,7 +96,10 @@ def main() -> int:
             return 1
         target, name, manifest = ws.app, ns.variant, ws.manifest
     try:
-        gs = _sample(load_golden([PROJECT_ROOT / d for d in datasets]), ns.sample)
+        gs = load_golden([PROJECT_ROOT / d for d in datasets])
+        if raw.get("splits"):  # Phase 5 primary set: score only the named splits
+            gs = GoldenSet(gs.as_of_default, [c for c in gs.cases if c.split in raw["splits"]])
+        gs = _sample(gs, ns.sample)
         ids = [x.strip() for x in ns.ids.split(",") if x.strip()]
         if ids:
             if name is None or ns.sample:

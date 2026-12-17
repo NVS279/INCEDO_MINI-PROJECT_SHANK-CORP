@@ -31,6 +31,17 @@ licensed public documents with recorded publisher/licence/date; shortfall is rec
 labelled "Synthetic stand-in for an external public reference" with `authority=external_reference`;
 real licensed public references need user approval to fetch (open question at the Phase 1 gate).
 
+**Phase 5:** 8 more U.S.-government public-domain references (NIST ×4, DOL ×2, FTC ×2; 17 U.S.C. 105),
+URL, retrieval date, licence and sha256 in `data/external_sources.yaml`; ~2.8 MB downloaded, well under the
+25 MB/document and 250 MB/phase authorization. cisa.gov and fcc.gov refused automated access (403) and two FTC
+URLs returned 404: replaced by other public-domain pages, no workaround attempted.
+
+## Structured business data (P5)
+Canonical synthetic tables (`structured/business_data.py`) → `var/business.sqlite` with snapshot `BIZ-<hash>`.
+Classification per dataset; row/field access in `auth/data_access.py` (named expiring grants, owning/department
+heads, team managers, self service). Restricted fields (exception codes, asset cost, individual pay) need their own
+grant; payroll summaries suppress groups < 5. SQL answers are never sent off the machine (offline profile).
+
 ## Security fixtures
 Adversarial files live in `data/fixtures/security/` (e.g. wrong-owner Finance budget with an embedded
 instruction), never in `data/raw/` or the manifest; tests generate malicious files on the fly in temp dirs.

@@ -17,8 +17,10 @@ src/shank_assistant/                          the Python package (one sub-packag
                  plugin registry, hash-chained audit log (audit.py)
   auth/          identity.py (trusted UserContext + principals from master data), access.py (can_read +
                  Qdrant filter), authority.py (submit/approve/publish rules)            [P1]
+                 data_access.py: row/field scopes per business dataset (grant, head, team, self) [P5]
   corpus/        deterministic corpus generator: facts helpers, markup, format writers, datasets(_p2, _p3),
-                 cumulative build (P1+P2+P3 = 63 items), external.py (public-domain references + provenance) [P1/P2]
+                 cumulative build (P1..P5 = 180 items), external.py (public-domain references + provenance) [P1/P2]
+                 datasets_p5.py (distinct views of the business tables), distinct.py (5-gram near-duplicate check) [P5]
   ingestion/     safety.py (pre-parse checks), parsers/ (pdf, ocr [Tesseract default], office, tabular, markup),
                  normalize.py, parse_cache.py (sha+parser+OCR keyed) [P2], pipeline.py (submit → check →
                  parse → quarantine/review → publish)   [P1]
@@ -38,31 +40,43 @@ src/shank_assistant/                          the Python package (one sub-packag
   guardrails/    egress policy (P0); input/output/PII/injection guards (P6/P8)
   evaluation/    golden.py, metrics.py (evidence-level), runner.py [P1]; workspace.py (isolated per-variant
                  index), experiments.py (staged variants, leaderboard), compare.py (paired bootstrap),
-                 ocr_quality.py [P2]
+                 ocr_quality.py [P2]; golden_p5.py (assemble/freeze 200-case set, families, calibration pack),
+                 sql_eval.py (deterministic NL->SQL accuracy) [P5]
   app/           container.py: wires settings → DB → catalog → embedder → services      [P1]
   api/           app.py (FastAPI routes, SSE, security headers, CSRF guard), schemas.py (contracts), history.py
                  (owner-scoped conversations, re-authorized reads), dev_sessions.py (LOCAL dev personas), server.py [P4]
   citations/     resolver.py: verified span → PDF page boxes (exact/approximate) or text span; page PNG [P4]
-  structured/    canonical schemas, master-data + corpus-plan generator, validators; safe SQL (P5)
+                 table_view.py: one table-citation view for spreadsheet cells and SQL results [P5]
+  sql/           store.py (business DB build + snapshot), validator.py (sqlglot AST allowlist), sandbox.py
+                 (TEMP authorized rows, authorizer, read-only, timeout, forced LIMIT), nl2sql.py (template parser,
+                 clause scoping), service.py (route, denial, [Dn] citations, re-executed citation view) [P5]
+  structured/    canonical schemas, master-data + corpus-plan generator, validators; business_data.py (canonical
+                 business tables, aligned to the published documents) [P5]
   migrations/    Alembic env + versions (0001 app_meta, 0002 catalog)
   (later)        attachments/, multimodal/, observability/, api/ — created when their phase starts
 frontend/        React 19 + Vite 8 + TS 5.9 + Tailwind 4: src/App.tsx (persona gate, chat), src/api.ts (typed client,
-                 SSE), src/components/ (AnswerText, MessageView, SourceViewer), src/ui.test.tsx (vitest), e2e/ (Playwright, system Edge) [P4]
+                 SSE), src/components/ (AnswerText, MessageView, SourceViewer, TableCitation [P5]), src/{ui,table}.test.tsx (vitest),
+                 e2e/ (Playwright, system Edge) [P4]
 data/
   facts.yaml, glossary.yaml, authority.yaml, policy_registry.yaml   business rules + authority (source of truth)
   company_bible.md, intentional_traps.md                              narrative + designed difficulty
   corpus_plan_spec.yaml -> corpus_plan.csv                            180-item plan (spec -> generated, committed)
   structured/generated/                                               generated canonical tables (git-ignored)
-  templates/p{1,2,3}_documents.yaml + templates/p{1,2,3}/*.md.j2          per-phase document specs + prose templates
+  templates/p{1,2,3,5}_documents.yaml + templates/p{1,2,3,5}/*.md.j2      per-phase document specs + prose templates
   templates/external/*.md + external_sources.yaml                     public-domain reference text + URL/licence/sha [P2]
   metadata.csv                                                        generated corpus manifest (committed; sha256 per file)
   raw/<owner>/DOC-xxx.*                                               generated corpus files (git-ignored, byte-deterministic)
   fixtures/security/                                                  adversarial fixtures kept OUT of the corpus (wrong owner…)
   eval/                                                               llm_smoke_prompts.yaml, seed_questions_p1.yaml + dev_p2.yaml + dev_p3.yaml
-                                                                      (dev-only), router_p3.yaml (router labels)
+                                                                      (+dev_p3_multihop; the 145 exposed cases = regression suite), router_p3.yaml
+                                                                      P5: golden_p5.yaml + .lock.json (FROZEN 200: dev/test/confirm), golden_p5_new.yaml
+                                                                      (new cases + errata), families_p5.yaml, revalidation_p5.yaml (label changes),
+                                                                      regression_145_revalidated.yaml (generated), judge_calibration_p7.yaml
 scripts/          tasks.py (all commands), check_resources, probe_storage, generate/validate master data, benchmark_local_llm,
                   generate_corpus, fetch_models, fetch_public_refs, ingest, ask, run_experiment, compare_runs,
-                  ocr_quality, cleanup, bench_serving (balanced latency), answer_report (answer-level gate report)
+                  ocr_quality, cleanup, bench_serving (balanced latency), answer_report (answer-level gate report),
+                  build_business_db, check_corpus_distinct, build_golden_p5 (--freeze/--verify/--calibration/--revalidated),
+                  eval_sql [P5]
 tests/            unit/, integration/, security/, eval/ (+ e2e/ later); conftest blocks non-loopback network
 docs/             PROJECT_STATE (start here), specs/, phase_plans/, adr/, phases/, living docs, generated/
 var/              runtime state: DBs, Qdrant, models/, locks, reports, experiments/ records (git-ignored)
@@ -106,3 +120,8 @@ docs/experiments/ committed experiment summaries (no answer text)
 | How a citation is highlighted | `citations/resolver.py` (+ `tests/integration/test_citation_resolver.py`) |
 | UI screens | `frontend/src/` → `tasks.py ui-build`; tests `tasks.py ui-test`, live `npm --prefix frontend run e2e` |
 | DB schema | new Alembic revision in `src/shank_assistant/migrations/versions/` |
+| Who may query which business rows/columns | `auth/data_access.py` (+ named grants in `structured/master_data.py`; tests `tests/security/test_sql_access.py`) |
+| What SQL is allowed | `sql/validator.py` allowlist, `sql/sandbox.py` (+ `tests/unit/test_sql_validator.py`) |
+| NL->SQL phrasing / datasets | `sql/nl2sql.py` `VOCAB` (+ `tests/unit/test_nl2sql_clauses.py`, `scripts/eval_sql.py --split dev`) |
+| Business table values | `structured/business_data.py` → `tasks.py business-db` (keep documents and tables consistent: `tests/integration/test_corpus_p5.py`) |
+| Evaluation set (P5) | `data/eval/golden_p5_new.yaml` / `revalidation_p5.yaml` → `scripts/build_golden_p5.py --freeze` (record errata; never edit the frozen file) |

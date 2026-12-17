@@ -1,0 +1,12 @@
+# exp_020 - Phase 5 retrieval regression of the Phase 3 baseline (production config, no
+# overrides) on the expanded 180-item corpus (178 published), retrieval-only (no LLM).
+# Historical labels: the 145 exposed cases with their ORIGINAL labels (comparability with the
+# Phase 3 references R@1 0.75 / R@5 0.958 / MRR 0.893 on the 63-item corpus).
+id: exp_020
+description: "P5 retrieval regression: Phase 3 baseline, 145 historical labels, 180-item corpus"
+dataset:
+  - data/eval/seed_questions_p1.yaml
+  - data/eval/dev_p2.yaml
+  - data/eval/dev_p3.yaml
+  - data/eval/dev_p3_multihop.yaml
+k: 5

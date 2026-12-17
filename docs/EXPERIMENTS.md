@@ -62,6 +62,17 @@ Runner change between exp_009 and exp_010: retrieval-only mode now runs query un
 Multi-query and HyDE were not run (need an LLM call before retrieval; ADR 0016 records the
 deferral and its trigger).
 
+## Phase 5 — regression on 180 items, selective challengers (ADR 0020)
+- exp_020 / exp_021: Phase 3 baseline on the 145 exposed cases, historical vs revalidated labels:
+  R@5 0.917 / 0.919 (P3 0.958), MRR 0.809 (0.893); 22 of 23 rank losses rank a new P5 document
+  above the labelled one. Multi-hop all-hops 7/11 → 3/11.
+- serving_latency_p5: production reranker p95 2.25 s (> 2 s), MiniLM pool 10 0.81 s.
+- exp_024 (dev 120, one variable each): cap 2 per document 9/16 multi-hop, n.s. R@5; adaptive 9/16
+  but p95 5.1 s; MiniLM 10/16 but MRR −0.079 (sig.).
+- exp_025: cap 2 on the 145 regression: R@5 −0.038 [−0.079, 0.000] → rejected; baseline kept.
+- exp_023: held-out test+confirm on the shipped baseline: R@5 0.956, MRR 0.905, 0 leaks (run 1 with
+  the cap, before the revert decision: R@5 0.921 — both reported).
+
 ## Failed / rejected experiments (kept on purpose)
 - fixed_512 / recursive_512 with bge-small: infeasible (no truncation).
 - nomic fixed_1024: worse (MRR 0.786, R@5 0.922) — longer chunks dilute the answer.
@@ -73,3 +84,6 @@ deferral and its trigger).
 - RRF fusion: no gain over dense; weighted fusion better (exp_010).
 - Abstain-without-LLM at coverage 0.8: refused 3 answerable cases in a 23-case sample (exp_015).
 - Evidence top 8: +46 % prompt tokens, quote verification 23/35, correctness 15/23 (exp_015).
+- Per-document reranker-pool cap 2 (P5): fixes multi-hop crowding but drops answers in the 3rd+ chunk of a long document (exp_024/025).
+- Bounded adaptive on 180 items (P5): same multi-hop gain as the cap, p95 5.1 s (exp_024).
+- MiniLM pool 10 as primary reranker (P5): MRR −0.079, hit@1 −0.101 significant (exp_024); latency fallback only.

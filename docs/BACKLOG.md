@@ -16,7 +16,7 @@
 - [ ] Answers often copy the quoted table row verbatim → prompt/answer-style experiment (P7).
 - [ ] Answer latency ~15–80 s on CPU (prompt eval dominates; long dataset chunks) → reduce evidence tokens / top_k, reranker (P3), model bakeoff (P7).
 - [x] External stand-ins replaced by 6 public-domain U.S. government pages with provenance (P2).
-- [ ] Golden set is assistant-labelled and dev-only → human review + held-out set (P5).
+- [x] Golden set is assistant-labelled and dev-only → frozen 200-case set with held-out test/confirm (P5, F5.4). Human review of the 40-case calibration pack is a P7 user action.
 - [ ] Let `generate_master_data.py` reuse `structured.master_data.write_master_csvs` (small duplication).
 - [x] Fiscal year = date range (ADR 0012). Open: a FY that names a *plan* ("FY2026-27 strategic plan") still sets a range → harmless (plans are in force during it) but revisit with labelled cases (P3).
 - [ ] Coverage 85% (P0 91%): add unit tests for `evaluation/runner.py`, `evaluation/golden.py`, real fastembed adapter (integration marker).
@@ -33,22 +33,22 @@
 - [ ] Tesseract is a system binary outside `uv.lock`; document install in RUNBOOK and check version at start-up (done per document) (P10).
 - [x] **OCR mojibake** (P3): Tesseract TSV decoded with the Windows code page ("°" → "Â°") in 4 scans → `encoding="utf-8"`, `ocr-2.2`, re-ingested; experiment workspaces now keyed on parser version (exp_016 finding).
 - [ ] **Multi-hop answers (gate criterion not met)**: best 7/12 even with every hop retrieved (exp_018). Bottleneck = 3B generator merging facts from two sources into one claim with one citation, or paraphrasing quotes. Candidates: per-part generation, claim splitting before verification, larger model bakeoff (P7). Retrieval side: adaptive decomposition lifts all-hops@5 8/12 → 11/12 but costs p95 ~5 s and hurts answers without part listing (exp_017/018).
-- [ ] **Unanswerable distractors** (P3-052): authorized document with a near-miss value (Sev1 "6 hours" for a Sev3 question) is answered instead of refused → claim–question entity match / NLI check (P5).
+- [ ] **Unanswerable distractors** (P3-052): authorized document with a near-miss value (Sev1 "6 hours" for a Sev3 question) is answered instead of refused → claim–question entity match / NLI check (moved P5 → P7: not in the P5 instruction scope).
 - [ ] Model occasionally copies the prompt's `"..."` quote placeholder (1–2 per run; caught by verification) → replace with a non-copyable schema description (P7 prompt work).
 - [ ] In-run retrieval p95 (2.0–2.5 s with the LLM resident) exceeds the idle balanced benchmark (1.78 s) → final serving p95 measured in P9 load tests; MiniLM pool 10 (p95 0.71 s) is the measured fallback.
-- [ ] **Claims that are questions** (exp_019 P3-025): with `list_parts` the 3B model can echo a listed sub-question as the claim text while citing a verified quote → deterministic check that a claim is not an interrogative / not a copy of a sub-question (P5 verification).
+- [ ] **Claims that are questions** (exp_019 P3-025): with `list_parts` the 3B model can echo a listed sub-question as the claim text while citing a verified quote → deterministic check that a claim is not an interrogative / not a copy of a sub-question (moved P5 → P7).
 
 ## Phase 3 deferrals (Phase 3 APPROVED WITH DEFERRALS, 2026-12-16; V4.1 amendment)
 Targets unchanged; each stays **unmet** until re-measured. Owner phase in brackets.
 | ID | Issue (measured, exp_019 / exp_017) | Diagnosis | Owner | Acceptance |
 |---|---|---|---|---|
 | D3-1 | Answer correctness 77.5 % (93/120) < 85 % | 3B generator paraphrases/merges claims; verification correctly drops them | P7 (generator + prompt), P11 final | unmet |
-| D3-2 | Multi-hop correctness 50 % (6/12) < 80 % | multi-source claims merged into one citation; some hops missing | P7 (per-part generation), P5 (missing-hop retrieval investigation) | unmet |
+| D3-2 | Multi-hop correctness 50 % (6/12) < 80 % | multi-source claims merged into one citation; some hops missing | P7 (per-part generation) | unmet; P5 investigation done (ADR 0020): missing hops = one document crowding the 5-item pool + restating documents |
 | D3-3 | Refusal accuracy 87.5 % (21/24) < 90 % | near-miss distractor answered (P3-052); relevance threshold | P7 (claim–question entity/NLI check), P8 | unmet |
-| D3-4 | Retrieval+rerank p95 1.78 s idle, up to 2.77 s under contention (target ≤ 2 s) | reranker CPU contention with resident LLM | P9 (load test; MiniLM pool 10 fallback 0.71 s) | provisional |
-| D3-5 | Missing evidence in some multi-hop cases (all-hops@5 8/12) | single-query retrieval; adaptive costs p95 ~5 s | P5 investigation; P7 selective adaptive reassessment | unmet |
+| D3-4 | Retrieval+rerank p95 1.78 s idle (P3) → **2.25 s on the 180-item index** (P5 balanced benchmark; target ≤ 2 s) | reranker cost grows with corpus; CPU contention | P9 (load test; MiniLM pool 10 0.81 s but MRR −0.079 sig.) | unmet |
+| D3-5 | Missing evidence in some multi-hop cases (P5: comparable 3/11, dev 7/16, held-out 11/12) | 5-item pool crowded by one document; cap 2 and adaptive both fix part of it but cost R@5 (cap) or p95 5.1 s (adaptive) | P7 selective reassessment (e.g. cap only for multi-part plans) | unmet |
 | D3-6 | Generator failures despite complete evidence | 3B capacity, quote copying, sub-question echo (P3-025) | P7 (bakeoff, prompts, claim-form check) | unmet |
-| D3-7 | Final retrieval config unvalidated on expanded corpus | 63-doc dev corpus only | P5 regression (comparable vs new populations), P7 held-out | unverified |
+| D3-7 | Final retrieval config unvalidated on expanded corpus | 63-doc dev corpus only | P5 regression done: historical R@5 0.958 → 0.917; held-out R@5 0.956 (≥ 0.85) | measured (regression reported, target met on held-out) |
 
 ## Phase 4 follow-ups
 - [ ] Cancel cannot interrupt an in-flight Ollama generation (lock held ~30–60 s); abort the HTTP call to Ollama on cancel (P9 resilience).
@@ -61,8 +61,15 @@ Targets unchanged; each stays **unmet** until re-measured. Owner phase in bracke
 ## Phase 4 deferrals (Phase 4 APPROVED WITH MINOR DEFERRALS, 2026-12-16)
 | Item | Owner | Status |
 |---|---|---|
-| Reusable table citation (spreadsheet cells/headers highlighted + SQL result/provenance), Excel + PowerPoint citation correctness/authz tests | P5 | open |
+| Reusable table citation (spreadsheet cells/headers highlighted + SQL result/provenance), Excel + PowerPoint citation correctness/authz tests | P5 | done (F5.2, `test_table_citations.py`) |
 | Real authentication + session management; rate limiting; replace dev personas | P6 | open |
 | In-flight inference cancellation / safe resource release; automated browser test of Stop; citation-view audit events; queue management + resilience | P9 | open |
 | PowerPoint visual slide previews; live citation-viewer smoke tests (Word/HTML/Excel/PowerPoint); live Ollama-unavailable + partly-verified tests; final screenshots/demo capture; premium styling | P11 | open |
 Approximate highlights (scans, partially quoted table rows) are acceptable when clearly labelled and the cited evidence is accurate.
+
+## Phase 5 findings (2026-12-17)
+- [ ] **NL→SQL superlatives**: "which office has the most pending claims" ranks by amount, not count (G5-T030 passed only because HYD leads both) → count-vs-measure rule for "most/fewest <records>" with new DEV cases (P7; never tuned on the held-out case).
+- [ ] **Equivalent evidence not in historical labels**: most Phase 3→5 rank losses put a Phase 5 document that states the same fact first (DOC-140 vs DOC-143, DOC-020 vs DOC-037, DOC-022 vs DOC-019, DOC-090 vs DOC-085). Historical labels stay unchanged (comparability); answer-level scoring in P7 decides whether these are real errors.
+- [ ] **16 unchanged documents re-published at ingest** (same sha256: DOC-003, 040, 043, 063, 085, 086, 095, 102, 119, 124, 139, 141, 154, 162, 171, 180) during the P5 full ingest → find why idempotence keys changed (parser/OCR version or metadata) (P6 ingestion through the API).
+- [ ] **Experiment-run latency unreliable under background load** (exp_020 p50 19 s vs balanced benchmark 1.48 s at the same time of night) → use `bench_serving.py` numbers for latency decisions only (as since P3).
+- [ ] Assistant-written questions over an assistant-written corpus (accepted assumption 5); 40-case judge-calibration pack `data/eval/judge_calibration_p7.yaml` awaits user review in P7.

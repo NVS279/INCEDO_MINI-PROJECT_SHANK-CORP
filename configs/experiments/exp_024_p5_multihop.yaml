@@ -1,0 +1,33 @@
+# exp_024 - Phase 5 selective challengers (V4.1 §5), retrieval-only, DEV split only (120 cases).
+# Trigger (measured): multi-hop all-hops@5 on the 11 comparable multi_hop cases fell 7/11 (P3,
+# exp_017) -> 3/11 (exp_020); dev multi_hop 7/16 (exp_022). Diagnosis from records: the second
+# hop is crowded out of the 5-item reranker pool by several chunks of ONE document (DOC-043 x3,
+# DOC-085 x4) and by new documents restating the first hop.
+# One variable per variant against the production baseline:
+#   doccap2       retrieval.max_chunks_per_doc 2 (reranker pool diversity; not on the original
+#                 shortlist - added because it targets the measured cause at no model cost)
+#   adaptive_cov0 bounded adaptive retrieval (shortlisted; rejected in P3 for p95 ~5 s)
+#   minilm_pool10 MiniLM-L6 reranker, pool 10 (shortlisted; trigger: serving p95 2.25 s > 2 s on
+#                 the 180-item index, docs/experiments/serving_latency_p5.md; MiniLM p95 0.81 s)
+# Decision rule: select a challenger only if dev all-hops@5 improves, overall R@5 / MRR show no
+# significant loss (paired bootstrap) and retrieval p95 stays within the serving budget.
+id: exp_024
+description: "P5 challengers for multi-hop crowding: doc cap 2, bounded adaptive (dev 120)"
+dataset: data/eval/golden_p5.yaml
+splits: [dev]
+k: 5
+variants:
+  baseline: {}
+  doccap2: {retrieval: {max_chunks_per_doc: 2}}
+  adaptive_cov0: {adaptive: {enabled: true, min_coverage: 0.0}}
+  minilm_pool10: {reranking: {name: fastembed, model: Xenova/ms-marco-MiniLM-L-6-v2, max_candidates: 10}}
+reference: exp_024/baseline
+conclusion: >
+  Measured 2026-12-17 (dev 120; 79 cases with evidence labels; 0 leaks in every variant).
+  baseline R@1 0.601 / R@5 0.880 / MRR 0.798, multi_hop all-hops@5 7/16, in-run p95 1.87 s.
+  doccap2: multi_hop 9/16 (multi-reference 11/20 -> 13/20), R@5 -0.006 [-0.044, +0.025] n.s.,
+  MRR -0.004 n.s., same reranker pool size -> provisionally selected, then REJECTED by the 145-case
+  regression (exp_025: R@5 -0.038 [-0.079, 0.000]); production keeps max_chunks_per_doc 0.
+  adaptive_cov0: multi_hop 9/16, R@5 +0.013 [0.000, +0.032], but p95 5.1 s > 2 s -> rejected again.
+  minilm_pool10: multi_hop 10/16 but MRR -0.079 [-0.142, -0.017] and hit@1 -0.101 significant ->
+  rejected as primary; remains the measured latency fallback (balanced p95 0.81 s vs 2.25 s).

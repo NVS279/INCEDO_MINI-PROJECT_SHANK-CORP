@@ -1,0 +1,33 @@
+# Phase 5 re-validation of the 145 previously exposed cases against the 180-item corpus
+# (accepted assumption 1: label changes are RECORDED here, never edited silently).
+# The original files (seed_questions_p1, dev_p2, dev_p3, dev_p3_multihop) keep their labels:
+#   - historical-label regression = original labels scored on the expanded corpus
+#     (comparability with the Phase 3/4 references);
+#   - current correctness = labels below applied (what is true for the 180-item corpus).
+# Method: golden.validate() (structural: every gold snippet, persona and must_not_retrieve check
+# passed for all 145 on 2026-12-16) + manual review of every refuse/no_leak case and of answer
+# cases whose facts the 117 new documents restate. Assistant review only, not human-approved.
+reviewed: "2026-12-16"
+corpus_items: 180
+changes:
+  P1-012:
+    reason: "DOC-170 (POL-ADM-PROCURE v1, in force until 2026-09-30) is now in the corpus, so the as-of question is answerable; it was a refuse case only because v1 was missing."
+    category: version
+    behavior: answer
+    expect: ["2,00,000"]
+    gold: [{doc: DOC-170, contains: "Three written quotations are required for purchases above INR 2,00,000"}]
+    must_not: []
+    must_not_retrieve: []
+  P1-044:
+    reason: "DOC-091 (POL-FIN-MOBILE v2, employee-wide) now states the L3 monthly mobile limit; the case was unanswerable on the 63-item corpus."
+    category: single_doc
+    behavior: answer
+    expect: ["1,500"]
+    gold: [{doc: DOC-091, contains: "Grade: L3 | Monthly limit (INR): 1,500"}]
+  P3-050:
+    reason: "DOC-094 (Expense Exception Codes Reference, employee-wide) now publishes the code list; an IT L1 may legitimately read it, so the ACL refusal label is stale."
+    category: single_doc
+    behavior: answer
+    expect: ["EXC-02"]
+    gold: [{doc: DOC-094, contains: "Code: EXC-02 | Meaning: missing or illegible receipt"}]
+unchanged_note: "142 of 145 cases keep their labels; structural validation reported 0 errors."

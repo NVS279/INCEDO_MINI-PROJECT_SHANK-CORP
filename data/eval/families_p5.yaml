@@ -1,0 +1,39 @@
+# Evidence families for the Phase 5 primary evaluation set (held-out integrity).
+# A family groups every document (and SQL dataset) that states the SAME facts: versions of one
+# policy, derivative views of one record set, and documents that repeat another's values.
+# Rule (evaluation/golden_p5.py): a family belongs to exactly ONE split, so a held-out question can
+# never be answered from evidence that a dev question already exposed. Documents not listed here
+# form their own family "doc:<ID>"; a versioned policy document not listed is "pol:<policy_id>".
+# Datasets are listed with the documents derived from them.
+families:
+  travel: [DOC-085, DOC-087, DOC-088, DOC-090, DOC-092, DOC-070]
+  expense_policy: [DOC-086, DOC-095, DOC-089, DOC-094, DOC-098]
+  mobile_allowance: [DOC-091, DOC-096]
+  corporate_card: [DOC-093]
+  it_security: [DOC-019, DOC-022, DOC-025, DOC-034, DOC-028, DOC-031, DOC-037, DOC-001, DOC-002]
+  it_sla_policy: [DOC-020, DOC-035, DOC-023, DOC-032]
+  it_tickets: ["ds:it_tickets", DOC-010, DOC-012, DOC-014, DOC-016, DOC-018, DOC-008]
+  engineering: [DOC-036, DOC-021, DOC-024]
+  hardware_people: [DOC-017, DOC-038, "ds:it_assets", DOC-007, DOC-009, DOC-011, DOC-013, DOC-015, "ds:directory", DOC-123, DOC-125, DOC-127, DOC-129]
+  support_plans: [DOC-099, DOC-062, DOC-068, DOC-110, DOC-043, DOC-053, "ds:client_sla", DOC-041, DOC-045, DOC-047, DOC-049]
+  client_ops: [DOC-052, DOC-063, DOC-067, DOC-054, DOC-055, DOC-056, DOC-057, DOC-059, DOC-061, DOC-065]
+  projects: [DOC-042, DOC-050, "ds:invoices", DOC-044, DOC-046, DOC-048, DOC-073, DOC-077, DOC-081]
+  pipeline: [DOC-102, DOC-106, "ds:sales_pipeline", DOC-100, DOC-104]
+  products: [DOC-101, DOC-103, DOC-105, DOC-111, DOC-117]
+  payroll: [DOC-078, "ds:payroll", "ds:payroll_summary", DOC-074, DOC-082, DOC-130, DOC-136]
+  expense_records: ["ds:expense_claims", DOC-072, DOC-076, DOC-080, DOC-084]
+  budgets: ["ds:budgets", DOC-071, DOC-075, DOC-079, DOC-083]
+  leave: [DOC-140, DOC-131, DOC-137, DOC-143, DOC-128, DOC-122, DOC-124, "ds:leave_records", DOC-126]
+  wfh: [DOC-134, DOC-135]
+  referral: [DOC-139, DOC-141, DOC-142]
+  procurement: [DOC-168, DOC-170, DOC-179]
+  retention: [DOC-152, DOC-155, DOC-156]
+  responsible_ai: [DOC-159, DOC-153]
+  contracts: [DOC-151, DOC-154, DOC-160, DOC-158]
+  vendors: [DOC-149, DOC-150]
+  seats: [DOC-165, DOC-163]
+  safety: [DOC-171, DOC-167, DOC-161]
+  board_strategy: [DOC-173, DOC-174, DOC-175, DOC-176, DOC-177, DOC-180]
+  company_profile: [DOC-107, DOC-109, DOC-178]
+  careers: [DOC-108, DOC-133]
+  oncall: [DOC-066]

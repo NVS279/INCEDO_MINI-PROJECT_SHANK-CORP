@@ -22,4 +22,7 @@ Stages: `queued, understanding, retrieving, generating, verifying` (names only, 
 Answer `status`: `answered, partial, refused, unavailable, clarify, info`; history may show
 `withdrawn` (a cited source is no longer readable — the whole answer is hidden).
 Example: `curl -N -X POST -H "X-Shank-Client: web" -H "Content-Type: application/json" -b cookies.txt -d '{"question":"What is the L3 domestic per diem?"}' http://127.0.0.1:8000/api/conversations/<id>/ask`
-Reserved for Phase 5: `SqlCitationContract` (`source_type: "sql"`, snapshot, tables, fields, query template, row count).
+### Phase 5: data answers and table citations
+| GET | `/api/messages/{mid}/sql-citations/{n}` | owner + current data scope | `SourceOut` with `viewer: "table"` and `table` (`TableView`: columns, rows of cells, `cited` flags, truncated) + `SqlCitationOut` (dataset(s), verified query template + parameters, snapshot `BIZ-<hash>`, scope basis, row count, `stale`); the query is **re-executed under the caller's current scope**; 404 for missing/forbidden alike |
+|---|---|---|---|
+Data answers cite `[Dn]` (SQL) beside `[n]` (documents); stage `querying data` precedes the answer. Spreadsheet citations (`/citations/{n}`) also return `viewer: "table"` with highlighted cited cells, sheet/row/column and source version. A denied data question returns no numbers and falls back to documents.

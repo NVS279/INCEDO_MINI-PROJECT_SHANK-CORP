@@ -9,6 +9,7 @@ so validators/evaluation can recompute it. Multi-currency payroll follows facts.
 from __future__ import annotations
 
 import csv
+import random
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -237,18 +238,27 @@ def _pipeline_pdf(
 MONTHS = ("Apr 2026", "May 2026", "Jun 2026", "Jul 2026", "Aug 2026", "Sep 2026")
 
 
+def sla_monthly(facts: dict[str, Any], rng: random.Random) -> list[tuple[str, str, int, int]]:
+    """(month label, plan, tickets, responded within target) for H1 FY2026-27 (DOC-043).
+    Also the source of the plan totals of the canonical client_sla table (business_data)."""
+    out = []
+    for m in MONTHS:
+        for tier in ("Gold", "Silver", "Bronze"):
+            tickets = rng.randrange(60, 220)
+            met = tickets - rng.randrange(0, max(2, tickets // 12))
+            out.append((m, tier, tickets, met))
+    return out
+
+
 def _sla_pdf(facts: dict[str, Any], emps: list[Emp], doc_id: str, title: str, out: Path) -> None:
     rng = _rng(facts, doc_id)
     sla = fact(facts, "customer_support_sla")
     monthly: list[tuple[str, ...]] = []
     totals: dict[str, list[int]] = {"Gold": [0, 0], "Silver": [0, 0], "Bronze": [0, 0]}
-    for m in MONTHS:
-        for tier in ("Gold", "Silver", "Bronze"):
-            tickets = rng.randrange(60, 220)
-            met = tickets - rng.randrange(0, max(2, tickets // 12))
-            totals[tier][0] += tickets
-            totals[tier][1] += met
-            monthly.append((m, tier, str(tickets), str(met), f"{100 * met / tickets:.1f}%"))
+    for m, tier, tickets, met in sla_monthly(facts, rng):
+        totals[tier][0] += tickets
+        totals[tier][1] += met
+        monthly.append((m, tier, str(tickets), str(met), f"{100 * met / tickets:.1f}%"))
     clients = tuple(
         (a, ("Gold", "Silver", "Bronze")[i % 3], f"{rng.randrange(930, 1000) / 10:.1f}%")
         for i, a in enumerate(ACCOUNTS[:8])

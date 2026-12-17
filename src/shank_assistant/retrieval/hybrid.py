@@ -116,6 +116,8 @@ class HybridRetriever:
         )
         timings["reauth_ms"] = (time.perf_counter() - t0) * 1000
         k = top_k or cfg.top_k
+        if cfg.max_chunks_per_doc:
+            out = diversify(out, cfg.max_chunks_per_doc)
         scores: list[float] = []
         if self.reranker is not None and out:
             out, scores = self._rerank(query, out, timings, degraded)
@@ -178,3 +180,17 @@ class HybridRetriever:
 def _rerank_text(e: Evidence) -> str:
     section = e.chunk.section_path.split(" > ")[1:] if e.chunk.section_path else []
     return " > ".join([e.doc.title, *section]) + "\n" + e.chunk.text
+
+
+def diversify(items: list[Evidence], cap: int) -> list[Evidence]:
+    """Stable reorder: keep fused order but let each document place at most `cap` chunks before
+    any document places more, so one long document cannot fill the whole reranker pool and crowd
+    out a second hop. Items are only reordered (already authorized), never dropped."""
+    seen: dict[str, int] = {}
+    front: list[Evidence] = []
+    back: list[Evidence] = []
+    for e in items:
+        n = seen.get(e.doc.doc_id, 0)
+        (front if n < cap else back).append(e)
+        seen[e.doc.doc_id] = n + 1
+    return front + back

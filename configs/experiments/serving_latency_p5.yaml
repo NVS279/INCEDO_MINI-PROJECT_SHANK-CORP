@@ -1,0 +1,11 @@
+# Phase 5 serving-latency re-measurement on the 180-item corpus (index chunks_b229c76d6921,
+# 2,009 chunks vs 581 in Phase 3). Same method and questions as serving_latency.yaml; the
+# production configuration plus the measured fallback (MiniLM pool 10).
+dataset: [data/eval/seed_questions_p1.yaml, data/eval/dev_p2.yaml, data/eval/dev_p3.yaml, data/eval/dev_p3_multihop.yaml]
+variants:
+  hybrid_v2m3_pool5_len256:
+    retrieval: {strategy: weighted, dense_weight: 0.5}
+    reranking: {name: fastembed, model: BAAI/bge-reranker-v2-m3-int8, max_candidates: 5, max_length: 256}
+  hybrid_minilm_pool10:
+    retrieval: {strategy: weighted, dense_weight: 0.5}
+    reranking: {name: fastembed, model: Xenova/ms-marco-MiniLM-L-6-v2, max_candidates: 10}

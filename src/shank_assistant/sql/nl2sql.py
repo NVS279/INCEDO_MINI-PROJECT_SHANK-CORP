@@ -423,6 +423,40 @@ def _word(q: str, phrase: str) -> bool:
     return re.search(r"(?<![a-z0-9])" + re.escape(phrase) + r"(?![a-z0-9])", q) is not None
 
 
+_STOP = frozenset({"in", "on", "of", "the", "a", "an", "and", "or", "for", "to", "with"})
+
+
+def _value_in(q: str, value: str) -> bool:
+    """A categorical value is mentioned: exact phrase, its plural ("laptops" -> Laptop), or, for
+    values with two or more content words, all of them in any order ("due for refresh" ->
+    "Refresh due"). Single-content-word values need the phrase itself (avoids loose matches)."""
+    v = value.lower()
+    if _word(q, v) or _word(q, v + "s") or _word(q, v + "es"):
+        return True
+    content = [w for w in re.findall(r"[a-z0-9]+", v) if w not in _STOP]
+    return len(content) >= 2 and all(_word(q, w) or _word(q, w + "s") for w in content)
+
+
+# Split a compound question ("How many X ..., and what is the policy on Y?") so that the SQL
+# route parses only the clause about records; the other clause is answered from documents.
+_CLAUSE_SPLIT = re.compile(
+    r",?\s+and\s+(?=(?:what|how|who|which|when|where|is|are|does|do|can|on)\b)|;\s*|\?\s+",
+    re.I,
+)
+
+
+def data_clause(question: str, readable: set[str] | None = None) -> str:
+    """The first clause that names a dataset; the whole question when none or only one clause."""
+    parts = [p.strip() for p in _CLAUSE_SPLIT.split(question) if p and p.strip()]
+    if len(parts) < 2:
+        return question
+    names = readable if readable is not None else set(VOCAB) | {"payroll_summary"}
+    for part in parts:
+        if detect_dataset(part, names) is not None:
+            return part
+    return question
+
+
 def parse(
     question: str,
     user: UserContext,
@@ -591,7 +625,7 @@ def _filters(
             continue
         values = sorted(distinct.get(col, []), key=len, reverse=True)
         for val in values:
-            if len(val) >= 2 and _word(q, val.lower()):
+            if len(val) >= 2 and _value_in(q, val):
                 if (
                     col == "status"
                     and val.lower() == "open"

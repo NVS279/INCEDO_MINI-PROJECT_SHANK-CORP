@@ -170,6 +170,9 @@ class RetrievalConfig(_Strict):
     rrf_k: int = Field(default=60, gt=0, le=1000)
     dense_weight: float = Field(default=0.5, ge=0, le=1)
     min_score: float = Field(default=0.0, ge=-1, le=1)
+    # Phase 5 (ADR 0020): at most N chunks of one document in the front of the authorized fused
+    # list (the reranker pool); overflow moves behind, nothing is dropped. 0 = off.
+    max_chunks_per_doc: int = Field(default=0, ge=0, le=50)
 
 
 class RerankConfig(_Strict):

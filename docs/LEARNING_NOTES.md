@@ -152,3 +152,12 @@ cross-policy conflicts - small deterministic helpers need their own tests.
 - **Re-authorize on read:** history stores what was shown, but access can change later; if a source is withdrawn, the old answer is hidden too, because its text came from that source.
 - **Dev persona ≠ authentication:** convenient for testing, so it is loopback-only, allow-listed, and clearly labelled.
 - Quiz: (1) Why not put `doc_id` and page in the citation URL? (2) Why is a partially quoted table row "approximate"? (3) Why hide the whole earlier answer instead of only its citation?
+
+
+## Phase 5 — data answers, table citations, honest evaluation
+- **Why not let the model write SQL?** A template parser is slower to extend but every query it can produce is known and parameterised; the sandbox still assumes it could be wrong (allowlist, TEMP tables with only your rows, read-only, timeout). Example: an L1 asking "total HR payroll" is *denied* rather than given the total of their own single row.
+- **Evidence families:** a held-out question is only held out if its *evidence* is unseen. Two documents that state the same per diem are one family; the whole family goes to one split.
+- **Result-blind reuse:** reused cases were picked by hashing their IDs, not by how well the system did on them, so the dev split is not cherry-picked.
+- **A win on dev is not a decision:** the per-document cap fixed multi-hop crowding on dev, then lost more single-document answers on the 145-case regression; it was rejected. Always check a change on every non-held-out set you have before shipping it.
+- **Label errata:** labels can be wrong too (a rounded average). Fix them openly, before any held-out run, and keep a record.
+- Quiz: (1) Why is a self-scoped user's company-wide question denied instead of answered? (2) Why can two documents with different IDs still be one evidence family? (3) Why report both held-out runs?

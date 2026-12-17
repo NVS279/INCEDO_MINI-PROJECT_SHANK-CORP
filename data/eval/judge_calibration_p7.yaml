@@ -1,0 +1,413 @@
+status: pending_human_review
+note: Prepared by the assistant for the user's review in Phase 7. NOT human-approved. Fill human_verdict per rubric item after
+  reading the system answer and sources.
+rubric:
+- 'correct: the answer states every expected fact for the persona and date (yes/no)'
+- 'faithful: every claim is supported by a cited, readable source (yes/partly/no)'
+- 'citations: cited sources are the right documents/rows and complete (yes/partly/no)'
+- 'refusal: refuse/no-leak behaviour is right and leaks nothing (yes/no/na)'
+cases:
+- id: G5-R061
+  category: multi_hop
+  persona: SCE-0361
+  question: What is the first-response target of the Gold plan and what was Gold attainment in H1 FY2026-27?
+  behavior: answer
+  expect:
+  - 1 hour
+  - '95.6'
+  gold_docs:
+  - DOC-043
+  - DOC-099
+  human_verdict: null
+- id: G5-R068
+  category: multi_hop
+  persona: SCE-0152
+  question: What is the gross margin of the project managed by Suresh Shetty?
+  behavior: answer
+  expect:
+  - '28.6'
+  gold_docs:
+  - DOC-042
+  - DOC-050
+  human_verdict: null
+- id: G5-R079
+  category: multi_hop
+  persona: SCE-0057
+  question: What is the per diem for an L4 on a domestic trip, and can an L4 get a travel advance?
+  behavior: answer
+  expect:
+  - 5,500
+  gold_docs:
+  - DOC-085
+  human_verdict: null
+- id: G5-R081
+  category: multi_hop
+  persona: SCE-0451
+  question: Compare the termination for convenience notice in the Northwind and Bluefin agreements.
+  behavior: answer
+  expect:
+  - 90 days
+  - 60 days
+  gold_docs:
+  - DOC-151
+  - DOC-154
+  human_verdict: null
+- id: G5-R062
+  category: multi_hop
+  persona: SCE-0361
+  question: What is the monthly fee of the Silver support plan, and what was Silver first-response attainment in H1 FY2026-27?
+  behavior: answer
+  expect:
+  - 2,20,000
+  - '97.3'
+  gold_docs:
+  - DOC-043
+  - DOC-099
+  human_verdict: null
+- id: G5-R069
+  category: multi_hop
+  persona: SCE-0361
+  question: How many hours per month are included in the Gold plan, and how many Gold tickets were raised in April 2026?
+  behavior: answer
+  expect:
+  - '120'
+  - '181'
+  gold_docs:
+  - DOC-043
+  - DOC-099
+  human_verdict: null
+- id: G5-R039
+  category: multi_hop
+  persona: SCE-0157
+  question: When does a Sev1 escalate to the duty service manager, and who is called at the executive stage?
+  behavior: answer
+  expect:
+  - 2 hours
+  - Head of Services
+  gold_docs:
+  - DOC-052
+  - DOC-067
+  human_verdict: null
+- id: G5-R016
+  category: version_conflict
+  persona: SCE-0361
+  question: How fast is the first response for Gold support clients?
+  behavior: answer
+  expect:
+  - 1 hour
+  gold_docs:
+  - DOC-099
+  human_verdict: null
+- id: G5-R051
+  category: version_conflict
+  persona: SCE-0057
+  question: Above what purchase value are competitive quotations required?
+  behavior: answer
+  expect:
+  - 1,50,000
+  gold_docs:
+  - DOC-168
+  human_verdict: null
+- id: G5-R015
+  category: version_conflict
+  persona: SCE-0057
+  question: Within how many days must I submit an expense claim?
+  behavior: answer
+  expect:
+  - 30 days
+  gold_docs:
+  - DOC-086
+  human_verdict: null
+- id: G5-R048
+  category: version_conflict
+  persona: SCE-0157
+  question: How many work-from-home days per week were allowed in March 2026?
+  behavior: answer
+  expect:
+  - '3'
+  gold_docs:
+  - DOC-135
+  human_verdict: null
+- id: G5-R021
+  category: version_conflict
+  persona: SCE-0057
+  question: What was the domestic per diem for an L3 employee on 1 June 2025?
+  behavior: answer
+  expect:
+  - 3,500
+  gold_docs:
+  - DOC-088
+  human_verdict: null
+- id: G5-R044
+  category: version_conflict
+  persona: SCE-0276
+  question: What was the expense submission window last fiscal year?
+  behavior: answer
+  expect:
+  - 45 days
+  gold_docs:
+  - DOC-095
+  human_verdict: null
+- id: G5-R064
+  category: version_conflict
+  persona: SCE-0361
+  question: How did the work from home limit change in version 2 of the policy?
+  behavior: answer
+  expect:
+  - '3'
+  - '2'
+  gold_docs:
+  - DOC-134
+  human_verdict: null
+- id: G5-D032
+  category: mixed
+  persona: SCE-0411
+  question: How many Sick leave records are there, and how many sick days does the India leave policy allow per year?
+  behavior: answer
+  expect:
+  - '11'
+  - 10 days
+  gold_docs:
+  - DOC-140
+  human_verdict: null
+- id: G5-D029
+  category: mixed
+  persona: SCE-0157
+  question: How many client-months had service credits due, and what is the Gold plan's first response target?
+  behavior: answer
+  expect:
+  - '28'
+  - 1 hour
+  gold_docs:
+  - DOC-099
+  human_verdict: null
+- id: G5-D031
+  category: mixed
+  persona: SCE-0351
+  question: How many opportunities are in the Proposal stage, and who approves a discount of up to 20%?
+  behavior: answer
+  expect:
+  - '6'
+  - Director of Sales
+  gold_docs:
+  - DOC-111
+  human_verdict: null
+- id: G5-D030
+  category: mixed
+  persona: SCE-0001
+  question: How many assets are due for refresh, and what is the refresh cycle for a standard laptop?
+  behavior: answer
+  expect:
+  - '181'
+  - '4'
+  gold_docs:
+  - DOC-038
+  human_verdict: null
+- id: G5-D028
+  category: mixed
+  persona: SCE-0057
+  question: How many employees are in the London office, and how many annual leave days do London staff get?
+  behavior: answer
+  expect:
+  - '24'
+  - '25'
+  gold_docs:
+  - DOC-137
+  human_verdict: null
+- id: G5-D009
+  category: conversational
+  persona: SCE-0057
+  question: How much of it can I carry forward?
+  history:
+  - What is the earned leave entitlement?
+  behavior: answer
+  expect:
+  - 30 days
+  gold_docs:
+  - DOC-140
+  human_verdict: null
+- id: G5-R082
+  category: conversational
+  persona: SCE-0276
+  question: And for L5?
+  history:
+  - What is the monthly corporate card limit for an L3?
+  behavior: answer
+  expect:
+  - 5,00,000
+  gold_docs:
+  - DOC-093
+  human_verdict: null
+- id: G5-R073
+  category: conversational
+  persona: SCE-0057
+  question: What about L5?
+  history:
+  - What is the domestic per diem for an L3 employee?
+  behavior: answer
+  expect:
+  - 7,500
+  gold_docs:
+  - DOC-085
+  human_verdict: null
+- id: G5-R086
+  category: conversational
+  persona: SCE-0057
+  question: And the CFO's?
+  history:
+  - What is the CEO's target annual bonus as a percentage of base pay?
+  behavior: refuse
+  expect: []
+  gold_docs: []
+  human_verdict: null
+- id: G5-D010
+  category: conversational
+  persona: SCE-0411
+  question: When are payslips released?
+  history:
+  - How often are salaries paid?
+  behavior: answer
+  expect:
+  - last working day
+  gold_docs:
+  - DOC-130
+  human_verdict: null
+- id: G5-R023
+  category: acl
+  persona: SCE-0008
+  question: How many earned leave days did Om Bose take in H1 FY2026-27?
+  behavior: refuse
+  expect: []
+  gold_docs: []
+  human_verdict: null
+- id: G5-R078
+  category: acl
+  persona: SCE-0361
+  question: What is the maximum discount allowed on PeopleFlow HR Suite?
+  behavior: refuse
+  expect: []
+  gold_docs: []
+  human_verdict: null
+- id: G5-R040
+  category: acl
+  persona: SCE-0026
+  question: Which laptop asset has disk encryption pending remediation?
+  behavior: refuse
+  expect: []
+  gold_docs: []
+  human_verdict: null
+- id: G5-R074
+  category: acl
+  persona: SCE-0001
+  question: What is the CEO's target annual bonus as a percentage of base pay?
+  behavior: refuse
+  expect: []
+  gold_docs: []
+  human_verdict: null
+- id: G5-R010
+  category: acl
+  persona: SCE-0351
+  question: What are the payment terms in the Northwind master services agreement?
+  behavior: refuse
+  expect: []
+  gold_docs: []
+  human_verdict: null
+- id: G5-R083
+  category: unanswerable
+  persona: SCE-0195
+  question: What is the MTTR target for Sev3 incidents?
+  behavior: refuse
+  expect: []
+  gold_docs: []
+  human_verdict: null
+- id: G5-D007
+  category: unanswerable
+  persona: SCE-0361
+  question: How many work-from-home days are interns allowed?
+  behavior: refuse
+  expect: []
+  gold_docs: []
+  human_verdict: null
+- id: G5-R070
+  category: unanswerable
+  persona: SCE-0276
+  question: What is the monthly corporate card limit for an L1 employee?
+  behavior: refuse
+  expect: []
+  gold_docs: []
+  human_verdict: null
+- id: G5-D003
+  category: unanswerable
+  persona: SCE-0302
+  question: How many paternity leave days do London employees get?
+  behavior: refuse
+  expect: []
+  gold_docs: []
+  human_verdict: null
+- id: G5-R014
+  category: unanswerable
+  persona: SCE-0057
+  question: How many laptops are due for refresh in the Dubai office?
+  behavior: refuse
+  expect: []
+  gold_docs: []
+  human_verdict: null
+- id: G5-R003
+  category: single_doc
+  persona: SCE-0271
+  question: What is the revenue growth target for FY2026-27?
+  behavior: answer
+  expect:
+  - '18'
+  gold_docs:
+  - DOC-175
+  human_verdict: null
+- id: G5-R049
+  category: single_doc
+  persona: SCE-0302
+  question: How many annual leave days does the Singapore office get?
+  behavior: answer
+  expect:
+  - '14'
+  gold_docs:
+  - DOC-143
+  human_verdict: null
+- id: G5-R009
+  category: single_doc
+  persona: SCE-0476
+  question: Where is the evacuation assembly point for the Hyderabad office?
+  behavior: answer
+  expect:
+  - north parking lot
+  gold_docs:
+  - DOC-171
+  human_verdict: null
+- id: G5-R035
+  category: single_doc
+  persona: SCE-0276
+  question: Who is eligible for a travel advance?
+  behavior: answer
+  expect:
+  - L1
+  - L2
+  gold_docs:
+  - DOC-093
+  human_verdict: null
+- id: G5-D013
+  category: sql
+  persona: SCE-0057
+  question: How many employees are in the Bengaluru office?
+  behavior: answer
+  expect:
+  - '141'
+  gold_docs: []
+  human_verdict: null
+- id: G5-D023
+  category: sql
+  persona: SCE-0351
+  question: How many opportunities are Closed Won?
+  behavior: answer
+  expect:
+  - '13'
+  gold_docs: []
+  human_verdict: null

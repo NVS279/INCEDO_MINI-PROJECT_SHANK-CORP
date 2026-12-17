@@ -1,0 +1,6 @@
+# exp_021 - same configuration and index as exp_020, the 145 exposed cases with the recorded
+# Phase 5 label changes applied (current-corpus truth; differs from exp_020 in 3 cases).
+id: exp_021
+description: "P5 retrieval: Phase 3 baseline, 145 revalidated labels, 180-item corpus"
+dataset: data/eval/regression_145_revalidated.yaml
+k: 5

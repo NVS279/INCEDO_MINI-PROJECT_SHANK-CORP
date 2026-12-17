@@ -1,4 +1,11 @@
 # Changelog
+## 0.5.0 — Phase 5 secure NL→SQL, table citations, 180-item corpus, frozen evaluation (2026-12-17)
+- Secure NL→SQL route (template parser, AST allowlist, authorized TEMP tables, read-only sandbox), row/field data scopes, `[Dn]` SQL citations re-executed under current access (ADR 0020).
+- Reusable table-citation view for spreadsheet cells and SQL results; XLSX/PPTX citation correctness + authorization tests.
+- Corpus 63 → 180 items (8 more public-domain references), canonical business tables aligned with documents, near-duplicate check.
+- Frozen 200-case set (dev 120 / test 60 / confirm 20) with evidence families, revalidation + errata records, judge-calibration pack.
+- Retrieval regression on 180 items (R@5 0.958 → 0.917 historical; held-out 0.956); challengers cap/adaptive/MiniLM rejected; serving p95 2.25 s.
+- Fix: duplicate POL-OPS-CSLA registry entry and DOC-053 effective date. Tests 250 → 328 (coverage 85 %).
 ## 0.4.0 — Phase 4 local API, React UI and citation viewer (2026-12-16)
 - V4.1 execution amendment recorded (`docs/V4_1_AMENDMENT.md`, ADR 0018); Phase 3 approved with deferrals D3-1…D3-7.
 - FastAPI app: dev personas (local only), owner-scoped conversations, SSE ask (stage progress + verified answer only), cancel, CSRF guard, security headers (ADR 0019, `docs/API.md`).

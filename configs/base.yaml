@@ -90,6 +90,7 @@ retrieval:
   min_score: 0.0                    # no calibrated threshold; coverage sufficiency + verifier decide
   strategy: "weighted"              # ADR 0014, exp_010: weighted min-max fusion of BM25 + dense
   dense_weight: 0.5
+  max_chunks_per_doc: 0             # ADR 0020: cap 2 helped dev multi-hop (exp_024) but cost R@5 -0.038 [-0.079, 0.000] on the 145 regression (exp_025) -> off
 
 reranking:                          # ADR 0015, exp_011/012b + serving benchmark (p95 1.78 s)
   name: "fastembed"
