@@ -1,0 +1,24 @@
+# exp_026 - P5 hardening, Experiment A (reranker pool size), 145 exposed cases, ORIGINAL labels.
+# Trigger (stage diagnosis, docs/experiments/p5_hardening/diagnosis_historical.json): 12 of 15
+# gold references missing from the final top 5 sit at authorized (pre-rerank) ranks 6-16 =
+# pool truncation; candidate recall@5 0.896 -> @10 0.972 -> @15 0.972 (pool 15 adds nothing,
+# so it is not run). No fusion, authorization or reranker losses.
+# One variable: reranking.max_candidates 5 -> 10 (final top_k stays 5).
+id: exp_026
+description: "P5 hardening A: reranker pool 5 vs 10, 145 historical labels (production index)"
+dataset:
+  - data/eval/seed_questions_p1.yaml
+  - data/eval/dev_p2.yaml
+  - data/eval/dev_p3.yaml
+  - data/eval/dev_p3_multihop.yaml
+k: 5
+variants:
+  pool5: {}
+  pool10: {reranking: {max_candidates: 10}}
+reference: exp_026/pool5
+conclusion: >
+  Measured 2026-12-17, 145 historical labels (120 with evidence), production index, 0 leaks.
+  pool5 R@1 0.625 / R@5 0.917 / MRR 0.809 (= original P5 exp_020); pool10 0.638 / 0.933 / 0.825:
+  R@5 +0.017 [-0.025, +0.058] W/T/L 7/109/4, MRR +0.017 [-0.003, +0.040] - not significant.
+  multi_hop all-hops@5 3/11 -> 4/11. In-run p50 2.2 -> 4.5 s. Decision taken on the PRIMARY
+  adjudicated labels (exp_027): rejected.

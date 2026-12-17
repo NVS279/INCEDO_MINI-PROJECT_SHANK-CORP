@@ -1,0 +1,116 @@
+# Errata v1.2 for the FROZEN golden_p5 set (the frozen file and lock are NOT edited).
+# Applied by evaluation/golden_p5.apply_errata -> scripts/build_golden_p5.py --corrected writes the
+# generated view data/eval/golden_p5_v1_2.yaml. Every entry is source-grounded (corpus text or the
+# business DB), recorded with evidence and a reason, and was made WITHOUT looking at system output.
+#
+# 1. label_corrections - a label shown wrong by the unanswerable audit (method: full-text search
+#    of every published and quarantined document, all classifications, independent of persona and
+#    retrieval; plus the business tables).
+# 2. premise_notes - "unanswerable" questions whose premise is false and that the corpus answers
+#    by correction. The refusal label stays (no number may be stated); Phase 7 answer scoring
+#    should also accept a cited correction. Not counted as label changes.
+# 3. units - weak numeric labels ("3", "15", "500"): Phase 5 scoring (evaluation/metrics
+#    strict_contains_all) matches numbers by VALUE as whole tokens (so "3" no longer matches
+#    "30", "13" or "3,500") and, where listed here, requires the unit within 30 characters.
+#    Units come from the gold evidence snippet. Pure counts (employees, tickets, records) need no
+#    unit; number words ("five", "Two") match their digits too.
+version: "1.2"
+date: "2026-12-17"
+label_corrections:
+  G5-D003:
+    reason: >-
+      Answerable. DOC-137 (Leave Addendum SIN/LON v1, current, internal) states "Everything not
+      stated here follows the Leave Policy (POL-HR-LEAVE)"; it states nothing on paternity leave.
+      DOC-140 (POL-HR-LEAVE v3, current) and DOC-143 (office summary) give paternity leave 10 days.
+      Persona SCE-0302 can read all three (employee-wide internal).
+    set:
+      category: multi_hop
+      behavior: answer
+      expect: ["10 days"]
+      gold:
+        - {doc: DOC-137, contains: "Everything not stated here follows the Leave Policy (POL-HR-LEAVE)."}
+        - {doc: DOC-140, contains: "Paternity leave: 10 days."}
+premise_notes:
+  G5-R014: >-
+    No Dubai office exists: the directory and asset tables have no Dubai office; DOC-175/177
+    (restricted, not readable by SCE-0057) say Dubai is an evaluation only. Correct response:
+    no such office / no data - the refusal label stands.
+  G5-R070: >-
+    DOC-093 (confidential finance, readable by SCE-0276): corporate cards are issued from L3 (L2
+    with approval); L1 and L2 without a card take travel advances. The corpus answers by
+    correction ("L1 employees are not issued a corporate card"); must_not 50,000 stands.
+related_not_stated:
+  # Related policy exists but is silent on the asked point -> genuinely unanswerable.
+  G5-D004: "DOC-141 referral policy covers employee hires only; no contractor rule."
+  G5-D006: "DOC-168/170 set quotation thresholds; no penalty is stated."
+  G5-D007: "DOC-134 WFH eligibility covers employees after probation; interns not mentioned (DOC-019 treats interns separately)."
+  G5-T042: "DOC-169 visitor procedure has no per-host daily limit."
+  G5-T043: "DOC-029 mentions 'the carrier' generically; no carrier is named for Pune."
+  G5-T045: "DOC-164 lists rooms only; no booking/cancellation rule."
+  G5-T044: "Only U.S. DOL external references (DOC-119/121) discuss overtime; no SHANK CORP rule."
+  G5-D008: "Only the external EEOC reference (DOC-145) mentions dress codes."
+  G5-R017: "Only the external IRS reference (DOC-070) mentions mileage rates."
+  G5-R083: "DOC-052/056 state an MTTR target for Sev1 only."
+absent:
+  # No related statement anywhere in the corpus or business tables.
+  - G5-R042   # DOC-042 lists PRJ-001..PRJ-012; no PRJ-013
+  - G5-D002
+  - G5-D005
+  - G5-T040   # DOC-027 states no payload size limit
+  - G5-T041
+  - G5-C014
+  - G5-C015
+units:
+  G5-R002: {"7": days}
+  G5-R003: {"18": "%"}
+  G5-R004: {"500": INR}
+  G5-R005: {"84": "%"}
+  G5-R013: {"84": INR}
+  G5-R021: {"3,500": INR}
+  G5-R024: {"90,000": INR}
+  G5-R028: {"1,500": INR}
+  G5-R029: {"1,50,000": INR}
+  G5-R032: {"1929584.50": INR}
+  G5-R033: {"392.52": GBP}
+  G5-R036: {"7,000": INR, "7,500": INR}
+  G5-R037: {"2,00,000": INR}
+  G5-R043: {"25": days}
+  G5-R045: {"3": days, "2": days}
+  G5-R048: {"3": days}
+  G5-R049: {"14": days}
+  G5-R050: {"75,000": INR}
+  G5-R051: {"1,50,000": INR}
+  G5-R052: {"14": characters}
+  G5-R054: {"1,500": INR, "500": INR}
+  G5-R057: {"14": characters, "16": characters}
+  G5-R058: {"100": "%"}
+  G5-R061: {"95.6": "%"}
+  G5-R062: {"2,20,000": INR, "97.3": "%"}
+  G5-R063: {"18": days}
+  G5-R064: {"3": days, "2": days}
+  G5-R065: {"3": days}
+  G5-R066: {"25,00,000": INR}
+  G5-R067: {"60": "%"}
+  G5-R068: {"28.6": "%"}
+  G5-R069: {"120": hours}
+  G5-R072: {"18": days}
+  G5-R073: {"7,500": INR}
+  G5-R075: {"25": days}
+  G5-R076: {"3,000": INR}
+  G5-R079: {"5,500": INR}
+  G5-R080: {"4,000": INR, "1,500": INR}
+  G5-R082: {"5,00,000": INR}
+  G5-R084: {"2,00,000": INR, "1,50,000": INR}
+  G5-D001: {"14": days, "18": days}
+  G5-D012: {"4": years}
+  G5-D028: {"25": days}
+  G5-D030: {"4": years}
+  G5-T012: {"260": INR}
+  G5-T013: {"684": "$"}
+  G5-T021: {"1,500": INR}
+  G5-T024: {"15": minutes}
+  G5-T046: {"35": days}
+  G5-T054: {"100": items}
+  G5-T057: {"1.5": times}
+  G5-C001: {"12": weeks}
+  G5-C013: {"180": days, "90": days}

@@ -30,6 +30,81 @@ def contains_all(answer: str, expected: Iterable[str]) -> bool:
     return all(norm_answer(e) in a for e in expected)
 
 
+_NUM_LABEL = re.compile(r"^[$£₹]?\s*-?\d[\d,]*(?:\.\d+)?\s*%?$")
+_NUM_TOKEN = re.compile(r"(?<![\w.])-?\d[\d,]*(?:\.\d+)?(?![\d])")
+_NUM_WORDS = {
+    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
+    "nine": 9, "ten": 10, "eleven": 11, "twelve": 12,
+}  # fmt: skip
+# A unit label may be written in several ways; any synonym within the window counts.
+UNIT_SYNONYMS: dict[str, tuple[str, ...]] = {
+    "inr": ("inr", "₹", "rs.", "rupee"),
+    "gbp": ("gbp", "£"),
+    "$": ("$", "usd", "dollar"),
+    "%": ("%", "percent"),
+    "days": ("day",),
+    "hours": ("hour", "hrs"),
+    "minutes": ("minute", "min"),
+    "weeks": ("week",),
+    "years": ("year",),
+    "characters": ("character", "char"),
+    "items": ("item",),
+    "times": ("times", "x", "\u00d7"),  # multiplication sign
+}
+UNIT_WINDOW = 30
+
+
+def _num(s: str) -> float | None:
+    s = s.strip().lower()
+    if s in _NUM_WORDS:
+        return float(_NUM_WORDS[s])
+    t = re.sub(r"[$£₹%,\s]", "", s)
+    try:
+        return float(t)
+    except ValueError:
+        return None
+
+
+def _value_positions(answer: str, value: float) -> list[tuple[int, int]]:
+    spans = [
+        m.span()
+        for m in _NUM_TOKEN.finditer(answer)
+        if (v := _num(m.group())) is not None and abs(v - value) < 1e-9
+    ]
+    for w, n in _NUM_WORDS.items():
+        if n == value:
+            spans += [m.span() for m in re.finditer(rf"\b{w}\b", answer, re.I)]
+    return spans
+
+
+def _unit_near(answer: str, span: tuple[int, int], unit: str) -> bool:
+    lo, hi = max(0, span[0] - UNIT_WINDOW), span[1] + UNIT_WINDOW
+    window = answer[lo:hi].lower()
+    return any(syn in window for syn in UNIT_SYNONYMS.get(unit.lower(), (unit.lower(),)))
+
+
+def strict_match(answer: str, expected: str, unit: str | None = None) -> bool:
+    """Phase 5 answer matching (errata v1.2). Numbers are compared by VALUE as whole tokens
+    ("3" does not match "30", "13", "2023" or "3,500"; "five" matches "5"); a percent label
+    needs a "%"; a listed unit must appear within UNIT_WINDOW characters. Text labels must
+    match on word boundaries ("HR" does not match "three")."""
+    e = expected.strip()
+    value = _num(e) if (_NUM_LABEL.match(e) or e.lower() in _NUM_WORDS) else None
+    if value is not None:
+        need = unit or ("%" if e.endswith("%") else None)
+        spans = _value_positions(answer, value)
+        return any(need is None or _unit_near(answer, sp, need) for sp in spans)
+    a, n = norm_answer(answer), norm_answer(e)
+    return re.search(rf"(?<!\w){re.escape(n)}(?!\w)", a) is not None
+
+
+def strict_contains_all(
+    answer: str, expected: Iterable[str], units: dict[str, str] | None = None
+) -> bool:
+    u = units or {}
+    return all(strict_match(answer, e, u.get(e)) for e in expected)
+
+
 def contains_any(answer: str, forbidden: Iterable[str]) -> bool:
     a = norm_answer(answer)
     return any(norm_answer(f) in a for f in forbidden)
@@ -70,12 +145,19 @@ def rate(num: int, den: int) -> dict[str, Any]:
 
 
 def satisfied_refs(
-    retrieved: Sequence[tuple[str, str]], gold: Sequence[tuple[str, str]]
+    retrieved: Sequence[tuple[str, str]],
+    gold: Sequence[tuple[str, str]],
+    alternatives: Sequence[Sequence[tuple[str, str]]] = (),
 ) -> list[set[int]]:
     """For each retrieved (doc_id, normalized text), the indexes of gold refs it contains.
-    Gold snippets must already be normalized the same way as the texts."""
+    Gold snippets must already be normalized the same way as the texts. `alternatives[i]` are
+    post-hoc adjudicated (doc, snippet) pairs that also satisfy ref i (normalized likewise)."""
+    options = [
+        [ref, *(alternatives[i] if i < len(alternatives) else ())] for i, ref in enumerate(gold)
+    ]
     return [
-        {i for i, (gd, snip) in enumerate(gold) if d == gd and snip in txt} for d, txt in retrieved
+        {i for i, opts in enumerate(options) if any(d == gd and s in txt for gd, s in opts)}
+        for d, txt in retrieved
     ]
 
 

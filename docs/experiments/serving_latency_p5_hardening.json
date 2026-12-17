@@ -1,0 +1,56 @@
+{
+ "config": "configs/experiments/serving_latency_p5_hardening.yaml",
+ "measured_utc": "2026-12-17T08:32:34Z",
+ "questions": 145,
+ "order": [
+  "production_pool5",
+  "decompose_mh",
+  "decompose_mh",
+  "production_pool5"
+ ],
+ "cooldown_s": 30.0,
+ "blocks": [
+  {
+   "variant": "production_pool5",
+   "p50": 1414,
+   "p95": 1787,
+   "ram_available_start_gb": 6.8
+  },
+  {
+   "variant": "decompose_mh",
+   "p50": 1573,
+   "p95": 4672,
+   "ram_available_start_gb": 6.64
+  },
+  {
+   "variant": "decompose_mh",
+   "p50": 1722,
+   "p95": 6803,
+   "ram_available_start_gb": 6.64
+  },
+  {
+   "variant": "production_pool5",
+   "p50": 1530,
+   "p95": 2237,
+   "ram_available_start_gb": 6.48
+  }
+ ],
+ "summary": {
+  "production_pool5": {
+   "queries": 290,
+   "p50_ms": 1454,
+   "p95_ms": 2202,
+   "max_ms": 2617,
+   "mean_ms": 1455,
+   "within_2s_share": 0.89
+  },
+  "decompose_mh": {
+   "queries": 290,
+   "p50_ms": 1638,
+   "p95_ms": 5400,
+   "max_ms": 9322,
+   "mean_ms": 2011,
+   "within_2s_share": 0.748
+  }
+ }
+}

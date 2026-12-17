@@ -119,3 +119,25 @@ def test_version_filter_window() -> None:
     assert version_filter(date(2026, 12, 1), compare=True) == [
         {"key": "eff_from", "range": {"lte": 20261201}}
     ]
+
+
+@pytest.mark.parametrize(
+    ("question", "compare"),
+    [
+        # "history" naming a record is NOT a comparison request (P5 hardening, superseded
+        # version leaked into a current-state answer). Dev wording, not the held-out question.
+        ("How long is conversation history retained?", False),
+        ("Where can I see my ticket history?", False),
+        ("Is chat history stored for the assistant?", False),
+        # Version sense still compares.
+        ("What is the version history of the leave policy?", True),
+        ("Show the history of the travel policy", True),
+        ("How has the expense policy changed?", True),
+    ],
+)
+def test_history_noun_does_not_switch_on_compare(question: str, compare: bool) -> None:
+    from datetime import date
+
+    from shank_assistant.retrieval.as_of import parse_temporal
+
+    assert parse_temporal(question, date(2026, 12, 1)).compare is compare

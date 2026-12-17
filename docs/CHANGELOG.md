@@ -1,4 +1,10 @@
 # Changelog
+## 0.5.1 — Phase 5 hardening: correct scoring, label errata, stage diagnosis, ingestion fix (2026-12-17)
+- Structured SQL scoring (operation + value + unit + leak; reference SQL audited against the DB); count-vs-amount and "headcount" parser fixes built on dev fixtures (ADR 0021).
+- Strict document-answer matching (value tokens, word boundaries, units nearby); errata v1.2 (G5-D003 answerable + units) as a generated view; frozen set untouched.
+- Unanswerable audit by full-text search of all documents and tables; post-hoc adjudication of all 26 rank-loss cases under a fixed rule (separate view, labelled post-hoc).
+- Per-stage retrieval tracing + loss classification (`scripts/diagnose_retrieval.py`); experiments A (pool 10) and E (intent pool, bounded decomposition) measured; none selected as default.
+- Fixes: "chat history" no longer switches on version-compare (superseded DOC-152 in G5-C011); metadata-only changes (ACL, supersedes, …) now re-process and re-approve instead of being skipped (stale DOC-168 link).
 ## 0.5.0 — Phase 5 secure NL→SQL, table citations, 180-item corpus, frozen evaluation (2026-12-17)
 - Secure NL→SQL route (template parser, AST allowlist, authorized TEMP tables, read-only sandbox), row/field data scopes, `[Dn]` SQL citations re-executed under current access (ADR 0020).
 - Reusable table-citation view for spreadsheet cells and SQL results; XLSX/PPTX citation correctness + authorization tests.

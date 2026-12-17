@@ -181,6 +181,10 @@ class RerankConfig(_Strict):
     name: Literal["none", "fastembed"] = "none"
     model: str = ""  # key in configs/rerankers.yaml
     max_candidates: int = Field(default=30, gt=0, le=200)
+    # Intent-specific pool (P5 hardening, Experiment E): multi-source questions (router intent
+    # multi_hop / compare) rerank this many candidates; 0 = same as max_candidates. Keeps the
+    # cheap pool for ordinary single-document questions.
+    multi_source_max_candidates: int = Field(default=0, ge=0, le=200)
     batch_size: int = Field(default=8, gt=0, le=64)
     # None = ONNX Runtime default (all physical cores): ~30 % faster than 4 threads (measured,
     # MiniLM-L6, 20 pairs: 505 vs 709 ms). Never runs concurrently with the LLM (admission lock).
@@ -207,6 +211,9 @@ class AdaptiveConfig(_Strict):
     """Bounded adaptive / corrective retrieval (retrieval/adaptive.py, ADR 0016)."""
 
     enabled: bool = False
+    # P5 hardening, Experiment E: retrieve the router's sub-questions (bounded by max_subqueries,
+    # one pass, NO corrective loop) for these intents even when `enabled` is false. Empty = off.
+    decompose_intents: tuple[str, ...] = ()
     max_subqueries: int = Field(default=3, ge=1, le=5)
     max_corrective_attempts: int = Field(default=2, ge=0, le=2)
     deadline_ms: int = Field(default=4000, gt=0)

@@ -161,14 +161,30 @@ class Ingestor:
         except QuarantineError as q:
             return self._quarantine(uploader, meta, q, t0, sha="", size=0)
         existing = self.catalog.get_document(doc_id)
+        changed_meta: list[str] = []
+        if existing is not None:
+            wanted = self._record(meta, uploader, check.sha256, check.size_bytes, "published")
+            changed_meta = governed_changes(existing, wanted)
         if (
             existing
             and existing.sha256 == check.sha256
             and existing.lifecycle == "published"
             and existing.parser_version == self._version_key(check.extension)
+            and not changed_meta
         ):
             self.audit.record(uploader.employee_id, "kb_ingest", "unchanged", doc_id)
             return ItemResult(doc_id, "unchanged", seconds=time.perf_counter() - t0)
+        if changed_meta:
+            # Same bytes but new ACL / classification / version links: never keep the stale
+            # catalog row. Re-process (parse cache hit) and re-approve like any new content.
+            # Field NAMES only are audited, never values.
+            self.audit.record(
+                uploader.employee_id,
+                "kb_ingest",
+                "metadata_changed",
+                doc_id,
+                {"fields": changed_meta},
+            )
         try:
             parsed = normalize(self.parse(path, check.sha256))
             ing = self.settings.ingestion
@@ -326,6 +342,30 @@ class Ingestor:
             quality_warnings=warnings,
             lifecycle_reason=reason,
         )
+
+
+# Catalog fields that govern access, authority and version selection. A change to any of them
+# with unchanged file bytes must still reach the catalog (and the index payload built from it).
+GOVERNED_FIELDS = (
+    "title",
+    "owner",
+    "co_owners",
+    "doc_type",
+    "classification",
+    "access_scope",
+    "read_principals",
+    "authority",
+    "policy_id",
+    "policy_version",
+    "effective_from",
+    "effective_to",
+    "version_status",
+    "supersedes",
+)
+
+
+def governed_changes(existing: DocumentRecord, wanted: DocumentRecord) -> list[str]:
+    return [f for f in GOVERNED_FIELDS if getattr(existing, f) != getattr(wanted, f)]
 
 
 def _replace(doc: DocumentRecord, **changes: Any) -> DocumentRecord:

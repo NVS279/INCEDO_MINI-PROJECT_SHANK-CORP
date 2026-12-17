@@ -1,0 +1,24 @@
+# exp_029 - P5 hardening, Experiment E (intent-specific bounded retrieval): rerank pool 10 ONLY
+# for router intents multi_hop / compare (reranking.multi_source_max_candidates), pool 5 for
+# everything else. Motivation: pool truncation is over-represented in multi-source questions
+# (diagnosis: 6 of 12 historical pool-truncation losses are routed multi_hop/compare = 21/145 cases),
+# while a global pool 10 costs reranker time on every question. One variable vs pool5 baseline.
+# decompose_mh: router sub-questions retrieved in one bounded pass (<= 3 retrievals, no loop).
+# Historical labels here; the same variant runs inside exp_027 (adjudicated) and exp_028 (dev).
+id: exp_029
+description: "P5 hardening E: pool 10 for multi_hop/compare intents only"
+dataset:
+  - data/eval/seed_questions_p1.yaml
+  - data/eval/dev_p2.yaml
+  - data/eval/dev_p3.yaml
+  - data/eval/dev_p3_multihop.yaml
+k: 5
+variants:
+  intent_pool10: {reranking: {multi_source_max_candidates: 10}}
+  decompose_mh: {adaptive: {decompose_intents: [multi_hop, compare]}}
+reference: exp_026/pool5
+conclusion: >
+  Historical labels (reported separately; decision taken on adjudicated labels, exp_027).
+  decompose_mh vs pool5 (exp_026): R@1 0.625 / R@5 0.925 / MRR 0.804 vs 0.625 / 0.917 / 0.809;
+  multi_hop all-hops@5 3/11 -> 5/11. intent_pool10 not run on historical labels (no effect on
+  the primary set). Not selected (latency, exp_027).

@@ -1,0 +1,8 @@
+# P5 hardening: balanced serving-latency benchmark for the Experiment E finalist (bounded
+# decomposition of multi_hop / compare questions into router sub-questions, one pass) vs the
+# production configuration. Same method, questions and index as serving_latency_p5.yaml.
+dataset: [data/eval/seed_questions_p1.yaml, data/eval/dev_p2.yaml, data/eval/dev_p3.yaml, data/eval/dev_p3_multihop.yaml]
+variants:
+  production_pool5: {}
+  decompose_mh:
+    adaptive: {decompose_intents: [multi_hop, compare]}

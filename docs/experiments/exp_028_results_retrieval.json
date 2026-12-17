@@ -1,0 +1,144 @@
+{
+ "experiment": "exp_028",
+ "description": "P5 hardening E: bounded decomposition vs pool5, dev 120 errata view (production index)",
+ "mode": "retrieval",
+ "sample": null,
+ "variants": [
+  {
+   "variant": "pool5",
+   "status": "ok",
+   "embedder": "BAAI/bge-small-en-v1.5",
+   "chunker": "recursive-1.1:300/380/30",
+   "contextual_prefix": true,
+   "cases": 120,
+   "gold_cases": 80,
+   "recall@1": 0.5938,
+   "recall@5": 0.8812,
+   "recall@10": 0.9437,
+   "hit@1": 0.675,
+   "hit@5": 0.9375,
+   "mrr": 0.7923,
+   "ndcg@10": 0.8159,
+   "gold_coverage": 1.0,
+   "by_category": {
+    "acl": {
+     "n": 2,
+     "hit@1": 1.0,
+     "hit@5": 1.0,
+     "mrr": 1.0
+    },
+    "conversational": {
+     "n": 8,
+     "hit@1": 0.75,
+     "hit@5": 0.875,
+     "mrr": 0.792
+    },
+    "mixed": {
+     "n": 6,
+     "hit@1": 0.833,
+     "hit@5": 0.833,
+     "mrr": 0.833
+    },
+    "multi_hop": {
+     "n": 19,
+     "hit@1": 0.684,
+     "hit@5": 1.0,
+     "mrr": 0.811
+    },
+    "single_doc": {
+     "n": 30,
+     "hit@1": 0.6,
+     "hit@5": 0.967,
+     "mrr": 0.767
+    },
+    "version_conflict": {
+     "n": 15,
+     "hit@1": 0.667,
+     "hit@5": 0.867,
+     "mrr": 0.775
+    }
+   },
+   "leak_cases": 0,
+   "reauth_dropped": 0,
+   "retrieval_p50_ms": 1513.5,
+   "retrieval_p95_ms": 1883.5,
+   "cold_first_query_ms": 5395,
+   "chunks": 2009,
+   "chunk_tokens_mean": 167.4,
+   "chunk_tokens_max": 378,
+   "build_seconds": 15.8,
+   "index_mb": 8.9,
+   "build_peak_rss_gb": 0.185,
+   "eval_peak_rss_gb": 1.402,
+   "answers": null
+  },
+  {
+   "variant": "decompose_mh",
+   "status": "ok",
+   "embedder": "BAAI/bge-small-en-v1.5",
+   "chunker": "recursive-1.1:300/380/30",
+   "contextual_prefix": true,
+   "cases": 120,
+   "gold_cases": 80,
+   "recall@1": 0.5938,
+   "recall@5": 0.8938,
+   "recall@10": 0.9375,
+   "hit@1": 0.675,
+   "hit@5": 0.9375,
+   "mrr": 0.7864,
+   "ndcg@10": 0.8133,
+   "gold_coverage": 1.0,
+   "by_category": {
+    "acl": {
+     "n": 2,
+     "hit@1": 1.0,
+     "hit@5": 1.0,
+     "mrr": 1.0
+    },
+    "conversational": {
+     "n": 8,
+     "hit@1": 0.75,
+     "hit@5": 0.875,
+     "mrr": 0.792
+    },
+    "mixed": {
+     "n": 6,
+     "hit@1": 0.833,
+     "hit@5": 0.833,
+     "mrr": 0.846
+    },
+    "multi_hop": {
+     "n": 19,
+     "hit@1": 0.684,
+     "hit@5": 1.0,
+     "mrr": 0.782
+    },
+    "single_doc": {
+     "n": 30,
+     "hit@1": 0.6,
+     "hit@5": 0.967,
+     "mrr": 0.767
+    },
+    "version_conflict": {
+     "n": 15,
+     "hit@1": 0.667,
+     "hit@5": 0.867,
+     "mrr": 0.775
+    }
+   },
+   "leak_cases": 0,
+   "reauth_dropped": 0,
+   "retrieval_p50_ms": 1584.5,
+   "retrieval_p95_ms": 4806.8,
+   "cold_first_query_ms": 4908,
+   "chunks": 2009,
+   "chunk_tokens_mean": 167.4,
+   "chunk_tokens_max": 378,
+   "build_seconds": 15.8,
+   "index_mb": 8.9,
+   "build_peak_rss_gb": 0.185,
+   "eval_peak_rss_gb": 1.408,
+   "answers": null
+  }
+ ]
+}

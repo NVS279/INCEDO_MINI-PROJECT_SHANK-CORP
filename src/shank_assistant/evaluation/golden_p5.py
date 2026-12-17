@@ -292,3 +292,46 @@ def revalidated_regression(eval_dir: Path) -> list[dict[str, Any]]:
             fix = {k: v for k, v in changes.get(c["id"], {}).items() if k != "reason"}
             out.append({**c, **fix})
     return out
+
+
+def corrected_view(frozen: Path, errata_path: Path) -> dict[str, Any]:
+    """The frozen set with errata v1.2 applied: source-grounded label corrections and the units
+    required next to weak numeric labels. The frozen file is untouched; each changed case keeps
+    its id and records `errata` so reports can separate corrected from original labels."""
+    data = _yaml(frozen)
+    errata = _yaml(errata_path)
+    fixes: dict[str, Any] = errata.get("label_corrections", {})
+    units: dict[str, Any] = errata.get("units", {})
+    cases = []
+    for c in data["cases"]:
+        c = dict(c)
+        if c["id"] in fixes:
+            c.update(fixes[c["id"]]["set"])
+            c["errata"] = f"v{errata['version']}: label corrected (see {errata_path.name})"
+        if c["id"] in units:
+            c["expect_units"] = {str(k): str(v) for k, v in units[c["id"]].items()}
+        cases.append(c)
+    return {
+        **data,
+        "version": f"{data.get('version', '1.1')}+errata{errata['version']}",
+        "cases": cases,
+    }
+
+
+def adjudicated_regression(eval_dir: Path) -> list[dict[str, Any]]:
+    """The 145 exposed cases with their ORIGINAL labels plus the POST-HOC adjudicated equivalent
+    evidence (adjudication_p5_posthoc.yaml) as alternatives on the matching gold reference.
+    Not independent evidence: report beside, never instead of, the historical labels."""
+    adj = _yaml(eval_dir / "adjudication_p5_posthoc.yaml")["cases"]
+    out = []
+    for name in OLD_FILES:
+        for c in _yaml(eval_dir / name)["cases"]:
+            entry = adj.get(c["id"], {})
+            alts = entry.get("alternatives", {})
+            if alts:
+                gold = [dict(g) for g in c.get("gold", [])]
+                for idx, extra in alts.items():
+                    gold[int(idx)]["alternatives"] = list(extra)
+                c = {**c, "gold": gold, "adjudication": entry.get("class", "")}
+            out.append(c)
+    return out

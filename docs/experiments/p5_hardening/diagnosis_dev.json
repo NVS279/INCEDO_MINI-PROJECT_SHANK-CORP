@@ -1,0 +1,2846 @@
+{
+ "pool": 5,
+ "summary": {
+  "cases": 80,
+  "refs": 101,
+  "stage_lost": {
+   "found": 87,
+   "pool_truncation": 11,
+   "never_retrieved": 3
+  },
+  "candidate_recall@5_dense": 0.792,
+  "candidate_recall@10_dense": 0.871,
+  "candidate_recall@15_dense": 0.911,
+  "candidate_recall@5_sparse": 0.812,
+  "candidate_recall@10_sparse": 0.891,
+  "candidate_recall@15_sparse": 0.95,
+  "candidate_recall@5_fused": 0.861,
+  "candidate_recall@10_fused": 0.941,
+  "candidate_recall@15_fused": 0.941,
+  "candidate_recall@5_authorized": 0.861,
+  "candidate_recall@10_authorized": 0.941,
+  "candidate_recall@15_authorized": 0.941,
+  "final_recall@5": 0.861,
+  "all_refs_authorized@5": "66/80",
+  "all_refs_authorized@10": "74/80",
+  "all_refs_authorized@15": "74/80",
+  "all_refs_final@5": "66/80",
+  "crowded_top5_cases": 46
+ },
+ "cases": [
+  {
+   "id": "G5-R002",
+   "category": "single_doc",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-124",
+     "chunks": 1,
+     "ranks": {
+      "dense": 5,
+      "sparse": 2,
+      "fused": 2,
+      "authorized": 2,
+      "rerank_pool": 2
+     },
+     "final_rank": 5,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-122",
+    "DOC-124",
+    "DOC-124",
+    "DOC-122",
+    "DOC-124"
+   ],
+   "docs_above_first_gold": [
+    "DOC-122"
+   ],
+   "max_chunks_one_doc_top5": 3,
+   "pool_docs": 2
+  },
+  {
+   "id": "G5-R003",
+   "category": "single_doc",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-175",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-175",
+    "DOC-173",
+    "DOC-175",
+    "DOC-079",
+    "DOC-079"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 2,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-R004",
+   "category": "single_doc",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-085",
+     "chunks": 1,
+     "ranks": {
+      "dense": 3,
+      "sparse": 2,
+      "fused": 2,
+      "authorized": 2,
+      "rerank_pool": 2
+     },
+     "final_rank": 2,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-086",
+    "DOC-085",
+    "DOC-090",
+    "DOC-094",
+    "DOC-086"
+   ],
+   "docs_above_first_gold": [
+    "DOC-086"
+   ],
+   "max_chunks_one_doc_top5": 2,
+   "pool_docs": 4
+  },
+  {
+   "id": "G5-R005",
+   "category": "single_doc",
+   "intent": "structured",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-165",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-165",
+    "DOC-165",
+    "DOC-163",
+    "DOC-163",
+    "DOC-108"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 2,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-R006",
+   "category": "version_conflict",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-095",
+     "chunks": 1,
+     "ranks": {
+      "dense": 0,
+      "sparse": 4,
+      "fused": 5,
+      "authorized": 5,
+      "rerank_pool": 5
+     },
+     "final_rank": 2,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-076",
+    "DOC-095",
+    "DOC-090",
+    "DOC-095",
+    "DOC-088"
+   ],
+   "docs_above_first_gold": [
+    "DOC-076"
+   ],
+   "max_chunks_one_doc_top5": 2,
+   "pool_docs": 4
+  },
+  {
+   "id": "G5-R007",
+   "category": "single_doc",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-067",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-067",
+    "DOC-052",
+    "DOC-067",
+    "DOC-067",
+    "DOC-067"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 4,
+   "pool_docs": 2
+  },
+  {
+   "id": "G5-R008",
+   "category": "single_doc",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-109",
+     "chunks": 1,
+     "ranks": {
+      "dense": 2,
+      "sparse": 2,
+      "fused": 2,
+      "authorized": 2,
+      "rerank_pool": 2
+     },
+     "final_rank": 2,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-107",
+    "DOC-109",
+    "DOC-178",
+    "DOC-109",
+    "DOC-178"
+   ],
+   "docs_above_first_gold": [
+    "DOC-107"
+   ],
+   "max_chunks_one_doc_top5": 2,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-R009",
+   "category": "single_doc",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-171",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-171",
+    "DOC-108",
+    "DOC-167",
+    "DOC-163",
+    "DOC-171"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 2,
+   "pool_docs": 4
+  },
+  {
+   "id": "G5-R011",
+   "category": "single_doc",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-052",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 3,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-052",
+    "DOC-054",
+    "DOC-056",
+    "DOC-052",
+    "DOC-053"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 2,
+   "pool_docs": 4
+  },
+  {
+   "id": "G5-R012",
+   "category": "single_doc",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-037",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 2,
+      "fused": 2,
+      "authorized": 2,
+      "rerank_pool": 2
+     },
+     "final_rank": 2,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-022",
+    "DOC-037",
+    "DOC-019",
+    "DOC-034",
+    "DOC-167"
+   ],
+   "docs_above_first_gold": [
+    "DOC-022"
+   ],
+   "max_chunks_one_doc_top5": 1,
+   "pool_docs": 5
+  },
+  {
+   "id": "G5-R013",
+   "category": "single_doc",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-085",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 2,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-085",
+    "DOC-085",
+    "DOC-092",
+    "DOC-087",
+    "DOC-085"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 3,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-R015",
+   "category": "version_conflict",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-086",
+     "chunks": 1,
+     "ranks": {
+      "dense": 2,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-086",
+    "DOC-090",
+    "DOC-098",
+    "DOC-087",
+    "DOC-076"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 1,
+   "pool_docs": 5
+  },
+  {
+   "id": "G5-R016",
+   "category": "version_conflict",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-099",
+     "chunks": 1,
+     "ranks": {
+      "dense": 7,
+      "sparse": 7,
+      "fused": 8,
+      "authorized": 8,
+      "rerank_pool": 0
+     },
+     "final_rank": 8,
+     "stage_lost": "pool_truncation"
+    }
+   ],
+   "top5_docs": [
+    "DOC-178",
+    "DOC-110",
+    "DOC-109",
+    "DOC-053",
+    "DOC-068"
+   ],
+   "docs_above_first_gold": [
+    "DOC-178",
+    "DOC-110",
+    "DOC-109",
+    "DOC-053",
+    "DOC-068"
+   ],
+   "max_chunks_one_doc_top5": 1,
+   "pool_docs": 5
+  },
+  {
+   "id": "G5-R018",
+   "category": "single_doc",
+   "intent": "structured",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-102",
+     "chunks": 1,
+     "ranks": {
+      "dense": 2,
+      "sparse": 4,
+      "fused": 3,
+      "authorized": 3,
+      "rerank_pool": 3
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-102",
+    "DOC-102",
+    "DOC-102",
+    "DOC-102",
+    "DOC-102"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 5,
+   "pool_docs": 1
+  },
+  {
+   "id": "G5-R020",
+   "category": "single_doc",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-143",
+     "chunks": 1,
+     "ranks": {
+      "dense": 2,
+      "sparse": 2,
+      "fused": 2,
+      "authorized": 2,
+      "rerank_pool": 2
+     },
+     "final_rank": 2,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-140",
+    "DOC-143",
+    "DOC-120",
+    "DOC-120",
+    "DOC-120"
+   ],
+   "docs_above_first_gold": [
+    "DOC-140"
+   ],
+   "max_chunks_one_doc_top5": 3,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-R021",
+   "category": "version_conflict",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-088",
+     "chunks": 1,
+     "ranks": {
+      "dense": 2,
+      "sparse": 5,
+      "fused": 3,
+      "authorized": 3,
+      "rerank_pool": 3
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-088",
+    "DOC-087",
+    "DOC-092",
+    "DOC-090",
+    "DOC-090"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 2,
+   "pool_docs": 4
+  },
+  {
+   "id": "G5-R022",
+   "category": "single_doc",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-050",
+     "chunks": 1,
+     "ranks": {
+      "dense": 4,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-050",
+    "DOC-050",
+    "DOC-050",
+    "DOC-050",
+    "DOC-044"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 4,
+   "pool_docs": 2
+  },
+  {
+   "id": "G5-R024",
+   "category": "version_conflict",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-139",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-139",
+    "DOC-139",
+    "DOC-139",
+    "DOC-139",
+    "DOC-047"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 4,
+   "pool_docs": 2
+  },
+  {
+   "id": "G5-R025",
+   "category": "single_doc",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-085",
+     "chunks": 1,
+     "ranks": {
+      "dense": 2,
+      "sparse": 2,
+      "fused": 2,
+      "authorized": 2,
+      "rerank_pool": 2
+     },
+     "final_rank": 2,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-090",
+    "DOC-085",
+    "DOC-087",
+    "DOC-085",
+    "DOC-119"
+   ],
+   "docs_above_first_gold": [
+    "DOC-090"
+   ],
+   "max_chunks_one_doc_top5": 2,
+   "pool_docs": 4
+  },
+  {
+   "id": "G5-R026",
+   "category": "single_doc",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-178",
+     "chunks": 1,
+     "ranks": {
+      "dense": 6,
+      "sparse": 23,
+      "fused": 7,
+      "authorized": 7,
+      "rerank_pool": 0
+     },
+     "final_rank": 7,
+     "stage_lost": "pool_truncation"
+    }
+   ],
+   "top5_docs": [
+    "DOC-109",
+    "DOC-108",
+    "DOC-107",
+    "DOC-178",
+    "DOC-134"
+   ],
+   "docs_above_first_gold": [
+    "DOC-109",
+    "DOC-108",
+    "DOC-107"
+   ],
+   "max_chunks_one_doc_top5": 1,
+   "pool_docs": 5
+  },
+  {
+   "id": "G5-R028",
+   "category": "single_doc",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-091",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-091",
+    "DOC-093",
+    "DOC-086",
+    "DOC-091",
+    "DOC-086"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 2,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-R029",
+   "category": "single_doc",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-168",
+     "chunks": 1,
+     "ranks": {
+      "dense": 2,
+      "sparse": 2,
+      "fused": 2,
+      "authorized": 2,
+      "rerank_pool": 2
+     },
+     "final_rank": 3,
+     "stage_lost": "found"
+    },
+    {
+     "doc": "DOC-168",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-168",
+    "DOC-168",
+    "DOC-168",
+    "DOC-160",
+    "DOC-168"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 4,
+   "pool_docs": 2
+  },
+  {
+   "id": "G5-R030",
+   "category": "single_doc",
+   "intent": "multi_hop",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-149",
+     "chunks": 1,
+     "ranks": {
+      "dense": 4,
+      "sparse": 2,
+      "fused": 3,
+      "authorized": 3,
+      "rerank_pool": 3
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-149",
+    "DOC-150",
+    "DOC-149",
+    "DOC-150",
+    "DOC-149"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 3,
+   "pool_docs": 2
+  },
+  {
+   "id": "G5-R031",
+   "category": "single_doc",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-038",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-038",
+    "DOC-038",
+    "DOC-036",
+    "DOC-038",
+    "DOC-148"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 3,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-R032",
+   "category": "single_doc",
+   "intent": "structured",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-078",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-078",
+    "DOC-078",
+    "DOC-078",
+    "DOC-130",
+    "DOC-078"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 4,
+   "pool_docs": 2
+  },
+  {
+   "id": "G5-R033",
+   "category": "single_doc",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-105",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-105",
+    "DOC-101",
+    "DOC-105",
+    "DOC-101",
+    "DOC-103"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 2,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-R035",
+   "category": "single_doc",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-093",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-093",
+    "DOC-093",
+    "DOC-093",
+    "DOC-093",
+    "DOC-093"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 5,
+   "pool_docs": 1
+  },
+  {
+   "id": "G5-R036",
+   "category": "version_conflict",
+   "intent": "compare",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-085",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 11,
+      "fused": 2,
+      "authorized": 2,
+      "rerank_pool": 2
+     },
+     "final_rank": 2,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-085",
+    "DOC-085",
+    "DOC-088",
+    "DOC-085",
+    "DOC-085"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 4,
+   "pool_docs": 2
+  },
+  {
+   "id": "G5-R037",
+   "category": "version_conflict",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-168",
+     "chunks": 1,
+     "ranks": {
+      "dense": 0,
+      "sparse": 0,
+      "fused": 0,
+      "authorized": 0,
+      "rerank_pool": 0
+     },
+     "final_rank": 0,
+     "stage_lost": "never_retrieved"
+    }
+   ],
+   "top5_docs": [
+    "DOC-170",
+    "DOC-170",
+    "DOC-152",
+    "DOC-170",
+    "DOC-086"
+   ],
+   "docs_above_first_gold": [
+    "DOC-170",
+    "DOC-152",
+    "DOC-086"
+   ],
+   "max_chunks_one_doc_top5": 3,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-R038",
+   "category": "single_doc",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-093",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-093",
+    "DOC-093",
+    "DOC-093",
+    "DOC-093",
+    "DOC-093"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 5,
+   "pool_docs": 1
+  },
+  {
+   "id": "G5-R039",
+   "category": "multi_hop",
+   "intent": "multi_hop",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-052",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 2,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    },
+    {
+     "doc": "DOC-067",
+     "chunks": 1,
+     "ranks": {
+      "dense": 3,
+      "sparse": 1,
+      "fused": 2,
+      "authorized": 2,
+      "rerank_pool": 2
+     },
+     "final_rank": 2,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-052",
+    "DOC-067",
+    "DOC-055",
+    "DOC-051",
+    "DOC-063"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 1,
+   "pool_docs": 5
+  },
+  {
+   "id": "G5-R041",
+   "category": "single_doc",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-094",
+     "chunks": 1,
+     "ranks": {
+      "dense": 2,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 2,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-090",
+    "DOC-094",
+    "DOC-094",
+    "DOC-094",
+    "DOC-156"
+   ],
+   "docs_above_first_gold": [
+    "DOC-090"
+   ],
+   "max_chunks_one_doc_top5": 3,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-R043",
+   "category": "multi_hop",
+   "intent": "multi_hop",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-038",
+     "chunks": 1,
+     "ranks": {
+      "dense": 0,
+      "sparse": 0,
+      "fused": 0,
+      "authorized": 0,
+      "rerank_pool": 0
+     },
+     "final_rank": 0,
+     "stage_lost": "never_retrieved"
+    },
+    {
+     "doc": "DOC-143",
+     "chunks": 1,
+     "ranks": {
+      "dense": 6,
+      "sparse": 3,
+      "fused": 3,
+      "authorized": 3,
+      "rerank_pool": 3
+     },
+     "final_rank": 2,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-137",
+    "DOC-143",
+    "DOC-137",
+    "DOC-140",
+    "DOC-140"
+   ],
+   "docs_above_first_gold": [
+    "DOC-137"
+   ],
+   "max_chunks_one_doc_top5": 2,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-R044",
+   "category": "version_conflict",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-095",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-095",
+    "DOC-089",
+    "DOC-098",
+    "DOC-089",
+    "DOC-094"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 2,
+   "pool_docs": 4
+  },
+  {
+   "id": "G5-R045",
+   "category": "version_conflict",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-134",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    },
+    {
+     "doc": "DOC-135",
+     "chunks": 1,
+     "ranks": {
+      "dense": 2,
+      "sparse": 2,
+      "fused": 2,
+      "authorized": 2,
+      "rerank_pool": 2
+     },
+     "final_rank": 2,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-134",
+    "DOC-135",
+    "DOC-135",
+    "DOC-134",
+    "DOC-134"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 3,
+   "pool_docs": 2
+  },
+  {
+   "id": "G5-R046",
+   "category": "single_doc",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-034",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-034",
+    "DOC-034",
+    "DOC-034",
+    "DOC-034",
+    "DOC-040"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 4,
+   "pool_docs": 2
+  },
+  {
+   "id": "G5-R047",
+   "category": "single_doc",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-086",
+     "chunks": 1,
+     "ranks": {
+      "dense": 4,
+      "sparse": 2,
+      "fused": 2,
+      "authorized": 2,
+      "rerank_pool": 2
+     },
+     "final_rank": 2,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-090",
+    "DOC-086",
+    "DOC-160",
+    "DOC-168",
+    "DOC-098"
+   ],
+   "docs_above_first_gold": [
+    "DOC-090"
+   ],
+   "max_chunks_one_doc_top5": 1,
+   "pool_docs": 5
+  },
+  {
+   "id": "G5-R048",
+   "category": "version_conflict",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-135",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-135",
+    "DOC-135",
+    "DOC-092",
+    "DOC-135",
+    "DOC-090"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 3,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-R049",
+   "category": "single_doc",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-143",
+     "chunks": 1,
+     "ranks": {
+      "dense": 6,
+      "sparse": 3,
+      "fused": 4,
+      "authorized": 4,
+      "rerank_pool": 4
+     },
+     "final_rank": 3,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-137",
+    "DOC-137",
+    "DOC-143",
+    "DOC-140",
+    "DOC-137"
+   ],
+   "docs_above_first_gold": [
+    "DOC-137"
+   ],
+   "max_chunks_one_doc_top5": 3,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-R050",
+   "category": "version_conflict",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-141",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-141",
+    "DOC-141",
+    "DOC-141",
+    "DOC-141",
+    "DOC-133"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 4,
+   "pool_docs": 2
+  },
+  {
+   "id": "G5-R051",
+   "category": "version_conflict",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-168",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-168",
+    "DOC-168",
+    "DOC-168",
+    "DOC-168",
+    "DOC-168"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 5,
+   "pool_docs": 1
+  },
+  {
+   "id": "G5-R052",
+   "category": "single_doc",
+   "intent": "multi_hop",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-019",
+     "chunks": 1,
+     "ranks": {
+      "dense": 3,
+      "sparse": 1,
+      "fused": 2,
+      "authorized": 2,
+      "rerank_pool": 2
+     },
+     "final_rank": 3,
+     "stage_lost": "found"
+    },
+    {
+     "doc": "DOC-019",
+     "chunks": 1,
+     "ranks": {
+      "dense": 2,
+      "sparse": 5,
+      "fused": 3,
+      "authorized": 3,
+      "rerank_pool": 3
+     },
+     "final_rank": 2,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-022",
+    "DOC-019",
+    "DOC-019",
+    "DOC-034",
+    "DOC-022"
+   ],
+   "docs_above_first_gold": [
+    "DOC-022"
+   ],
+   "max_chunks_one_doc_top5": 2,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-R053",
+   "category": "single_doc",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-168",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-168",
+    "DOC-160",
+    "DOC-090",
+    "DOC-086",
+    "DOC-168"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 2,
+   "pool_docs": 4
+  },
+  {
+   "id": "G5-R054",
+   "category": "single_doc",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-086",
+     "chunks": 1,
+     "ranks": {
+      "dense": 4,
+      "sparse": 3,
+      "fused": 3,
+      "authorized": 3,
+      "rerank_pool": 3
+     },
+     "final_rank": 4,
+     "stage_lost": "found"
+    },
+    {
+     "doc": "DOC-086",
+     "chunks": 1,
+     "ranks": {
+      "dense": 2,
+      "sparse": 2,
+      "fused": 2,
+      "authorized": 2,
+      "rerank_pool": 2
+     },
+     "final_rank": 3,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-085",
+    "DOC-098",
+    "DOC-086",
+    "DOC-086",
+    "DOC-085"
+   ],
+   "docs_above_first_gold": [
+    "DOC-085",
+    "DOC-098"
+   ],
+   "max_chunks_one_doc_top5": 2,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-R056",
+   "category": "version_conflict",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-019",
+     "chunks": 1,
+     "ranks": {
+      "dense": 2,
+      "sparse": 2,
+      "fused": 2,
+      "authorized": 2,
+      "rerank_pool": 2
+     },
+     "final_rank": 2,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-022",
+    "DOC-019",
+    "DOC-034",
+    "DOC-019",
+    "DOC-167"
+   ],
+   "docs_above_first_gold": [
+    "DOC-022"
+   ],
+   "max_chunks_one_doc_top5": 2,
+   "pool_docs": 4
+  },
+  {
+   "id": "G5-R057",
+   "category": "multi_hop",
+   "intent": "compare",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-019",
+     "chunks": 1,
+     "ranks": {
+      "dense": 5,
+      "sparse": 4,
+      "fused": 2,
+      "authorized": 2,
+      "rerank_pool": 2
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    },
+    {
+     "doc": "DOC-002",
+     "chunks": 1,
+     "ranks": {
+      "dense": 8,
+      "sparse": 13,
+      "fused": 8,
+      "authorized": 8,
+      "rerank_pool": 0
+     },
+     "final_rank": 8,
+     "stage_lost": "pool_truncation"
+    }
+   ],
+   "top5_docs": [
+    "DOC-019",
+    "DOC-001",
+    "DOC-001",
+    "DOC-001",
+    "DOC-034"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 3,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-R058",
+   "category": "multi_hop",
+   "intent": "multi_hop",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-099",
+     "chunks": 1,
+     "ranks": {
+      "dense": 12,
+      "sparse": 5,
+      "fused": 7,
+      "authorized": 7,
+      "rerank_pool": 0
+     },
+     "final_rank": 7,
+     "stage_lost": "pool_truncation"
+    },
+    {
+     "doc": "DOC-043",
+     "chunks": 1,
+     "ranks": {
+      "dense": 2,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-043",
+    "DOC-043",
+    "DOC-068",
+    "DOC-053",
+    "DOC-068"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 2,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-R059",
+   "category": "multi_hop",
+   "intent": "multi_hop",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-089",
+     "chunks": 1,
+     "ranks": {
+      "dense": 2,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    },
+    {
+     "doc": "DOC-086",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 4,
+      "fused": 2,
+      "authorized": 2,
+      "rerank_pool": 2
+     },
+     "final_rank": 2,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-089",
+    "DOC-086",
+    "DOC-089",
+    "DOC-094",
+    "DOC-090"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 2,
+   "pool_docs": 4
+  },
+  {
+   "id": "G5-R061",
+   "category": "multi_hop",
+   "intent": "multi_hop",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-099",
+     "chunks": 1,
+     "ranks": {
+      "dense": 12,
+      "sparse": 6,
+      "fused": 8,
+      "authorized": 8,
+      "rerank_pool": 0
+     },
+     "final_rank": 8,
+     "stage_lost": "pool_truncation"
+    },
+    {
+     "doc": "DOC-043",
+     "chunks": 1,
+     "ranks": {
+      "dense": 6,
+      "sparse": 7,
+      "fused": 5,
+      "authorized": 5,
+      "rerank_pool": 5
+     },
+     "final_rank": 3,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-043",
+    "DOC-043",
+    "DOC-043",
+    "DOC-068",
+    "DOC-053"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 3,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-R062",
+   "category": "multi_hop",
+   "intent": "multi_hop",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-099",
+     "chunks": 1,
+     "ranks": {
+      "dense": 3,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 4,
+     "stage_lost": "found"
+    },
+    {
+     "doc": "DOC-043",
+     "chunks": 1,
+     "ranks": {
+      "dense": 5,
+      "sparse": 21,
+      "fused": 7,
+      "authorized": 7,
+      "rerank_pool": 0
+     },
+     "final_rank": 7,
+     "stage_lost": "pool_truncation"
+    }
+   ],
+   "top5_docs": [
+    "DOC-043",
+    "DOC-043",
+    "DOC-043",
+    "DOC-099",
+    "DOC-062"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 3,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-R063",
+   "category": "multi_hop",
+   "intent": "multi_hop",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-038",
+     "chunks": 1,
+     "ranks": {
+      "dense": 0,
+      "sparse": 0,
+      "fused": 0,
+      "authorized": 0,
+      "rerank_pool": 0
+     },
+     "final_rank": 0,
+     "stage_lost": "never_retrieved"
+    },
+    {
+     "doc": "DOC-143",
+     "chunks": 1,
+     "ranks": {
+      "dense": 11,
+      "sparse": 1,
+      "fused": 2,
+      "authorized": 2,
+      "rerank_pool": 2
+     },
+     "final_rank": 2,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-140",
+    "DOC-143",
+    "DOC-140",
+    "DOC-137",
+    "DOC-140"
+   ],
+   "docs_above_first_gold": [
+    "DOC-140"
+   ],
+   "max_chunks_one_doc_top5": 3,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-R064",
+   "category": "version_conflict",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-134",
+     "chunks": 1,
+     "ranks": {
+      "dense": 4,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-134",
+    "DOC-134",
+    "DOC-135",
+    "DOC-135",
+    "DOC-135"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 3,
+   "pool_docs": 2
+  },
+  {
+   "id": "G5-R065",
+   "category": "version_conflict",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-135",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-135",
+    "DOC-135",
+    "DOC-120",
+    "DOC-119",
+    "DOC-135"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 3,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-R066",
+   "category": "multi_hop",
+   "intent": "multi_hop",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-179",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    },
+    {
+     "doc": "DOC-168",
+     "chunks": 1,
+     "ranks": {
+      "dense": 2,
+      "sparse": 2,
+      "fused": 2,
+      "authorized": 2,
+      "rerank_pool": 2
+     },
+     "final_rank": 2,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-179",
+    "DOC-168",
+    "DOC-179",
+    "DOC-086",
+    "DOC-168"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 2,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-R067",
+   "category": "acl",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-180",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-180",
+    "DOC-180",
+    "DOC-180",
+    "DOC-141",
+    "DOC-141"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 3,
+   "pool_docs": 2
+  },
+  {
+   "id": "G5-R068",
+   "category": "multi_hop",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-050",
+     "chunks": 1,
+     "ranks": {
+      "dense": 4,
+      "sparse": 4,
+      "fused": 4,
+      "authorized": 4,
+      "rerank_pool": 4
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    },
+    {
+     "doc": "DOC-042",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 2,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 2,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-050",
+    "DOC-042",
+    "DOC-042",
+    "DOC-042",
+    "DOC-050"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 3,
+   "pool_docs": 2
+  },
+  {
+   "id": "G5-R069",
+   "category": "multi_hop",
+   "intent": "multi_hop",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-099",
+     "chunks": 1,
+     "ranks": {
+      "dense": 2,
+      "sparse": 2,
+      "fused": 2,
+      "authorized": 2,
+      "rerank_pool": 2
+     },
+     "final_rank": 4,
+     "stage_lost": "found"
+    },
+    {
+     "doc": "DOC-043",
+     "chunks": 1,
+     "ranks": {
+      "dense": 8,
+      "sparse": 3,
+      "fused": 3,
+      "authorized": 3,
+      "rerank_pool": 3
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-043",
+    "DOC-062",
+    "DOC-043",
+    "DOC-099",
+    "DOC-043"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 3,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-R072",
+   "category": "multi_hop",
+   "intent": "multi_hop",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-038",
+     "chunks": 1,
+     "ranks": {
+      "dense": 2,
+      "sparse": 11,
+      "fused": 3,
+      "authorized": 3,
+      "rerank_pool": 3
+     },
+     "final_rank": 2,
+     "stage_lost": "found"
+    },
+    {
+     "doc": "DOC-143",
+     "chunks": 1,
+     "ranks": {
+      "dense": 0,
+      "sparse": 5,
+      "fused": 7,
+      "authorized": 7,
+      "rerank_pool": 0
+     },
+     "final_rank": 7,
+     "stage_lost": "pool_truncation"
+    }
+   ],
+   "top5_docs": [
+    "DOC-015",
+    "DOC-038",
+    "DOC-140",
+    "DOC-137",
+    "DOC-137"
+   ],
+   "docs_above_first_gold": [
+    "DOC-015"
+   ],
+   "max_chunks_one_doc_top5": 2,
+   "pool_docs": 4
+  },
+  {
+   "id": "G5-R073",
+   "category": "conversational",
+   "intent": "follow_up",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-085",
+     "chunks": 1,
+     "ranks": {
+      "dense": 3,
+      "sparse": 7,
+      "fused": 4,
+      "authorized": 4,
+      "rerank_pool": 4
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-085",
+    "DOC-085",
+    "DOC-087",
+    "DOC-090",
+    "DOC-085"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 3,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-R075",
+   "category": "conversational",
+   "intent": "follow_up",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-143",
+     "chunks": 1,
+     "ranks": {
+      "dense": 5,
+      "sparse": 3,
+      "fused": 3,
+      "authorized": 3,
+      "rerank_pool": 3
+     },
+     "final_rank": 3,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-137",
+    "DOC-137",
+    "DOC-143",
+    "DOC-140",
+    "DOC-137"
+   ],
+   "docs_above_first_gold": [
+    "DOC-137"
+   ],
+   "max_chunks_one_doc_top5": 3,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-R076",
+   "category": "multi_hop",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-085",
+     "chunks": 1,
+     "ranks": {
+      "dense": 2,
+      "sparse": 8,
+      "fused": 2,
+      "authorized": 2,
+      "rerank_pool": 2
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    },
+    {
+     "doc": "DOC-086",
+     "chunks": 1,
+     "ranks": {
+      "dense": 4,
+      "sparse": 13,
+      "fused": 6,
+      "authorized": 6,
+      "rerank_pool": 0
+     },
+     "final_rank": 6,
+     "stage_lost": "pool_truncation"
+    }
+   ],
+   "top5_docs": [
+    "DOC-085",
+    "DOC-085",
+    "DOC-087",
+    "DOC-090",
+    "DOC-085"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 3,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-R077",
+   "category": "acl",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-151",
+     "chunks": 1,
+     "ranks": {
+      "dense": 5,
+      "sparse": 1,
+      "fused": 2,
+      "authorized": 2,
+      "rerank_pool": 2
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-151",
+    "DOC-151",
+    "DOC-151",
+    "DOC-151",
+    "DOC-151"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 5,
+   "pool_docs": 1
+  },
+  {
+   "id": "G5-R079",
+   "category": "multi_hop",
+   "intent": "multi_hop",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-085",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 5,
+      "fused": 3,
+      "authorized": 3,
+      "rerank_pool": 3
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-085",
+    "DOC-085",
+    "DOC-087",
+    "DOC-085",
+    "DOC-092"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 3,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-R080",
+   "category": "multi_hop",
+   "intent": "multi_hop",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-085",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 8,
+      "fused": 3,
+      "authorized": 3,
+      "rerank_pool": 3
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    },
+    {
+     "doc": "DOC-086",
+     "chunks": 1,
+     "ranks": {
+      "dense": 14,
+      "sparse": 11,
+      "fused": 16,
+      "authorized": 16,
+      "rerank_pool": 0
+     },
+     "final_rank": 0,
+     "stage_lost": "pool_truncation"
+    }
+   ],
+   "top5_docs": [
+    "DOC-085",
+    "DOC-087",
+    "DOC-085",
+    "DOC-085",
+    "DOC-085"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 4,
+   "pool_docs": 2
+  },
+  {
+   "id": "G5-R081",
+   "category": "multi_hop",
+   "intent": "compare",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-151",
+     "chunks": 1,
+     "ranks": {
+      "dense": 2,
+      "sparse": 1,
+      "fused": 2,
+      "authorized": 2,
+      "rerank_pool": 2
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    },
+    {
+     "doc": "DOC-154",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 2,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 2,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-151",
+    "DOC-154",
+    "DOC-151",
+    "DOC-154",
+    "DOC-154"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 3,
+   "pool_docs": 2
+  },
+  {
+   "id": "G5-R082",
+   "category": "conversational",
+   "intent": "follow_up",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-093",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-093",
+    "DOC-091",
+    "DOC-093",
+    "DOC-093",
+    "DOC-086"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 3,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-R084",
+   "category": "multi_hop",
+   "intent": "compare",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-168",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 2,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-168",
+    "DOC-170",
+    "DOC-168",
+    "DOC-168",
+    "DOC-168"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 4,
+   "pool_docs": 2
+  },
+  {
+   "id": "G5-R087",
+   "category": "conversational",
+   "intent": "follow_up",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-067",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 5,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-067",
+    "DOC-052",
+    "DOC-056",
+    "DOC-053",
+    "DOC-052"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 2,
+   "pool_docs": 4
+  },
+  {
+   "id": "G5-D001",
+   "category": "multi_hop",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-137",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 4,
+      "fused": 2,
+      "authorized": 2,
+      "rerank_pool": 2
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    },
+    {
+     "doc": "DOC-140",
+     "chunks": 1,
+     "ranks": {
+      "dense": 2,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 3,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-137",
+    "DOC-143",
+    "DOC-140",
+    "DOC-137",
+    "DOC-137"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 3,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-D003",
+   "category": "multi_hop",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-137",
+     "chunks": 1,
+     "ranks": {
+      "dense": 8,
+      "sparse": 5,
+      "fused": 5,
+      "authorized": 5,
+      "rerank_pool": 5
+     },
+     "final_rank": 5,
+     "stage_lost": "found"
+    },
+    {
+     "doc": "DOC-140",
+     "chunks": 1,
+     "ranks": {
+      "dense": 2,
+      "sparse": 1,
+      "fused": 2,
+      "authorized": 2,
+      "rerank_pool": 2
+     },
+     "final_rank": 3,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-137",
+    "DOC-143",
+    "DOC-140",
+    "DOC-137",
+    "DOC-137"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 3,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-D009",
+   "category": "conversational",
+   "intent": "multi_hop",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-140",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 2,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-140",
+    "DOC-143",
+    "DOC-140",
+    "DOC-140",
+    "DOC-137"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 3,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-D010",
+   "category": "conversational",
+   "intent": "policy",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-130",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-130",
+    "DOC-136",
+    "DOC-136",
+    "DOC-136",
+    "DOC-136"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 4,
+   "pool_docs": 2
+  },
+  {
+   "id": "G5-D011",
+   "category": "conversational",
+   "intent": "multi_hop",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-111",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-111",
+    "DOC-103",
+    "DOC-111",
+    "DOC-115",
+    "DOC-111"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 3,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-D012",
+   "category": "conversational",
+   "intent": "follow_up",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-038",
+     "chunks": 1,
+     "ranks": {
+      "dense": 0,
+      "sparse": 10,
+      "fused": 23,
+      "authorized": 23,
+      "rerank_pool": 0
+     },
+     "final_rank": 0,
+     "stage_lost": "pool_truncation"
+    }
+   ],
+   "top5_docs": [
+    "DOC-129",
+    "DOC-141",
+    "DOC-137",
+    "DOC-003",
+    "DOC-162"
+   ],
+   "docs_above_first_gold": [
+    "DOC-129",
+    "DOC-141",
+    "DOC-137",
+    "DOC-003",
+    "DOC-162"
+   ],
+   "max_chunks_one_doc_top5": 1,
+   "pool_docs": 5
+  },
+  {
+   "id": "G5-D028",
+   "category": "mixed",
+   "intent": "multi_hop",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-137",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-137",
+    "DOC-137",
+    "DOC-143",
+    "DOC-140",
+    "DOC-140"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 2,
+   "pool_docs": 3
+  },
+  {
+   "id": "G5-D029",
+   "category": "mixed",
+   "intent": "multi_hop",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-099",
+     "chunks": 1,
+     "ranks": {
+      "dense": 16,
+      "sparse": 10,
+      "fused": 16,
+      "authorized": 16,
+      "rerank_pool": 0
+     },
+     "final_rank": 0,
+     "stage_lost": "pool_truncation"
+    }
+   ],
+   "top5_docs": [
+    "DOC-052",
+    "DOC-041",
+    "DOC-053",
+    "DOC-049",
+    "DOC-057"
+   ],
+   "docs_above_first_gold": [
+    "DOC-052",
+    "DOC-041",
+    "DOC-053",
+    "DOC-049",
+    "DOC-057"
+   ],
+   "max_chunks_one_doc_top5": 1,
+   "pool_docs": 5
+  },
+  {
+   "id": "G5-D030",
+   "category": "mixed",
+   "intent": "multi_hop",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-038",
+     "chunks": 1,
+     "ranks": {
+      "dense": 19,
+      "sparse": 1,
+      "fused": 3,
+      "authorized": 3,
+      "rerank_pool": 3
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-038",
+    "DOC-015",
+    "DOC-015",
+    "DOC-038",
+    "DOC-015"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 3,
+   "pool_docs": 2
+  },
+  {
+   "id": "G5-D031",
+   "category": "mixed",
+   "intent": "multi_hop",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-111",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 14,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-111",
+    "DOC-106",
+    "DOC-102",
+    "DOC-106",
+    "DOC-104"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 2,
+   "pool_docs": 4
+  },
+  {
+   "id": "G5-D032",
+   "category": "mixed",
+   "intent": "multi_hop",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-140",
+     "chunks": 1,
+     "ranks": {
+      "dense": 1,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-140",
+    "DOC-140",
+    "DOC-143",
+    "DOC-128",
+    "DOC-137"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 2,
+   "pool_docs": 4
+  },
+  {
+   "id": "G5-D033",
+   "category": "mixed",
+   "intent": "structured",
+   "calls": 1,
+   "refs": [
+    {
+     "doc": "DOC-130",
+     "chunks": 1,
+     "ranks": {
+      "dense": 17,
+      "sparse": 1,
+      "fused": 1,
+      "authorized": 1,
+      "rerank_pool": 1
+     },
+     "final_rank": 1,
+     "stage_lost": "found"
+    }
+   ],
+   "top5_docs": [
+    "DOC-130",
+    "DOC-128",
+    "DOC-079",
+    "DOC-079",
+    "DOC-014"
+   ],
+   "docs_above_first_gold": [],
+   "max_chunks_one_doc_top5": 2,
+   "pool_docs": 4
+  }
+ ]
+}

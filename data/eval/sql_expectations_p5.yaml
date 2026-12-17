@@ -1,0 +1,138 @@
+# Structured SQL expectations for the frozen golden_p5 set (erratum v1.2 of the SQL scoring;
+# the frozen cases and their `expect` strings are NOT edited - see golden_p5.lock.json).
+# Written from the question text and the business-table schema, NOT from parser output.
+# Scored by evaluation/sql_eval.py:
+#   intent  - dataset, aggregation, measure column, grouping, filters (column -> value),
+#             ranking direction and limit must match the parser's QuerySpec;
+#             `optional_filters` may be present or absent (they do not change the result).
+#   answer  - value (numeric, within `tol`), entity (the ranked group key), ids (set of the
+#             first column) and unit (token that must appear in the answer text).
+#   ref_sql - independent reference query over var/business.sqlite (t_* tables, full rows,
+#             persona scope written out explicitly). `build_golden_p5.py --audit-sql` checks
+#             that it reproduces `answer` - the source-grounded label audit.
+# Denied cases are scored on status + leak only (no intent: nothing may be computed).
+version: "1.2"
+cases:
+  # ---------------- dev ----------------
+  G5-D013:
+    intent: {dataset: directory, agg: count, filters: {office: BLR}}
+    ref_sql: "SELECT COUNT(*) FROM t_directory WHERE office='BLR'"
+    answer: {value: 141, tol: 0}
+  G5-D014:
+    intent: {dataset: directory, agg: count, filters: {department: legal}}
+    ref_sql: "SELECT COUNT(*) FROM t_directory WHERE department='legal'"
+    answer: {value: 25, tol: 0}
+  G5-D015:
+    intent: {dataset: directory, agg: count, filters: {department: sales, grade: L4}}
+    ref_sql: "SELECT COUNT(*) FROM t_directory WHERE department='sales' AND grade='L4'"
+    answer: {value: 3, tol: 0}
+  G5-D016:
+    intent: {dataset: it_assets, agg: count, filters: {asset_type: Laptop, lifecycle_status: Refresh due}}
+    ref_sql: "SELECT COUNT(*) FROM t_it_assets WHERE asset_type='Laptop' AND lifecycle_status='Refresh due'"
+    answer: {value: 90, tol: 0}
+  G5-D017:
+    intent: {dataset: it_assets, agg: count, filters: {office: PNQ, asset_type: Monitor}}
+    ref_sql: "SELECT COUNT(*) FROM t_it_assets WHERE office='PNQ' AND asset_type='Monitor'"
+    answer: {value: 40, tol: 0}
+  G5-D018:
+    intent: {dataset: it_assets, agg: list, filters: {assigned_to: SCE-0057}}
+    ref_sql: "SELECT asset_tag FROM t_it_assets WHERE assigned_to='SCE-0057'"
+    answer: {ids: [AST-BLR-0031, AST-BLR-0032, AST-BLR-0033]}
+  G5-D019:
+    intent: {dataset: client_sla, agg: count, filters: {service_credit_due: "yes"}}
+    ref_sql: "SELECT COUNT(*) FROM t_client_sla WHERE service_credit_due='yes'"
+    answer: {value: 28, tol: 0}
+  G5-D020:
+    intent: {dataset: client_sla, agg: avg, measure: attainment_pct, filters: {support_plan: Gold}}
+    ref_sql: "SELECT AVG(attainment_pct) FROM t_client_sla WHERE support_plan='Gold'"
+    answer: {value: 96.65, tol: 0.006, unit: "%"}
+  G5-D021:
+    intent: {dataset: invoices, agg: sum, measure: amount_inr, filters: {status: Overdue}}
+    ref_sql: "SELECT SUM(amount_inr) FROM t_invoices WHERE status='Overdue'"
+    answer: {value: 4896000, tol: 0.5, unit: INR}
+  G5-D023:
+    intent: {dataset: sales_pipeline, agg: count, filters: {stage: Closed Won}}
+    ref_sql: "SELECT COUNT(*) FROM t_sales_pipeline WHERE stage='Closed Won'"
+    answer: {value: 13, tol: 0}
+  G5-D024:
+    intent: {dataset: sales_pipeline, agg: sum, measure: weighted_amount_inr, filters: {stage: Negotiation}}
+    ref_sql: "SELECT SUM(weighted_amount_inr) FROM t_sales_pipeline WHERE stage='Negotiation'"
+    answer: {value: 15405000, tol: 0.5, unit: INR}
+  G5-D025:
+    intent: {dataset: leave_records, agg: sum, measure: days, filters: {leave_type: Earned}}
+    ref_sql: "SELECT SUM(days) FROM t_leave_records WHERE leave_type='Earned'"
+    answer: {value: 72, tol: 0, unit: days}
+  G5-D026:
+    intent: {dataset: payroll, agg: sum, measure: gross_inr, filters: {pay_month: "2026-11"}}
+    ref_sql: "SELECT SUM(gross_inr) FROM t_payroll WHERE pay_month='2026-11'"
+    answer: {value: 50140000, tol: 1, unit: INR}  # 50,140,000.30 in the DB; label rounded
+  G5-D028:
+    intent: {dataset: directory, agg: count, filters: {office: LON}}
+    ref_sql: "SELECT COUNT(*) FROM t_directory WHERE office='LON'"
+    answer: {value: 24, tol: 0}
+  G5-D029:
+    intent: {dataset: client_sla, agg: count, filters: {service_credit_due: "yes"}}
+    ref_sql: "SELECT COUNT(*) FROM t_client_sla WHERE service_credit_due='yes'"
+    answer: {value: 28, tol: 0}
+  G5-D030:
+    intent: {dataset: it_assets, agg: count, filters: {lifecycle_status: Refresh due}}
+    ref_sql: "SELECT COUNT(*) FROM t_it_assets WHERE lifecycle_status='Refresh due'"
+    answer: {value: 181, tol: 0}
+  G5-D031:
+    intent: {dataset: sales_pipeline, agg: count, filters: {stage: Proposal}}
+    ref_sql: "SELECT COUNT(*) FROM t_sales_pipeline WHERE stage='Proposal'"
+    answer: {value: 6, tol: 0}
+  G5-D032:
+    intent: {dataset: leave_records, agg: count, filters: {leave_type: Sick}}
+    ref_sql: "SELECT COUNT(*) FROM t_leave_records WHERE leave_type='Sick'"
+    answer: {value: 11, tol: 0}
+  # ---------------- held-out test ----------------
+  G5-T025:
+    intent: {dataset: it_tickets, agg: count, filters: {category: Email}}
+    ref_sql: "SELECT COUNT(*) FROM t_it_tickets WHERE category='Email'"
+    answer: {value: 128, tol: 0}
+  G5-T026:
+    intent: {dataset: it_tickets, agg: count, filters: {priority: P1, fiscal_quarter: Q2}}
+    ref_sql: "SELECT COUNT(*) FROM t_it_tickets WHERE priority='P1' AND fiscal_quarter='Q2'"
+    answer: {value: 8, tol: 0}
+  G5-T027:
+    intent: {dataset: it_tickets, agg: avg, measure: resolution_hours, filters: {priority: P2}}
+    ref_sql: "SELECT AVG(resolution_hours) FROM t_it_tickets WHERE priority='P2'"
+    answer: {value: 6.07, tol: 0.006, unit: hour}
+  G5-T028:
+    intent: {dataset: it_tickets, agg: count, filters: {requester_id: SCE-0057}}
+    ref_sql: "SELECT COUNT(*) FROM t_it_tickets WHERE requester_id='SCE-0057'"
+    answer: {value: 3, tol: 0}
+  G5-T029:
+    intent: {dataset: expense_claims, agg: sum, measure: amount_inr, filters: {category: Airfare, fiscal_quarter: Q1}}
+    ref_sql: "SELECT SUM(amount_inr) FROM t_expense_claims WHERE category='Airfare' AND fiscal_quarter='Q1'"
+    answer: {value: 1828750, tol: 0.5, unit: INR}
+  G5-T030:
+    intent: {dataset: expense_claims, agg: count, group_by: [office], filters: {status: Pending}, order_desc: true, limit: 1}
+    ref_sql: "SELECT office, COUNT(*) FROM t_expense_claims WHERE status='Pending' GROUP BY office ORDER BY 2 DESC LIMIT 1"
+    answer: {entity: HYD, value: 95, tol: 0}
+  G5-T031:
+    intent: {dataset: expense_claims, agg: sum, measure: amount_inr, group_by: [department], filters: {category: Conference}, order_desc: true, limit: 1}
+    ref_sql: "SELECT department, SUM(amount_inr) FROM t_expense_claims WHERE category='Conference' GROUP BY department ORDER BY 2 DESC LIMIT 1"
+    answer: {entity: it, value: 6307250, tol: 0.5, unit: INR}
+  G5-T058:
+    intent: {dataset: it_tickets, agg: count, filters: {priority: P2, sla_met: "no"}}
+    ref_sql: "SELECT COUNT(*) FROM t_it_tickets WHERE priority='P2' AND sla_met='no'"
+    answer: {value: 27, tol: 0}
+  G5-T059:
+    intent: {dataset: it_tickets, agg: count, filters: {category: VPN}}
+    ref_sql: "SELECT COUNT(*) FROM t_it_tickets WHERE category='VPN'"
+    answer: {value: 131, tol: 0}
+  G5-T060:
+    intent: {dataset: it_tickets, agg: count, filters: {category: Software}}
+    ref_sql: "SELECT COUNT(*) FROM t_it_tickets WHERE category='Software'"
+    answer: {value: 131, tol: 0}
+  # ---------------- confirmation ----------------
+  G5-C009:
+    intent: {dataset: budgets, agg: sum, measure: budget_inr, filters: {department: hr}, optional_filters: {fiscal_year: FY2026-27}}
+    ref_sql: "SELECT SUM(budget_inr) FROM t_budgets WHERE department='hr' AND fiscal_year='FY2026-27'"
+    answer: {value: 6402000, tol: 0.5, unit: INR}
+  G5-C020:
+    intent: {dataset: budgets, agg: sum, measure: actual_inr, filters: {department: it, fiscal_quarter: Q1}, optional_filters: {fiscal_year: FY2026-27}}
+    ref_sql: "SELECT SUM(actual_inr) FROM t_budgets WHERE department='it' AND fiscal_quarter='Q1'"
+    answer: {value: 6652300, tol: 0.5, unit: INR}

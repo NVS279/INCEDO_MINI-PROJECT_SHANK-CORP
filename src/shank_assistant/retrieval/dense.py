@@ -54,6 +54,9 @@ class RetrievalResult:
     degraded: list[str] = field(default_factory=list)
     # Reranker score of each returned item (same order as evidence), when a reranker ran.
     rerank_scores: list[float] = field(default_factory=list)
+    # Optional stage trace (HybridRetriever.trace_stages): stage -> [(chunk_id, doc_id)] in rank
+    # order. Diagnosis/observability only; ids, never text, so it is safe to log.
+    stages: dict[str, list[tuple[str, str]]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)

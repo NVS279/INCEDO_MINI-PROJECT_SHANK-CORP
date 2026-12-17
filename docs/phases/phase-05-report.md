@@ -1,5 +1,7 @@
 # Phase 5 report — secure NL→SQL, table citations, 180-item corpus, frozen 200-case evaluation
-Status: **gate reached 2026-12-17; awaiting user approval.** Plan `docs/phase_plans/05.md` (+ the two
+Status: **hardening pass done; gate reached again 2026-12-17; awaiting user approval.** The
+hardening section at the end supersedes earlier statements where they differ (marked ⚠).
+Original status: gate reached 2026-12-17. Plan `docs/phase_plans/05.md` (+ the two
 clarification messages and the six accepted assumptions), V4.1 §5. ADR 0020.
 Elapsed: **≈ 2.4 h active** of the 3 h planning target. Two sessions: 22:44–00:05 and 11:15–12:15 IST.
 Wall clock was 13.5 h, including ≈ 11 h idle (usage limit, then waiting for the user).
@@ -65,7 +67,7 @@ Wall clock was 13.5 h, including ≈ 11 h idle (usage limit, then waiting for th
 | **P5 held-out test + confirm (exp_023, shipped baseline)** | **0.763** | **0.956** | **0.905** | **11/12** |
 
 - **Historical comparability vs current correctness.** The regression on the historical labels is real and reported as such.
-  - In 22 of 23 rank losses, a new Phase 5 document ranks above the labelled evidence. In the cases inspected, it states the same fact.
+  - ⚠ Original claim "22 of 23 rank losses are equivalent" was based on inspection without a fixed rule. The hardening adjudication of all 26 rank-loss cases found **18 equivalent**, 3 partially sufficient, 1 irrelevant, 4 missing required evidence.
   - Historical labels were not widened. Answer-level scoring in Phase 7 decides whether these are errors.
 - **Evidence R@5 target (≥ 85%):** met on held-out (0.956) and on dev (0.880). The held-out set had 0 leaks.
 - **One version-selection miss:** G5-C011 retrieved the superseded DOC-152 in its top 5.
@@ -87,7 +89,7 @@ Wall clock was 13.5 h, including ≈ 11 h idle (usage limit, then waiting for th
 - **Dev:** 14/21 at first, 21/21 after three parser fixes found on dev cases: clause scoping for mixed questions, plurals, and order-free multi-word values.
 - **Held-out:** test 11/11 and confirm 3/3, run once.
 - **Overall:** 0 leaks; denied and partial-scope cases are refused with no numbers. **SQL target ≥ 90% met.**
-- **Caveat:** G5-T030 ranked offices by amount instead of count, and passed only because HYD leads both (backlog).
+- **Caveat:** G5-T030 ranked offices by amount instead of count, and passed only because HYD leads both. ⚠ Fixed in hardening; under structured scoring the original parser was dev 20/21, test 10/11 (see Hardening).
 
 ## Citation and security tests
 - `tasks.py check`: ruff clean, mypy --strict clean (117 files), **328 passed** (P4: 250), coverage **85%** (P4: 84%).
@@ -111,7 +113,7 @@ Wall clock was 13.5 h, including ≈ 11 h idle (usage limit, then waiting for th
 - Multi-hop evidence on the comparable set: 3/11 (P7 selective reassessment).
 - Answer correctness, multi-hop correctness, faithfulness, citation accuracy/completeness, refusal, injection and guard false positives are **not measured in Phase 5**. They are Phase 7/8 items, per the clarifications; Phase 3 values remain the latest.
 - Moved P5 → P7 (not in the Phase 5 instruction scope): claim–question entity check (P3-052) and claim-form check (P3-025).
-- 16 unchanged documents were re-published at the full P5 ingest with the same sha256 (cause not yet found; P6).
+- ⚠ 16 unchanged documents re-published: cause found in hardening (OCR logic version change, intended); a related real defect was fixed.
 - Judge-calibration pack: **awaits your review** in P7. No human approval is claimed.
 
 ## Remaining budget (V4.1)
@@ -134,3 +136,113 @@ python scripts/tasks.py check ; python scripts/tasks.py ui-test
 
 ## Next
 Phase 6 (real authentication and sessions, rate limiting, ingestion through the API, hosted-provider gates) after explicit `APPROVED, begin Phase 6`.
+
+
+## Hardening pass (2026-12-17, ADR 0021)
+Claims are tagged **[I]** implemented, **[M]** measured, **[Inf]** inferred, **[U]** unverified.
+
+1. **Time** [M]: 12:29 to 14:20 IST, **≈ 1.9 h** against a 2.5 h budget. No extension was used. Most wall time was spent on model-bound runs (one heavy model at a time).
+2. **Label corrections** [I]: errata v1.2 (`golden_p5_errata_v1_2.yaml`), applied to a generated view (`golden_p5_v1_2.yaml`). The frozen file and lock are untouched.
+   - One label changed: G5-D003 (dev) is answerable. DOC-140 says "Paternity leave: 10 days", reached via DOC-137.
+   - Units were added for 53 weak numeric labels.
+   - The new view counts dev multi_hop 19 vs a plan of 18, and dev unanswerable 11 vs 12 (reported as notes).
+   - Post-hoc adjudication of the 145 regression cases is kept as a separate view and is never called independent.
+3. **Scoring changes** [I]:
+   - SQL: structured scoring (operation + value + entity/id set + unit + leak). Every reference SQL reproduces its label from the DB.
+   - Documents: strict value/word/unit matching, with negative tests (`test_strict_matching.py`, `test_sql_scoring.py`).
+   - The legacy substring scores are still reported.
+   - Limitation [M, tested]: a neighbouring number's unit can satisfy the 30-character unit window.
+4. **SQL fixes and accuracy** [M]:
+   - Fixes: "most/fewest <records>" now counts records instead of summing a measure; "headcount" is a count; duplicate filters are removed. Built on dev fixtures where the count and amount leaders differ.
+   - Original parser under structured scoring: dev 20/21, test 10/11, confirm 3/3. Its two failures had passed the substring check by accident: D015 and T030.
+   - Hardened parser: **dev 21/21, test 11/11, confirm 3/3, 0 leaks** (one corrected held-out SQL pass).
+   - T030's test result is not independent evidence, because the defect was first seen on that case.
+5. **Unanswerable audit** [M]: all 20 cases were checked by full-text search over every document (any classification, any lifecycle) and every business table.
+   - 1 answerable: D003, corrected.
+   - 2 false premise (R014 Dubai office, R070 L1 card limit): the refusal stands; P7 should also accept a cited correction.
+   - 10 related but not stated; 7 absent.
+6. **Regression diagnosis** [M]: stage tracing over the 145 historical cases (120 ranked, 144 refs).
+   - Outcomes: 129 found, **12 pool truncation** (authorized rank 6–16, cut by the 5-item reranker pool), **3 never retrieved**.
+   - 0 losses in fusion, authorization, version filtering or the reranker.
+   - Crowding: in 70/120 cases one document holds 3 or more of the top-5 slots.
+   - Never retrieved: DOC-168 (P3-036/R037; adjudicated: DOC-170 is the correct in-force version) and the headcount hop DOC-038 (P3-056/062: a decomposition gap).
+   - Dev split: 87 found, 11 pool truncation, 3 never retrieved.
+   - **Adjudication** [M, post-hoc] of all 26 rank-loss cases under a rule fixed before scoring: 18 equivalent, 3 partially sufficient (lower authority, not credited), 1 irrelevant, 4 missing required evidence (multi-hop), 0 misleading, 0 wrong version.
+   - **DOC-152 / G5-C011** [I, M]: a real defect. "Chat history" matched the compare pattern, which keeps superseded versions. Fixed with a regression test. Held-out run 3: 0 version errors.
+7. **Candidate vs final recall** [M], historical, before reranking (authorized pool):
+
+   | Stage | @5 | @10 | @15 |
+   |---|---|---|---|
+   | Candidate recall (authorized) | 0.896 | 0.972 | 0.972 |
+   | Dense | 0.84 | — | — |
+   | BM25 | 0.833 | — | — |
+
+   - All refs in the top 5: 105/120 cases; in the top 10: 116/120.
+   - Final R@5 is 0.917 (historical labels) and 0.958 (adjudicated).
+8. **Experiments run** [M] (one variable each, paired bootstrap; decisions on adjudicated labels):
+   - **A, pool 10** (exp_026/027):
+     - historical: R@5 +0.017 [−0.025, +0.058], not significant;
+     - adjudicated: R@5 −0.004 [−0.037, +0.029], multi-hop 5/11 unchanged;
+     - reranker time about doubles.
+     - **Rejected.**
+   - **E1, pool 10 for multi_hop/compare only**: no change, multi-hop 4/11. **Rejected.**
+   - **E2, bounded decomposition for multi_hop/compare** (≤ 3 retrievals, no loop):
+     - adjudicated: multi-hop **5/11 → 7/11**, R@5 +0.008 (2 wins, 0 losses), MRR −0.001 (not significant);
+     - dev: multi-hop 8/17 → 10/17, R@5 +0.013, MRR −0.006 (not significant);
+     - historical: multi-hop 3/11 → 5/11;
+     - balanced serving p95 **5.40 s vs 2.20 s**.
+     - **Not selected** under the 2 s budget, the same rule that rejected adaptive. It ships off (`adaptive.decompose_intents`) for P7/P9.
+9. **Experiments skipped** [M-justified]:
+   - pool 15: candidate recall @15 = @10.
+   - B (RRF): 0 fusion losses.
+   - C (BGE-M3) and D (fixed_256): only 3 never-retrieved refs, which are a label limitation and a decomposition gap, not embedding or chunking failures.
+10. **P3 vs original P5 vs hardened P5** [M] (evidence-level, retrieval-only; R@1 / R@5 / MRR, multi-hop all-hops@5):
+
+    | Set | P3 (exp_017, 63 items) | Original P5 | Hardened P5 (production unchanged) |
+    |---|---|---|---|
+    | 145 historical labels | 0.750 / 0.958 / 0.893, 7/11 | 0.625 / 0.917 / 0.809, 3/11 | 0.625 / 0.917 / 0.809, 3/11 (exp_026) |
+    | 145 revalidated labels | — | 0.626 / 0.919 / 0.809 | not re-run |
+    | 145 **post-hoc adjudicated** | — | not measured | **0.758 / 0.958 / 0.902, 5/11** (exp_027) |
+    | P5 dev 120 | — | 0.601 / 0.880 / 0.798, 7/16 (v1.1) | 0.594 / 0.881 / 0.792, 8/17 (errata view; D003 now has evidence) |
+    | Held-out test + confirm | — | 0.763 / 0.956 / 0.905, 11/12 | 0.763 / 0.956 / 0.907, 11/12, 0 version errors (exp_030) |
+
+11. **Historical vs revalidated or adjudicated** [M]:
+    - Historical-label comparability: R@5 is still −0.042 vs P3; not recovered.
+    - On adjudicated current-corpus labels the system reaches the aspirational R@1 0.75 / R@5 0.958 / MRR 0.89 targets. [Inf] The historical regression is therefore mostly label coverage, not retrieval quality.
+    - This recovery comes from crediting equivalent evidence **post hoc**, not from a system change, and is not independent evidence.
+12. **Multi-hop** [M]: adjudicated 5/11 in production; 7/11 is reachable only with decomposition (off for latency). The 7/11 objective is **not met in production**. Held-out: 11/12.
+13. **Latency and RAM** [M]:
+    - Balanced serving benchmark, 290 queries per configuration: production p50/p95 **1.45 / 2.20 s**; 89 % of questions within 2 s. p95 is **> 2 s** (P9, unchanged).
+    - Retrieval-run peak process RSS: 1.33–1.44 GB.
+    - In-run experiment latency is unreliable under load and is not used for decisions.
+14. **Republication** [M, I]:
+    - The 16 PDFs keep the same sha256. Cause: `OCR_LOGIC_VERSION` ocr-2.1 → 2.2 (the UTF-8 fix) is part of the idempotence key. Re-processing was intended; there are no duplicate chunks.
+    - A real defect was found and fixed: same bytes with changed **governed metadata** (ACL, classification, supersedes, …) were skipped as "unchanged". DOC-168 had a stale `supersedes`.
+    - Now re-processed with fresh approvals and an audit event; integration test added.
+    - The production re-ingest (backup first) re-published only DOC-168.
+15. **External references** [M]:
+    - 20 documents, all in `external_sources.yaml` with URL, publisher, licence and hash; all U.S. federal public domain. By phase: P1 4, P2 2, P3 6, P5 8. 0 synthetic stand-ins.
+    - The recorded hash was re-verified from retained raw bytes for **5/20**. For the other 15 [U], only the reviewed text copy was kept.
+    - The registry header said "six"; it is now corrected.
+16. **Production index** [M]: `chunks_8b119cdc8c7f`.
+    - 178 published documents; catalog chunks = FTS rows = Qdrant points = manifest = **2,009**; 0 duplicate chunk ids.
+    - Every point's payload (ACL, classification, version fields) matches the catalog: 0 mismatches.
+    - 0 published chunks lack a citation locator. Audit chain OK.
+    - The final configuration (the production baseline) was evaluated on this index: exp_026–030.
+17. **Held-out history** [M]:
+    - Retrieval: run 1 (cap 2, provisional), run 2 (shipped baseline), **run 3** (exp_030, after the hardening freeze, the one permitted corrected pass).
+    - SQL: run 1 (original scoring), run 2 (structured scoring + hardened parser).
+    - No setting was chosen from held-out results.
+    - The T030 and C011 defects were first observed on held-out cases, so their post-fix held-out results are not independent.
+    - A supplementary unseen set is **planned, not built** (EVALUATION.md). It needs about 10–15 new internal documents, because only about 5 internal evidence families are unused.
+18. **Tests and coverage** [M]: `tasks.py check` passes: ruff clean, mypy --strict clean (118 files), **377 passed** (was 328). Coverage is **84 %** (was 85 %; the new experiment and diagnosis code is exercised mostly by scripts, not unit tests). Frontend vitest: 14 passed.
+    - New tests: `test_sql_scoring.py`, `test_strict_matching.py`, `test_intent_rerank_pool.py`, a history-noun parametrized test, and a metadata-change ingestion test.
+    - The 40-case judge-calibration pack is unchanged.
+19. **Shortfalls**:
+    - Historical-label regression is not recovered (R@5 0.917).
+    - Multi-hop 7/11 is not met in production.
+    - Serving p95 is 2.20 s (> 2 s).
+    - 15/20 external hashes cannot be re-verified offline.
+    - Answer-level semantic scoring and false-premise handling are P7 items.
+    - Labels remain assistant-written (not human-approved).
+20. **Budget**: hardening ≈ 1.9 h. Phase 5 total ≈ 4.3 h vs the 3 h target (+1.3 h, user-requested hardening). Project ≈ 5.1 h of 20 h used, **≈ 14.9 h left**.

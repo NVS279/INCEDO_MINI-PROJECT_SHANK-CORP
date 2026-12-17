@@ -40,6 +40,9 @@ SQL_STATUSES = {"answered", "empty", "denied", "partial_denied", "unsupported"}
 class GoldRef:
     doc: str
     contains: str
+    # POST-HOC adjudicated equivalents (adjudication_p5_posthoc.yaml): (doc, snippet) pairs that
+    # also satisfy this reference. Empty in every independently written label set.
+    alternatives: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -66,6 +69,8 @@ class Case:
     verification_status: str = ""  # "assistant_validated" (never claims human approval)
     sql_status: str = ""  # expected SQL route status for sql/mixed cases
     sql_datasets: tuple[str, ...] = ()
+    # Errata v1.2: unit required next to a numeric expect value (expect value -> unit).
+    expect_units: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass
@@ -93,7 +98,14 @@ def load_golden(path: Path | list[Path]) -> GoldenSet:
                 question=c["question"],
                 behavior=c["behavior"],
                 expect=tuple(c.get("expect", [])),
-                gold=tuple(GoldRef(g["doc"], g["contains"]) for g in c.get("gold", [])),
+                gold=tuple(
+                    GoldRef(
+                        g["doc"],
+                        g["contains"],
+                        tuple((a["doc"], a["contains"]) for a in g.get("alternatives", [])),
+                    )
+                    for g in c.get("gold", [])
+                ),
                 must_not=tuple(c.get("must_not", [])),
                 must_not_retrieve=tuple(c.get("must_not_retrieve", [])),
                 note=c.get("note", ""),
@@ -107,6 +119,9 @@ def load_golden(path: Path | list[Path]) -> GoldenSet:
                 verification_status=c.get("verification_status", ""),
                 sql_status=(c.get("sql") or {}).get("status", ""),
                 sql_datasets=tuple((c.get("sql") or {}).get("datasets", [])),
+                expect_units=tuple(
+                    (str(k), str(v)) for k, v in (c.get("expect_units") or {}).items()
+                ),
             )
         )
     return GoldenSet(str(data["as_of_default"]), cases)

@@ -1,8 +1,12 @@
 # Public reference documents in the corpus (Phase 2 replaced the synthetic stand-ins SF-EXT-P1).
 # These are REAL external publications, kept clearly separate from fictional SHANK CORP policy:
 # authority = external_reference; every rendered file starts with a source/licence notice.
-# All six are works of the United States federal government -> public domain in the US
-# (17 U.S.C. 105); attribution is given as a courtesy and for provenance. No internal corpus
+# All 20 (P1-P3: 12, P5: 8; reconciled 2026-12-17) are works of the United States federal
+# government -> public domain in the US (17 U.S.C. 105); attribution is given as a courtesy and
+# for provenance. No synthetic stand-in remains (SF-EXT-P1 replaced in Phase 2). Hash check:
+# 5 source_sha256 values re-verified from retained raw bytes (DOC-040/070/144/145/162); for the
+# other 15 only the reviewed text copy is kept, so the recorded hash is provenance, not re-checkable
+# offline (scripts/fetch_public_refs.py re-fetches for review if needed). No internal corpus
 # content was sent anywhere to obtain them (plain HTTPS GET of public pages).
 #
 # Workflow: scripts/fetch_public_refs.py downloads each URL into var/external_review/ and extracts

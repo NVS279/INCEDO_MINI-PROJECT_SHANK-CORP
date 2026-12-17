@@ -155,6 +155,10 @@ cross-policy conflicts - small deterministic helpers need their own tests.
 
 
 ## Phase 5 — data answers, table citations, honest evaluation
+- **A metric can pass for the wrong reason.** "Does the answer contain 95?" passed a query that *summed amounts* because the same office happened to lead both. Score the operation as well as the value, and build a fixture where the two answers differ.
+- **Diagnose before you tune.** Tracing each stage showed 0 fusion losses, so RRF was never worth running; pool truncation looked like the cause, yet a bigger pool gained nothing once equivalent evidence was credited.
+- **Post-hoc ≠ independent.** Crediting equivalent evidence found by looking at outputs is legitimate only under a rule fixed first, and only as a separately labelled number.
+- **Idempotence must include what governs access.** Same bytes with a changed ACL or version link must be re-processed; otherwise a stale permission survives silently.
 - **Why not let the model write SQL?** A template parser is slower to extend but every query it can produce is known and parameterised; the sandbox still assumes it could be wrong (allowlist, TEMP tables with only your rows, read-only, timeout). Example: an L1 asking "total HR payroll" is *denied* rather than given the total of their own single row.
 - **Evidence families:** a held-out question is only held out if its *evidence* is unseen. Two documents that state the same per diem are one family; the whole family goes to one split.
 - **Result-blind reuse:** reused cases were picked by hashing their IDs, not by how well the system did on them, so the dev split is not cherry-picked.

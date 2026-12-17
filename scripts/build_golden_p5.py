@@ -26,8 +26,10 @@ from shank_assistant.core.config import PROJECT_ROOT
 from shank_assistant.evaluation.golden import load_golden, split_integrity, validate
 from shank_assistant.evaluation.golden_p5 import (
     PLAN,
+    adjudicated_regression,
     assemble,
     calibration_pack,
+    corrected_view,
     revalidated_regression,
     verify_frozen,
     write_frozen,
@@ -51,13 +53,54 @@ REVAL_HEADER = """# GENERATED (build_golden_p5.py --revalidated): the 145 expose
 """
 
 
+ADJ_HEADER = """# GENERATED (build_golden_p5.py --adjudicated): 145 exposed cases, ORIGINAL labels,
+# plus POST-HOC adjudicated equivalent evidence (adjudication_p5_posthoc.yaml) found by
+# inspecting system output. Never report results on this view as independent. Do not edit.
+"""
+
+CORRECTED_HEADER = """# GENERATED (build_golden_p5.py --corrected): FROZEN golden_p5.yaml (as is)
+# with errata v1.2 (golden_p5_errata_v1_2.yaml): source-grounded label corrections and units
+# for weak numeric labels. Report on this view beside the original labels. Do not edit.
+"""
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--freeze", action="store_true")
     ap.add_argument("--verify", action="store_true")
     ap.add_argument("--calibration", action="store_true")
     ap.add_argument("--revalidated", action="store_true")
+    ap.add_argument("--corrected", action="store_true")
+    ap.add_argument("--adjudicated", action="store_true")
     ns = ap.parse_args()
+    if ns.adjudicated:
+        path = EVAL / "regression_145_adjudicated.yaml"
+        body = yaml.safe_dump(
+            {"as_of_default": "2026-12-01", "version": 1, "cases": adjudicated_regression(EVAL)},
+            sort_keys=False,
+            width=120,
+        )
+        path.write_text(ADJ_HEADER + body, encoding="utf-8", newline="\n")
+        print(f"{path.name}: 145 exposed cases + post-hoc equivalents (NOT independent)")
+        return 0
+    if ns.corrected:
+        errs = verify_frozen(OUT, LOCK)
+        if errs:
+            print("\n".join(errs))
+            return 1
+        view = corrected_view(OUT, EVAL / "golden_p5_errata_v1_2.yaml")
+        path = EVAL / "golden_p5_v1_2.yaml"
+        body = yaml.safe_dump(view, sort_keys=False, width=120, allow_unicode=True)
+        path.write_text(CORRECTED_HEADER + body, encoding="utf-8", newline="\n")
+        gs = load_golden(path)
+        app = open_app()
+        integ = split_integrity(gs, PLAN)
+        # A corrected category moves a case between quota cells: reported, not an error.
+        notes = [e for e in integ if ", plan " in e]
+        errs = validate(gs, app.catalog, app.directory) + [e for e in integ if e not in notes]
+        print("\n".join(f"note: {n} (errata category change)" for n in notes))
+        print("\n".join(errs) or f"{path.name}: {len(gs.cases)} cases, errata applied, valid")
+        return 1 if errs else 0
     if ns.revalidated:
         path = EVAL / "regression_145_revalidated.yaml"
         body = yaml.safe_dump(

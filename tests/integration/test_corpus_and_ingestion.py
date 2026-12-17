@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import json
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -96,6 +97,27 @@ def test_reingest_is_idempotent(ingested: Any) -> None:
         ingested.catalog, ingested.embedder, ingested.settings.qdrant_path
     )
     assert not built and active == before
+
+
+def test_same_bytes_with_changed_governed_metadata_is_not_unchanged(ingested: Any) -> None:
+    """P5 hardening: DOC-168 kept a stale `supersedes` because unchanged bytes short-circuited
+    ingestion. A metadata-only change (here: classification) must reach the catalog with fresh
+    approvals and an audit event naming the changed FIELDS; restoring it does the same."""
+    row = next(r for r in ingested.metadata_rows if r["doc_id"] == "DOC-085")
+    uploader = ingested.directory.resolve(default_uploader(ingested.directory, "finance"))
+    changed = {**row, "classification": "confidential"}
+    try:
+        res = ingested.ingestor.ingest_item(uploader, changed)
+        assert res.status == "published"
+        assert ingested.catalog.get_document("DOC-085").classification == "confidential"
+        events = [
+            e for e in ingested.audit.events("kb_ingest") if e["outcome"] == "metadata_changed"
+        ]
+        assert events and json.loads(events[-1]["detail"])["fields"] == ["classification"]
+    finally:
+        assert ingested.ingestor.ingest_item(uploader, row).status == "published"
+    assert ingested.catalog.get_document("DOC-085").classification == row["classification"]
+    assert ingested.ingestor.ingest_item(uploader, row).status == "unchanged"
 
 
 def _retrieve(app: Any, who: str, q: str, k: int = 5) -> list[str]:

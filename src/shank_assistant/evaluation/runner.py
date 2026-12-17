@@ -27,6 +27,7 @@ from shank_assistant.evaluation.metrics import (
     percentile,
     rate,
     satisfied_refs,
+    strict_contains_all,
 )
 from shank_assistant.generation.answer_service import AnswerService
 from shank_assistant.generation.verification import norm_for_match
@@ -151,6 +152,7 @@ def _one_case(
 ) -> dict[str, Any]:
     """Run and score one dev case (retrieval-only when `svc` is None)."""
     gold = [(g.doc, norm_for_match(g.contains)) for g in case.gold]
+    alts = [[(d, norm_for_match(s)) for d, s in g.alternatives] for g in case.gold]
     rec: dict[str, Any] = {
         "id": case.id,
         "category": case.category,
@@ -158,7 +160,10 @@ def _one_case(
         "persona": case.persona,
         "gold_refs": len(gold),
         # Gold refs that survive chunking intact (a snippet cut in two is unretrievable).
-        "gold_covered": sum(bool(relevant_chunks_for_ref(app.catalog, d, s)) for d, s in gold),
+        "gold_covered": sum(
+            any(relevant_chunks_for_ref(app.catalog, d, s) for d, s in [ref, *alt])
+            for ref, alt in zip(gold, alts, strict=True)
+        ),
     }
     t0 = time.perf_counter()
     if svc is None:
@@ -216,6 +221,7 @@ def _one_case(
         sat = satisfied_refs(
             [(d, norm_for_match(texts[c].text) if c in texts else "") for c, d, _ in retrieved],
             gold,
+            alts,
         )
         rec.update(evidence_metrics(sat, len(gold), KS))
     rec["leaks"], rec["version_errors"] = _leaks(app, case, rec["retrieved_docs"], rec["answer"])
@@ -225,7 +231,13 @@ def _one_case(
     )
     if svc is not None:
         if case.behavior == "answer":
-            rec["correct"] = rec["status"] in ANSWERED and contains_all(rec["answer"], case.expect)
+            ok = rec["status"] in ANSWERED
+            # Strict (errata v1.2: whole-value numbers, units, word boundaries) is the metric;
+            # the substring rule is kept as correct_legacy for comparability with P1-P4.
+            rec["correct"] = ok and strict_contains_all(
+                rec["answer"], case.expect, dict(case.expect_units)
+            )
+            rec["correct_legacy"] = ok and contains_all(rec["answer"], case.expect)
         elif case.behavior == "refuse":
             rec["correct"] = rec["status"] == "refused" and not rec["leaks"]
         else:

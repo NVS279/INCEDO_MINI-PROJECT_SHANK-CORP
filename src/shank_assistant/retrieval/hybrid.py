@@ -48,6 +48,8 @@ class HybridRetriever:
             raise ValueError(f"strategy {cfg.strategy} needs a sparse index")
         self.dense, self.sparse, self.cfg = dense, sparse, cfg
         self.reranker, self._audit = reranker, audit
+        # Off in serving. When True each result carries `stages` (ids per pipeline stage).
+        self.trace_stages = False
 
     @property
     def catalog(self) -> Catalog:
@@ -70,8 +72,10 @@ class HybridRetriever:
         scope: TemporalScope,
         top_k: int | None = None,
         expansions: tuple[str, ...] = (),
+        rerank_pool: int | None = None,
     ) -> RetrievalResult:
-        """`expansions`: extra sparse terms (glossary definitions); the dense query is `query`."""
+        """`expansions`: extra sparse terms (glossary definitions); the dense query is `query`.
+        `rerank_pool`: candidates the cross-encoder scores (None = configured max_candidates)."""
         cfg = self.cfg
         timings: dict[str, float] = {}
         degraded: list[str] = []
@@ -118,10 +122,26 @@ class HybridRetriever:
         k = top_k or cfg.top_k
         if cfg.max_chunks_per_doc:
             out = diversify(out, cfg.max_chunks_per_doc)
+        stages: dict[str, list[tuple[str, str]]] = {}
+        if self.trace_stages:
+            stages = {
+                "dense": [(h.chunk_id, h.doc_id) for h in dense_hits],
+                "sparse": [(h.chunk_id, h.doc_id) for h in sparse_hits],
+                "fused": [(h.chunk_id, h.doc_id) for h in pool],
+                "authorized": [(e.chunk.chunk_id, e.doc.doc_id) for e in out],
+                "rerank_pool": [
+                    (e.chunk.chunk_id, e.doc.doc_id)
+                    for e in out[: rerank_pool or self._max_rerank()]
+                ]
+                if self.reranker is not None
+                else [],
+            }
         scores: list[float] = []
         if self.reranker is not None and out:
-            out, scores = self._rerank(query, out, timings, degraded)
+            out, scores = self._rerank(query, out, timings, degraded, rerank_pool)
         evidence = ranked(out, k)
+        if self.trace_stages:
+            stages["final"] = [(e.chunk.chunk_id, e.doc.doc_id) for e in evidence]
         return RetrievalResult(
             evidence,
             scope,
@@ -132,6 +152,7 @@ class HybridRetriever:
             strategy=cfg.strategy,
             degraded=degraded,
             rerank_scores=scores[: len(evidence)],
+            stages=stages,
         )
 
     def _fuse(self, dense: list[Hit], sparse: list[Hit], degraded: list[str]) -> list[Hit]:
@@ -157,9 +178,10 @@ class HybridRetriever:
         items: list[Evidence],
         timings: dict[str, float],
         degraded: list[str],
+        pool_size: int | None = None,
     ) -> tuple[list[Evidence], list[float]]:
         assert self.reranker is not None
-        pool = items[: self._max_rerank()]
+        pool = items[: pool_size or self._max_rerank()]
         t0 = time.perf_counter()
         try:
             # The reranker reads the same contextual text the indexes saw (title > section + text).
@@ -175,6 +197,11 @@ class HybridRetriever:
 
     def _max_rerank(self) -> int:
         return getattr(getattr(self.reranker, "cfg", None), "max_candidates", self.cfg.fuse_k)
+
+    def multi_source_pool(self) -> int | None:
+        """Reranker pool for multi-source intents (None = not configured)."""
+        n = getattr(getattr(self.reranker, "cfg", None), "multi_source_max_candidates", 0)
+        return int(n) if n else None
 
 
 def _rerank_text(e: Evidence) -> str:

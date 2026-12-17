@@ -87,3 +87,7 @@ deferral and its trigger).
 - Per-document reranker-pool cap 2 (P5): fixes multi-hop crowding but drops answers in the 3rd+ chunk of a long document (exp_024/025).
 - Bounded adaptive on 180 items (P5): same multi-hop gain as the cap, p95 5.1 s (exp_024).
 - MiniLM pool 10 as primary reranker (P5): MRR −0.079, hit@1 −0.101 significant (exp_024); latency fallback only.
+- BGE-v2-M3 pool 10 (P5 hardening, exp_026/027): +0.017 R@5 n.s. on historical labels, −0.004 n.s. on adjudicated labels, reranker time ×2. Truncated references were mostly replaced by equivalent evidence.
+- Pool 10 for multi_hop/compare intents only (exp_027): no change.
+- Bounded decomposition for multi_hop/compare (exp_027/028): multi-hop 5/11 → 7/11 (adjudicated), dev 8/17 → 10/17, no losses, but balanced p95 5.40 s vs 2.20 s → off by default (P7 answer-level test, P9 latency).
+- Not run, by diagnosis: RRF (0 fusion losses), BGE-M3 and fixed_256 (3 never-retrieved refs; not embedding/chunking failures).

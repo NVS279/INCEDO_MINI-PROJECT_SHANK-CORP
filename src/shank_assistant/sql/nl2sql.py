@@ -476,7 +476,7 @@ def parse(
     measure = next((m for pat, m in v.measures.items() if re.search(pat, q)), None)
     if re.search(r"\b(average|avg|mean)\b", q):
         spec.agg, spec.measure = "avg", measure or v.default_measure
-    elif re.search(r"\b(how many|number of|count)\b", q) and not (
+    elif re.search(r"\b(how many|number of|count|headcount)\b", q) and not (
         measure and re.search(r"how many (days|hours|minutes|rupees)", q)
     ):
         spec.agg = "count"
@@ -491,7 +491,7 @@ def parse(
     elif measure and re.search(r"\b(by|per|each|across)\b", q):
         spec.agg, spec.measure = "sum", measure
     m_top = re.search(
-        r"\b(top|largest|biggest|highest|most|maximum|max|lowest|smallest|least|minimum|min|"
+        r"\b(top|largest|biggest|highest|most|maximum|max|lowest|smallest|least|fewest|minimum|min|"
         r"oldest|earliest|latest|newest)\b(?: (\d+))?",
         q,
     )
@@ -503,6 +503,16 @@ def parse(
         ) or re.search(rf"\b{phrase}[- ]wise\b|\bbreakdown by {phrase}", q)
         if hit and col not in spec.group_by:
             spec.group_by.append(col)
+    if (
+        spec.group_by
+        and spec.agg == "list"
+        and measure is None
+        and m_top
+        and (m_top.group(1) in ("most", "least", "fewest"))
+    ):
+        # "which office has the most claims": a ranking by NUMBER of records. Ranking by an
+        # amount needs a measure phrase ("highest total amount", "spent the most").
+        spec.agg = "count"
     if spec.group_by and spec.agg == "list":
         spec.agg = "sum" if (measure or v.default_measure) else "count"
         spec.measure = measure or v.default_measure if spec.agg == "sum" else None
@@ -512,6 +522,7 @@ def parse(
             "lowest",
             "smallest",
             "least",
+            "fewest",
             "minimum",
             "min",
             "oldest",
@@ -533,9 +544,20 @@ def parse(
                 spec.measure = v.date_col
 
     _filters(q, question, user, spec, v, distinct.get(ds, {}))
+    _dedupe_filters(spec)
     if spec.agg == "list" and not spec.filters and spec.limit is None:
         return None  # "show the tickets" with no constraint: too broad for a citation
     return spec
+
+
+def _dedupe_filters(spec: QuerySpec) -> None:
+    """The same constraint can be matched twice ("L4 staff ... grade L4"); keep one copy."""
+    seen: list[tuple[str, str, Any]] = []
+    for f in spec.filters:
+        if f not in seen:
+            seen.append(f)
+    spec.filters = seen
+    spec.labels = list(dict.fromkeys(spec.labels))
 
 
 def _parse_payroll_summary(q: str) -> QuerySpec:

@@ -1,0 +1,30 @@
+# exp_027 - P5 hardening, Experiment A (reranker pool size), 145 exposed cases, POST-HOC adjudicated labels (adjudication_p5_posthoc.yaml; NOT independent).
+# Trigger (stage diagnosis, docs/experiments/p5_hardening/diagnosis_historical.json): 12 of 15
+# gold references missing from the final top 5 sit at authorized (pre-rerank) ranks 6-16 =
+# pool truncation; candidate recall@5 0.896 -> @10 0.972 -> @15 0.972 (pool 15 adds nothing,
+# so it is not run). No fusion, authorization or reranker losses.
+# One variable: reranking.max_candidates 5 -> 10 (final top_k stays 5).
+id: exp_027
+description: "P5 hardening A: reranker pool 5 vs 10, 145 post-hoc adjudicated labels (production index)"
+dataset: data/eval/regression_145_adjudicated.yaml
+k: 5
+variants:
+  pool5: {}
+  pool10: {reranking: {max_candidates: 10}}
+  intent_pool10: {reranking: {multi_source_max_candidates: 10}}  # Experiment E
+  decompose_mh: {adaptive: {decompose_intents: [multi_hop, compare]}}  # Experiment E
+reference: exp_027/pool5
+conclusion: >
+  Measured 2026-12-17, 145 POST-HOC adjudicated labels (not independent), 0 leaks in all variants.
+  pool5 R@1 0.758 / R@5 0.958 / MRR 0.902, multi_hop all-hops@5 5/11.
+  pool10: R@5 -0.004 [-0.037, +0.029], MRR -0.002, W/T/L 4/112/4, multi-hop 5/11, in-run p50
+  1.8 -> 3.6 s -> REJECTED (the references "truncated" under historical labels are mostly replaced
+  by equivalent evidence, so a larger pool adds nothing).
+  intent_pool10 (pool 10 for multi_hop/compare only): R@5 +0.000, multi-hop 4/11 -> REJECTED.
+  decompose_mh (bounded decomposition for multi_hop/compare): R@5 +0.008 [0.000, +0.021] W/T/L
+  2/118/0, MRR -0.001 n.s., multi-hop 5/11 -> 7/11 (meets the 7/11 objective); multi-source
+  questions run 3 retrievals (in-run p50 2.0 -> 5.2 s). Balanced serving benchmark
+  (serving_latency_p5_hardening, 290 queries each): p50/p95 1.64/5.40 s vs production 1.45/2.20 s
+  (75 % vs 89 % of questions within 2 s) -> exceeds the 2 s budget -> NOT selected as
+  default; kept in code, off (`adaptive.decompose_intents`), for P7 answer-level evaluation and
+  P9 latency work.

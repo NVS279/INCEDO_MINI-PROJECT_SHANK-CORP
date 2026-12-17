@@ -1,0 +1,112 @@
+# POST-HOC evidence adjudication of the Phase 5 retrieval regression (hardening pass, 2026-12-17).
+# NOT independent evidence: every entry was found by INSPECTING SYSTEM OUTPUT (exp_020 vs exp_017
+# rank losses on the 145 exposed cases). Results scored with these alternatives are reported as
+# "post-hoc adjudicated", never as held-out performance. The original labels are unchanged.
+#
+# Rule (fixed before scoring): a document that outranks the labelled evidence is credited as an
+# EQUIVALENT alternative only if (1) the retrieved passage states the fact (snippet below, checked
+# against the indexed chunk text), (2) the persona may read it (it was returned under the
+# persona's authorization), (3) it is current or the version in force on the question date, and
+# (4) its authority is >= the labelled document's (internal_policy > internal_procedure >
+# internal_record). A lower-authority restatement is "partially_sufficient" and NOT credited.
+#
+# Classes: equivalent | partially_sufficient | irrelevant | misleading_or_conflicting |
+#          wrong_version_or_authority | missing_required_evidence
+version: 1
+source_runs: [exp_017 (P3 reference, 63 items), exp_020 (P5 baseline, 180 items)]
+cases:
+  P1-003: {class: partially_sufficient, docs: {DOC-090: "FAQ (procedure) restates DOC-085 policy: lower authority"}}
+  P1-022:
+    class: equivalent
+    docs: {DOC-052: "Client Service Operations Manual (procedure) >= labelled procedure/record", DOC-110: irrelevant}
+    alternatives: {0: [{doc: DOC-052, contains: "Silver 4 business hours"}]}
+  P1-023:
+    class: equivalent
+    docs: {DOC-022: "Information Security Policy v4 (current policy) > procedure"}
+    alternatives: {0: [{doc: DOC-022, contains: "Every suspected security incident must be reported to IT Security within 1 hour of discovery"}]}
+  P1-024:
+    class: equivalent
+    docs: {DOC-020: "Internal IT SLA v2 (current policy) > procedure"}
+    alternatives: {0: [{doc: DOC-020, contains: "Priority: P2 | First response: 30 minutes | Resolution: 8 hours"}]}
+  P1-025:
+    class: equivalent
+    docs: {DOC-107: "Company Profile (procedure) >= record"}
+    alternatives: {0: [{doc: DOC-107, contains: "founded in 2009"}]}
+  P1-041:
+    class: equivalent
+    docs: {DOC-140: "Leave Policy v3 (current policy) > summary record"}
+    alternatives: {0: [{doc: DOC-140, contains: "Maternity leave: 26 weeks"}]}
+  P2-001: {class: partially_sufficient, docs: {DOC-090: "FAQ restates DOC-086 policy: lower authority"}}
+  P2-008: {class: irrelevant, docs: {DOC-076: "expense statistics, no submission window; labelled evidence still rank 2"}}
+  P2-017:
+    class: equivalent
+    docs: {DOC-109: "record = record", DOC-108: "procedure >= record", DOC-107: "partially_sufficient: lists offices, count not stated"}
+    alternatives: {0: [{doc: DOC-109, contains: "about 500 employees across five offices"}, {doc: DOC-108, contains: "about 500 people across five offices"}]}
+  P2-022:
+    class: equivalent
+    docs: {DOC-024: "Engineering Onboarding Guide (procedure) = procedure"}
+    alternatives: {0: [{doc: DOC-024, contains: "Each pull request needs 2 approvals"}]}
+  P2-032:
+    class: equivalent
+    docs: {DOC-137: "Leave Addendum SIN/LON (current policy) > summary record"}
+    alternatives: {0: [{doc: DOC-137, contains: "Outpatient sick leave: 14 days per year"}]}
+  P3-001:
+    class: equivalent
+    docs: {DOC-094: "Expense Exception Codes Reference (procedure) = procedure"}
+    alternatives: {0: [{doc: DOC-094, contains: "Code: EXC-03 | Meaning: split claim"}]}
+  P3-003:
+    class: equivalent
+    docs: {DOC-062: "Support Plan Service Catalogue (procedure) > record"}
+    alternatives: {0: [{doc: DOC-062, contains: "Code: SUP-SLV | Plan: Silver | Included hours per month: 60 | Monthly fee (INR): 2,20,000"}]}
+  P3-012:
+    class: equivalent
+    docs: {DOC-140: "Leave Policy v3 applies to Pune (current policy) > summary record", DOC-126: irrelevant, DOC-137: irrelevant}
+    alternatives: {0: [{doc: DOC-140, contains: "Leave type: Earned leave | Entitlement: 18 days per year"}]}
+  P3-020:
+    class: equivalent
+    docs: {DOC-137: "current policy > summary record"}
+    alternatives: {0: [{doc: DOC-137, contains: "Annual leave: 14 days per year"}]}
+  P3-034:
+    class: equivalent
+    docs: {DOC-022: "current policy > handbook procedure"}
+    alternatives: {0: [{doc: DOC-022, contains: "A lost or stolen laptop must be reported within 2 hours"}]}
+  P3-035:
+    class: equivalent
+    docs: {DOC-178: "record = record", DOC-110: irrelevant, DOC-109: "record = record", DOC-053: "Client SLA Policy (current policy) > record", DOC-068: "procedure > record"}
+    alternatives: {0: [{doc: DOC-053, contains: "Plan: Gold | First response: 1 hour"}, {doc: DOC-109, contains: "Tier: Gold | First response: 1 hour"}, {doc: DOC-178, contains: "receive a first response within 1 hour"}, {doc: DOC-068, contains: "Gold: 1 hour, 24x7"}]}
+  P3-036:
+    class: equivalent
+    note: "Not a rank loss vs P3 but the labelled evidence is never retrieved: DOC-170 (v1) is the version IN FORCE in August 2026 and states the threshold directly; DOC-168 (v2) only mentions it in 'what changed'."
+    docs: {DOC-170: "version in force on the question date (policy) = policy"}
+    alternatives: {0: [{doc: DOC-170, contains: "Three written quotations are required for purchases above INR 2,00,000"}]}
+  P3-042:
+    class: equivalent
+    docs: {DOC-137: "current policy > summary record"}
+    alternatives: {0: [{doc: DOC-137, contains: "Annual leave: 25 days per year"}]}
+  P3-056:
+    class: missing_required_evidence
+    note: "Leave hop: DOC-140 equivalent. Headcount hop (74 employees): DOC-038, DOC-129, DOC-163 all state it; NONE is retrieved - genuinely missing."
+    docs: {DOC-140: "current policy > summary record"}
+    alternatives: {0: [{doc: DOC-129, contains: "Office: PNQ | Employees: 74"}, {doc: DOC-163, contains: "Office: PNQ | Employees: 74"}], 1: [{doc: DOC-140, contains: "Leave type: Earned leave | Entitlement: 18 days per year"}]}
+  P3-057: {class: missing_required_evidence, note: "Silver H1 attainment row of DOC-043 lost at pool truncation (authorized rank 7) behind 3 other DOC-043 chunks."}
+  P3-058: {class: missing_required_evidence, note: "DOC-086 30-day rule at authorized rank 6 behind 3 DOC-085 chunks; DOC-090 FAQ restates it (partially_sufficient, lower authority)."}
+  P3-059:
+    class: equivalent
+    note: "DOC-015 (refresh list) is partially_sufficient for the laptop hop (rows, count not stated); DOC-038 is in the top 5. Leave hop: DOC-140 equivalent to the lost DOC-143 row."
+    docs: {DOC-015: partially_sufficient, DOC-140: "current policy > summary record"}
+    alternatives: {1: [{doc: DOC-140, contains: "Leave type: Earned leave | Entitlement: 18 days per year"}]}
+  P3-062:
+    class: missing_required_evidence
+    note: "Leave hop: DOC-137 equivalent. Headcount hop (24 employees): DOC-038/129/163 not retrieved."
+    docs: {DOC-137: "current policy > summary record"}
+    alternatives: {0: [{doc: DOC-129, contains: "Office: LON | Employees: 24"}, {doc: DOC-163, contains: "Office: LON | Employees: 24"}], 1: [{doc: DOC-137, contains: "Annual leave: 25 days per year"}]}
+  P3-063:
+    class: equivalent
+    note: "DOC-099 lost at pool truncation (rank 7) but DOC-053 (current policy) and DOC-068 in the top 5 state the same target."
+    docs: {DOC-053: "current policy > record", DOC-068: "procedure > record"}
+    alternatives: {0: [{doc: DOC-053, contains: "Plan: Silver | First response: 4 business hours"}, {doc: DOC-068, contains: "Silver: 4 business hours"}]}
+  P3-066:
+    class: equivalent
+    docs: {DOC-022: "Information Security Policy v4 (current policy) > handbook procedure"}
+    alternatives: {0: [{doc: DOC-022, contains: "Passwords must be at least 14 characters"}], 1: [{doc: DOC-022, contains: "A lost or stolen laptop must be reported within 2 hours"}]}
+  P3-067: {class: partially_sufficient, docs: {DOC-085: "irrelevant (travel per diem)", DOC-098: "checklist (procedure) restates DOC-086 policy: lower authority"}}

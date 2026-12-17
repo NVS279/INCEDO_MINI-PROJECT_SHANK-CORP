@@ -60,7 +60,11 @@ REL_FY = re.compile(
 )
 COMPARE = re.compile(
     r"\b(compare|comparison|changed?|changes|previous(ly)?|prior|earlier|old(er)?|"
-    r"difference|differ|vs\.?|versus|history|historical|before and after|new and old)\b",
+    r"difference|differ|vs\.?|versus|historical|before and after|new and old|"
+    # "history" only in its version sense: "chat history" / "ticket history" name a RECORD and
+    # must not switch on compare mode (that let a superseded version through: G5-C011, P5
+    # hardening). Version sense: "version/change/policy history", "history of the ...".
+    r"(?:version|change|revision|policy|rule) history|history of)\b",
     re.I,
 )
 

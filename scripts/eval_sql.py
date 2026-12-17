@@ -12,6 +12,8 @@ import json
 import sys
 from datetime import datetime
 
+import yaml
+
 from shank_assistant.app.container import build_sql_service, open_app
 from shank_assistant.core.config import PROJECT_ROOT
 from shank_assistant.evaluation.golden import load_golden
@@ -36,7 +38,8 @@ def main() -> int:
         print("SQL route disabled or business DB missing (python scripts/tasks.py business-db)")
         return 1
     cases = [c for c in gs.cases if c.split in ns.split]
-    report = evaluate_sql(cases, service, app.directory)
+    sql_exp = yaml.safe_load((EVAL / "sql_expectations_p5.yaml").read_text(encoding="utf-8"))
+    report = evaluate_sql(cases, service, app.directory, sql_exp["cases"])
     out = PROJECT_ROOT / "var" / "eval"
     out.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().astimezone().strftime("%Y%m%dT%H%M%S")
@@ -47,7 +50,7 @@ def main() -> int:
         if not r["passed"]:
             print(
                 f"FAIL {r['id']} expected={r['expected_status']} got={r['status']}/{r['reason']}"
-                f" leaked={r['leaked']} :: {r['text'][:160]!r}"
+                f" leaked={r['leaked']} failures={r['failures']} :: {r['text'][:120]!r}"
             )
     print(f"report: {path.relative_to(PROJECT_ROOT)}")
     return 0

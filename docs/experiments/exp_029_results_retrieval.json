@@ -1,0 +1,153 @@
+{
+ "experiment": "exp_029",
+ "description": "P5 hardening E: pool 10 for multi_hop/compare intents only",
+ "mode": "retrieval",
+ "sample": null,
+ "variants": [
+  {
+   "variant": "intent_pool10",
+   "status": "missing",
+   "reason": ""
+  },
+  {
+   "variant": "decompose_mh",
+   "status": "ok",
+   "embedder": "BAAI/bge-small-en-v1.5",
+   "chunker": "recursive-1.1:300/380/30",
+   "contextual_prefix": true,
+   "cases": 145,
+   "gold_cases": 120,
+   "recall@1": 0.625,
+   "recall@5": 0.925,
+   "recall@10": 0.975,
+   "hit@1": 0.6833,
+   "hit@5": 0.9583,
+   "mrr": 0.804,
+   "ndcg@10": 0.8414,
+   "gold_coverage": 1.0,
+   "by_category": {
+    "acl": {
+     "n": 3,
+     "hit@1": 1.0,
+     "hit@5": 1.0,
+     "mrr": 1.0
+    },
+    "acronym": {
+     "n": 4,
+     "hit@1": 0.5,
+     "hit@5": 0.75,
+     "mrr": 0.667
+    },
+    "compare": {
+     "n": 3,
+     "hit@1": 1.0,
+     "hit@5": 1.0,
+     "mrr": 1.0
+    },
+    "conflict": {
+     "n": 2,
+     "hit@1": 0.0,
+     "hit@5": 0.5,
+     "mrr": 0.312
+    },
+    "conversation": {
+     "n": 4,
+     "hit@1": 0.75,
+     "hit@5": 1.0,
+     "mrr": 0.833
+    },
+    "cross_ref": {
+     "n": 2,
+     "hit@1": 1.0,
+     "hit@5": 1.0,
+     "mrr": 1.0
+    },
+    "dataset": {
+     "n": 10,
+     "hit@1": 0.8,
+     "hit@5": 1.0,
+     "mrr": 0.853
+    },
+    "external": {
+     "n": 5,
+     "hit@1": 0.6,
+     "hit@5": 0.8,
+     "mrr": 0.695
+    },
+    "identifier": {
+     "n": 5,
+     "hit@1": 0.6,
+     "hit@5": 1.0,
+     "mrr": 0.8
+    },
+    "multi_hop": {
+     "n": 12,
+     "hit@1": 0.583,
+     "hit@5": 1.0,
+     "mrr": 0.711
+    },
+    "multi_part": {
+     "n": 6,
+     "hit@1": 0.5,
+     "hit@5": 1.0,
+     "mrr": 0.722
+    },
+    "ocr": {
+     "n": 1,
+     "hit@1": 1.0,
+     "hit@5": 1.0,
+     "mrr": 1.0
+    },
+    "section": {
+     "n": 3,
+     "hit@1": 1.0,
+     "hit@5": 1.0,
+     "mrr": 1.0
+    },
+    "similar": {
+     "n": 11,
+     "hit@1": 0.727,
+     "hit@5": 0.909,
+     "mrr": 0.816
+    },
+    "single_doc": {
+     "n": 15,
+     "hit@1": 0.467,
+     "hit@5": 1.0,
+     "mrr": 0.722
+    },
+    "table": {
+     "n": 13,
+     "hit@1": 0.769,
+     "hit@5": 1.0,
+     "mrr": 0.872
+    },
+    "terminology": {
+     "n": 3,
+     "hit@1": 1.0,
+     "hit@5": 1.0,
+     "mrr": 1.0
+    },
+    "version": {
+     "n": 18,
+     "hit@1": 0.722,
+     "hit@5": 0.944,
+     "mrr": 0.824
+    }
+   },
+   "leak_cases": 0,
+   "reauth_dropped": 0,
+   "retrieval_p50_ms": 1836.9,
+   "retrieval_p95_ms": 5058.7,
+   "cold_first_query_ms": 6040,
+   "chunks": 2009,
+   "chunk_tokens_mean": 167.4,
+   "chunk_tokens_max": 378,
+   "build_seconds": 15.8,
+   "index_mb": 8.9,
+   "build_peak_rss_gb": 0.185,
+   "eval_peak_rss_gb": 1.335,
+   "answers": null
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+# exp_028 - P5 hardening, Experiment E finalist on P5 dev 120 (golden_p5_v1_2 view: errata v1.2).
+# Trigger (stage diagnosis, docs/experiments/p5_hardening/diagnosis_historical.json): 12 of 15
+# gold references missing from the final top 5 sit at authorized (pre-rerank) ranks 6-16 =
+# pool truncation; candidate recall@5 0.896 -> @10 0.972 -> @15 0.972 (pool 15 adds nothing,
+# so it is not run). No fusion, authorization or reranker losses.
+# Dev run: pool 10 and intent pool 10 were NOT run here (both already showed no gain on the
+# primary adjudicated labels, exp_027); only the Experiment E finalist decompose_mh vs pool5.
+id: exp_028
+description: "P5 hardening E: bounded decomposition vs pool5, dev 120 errata view (production index)"
+dataset: data/eval/golden_p5_v1_2.yaml
+splits: [dev]
+k: 5
+variants:
+  pool5: {}
+  decompose_mh: {adaptive: {decompose_intents: [multi_hop, compare]}}  # Experiment E
+reference: exp_028/pool5
+conclusion: >
+  Measured 2026-12-17, dev 120 (errata v1.2 view; 80 with evidence), 0 leaks. pool5 R@1 0.594 /
+  R@5 0.881 / MRR 0.792, multi_hop all-hops@5 8/17. decompose_mh R@5 +0.013 [0.000, +0.031] W/T/L
+  2/78/0, MRR -0.006 [-0.015, +0.001] n.s., multi-hop 10/17. Same direction as exp_027; rejected
+  as default only for latency (see exp_027).

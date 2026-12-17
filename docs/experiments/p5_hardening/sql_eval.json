@@ -1,0 +1,162 @@
+{
+ "original_parser_structured": {
+  "cases": 35,
+  "accuracy": {
+   "value": 0.9429,
+   "num": 33,
+   "den": 35
+  },
+  "leaks": 0,
+  "legacy_accuracy": {
+   "value": 1.0,
+   "num": 35,
+   "den": 35
+  },
+  "scoring": "structured v1.2 (intent + result value/entity/ids + unit + leak)",
+  "by_split": {
+   "confirm": {
+    "accuracy": {
+     "value": 1.0,
+     "num": 3,
+     "den": 3
+    },
+    "sql_only": {
+     "value": 1.0,
+     "num": 2,
+     "den": 2
+    },
+    "leaks": 0,
+    "legacy_accuracy": {
+     "value": 1.0,
+     "num": 3,
+     "den": 3
+    }
+   },
+   "dev": {
+    "accuracy": {
+     "value": 0.9524,
+     "num": 20,
+     "den": 21
+    },
+    "sql_only": {
+     "value": 0.9333,
+     "num": 14,
+     "den": 15
+    },
+    "leaks": 0,
+    "legacy_accuracy": {
+     "value": 1.0,
+     "num": 21,
+     "den": 21
+    }
+   },
+   "test": {
+    "accuracy": {
+     "value": 0.9091,
+     "num": 10,
+     "den": 11
+    },
+    "sql_only": {
+     "value": 0.875,
+     "num": 7,
+     "den": 8
+    },
+    "leaks": 0,
+    "legacy_accuracy": {
+     "value": 1.0,
+     "num": 11,
+     "den": 11
+    }
+   }
+  },
+  "failed": [
+   [
+    "G5-D015",
+    [
+     "aggregation list != count",
+     "unexpected filter grade = L4",
+     "no value column in ['employee_id', 'full_name', 'department', 'grade', 'title', 'office']"
+    ]
+   ],
+   [
+    "G5-T030",
+    [
+     "aggregation sum != count",
+     "value 2204550 != 95 (tol 0)"
+    ]
+   ]
+  ]
+ },
+ "hardened_parser_structured": {
+  "cases": 35,
+  "accuracy": {
+   "value": 1.0,
+   "num": 35,
+   "den": 35
+  },
+  "leaks": 0,
+  "legacy_accuracy": {
+   "value": 1.0,
+   "num": 35,
+   "den": 35
+  },
+  "scoring": "structured v1.2 (intent + result value/entity/ids + unit + leak)",
+  "by_split": {
+   "confirm": {
+    "accuracy": {
+     "value": 1.0,
+     "num": 3,
+     "den": 3
+    },
+    "sql_only": {
+     "value": 1.0,
+     "num": 2,
+     "den": 2
+    },
+    "leaks": 0,
+    "legacy_accuracy": {
+     "value": 1.0,
+     "num": 3,
+     "den": 3
+    }
+   },
+   "dev": {
+    "accuracy": {
+     "value": 1.0,
+     "num": 21,
+     "den": 21
+    },
+    "sql_only": {
+     "value": 1.0,
+     "num": 15,
+     "den": 15
+    },
+    "leaks": 0,
+    "legacy_accuracy": {
+     "value": 1.0,
+     "num": 21,
+     "den": 21
+    }
+   },
+   "test": {
+    "accuracy": {
+     "value": 1.0,
+     "num": 11,
+     "den": 11
+    },
+    "sql_only": {
+     "value": 1.0,
+     "num": 8,
+     "den": 8
+    },
+    "leaks": 0,
+    "legacy_accuracy": {
+     "value": 1.0,
+     "num": 11,
+     "den": 11
+    }
+   }
+  },
+  "failed": []
+ }
+}

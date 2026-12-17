@@ -1,0 +1,47 @@
+[
+ {
+  "baseline": "records_pool5_retrieval",
+  "candidate": "records_pool10_retrieval",
+  "metric": "rr",
+  "cases": 120,
+  "mean_diff": 0.0167,
+  "ci95": [
+   -0.0027,
+   0.0401
+  ],
+  "wins": 8,
+  "ties": 108,
+  "losses": 4,
+  "significant": false
+ },
+ {
+  "baseline": "records_pool5_retrieval",
+  "candidate": "records_pool10_retrieval",
+  "metric": "recall@5",
+  "cases": 120,
+  "mean_diff": 0.0167,
+  "ci95": [
+   -0.025,
+   0.0583
+  ],
+  "wins": 7,
+  "ties": 109,
+  "losses": 4,
+  "significant": false
+ },
+ {
+  "baseline": "records_pool5_retrieval",
+  "candidate": "records_pool10_retrieval",
+  "metric": "hit@1",
+  "cases": 120,
+  "mean_diff": 0.0167,
+  "ci95": [
+   -0.0167,
+   0.05
+  ],
+  "wins": 3,
+  "ties": 116,
+  "losses": 1,
+  "significant": false
+ }
+]

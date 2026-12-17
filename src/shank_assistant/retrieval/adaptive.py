@@ -164,6 +164,10 @@ def coverage(question: str, evidence: list[Evidence]) -> tuple[float, list[str]]
     return (1.0 if total == 0 else 1 - len(missing) / total), missing
 
 
+# Router intents whose answer needs evidence from more than one source (Experiment E).
+MULTI_SOURCE = frozenset({"multi_hop", "compare"})
+
+
 class AdaptiveRetriever:
     def __init__(self, retriever: HybridRetriever, cfg: AdaptiveConfig) -> None:
         self.retriever, self.cfg = retriever, cfg
@@ -182,8 +186,9 @@ class AdaptiveRetriever:
         t0 = time.perf_counter()
         deadline = t0 + self.cfg.deadline_ms / 1000
         queries = [plan.standalone]
-        if self.cfg.enabled:
-            queries += [q for q in plan.subqueries if q != plan.standalone]
+        if self.cfg.enabled or plan.intent in self.cfg.decompose_intents:
+            subs = [q for q in plan.subqueries if q != plan.standalone]
+            queries += subs[: self.cfg.max_subqueries]
         results = [self._one(q, plan, user, plan.scope, top_k) for q in queries]
         merged = _merge([r.evidence for r in results], cap=top_k + (len(queries) - 1) * 2)
         scores = [s for r in results for s in r.rerank_scores]
@@ -230,7 +235,10 @@ class AdaptiveRetriever:
     def _one(
         self, query: str, plan: QueryPlan, user: UserContext, scope: TemporalScope, k: int
     ) -> RetrievalResult:
-        return self.retriever.retrieve(query, user, scope, top_k=k, expansions=plan.expansions)
+        pool = self.retriever.multi_source_pool() if plan.intent in MULTI_SOURCE else None
+        return self.retriever.retrieve(
+            query, user, scope, top_k=k, expansions=plan.expansions, rerank_pool=pool
+        )
 
     def _corrective_step(
         self, plan: QueryPlan, out: AdaptiveResult, today: date, attempt: int

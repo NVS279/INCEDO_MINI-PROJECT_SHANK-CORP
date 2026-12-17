@@ -44,3 +44,55 @@ Phase 5 (retrieval-only + deterministic SQL; answer-level metrics are Phase 7 it
 | P5 dev 120 (exp_024 baseline) | 0.601 | 0.880 | 0.798 | multi_hop all-hops 7/16 |
 | P5 held-out test 60 + confirm 20 (exp_023 run 2) | 0.763 | 0.956 | 0.905 | test R@5 0.976, confirm 0.900; 0 leaks |
 SQL accuracy: dev 21/21, test 11/11, confirm 3/3, 0 leaks (`var/eval/sql_*.json`).
+
+
+## Phase 5 hardening (2026-12-17): corrected scoring, errata v1.2, post-hoc adjudication
+**Label sets, kept apart in every report**
+| Set | File | What it is |
+|---|---|---|
+| Original (frozen) | `golden_p5.yaml` + lock | v1.1 labels, never edited |
+| Corrected | `golden_p5_v1_2.yaml` (generated) | + errata v1.2 (`golden_p5_errata_v1_2.yaml`): source-grounded corrections (G5-D003 answerable) and units for weak numeric labels; written without looking at system output |
+| Historical 145 | the 4 P1-P3 files | original Phase 1-3 labels (comparability) |
+| Revalidated 145 | `regression_145_revalidated.yaml` | 3 independent label changes (`revalidation_p5.yaml`) |
+| **Post-hoc adjudicated 145** | `regression_145_adjudicated.yaml` | original labels + equivalent evidence found by INSPECTING SYSTEM OUTPUT (`adjudication_p5_posthoc.yaml`); never reported as independent |
+
+**SQL scoring (structured, `sql_expectations_p5.yaml`)**: a case passes only if the parser's
+operation matches (dataset, aggregation, measure, grouping, filters, ranking, limit) AND the result
+value is within tolerance / the ranked entity and id set match / the unit is shown, with no leak.
+Reference SQL for every answered case reproduces its label from the DB (`--audit` in the build).
+The old substring rule is still reported as `legacy_accuracy`.
+
+**Document answers (`metrics.strict_match`)**: numbers are compared by value as whole tokens
+("3" never matches "30", "13", "2023", "3,500"; "five" matches "5"); percent labels need "%";
+listed units must appear within 30 characters; text labels match on word boundaries. Known
+limitation: the unit window can be satisfied by a neighbouring number's unit (tested and
+documented); full semantic scoring of document answers is Phase 7. `correct_legacy` keeps the
+substring rule for comparability with Phases 1-4.
+
+**Unanswerable audit (all 20 unanswerable cases)**: full-text search of every published and
+quarantined document (all classifications, independent of persona and retrieval) plus the
+business tables. Result: 1 answerable (G5-D003, corrected), 2 false-premise questions answerable
+by correction (refusal label kept, noted for P7), 10 related-but-not-stated, 7 absent.
+
+**Stage diagnosis** (`scripts/diagnose_retrieval.py`, `evaluation/stage_diagnosis.py`): traces
+dense / BM25 / fused / authorized / reranker pool / final ids for every retrieval call and
+classifies each missed gold reference by the first stage that lost it. Candidate recall@k is
+measured before reranking (the ceiling for a pool of size k).
+
+## Supplementary confirmation set (PLANNED, not built - Phase 7)
+The P5 test and confirmation splits have been run (test/confirm retrieval twice, SQL twice incl.
+the corrected-scoring pass), so they are reported evidence, no longer untouched validation.
+Plan for a genuinely unseen supplementary set before the final gate:
+- 40 cases, built in Phase 7 BEFORE any Phase 7 tuning run, frozen with its own lock file.
+- Families: only evidence families in NO existing split, checked by `split_integrity` against
+  all P5 splits. Measured 2026-12-17: at most 14 families have no case in any split, and 9 of them
+  are single external references (DOC-006/039/040/069/119/144/145/146/148); only ~5 internal
+  families remain (oncall/DOC-066, DOC-064, DOC-118, DOC-138, possibly DOC-030). A 40-case set
+  with full family separation therefore needs ~10-15 NEW internal documents (each its own
+  family, same generator, distinctness check) in Phase 7 - budget ~1 h.
+- Category mix mirrors the primary set (single 10, multi-hop 6, SQL 5, version 6 - spread over
+  at least 4 policies, fixing the single-policy version limitation - unanswerable 4, ACL 4,
+  conversational 3, mixed 2).
+- Labels: structured SQL expectations + strict-match units from the start; unanswerable cases
+  audited by full-text search before freezing.
+- Used once, after the Phase 7 configuration is frozen; never for selection.

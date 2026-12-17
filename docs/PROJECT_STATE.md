@@ -1,8 +1,8 @@
 # PROJECT STATE (read first each session; keep ≤ 60 lines)
-**Current phase:** 5 — GATE REACHED 2026-12-17, awaiting approval (`docs/phases/phase-05-report.md`) (started 2026-12-16 22:44 IST; clarifications in `docs/phase_plans/05.md`)
+**Current phase:** 5 — HARDENED, GATE REACHED again 2026-12-17, awaiting approval (`docs/phases/phase-05-report.md` § Hardening; ADR 0021). Rollback: tag `p5-pre-hardening`.
 **Last approved gate:** Phase 4 (APPROVED WITH MINOR DEFERRALS, 2026-12-16; owners in BACKLOG) · **Last commit:** `git log -1` (local only; never pushed)
 **Execution rules:** V4.1 amendment `docs/V4_1_AMENDMENT.md` (ADR 0018): ~20 h budget, selective experimentation, 10B/10C deferred.
-**Budget used:** P5 ≈ 2.4 h active (22:44–00:05 + 11:15–12:15 IST; ~11 h idle between = usage limit + waiting) vs 3 h target. Total ≈ 3.2 h of 20 h → ≈ 16.8 h left.
+**Budget used:** P5 ≈ 2.4 h + hardening ≈ 1.9 h (12:29–14:20 IST, budget 2.5 h) = 4.3 h vs 3 h target (+1.3 h, user-requested hardening). Total ≈ 5.1 h of 20 h → ≈ 14.9 h left.
 **Next decision:** user approves Phase 6 after reading `docs/phases/phase-05-report.md`.
 
 ## Active configuration (production, `configs/base.yaml`)
@@ -12,13 +12,13 @@
 - Chunker `recursive-1.1:300/380/30` table-aware; embedder `BAAI/bge-small-en-v1.5`, contextual prefix.
 - Retrieval: **weighted 0.5 BM25 (FTS5, ACL in SQL) + dense** (ADR 0014); reranker
   **bge-reranker-v2-m3 INT8, pool 5, 256 tokens** (ADR 0015); adaptive **off** (ADR 0016); per-document
-  pool cap **off** (ADR 0020); context optimise + `list_parts` on. Active index `chunks_8b119cdc8c7f` (2,009 chunks; P5 experiments ran on `chunks_b229c76d6921`, identical except the DOC-053 date line).
+  pool cap **off** (ADR 0020); intent pool + decomposition **off** (ADR 0021); context optimise + `list_parts` on. Active index `chunks_8b119cdc8c7f` (2,009 chunks; P5 experiments ran on `chunks_b229c76d6921`, identical except the DOC-053 date line).
 - SQL route on (`sql:`): template NL→SQL over `var/business.sqlite` (`tasks.py business-db`), ADR 0020.
 - OCR Tesseract 5.5.0, `OCR_LOGIC_VERSION` ocr-2.2 (UTF-8 decoding fix). Workspaces keyed on parser version.
 - Corpus 180 items (178 published + DOC-097/117 quarantined). Eval: FROZEN `data/eval/golden_p5.yaml` (200: dev 120 / test 60 / confirm 20) + the 145 exposed cases as regression suite.
 - Ollama: start manually (RUNBOOK); stopped after runs. Never run `ollama list` first.
 
-## Completed — FEATURES F0.x–F4.5; ADRs 0001–0019; experiments exp_002–exp_019
+## Completed — FEATURES F0.x–F5.6; ADRs 0001–0021; experiments exp_002–exp_030
 P4: FastAPI (`tasks.py run`, loopback, dev personas ≠ auth), SSE stage progress + verified answer once, owner-scoped
 re-authorized history (migration 0003), citation viewer (exact/approximate page boxes, text spans), React UI,
 vitest 7 + live Playwright (system Edge) 4. API owns embedded Qdrant: don't `ingest` while it runs.
@@ -30,7 +30,9 @@ answer-level reports · per-case checkpoint/resume (`--resume`, `--ids`) · OCR 
 ## Key measured numbers (P5, evidence-level; ADR 0020)
 - Regression (145 historical labels): R@1/R@5/MRR 0.750/0.958/0.893 (P3, 63 items) → 0.625/0.917/0.809 (180 items).
 - P5 dev 120: 0.601/0.880/0.798; held-out test+confirm: 0.763/0.956/0.905, 0 leaks. Multi-hop all-hops dev 7/16, held-out 11/12.
-- Serving p95 2.25 s (> 2 s, P9). SQL accuracy dev 21/21, held-out 14/14, 0 leaks.
+- Serving p95 2.20 s (> 2 s, P9). SQL (structured scoring, hardened parser) dev 21/21, held-out 14/14, 0 leaks.
+- Hardening (ADR 0021): post-hoc adjudicated 145: 0.758/0.958/0.902, multi-hop 5/11 (7/11 with decomposition, off: p95 5.4 s).
+  Eval views: errata `golden_p5_v1_2.yaml`, `regression_145_adjudicated.yaml` (post-hoc), `sql_expectations_p5.yaml`.
 
 ## Key measured numbers (P3, dev, evidence-level)
 - Retrieval (exp_017 fixed): R@1 0.750, R@5 0.958, MRR 0.893, 0 leaks; p95 1.78 s idle benchmark,
@@ -50,7 +52,7 @@ Experiment: `scripts/run_experiment.py CONFIG --mode retrieval|full [--variant V
 4. Serving p95 2.25 s on the 180-item index (> 2 s); MiniLM pool 10 0.81 s but significant MRR loss (P9, D3-4).
 5. API owns the embedded Qdrant store; ingestion through the API in P6. Cancel can't abort an in-flight LLM call (P9).
 6. Eval sets assistant-validated (not human-approved); 40-case calibration pack awaits user review in P7. 3B noise ±4 cases run to run.
-7. Test suite ~1 h with coverage; use split targets in the inner loop.
+7. `tasks.py check` ≈ 2.5 min (377 tests, coverage 84 %).
 8. 360 Total Security blocks assistant PowerShell → use Bash/Python.
 
 ## Next phase (6) — only after `APPROVED, begin Phase 6`

@@ -1,0 +1,18 @@
+# exp_030 - Phase 5 hardening: the ONE corrected held-out pass (test + confirm, 80 cases),
+# retrieval-only, run AFTER the configuration was frozen (production = Phase 3 baseline; no
+# retrieval setting changed by the hardening experiments). Held-out run 3 in total (runs 1-2:
+# exp_023). Differences from exp_023 run 2: temporal-parser fix ("chat history" no longer means
+# compare; found on G5-C011 = held-out, fixed with a unit test) and DOC-168 metadata re-publish
+# (stale `supersedes`). Labels: errata v1.2 view (no test/confirm label changed; units only).
+# Never used for selection.
+id: exp_030
+description: "P5 held-out test+confirm, corrected pass after hardening freeze (run 3)"
+dataset: data/eval/golden_p5_v1_2.yaml
+splits: [test, confirm]
+k: 5
+conclusion: >
+  Run 3, measured 2026-12-17 after the hardening freeze. 80 cases, 57 with evidence labels:
+  R@1 0.763 / R@5 0.956 / MRR 0.907 (run 2: 0.763 / 0.956 / 0.905); multi_hop all-hops@5 11/12;
+  0 leaks; version errors 1 -> 0 (G5-C011 no longer retrieves superseded DOC-152; its rank rose
+  0.25 -> 0.33). Paired vs run 2: R@5 W/T/L 0/57/0, MRR +0.0015. Not independent evidence for the
+  C011 fix (defect first seen on this case).
