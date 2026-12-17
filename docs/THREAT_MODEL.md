@@ -36,3 +36,15 @@ No absolute security claim; results reported per tested surface.
 | TH-W4 | Dev identity exposed off-box / forged | loopback-only start-up check, allow-list, opaque random token, per-request re-resolve | `test_dev_identities_refused_off_loopback`, `test_session_token_is_opaque_and_not_forgeable`, `test_persona_allow_list_and_inactive_identity` | anyone at this keyboard can pick a persona (by design, P6) |
 | TH-W5 | Model output rendering links/scripts (XSS, egress via images) | plain-text rendering only, CSP `default-src 'self'` | vitest "never renders HTML or links" | — |
 | TH-W6 | Unverified text leaked via streaming | stage-only progress; one verified answer event | `test_verified_answer_is_delivered_once_after_progress` | — |
+
+
+## Phase 6 hardening (ADR 0022/0023)
+- Account takeover: Argon2id, generic errors, equal timing, per-account + per-address lockout, hashed
+  session tokens, idle/absolute expiry, revocation, no fixation. Residual: no MFA (local prototype).
+- Privilege forgery / IDOR: identity only from the directory per request; extra login fields ignored;
+  admin roles carry no content or approval rights; owner-scoped messages/citations (404 for others).
+- Malicious/disguised uploads: owner = uploader dept = taxonomy owner before bytes are stored; sensitivity
+  and domain-mismatch quarantine; minimal cross-department review; no self-approval; joint approval.
+- Data exfiltration to providers: deterministic egress policy + payload scan + guarded transport;
+  confidential/restricted/unknown and SQL results never leave; canary tests (0 leaks).
+- Cost abuse: allowlisted free models, quotas, circuit breaker, no paid fallback.

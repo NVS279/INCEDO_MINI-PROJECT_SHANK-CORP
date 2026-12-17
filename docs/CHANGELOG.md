@@ -1,4 +1,9 @@
 # Changelog
+## 0.6.0 — Phase 6 real sign-in, department governance, free hosted providers behind the egress gate (2026-12-17)
+- Argon2id + hashed server-side sessions, lockout, admin/auditor separation; dev personas off by default.
+- Upload → review → publish with advisory classifier, sensitivity quarantine, joint approval, retire/revoke, versions.
+- Groq/Gemini/OpenRouter adapters (opt-in `hosted` profile) with allowlists, quotas, circuit breaker, payload scan, local fallback.
+
 ## 0.5.2 — Phase 5 corrective pass: clause routing, mixed orchestration, app-level eval (2026-12-17)
 - Clause-level document/SQL/mixed routing; mixed answers keep both components or name the missing one.
 - SQL guards: unapplied entity/period, value-vs-listing, currency as unit -> `unsupported`.

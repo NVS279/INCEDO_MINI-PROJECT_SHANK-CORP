@@ -86,3 +86,11 @@ Approximate highlights (scans, partially quoted table rows) are acceptable when 
 - [ ] End-to-end held-out SQL correctness unmeasured (earlier scores parser-level) → P7 final held-out pass.
 - [ ] Policy for "document readable, data scope denied" (G5-R072 now answers only the document part) → P7 decision with the user.
 - [ ] Template parser coverage: value aggregates asked as nouns ("Silver attainment in April") fall back to documents → P7 parser/LLM-SQL review.
+
+## Phase 6 (2026-12-17) deferrals
+- [ ] Groq `gpt-oss-20b` errored on 2/4 live answer calls (fallback to Gemini worked) → P7 generator screening decides hosted order/model.
+- [ ] Classifier benign false-mismatch 7.5 % (held-out half) → P8 adversarial review; consider metadata/semantic signals.
+- [ ] No MFA / self-service reset; coarse address throttling → documented limitation (local prototype).
+- [ ] Quota day boundary UTC vs Gemini Pacific reset → margin kept; revisit if quotas tighten (P7).
+- [ ] Session expiry verified with a fake clock only (not waited live).
+- [x] Out-of-process ingestion vs API Qdrant lock (P4 backlog) → governance publishes inside the API process under the answer lock.

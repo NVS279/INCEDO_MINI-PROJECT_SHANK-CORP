@@ -148,6 +148,13 @@ def _citations_payload(res: AnswerResult, catalog: Catalog) -> list[dict[str, An
     return out
 
 
+def _served_model(res: AnswerResult, configured: str) -> str:
+    prov = res.route.get("provider")
+    if isinstance(prov, dict) and prov.get("name") and prov.get("name") != "ollama":
+        return f"{prov['name']}:{prov.get('model', '')}"
+    return configured
+
+
 def _why(res: AnswerResult, model: str, prompt: str) -> dict[str, Any]:
     v = res.verification
     return WhyOut(
@@ -159,7 +166,8 @@ def _why(res: AnswerResult, model: str, prompt: str) -> dict[str, Any]:
         claims_verified=int(v.get("claims_kept", 0)),
         claims_removed=int(v.get("claims_dropped", 0)),
         reason=res.reason,
-        model=model if res.llm_stats else "",
+        # the model that ACTUALLY answered (Phase 6 routing), e.g. "gemini:gemini-3.1-flash-lite"
+        model=_served_model(res, model) if res.llm_stats else "",
         prompt=prompt if res.llm_stats else "",
         total_ms=round(res.timings_ms.get("total_ms", 0.0), 1),
     ).model_dump()

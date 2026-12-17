@@ -26,3 +26,17 @@ Example: `curl -N -X POST -H "X-Shank-Client: web" -H "Content-Type: application
 | GET | `/api/messages/{mid}/sql-citations/{n}` | owner + current data scope | `SourceOut` with `viewer: "table"` and `table` (`TableView`: columns, rows of cells, `cited` flags, truncated) + `SqlCitationOut` (dataset(s), verified query template + parameters, snapshot `BIZ-<hash>`, scope basis, row count, `stale`); the query is **re-executed under the caller's current scope**; 404 for missing/forbidden alike |
 |---|---|---|---|
 Data answers cite `[Dn]` (SQL) beside `[n]` (documents); stage `querying data` precedes the answer. Spreadsheet citations (`/citations/{n}`) also return `viewer: "table"` with highlighted cited cells, sheet/row/column and source version. A denied data question returns no numbers and falls back to documents.
+
+
+## Phase 6 additions (real sign-in; dev routes return 404 unless `api.dev_identities`)
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/api/auth/mode` | anyone | `session` or `dev_persona` |
+| POST | `/api/auth/login` | anyone | `{employee_id, password}` → httpOnly cookie `shank_session`; 401 generic, 429 locked |
+| POST | `/api/auth/logout`, `/api/auth/logout-all` | signed in | revoke this / all sessions |
+| POST | `/api/documents` (multipart) | L3–L5 of the owner dept | `title, owner, doc_type, access, file[, supersedes, effective_from]` → `pending_review` / `quarantined` |
+| GET | `/api/documents/mine`, `/api/review/queue` | signed in | own uploads; items this user may review (cross-department items carry no text) |
+| POST | `/api/review/{id}/approve` `{scope}` · `/reject` `{reason}` · `/cross` `{decision: release|block}` | eligible reviewer | never the uploader; admins refused |
+| POST | `/api/documents/{id}/retire` · `/revoke` `{principal}` | owner head / delegate | immediate; index rebuilt |
+| POST | `/api/admin/users/{emp}/revoke-sessions` · `/disable` | `system_admin` | no content access |
+| GET | `/api/admin/audit?action=` | `security_auditor` | metadata only |

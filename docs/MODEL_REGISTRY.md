@@ -76,3 +76,14 @@ Reranker/NLI/guard candidates (spec 03-A) remain Phase 3+ work; none downloaded.
 | Ollama (local) | enabled (loopback) | 0.40.19; env names verified at docs.ollama.com/faq (2026-12-04): MAX_LOADED_MODELS (CPU default 3), NUM_PARALLEL, MAX_QUEUE (default 512), KEEP_ALIVE (5m), CONTEXT_LENGTH (4096) | We set 1 model / 1 parallel / queue 8 |
 
 All hosted providers stay disabled until Phase 6; none is permanently excluded on unverified information. Re-check all hosted facts in Phase 6 and before final delivery (terms change).
+
+
+## Hosted providers (Phase 6, ADR 0023) — opt-in profile `hosted` only; default offline
+| Provider | Pinned model | Free evidence (2026-12-17) | Configured limits | Status |
+|---|---|---|---|---|
+| Groq | `openai/gpt-oss-20b` | listed via `/models`; smoke OK; account headers 100 req/day, 8,000 tok/min; Free plan per user | 10 rpm · 80 rpd · 6k tpm · 100k tpd | enabled in `hosted`; 2/4 live answer calls errored (P7) |
+| Gemini | `gemini-3.1-flash-lite` | listed; smoke OK; free-tier project per user (billing not API-verifiable); free tier may use inputs → synthetic/public only | 5 rpm · 50 rpd · 100k tpm · 200k tpd | enabled in `hosted` |
+| OpenRouter | `nvidia/nemotron-3.5-lightning:free` | listed with $0 prompt/completion pricing; account `is_free_tier: true`, no credits; `allow_fallbacks=false` | 10 rpm · 40 rpd | enabled in `hosted` (backup) |
+| — | `gemini-2.5-flash-lite` | HTTP 404 for this key | — | rejected |
+| — | `google/gemma-4-31b-it:free` | upstream 429 at smoke | — | not selected |
+Evidence: `docs/experiments/p6_providers/verification.json` (model ids, pricing fields, call log; no keys).

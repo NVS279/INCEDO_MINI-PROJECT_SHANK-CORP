@@ -18,10 +18,11 @@ src/shank_assistant/                          the Python package (one sub-packag
   auth/          identity.py (trusted UserContext + principals from master data), access.py (can_read +
                  Qdrant filter), authority.py (submit/approve/publish rules)            [P1]
                  data_access.py: row/field scopes per business dataset (grant, head, team, self) [P5]
+                 credentials.py (Argon2id), sessions.py (hashed sessions + login throttle), login.py [P6]
   corpus/        deterministic corpus generator: facts helpers, markup, format writers, datasets(_p2, _p3),
                  cumulative build (P1..P5 = 180 items), external.py (public-domain references + provenance) [P1/P2]
                  datasets_p5.py (distinct views of the business tables), distinct.py (5-gram near-duplicate check) [P5]
-  ingestion/     safety.py (pre-parse checks), parsers/ (pdf, ocr [Tesseract default], office, tabular, markup),
+  ingestion/     governance.py + domain_classifier.py (P6 upload/review/publish); safety.py (pre-parse checks), parsers/ (pdf, ocr [Tesseract default], office, tabular, markup),
                  normalize.py, parse_cache.py (sha+parser+OCR keyed) [P2], pipeline.py (submit → check →
                  parse → quarantine/review → publish)   [P1]
   chunking/      base.py (shared spans/table rows), recursive [P1], fixed, parent_child, semantic [P2] + registry
@@ -37,7 +38,8 @@ src/shank_assistant/                          the Python package (one sub-packag
   reranking/     cross-encoder protocol + fastembed ONNX reranker under the admission lock [P3]
   generation/    gateway contract, ollama_client.py, prompts.py, verification.py, answer_service.py,
                  context.py (dedupe / table trim / token budget / authority + conflict notes) [P3]
-  guardrails/    egress policy (P0); input/output/PII/injection guards (P6/P8)
+                 hosted_clients.py (Groq/Gemini/OpenRouter), quota.py (quota + circuit), routed_llm.py [P6]
+  guardrails/    egress policy (P0); payload_scan.py (PII/secret/canary scan before egress) [P6]; injection guards (P8)
   evaluation/    golden.py, metrics.py (evidence-level), runner.py [P1]; workspace.py (isolated per-variant
                  index), experiments.py (staged variants, leaderboard), compare.py (paired bootstrap),
                  ocr_quality.py [P2]; golden_p5.py (assemble/freeze 200-case set, families, calibration pack),
@@ -45,7 +47,8 @@ src/shank_assistant/                          the Python package (one sub-packag
                  stage_diagnosis.py (per-stage retrieval tracing, loss classification) [P5 hardening];
                  app_eval.py (application-level routing/SQL/mixed/citation scoring via AnswerService) [P5 corrective]
   app/           container.py: wires settings → DB → catalog → embedder → services      [P1]
-  api/           app.py (FastAPI routes, SSE, security headers, CSRF guard), schemas.py (contracts), history.py
+  api/           app.py (FastAPI routes, SSE, security headers, CSRF guard, sign-in), schemas.py (contracts), history.py;
+                 governance_routes.py (upload/review/retire/revoke + admin/auditor) [P6]
                  (owner-scoped conversations, re-authorized reads), dev_sessions.py (LOCAL dev personas), server.py [P4]
   citations/     resolver.py: verified span → PDF page boxes (exact/approximate) or text span; page PNG [P4]
                  table_view.py: one table-citation view for spreadsheet cells and SQL results [P5]
@@ -77,7 +80,7 @@ data/
                                                                       P5 hardening: golden_p5_errata_v1_2.yaml -> golden_p5_v1_2.yaml
                                                                       (generated), sql_expectations_p5.yaml, adjudication_p5_posthoc.yaml
                                                                       -> regression_145_adjudicated.yaml (generated, POST-HOC)
-scripts/          tasks.py (all commands), check_resources, probe_storage, generate/validate master data, benchmark_local_llm,
+scripts/          tasks.py (all commands), manage_accounts + verify_providers [P6], check_resources, probe_storage, generate/validate master data, benchmark_local_llm,
                   generate_corpus, fetch_models, fetch_public_refs, ingest, ask, run_experiment, compare_runs,
                   ocr_quality, cleanup, bench_serving (balanced latency), answer_report (answer-level gate report),
                   build_business_db, check_corpus_distinct, build_golden_p5 (--freeze/--verify/--calibration/--revalidated/
@@ -103,6 +106,9 @@ docs/experiments/ committed experiment summaries (no answer text)
 | Add a policy or version | `data/policy_registry.yaml` (+ facts values) |
 | Corpus counts / mix | `data/corpus_plan_spec.yaml` |
 | Runtime settings, RAM reserve, providers | `configs/base.yaml` or a profile |
+| Sign-in / sessions / lockout | `auth/credentials.py`, `auth/sessions.py`, `auth/login.py`; config `auth:` (+ `tests/security/test_auth_real.py`) |
+| Upload / approval rules | `ingestion/governance.py` + `data/authority.yaml` taxonomy; classifier vocab `data/domain_vocabulary.yaml` (+ `tests/integration/test_governance.py`) |
+| Hosted providers, quotas | `configs/base.yaml` providers (allowlist + limits), opt-in `configs/profiles/hosted.yaml`, `generation/routed_llm.py` (+ `tests/security/test_hosted_egress.py`) |
 | Egress rules | `src/shank_assistant/guardrails/egress.py` (+ `tests/security/`) |
 | Heavy-model admission | `src/shank_assistant/core/resources.py` |
 | Add a command | `scripts/tasks.py` `TASKS` dict |

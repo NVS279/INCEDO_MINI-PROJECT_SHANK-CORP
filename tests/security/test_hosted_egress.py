@@ -261,7 +261,8 @@ def test_rate_limit_and_errors_trip_breaker_and_fall_back(
     )
     out = routed.generate(req(Classification.PUBLIC))
     assert out.provider == "ollama"
-    assert out.fallback_from == ("groq:rate_limited", "openrouter:error")
+    assert out.fallback_from[0] == "groq:rate_limited"
+    assert out.fallback_from[1].startswith("openrouter:error(HTTP 503")
     assert len(g.requests) == 2  # one bounded retry (Retry-After 0), then give up
     out = routed.generate(req(Classification.PUBLIC))
     assert "groq:circuit_open" in out.fallback_from  # 429 opens the breaker at once

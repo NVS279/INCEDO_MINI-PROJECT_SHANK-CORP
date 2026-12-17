@@ -34,3 +34,18 @@ Secrets: put keys only in `.env` (git-ignored); providers stay disabled until Ph
 re-run `ingest`: unchanged documents are not re-embedded, the missing BM25 table is rebuilt (hybrid
 retrieval fails closed until then, by design). `embedding model … not in var/models` → run
 `fetch-models`. Answer status `unavailable` → Ollama not running or admission lock refused (close apps).
+
+
+## Phase 6: accounts, sign-in, documents, hosted providers
+- Seed demo accounts (synthetic): `python scripts/tasks.py accounts seed-demo` → passwords in
+  `var/secrets/demo_credentials.local.txt` (git-ignored). Set one: `tasks.py accounts set-password SCE-0057`
+  (hidden prompt; ends all that user's sessions). Disable/enable: `tasks.py accounts disable|enable EMP`.
+- Locked out (5 bad passwords): wait 15 min, or an admin resets the password.
+- Run offline (default): `python scripts/tasks.py run`. Hosted opt-in: `SHANK_PROFILE=hosted` before `run`
+  (keys in `.env`: GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY; a missing key just disables that provider).
+- Verify providers with minimal calls: `python scripts/verify_providers.py list` / `smoke PROVIDER MODEL`.
+- **If a billing account is ever linked to the Gemini/Groq project, or OpenRouter credits are bought:**
+  set that provider `enabled: false` in `configs/profiles/hosted.yaml` (zero-cost rule) and record it.
+- Quota warnings: audit action `provider_quota_warning`; usage table `provider_usage` in `var/shank.db`.
+- Documents: sign in → Documents. Reviewers approve per department scope; retire/revoke from the API
+  (`POST /api/documents/{id}/retire|revoke`). Publishing rebuilds the index inside the API process.

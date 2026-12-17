@@ -1,20 +1,21 @@
 # PROJECT STATE (read first each session; keep ≤ 60 lines)
-**Current phase:** 5 — HARDENED, GATE REACHED again 2026-12-17, awaiting approval (`docs/phases/phase-05-report.md` § Hardening; ADR 0021). Rollback: tag `p5-pre-hardening`.
-**Last approved gate:** Phase 4 (APPROVED WITH MINOR DEFERRALS, 2026-12-16; owners in BACKLOG) · **Last commit:** `git log -1` (local only; never pushed)
-**Execution rules:** V4.1 amendment `docs/V4_1_AMENDMENT.md` (ADR 0018): ~20 h budget, selective experimentation, 10B/10C deferred.
-**Budget used:** P5 ≈ 2.4 h + hardening ≈ 1.9 h (12:29–14:20 IST, budget 2.5 h) = 4.3 h vs 3 h target (+1.3 h, user-requested hardening). Total ≈ 5.1 h of 20 h → ≈ 14.9 h left.
-**Phase 5 corrective pass DONE (≈0.85 h, 15:14-16:05 IST):** self-assessed APPROVED WITH DEFERRALS
-(phase-05-report.md); check 435 passed, cov 83 %. Standing rule for every remaining phase: report
-component-, integration- AND live-application-level verification separately.
-**Next decision:** CONDITIONAL AUTONOMOUS RUN (user away ~15:40-20:00 IST, 2026-12-17): finish the P5
-corrective pass (routing boundary + mixed orchestration; `sql/routing.py`, `evaluation/app_eval.py`,
-`tests/integration/test_routing_orchestration.py`, frozen `data/eval/routing_variations_p5.yaml`), self-assess
-the P5 gate, and only if APPROVED / APPROVED WITH DEFERRALS begin Phase 6 (user-authorised conditional
-advancement, not external review). Stop at the Phase 6 gate; never Phase 7 without approval. No pushes,
-no paid resources, never click/override 360 Total Security prompts (skip the step, report it).
+**Current phase:** 6 — GATE REACHED 2026-12-17 (self-assessed APPROVED WITH DEFERRALS in a
+user-authorised conditional autonomous run; `docs/phases/phase-06-report.md`). **Awaiting the user's
+explicit approval before Phase 7.** P5 self-assessed APPROVED WITH DEFERRALS (phase-05-report.md).
+**Last approved gate (by the user):** Phase 4 · **Last commit:** `git log -1` (local only; never pushed)
+**Execution rules:** V4.1 amendment (ADR 0018). Standing rule: report component-, integration- AND
+live-application-level verification separately in every phase.
+**Budget used:** P5 4.3 h + corrective ≈0.85 h; P6 ≈0.8 h by `date` (16:05–16:50 IST, plus a usage-limit
+pause). Total ≈ 6.8 h of 20 h → ≈ 13.2 h left. Deadline 2026-12-19 10:00 IST.
+**Sign-in:** real login (ADR 0022). Demo passwords: `tasks.py accounts seed-demo` →
+`var/secrets/demo_credentials.local.txt` (git-ignored; never print/commit).
+**Hosted:** default OFFLINE; opt-in `SHANK_PROFILE=hosted` (ADR 0023): groq `openai/gpt-oss-20b` →
+gemini `gemini-3.1-flash-lite` → openrouter `nvidia/nemotron-3.5-lightning:free` → Ollama.
+15 live hosted calls used in P6. Keys only in `.env` (never read by the assistant).
+**Never:** click/override 360 Total Security prompts; push; paid resources.
 
 ## Active configuration (production, `configs/base.yaml`)
-- Profile `offline`; hosted gate closed; Gemini/Groq/OpenRouter `pending_phase6` (none excluded).
+- Profile `offline` (default); `hosted` profile = opt-in, gate passed (P6); providers allowlisted with quotas.
 - Answer model `qwen2.5:3b-instruct` (research licence; P7 bakeoff), prompt `answer_v2`, num_ctx 4096,
   `est_ram_gb` 3.6, `min_answer_relevance` 0.2 (ADR 0017).
 - Chunker `recursive-1.1:300/380/30` table-aware; embedder `BAAI/bge-small-en-v1.5`, contextual prefix.

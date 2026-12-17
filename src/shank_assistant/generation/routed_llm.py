@@ -92,10 +92,10 @@ class RoutedLLM:
                 self._breaker.failure(client.name, open_now=True)
                 skipped.append(f"{client.name}:rate_limited")
                 continue
-            except ProviderError:
+            except ProviderError as exc:  # message carries status only, never a key
                 self._quota.record(client.name, 0, limits)
                 self._breaker.failure(client.name)
-                skipped.append(f"{client.name}:error")
+                skipped.append(f"{client.name}:error" + (f"({exc})"[:24] if str(exc) else ""))
                 continue
             used = (out.usage.prompt_tokens or 0) + (out.usage.completion_tokens or 0)
             self._quota.record(client.name, used or est, limits)

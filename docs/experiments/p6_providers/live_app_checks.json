@@ -1,0 +1,124 @@
+[
+ {
+  "check": "unauthenticated_api_401",
+  "ok": true
+ },
+ {
+  "check": "dev_login_disabled_404",
+  "ok": true
+ },
+ {
+  "check": "wrong_password_generic_401",
+  "ok": true,
+  "detail": "Sign-in failed. Check your employee ID and password."
+ },
+ {
+  "check": "lockout_429_even_with_correct_pw",
+  "ok": true
+ },
+ {
+  "check": "login_ok",
+  "ok": true,
+  "cookie_flags": [
+   "HttpOnly",
+   "SameSite=strict",
+   "Path=/api"
+  ]
+ },
+ {
+  "check": "employee_admin_endpoint_403",
+  "ok": true
+ },
+ {
+  "check": "sql_authorized_cfo",
+  "ok": true,
+  "secs": 0.0,
+  "text": "Total gross pay (INR) = 19,29,584.50 across 24 payroll rows (office = LON; month = 2026-11). Scope: named data grant. [D"
+ },
+ {
+  "check": "sql_denied_employee_no_values",
+  "ok": true,
+  "secs": 0.0,
+  "text": "That question covers records beyond your access. I can answer it for your own records (for example, 'my expense claims')."
+ },
+ {
+  "check": "hosted_eligible_answer",
+  "ok": true,
+  "secs": 7.4,
+  "status": "answered",
+  "text": "The domestic per diem for an L3 employee is INR 4,000 per day according to the binding Travel and Per Diem Policy (Version 3). [1] The Business Travel Essential",
+  "model": "qwen2.5:3b-instruct"
+ },
+ {
+  "check": "restricted_question_local",
+  "ok": true,
+  "secs": 1.7,
+  "status": "unavailable",
+  "model": ""
+ },
+ {
+  "check": "own_citation_200",
+  "ok": true
+ },
+ {
+  "check": "other_user_citation_404",
+  "ok": true
+ },
+ {
+  "check": "wrong_department_upload_403",
+  "ok": true
+ },
+ {
+  "check": "upload_pending_review",
+  "ok": true,
+  "doc": "UPL-C4A2AA2332"
+ },
+ {
+  "check": "self_approve_403",
+  "ok": true
+ },
+ {
+  "check": "admin_cannot_approve_403",
+  "ok": true
+ },
+ {
+  "check": "head_approves_publish",
+  "ok": true,
+  "reindex_secs": 10.5
+ },
+ {
+  "check": "published_doc_retrieved_and_cited",
+  "ok": true,
+  "secs": 2.2,
+  "status": "answered",
+  "text": "First response within 30 minutes [1]"
+ },
+ {
+  "check": "retire_by_head",
+  "ok": true,
+  "secs": 0.7
+ },
+ {
+  "check": "retired_doc_not_cited",
+  "ok": true,
+  "status": "refused"
+ },
+ {
+  "check": "auditor_sees_route_metadata",
+  "ok": true,
+  "routes": [
+   "gemini",
+   "gemini",
+   "groq",
+   "groq"
+  ]
+ },
+ {
+  "check": "admin_revokes_employee_sessions",
+  "ok": true
+ },
+ {
+  "check": "logout_ends_session",
+  "ok": true
+ }
+]
