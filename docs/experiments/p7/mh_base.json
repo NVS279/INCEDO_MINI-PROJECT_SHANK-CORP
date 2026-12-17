@@ -752,16 +752,16 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "If a Sev1 incident is not restored within 2 hours, the L1 service desk escalates to the duty service manager. [1] At the executive stage, the Head of Services & Operations for Gold clients or incidents lasting more than one business day is called. [2]",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-052",
-     "quote": "If a Sev1 incident is not restored within 2 hours, the L1 service desk escalates to the duty service manager.",
+     "quote": "[redacted]",
      "n": 1
     },
     {
      "doc": "DOC-063",
-     "quote": "4. Roles during an incident\n\n(cid:127) Incident lead: the Service Delivery Manager of the affected delivery team. (cid:127) Communications owner: the Director of Service Delivery for the account. (cid:127) Executive escalation: the Head of Services & Operations for Gold clients or incidents lasting more than one business day.",
+     "quote": "[redacted]",
      "n": 2
     }
    ],
@@ -851,16 +851,16 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "The Northwind Retail Holdings agreement allows either party to terminate for convenience by giving 90 days' written notice. [1] The Bluefin Logistics agreement allows either party to terminate for convenience by giving 60 days' written notice. [2]",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-151",
-     "quote": "8.2 Termination for convenience\n\nEither party may terminate this Agreement for convenience by giving 90 days' written notice.",
+     "quote": "[redacted]",
      "n": 1
     },
     {
      "doc": "DOC-154",
-     "quote": "7.2 Termination for convenience\n\nEither party may terminate for convenience by giving 60 days' written notice.",
+     "quote": "[redacted]",
      "n": 2
     }
    ],

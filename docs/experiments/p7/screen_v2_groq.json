@@ -674,11 +674,11 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "There are 24 employees (office = LON). Scope: employee-wide dataset. [D1]\n\nLondon annual leave: 25 days per year [1]",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-137",
-     "quote": "London\n\nAnnual leave: 25 days per year, in addition to UK public holidays.",
+     "quote": "[redacted]",
      "n": 1
     }
    ],
@@ -766,11 +766,11 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "There are 74 employees (office = PNQ). Scope: employee-wide dataset. [D1]\n\nPune employees receive 18 annual leave days per year. [1]",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-143",
-     "quote": "Office: PNQ | Governing policy: POL-HR-LEAVE v3 | Annual / earned leave (days): 18",
+     "quote": "[redacted]",
      "n": 1
     }
    ],

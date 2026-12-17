@@ -247,7 +247,7 @@
    ],
    "status": "refused",
    "reason": "no_verified_claims",
-   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [],
    "sql_citations": 0,
    "provider": "ollama",

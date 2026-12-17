@@ -244,6 +244,17 @@ def load_checkpoint(path: Path) -> dict[str, dict[str, Any]]:
     return out
 
 
+PROTECTED = frozenset({"CONFIDENTIAL", "RESTRICTED", "UNKNOWN"})
+
+
 def public_record(rec: dict[str, Any]) -> dict[str, Any]:
-    """Committed view: no raw model output (unverified text never leaves var/)."""
-    return {k: v for k, v in rec.items() if k != "model_output"}
+    """Committed view (DATA_GOVERNANCE: committed experiment files carry no protected answer
+    text): never the raw model output; for answers built from CONFIDENTIAL / RESTRICTED /
+    UNKNOWN evidence or from SQL results, the answer text and quotes are replaced by a marker.
+    Scores, statuses, providers and document ids are kept. Full text stays in var/ (ignored)."""
+    out = {k: v for k, v in rec.items() if k != "model_output"}
+    protected = rec.get("egress_class") in PROTECTED or rec.get("sql_citations")
+    if protected and rec.get("answer"):
+        out["answer"] = "[redacted: protected source - see var/eval_p7]"
+        out["citations"] = [{**c, "quote": "[redacted]"} for c in rec.get("citations", [])]
+    return out

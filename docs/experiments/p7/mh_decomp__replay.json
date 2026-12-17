@@ -810,16 +810,16 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "If a Sev1 incident is not restored within 2 hours, the L1 service desk escalates to the duty service manager. At the executive stage (Sev1), the Head of Services & Operations is called.",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-052",
-     "quote": "If a Sev1 incident is not restored within 2 hours, the L1 service desk escalates to the duty service manager.",
+     "quote": "[redacted]",
      "n": 0
     },
     {
      "doc": "DOC-067",
-     "quote": "Stage: Executive | Who: Head of Services & Operations | When: Client executive sponsor involved",
+     "quote": "[redacted]",
      "n": 0
     }
    ],
@@ -919,16 +919,16 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "The Northwind Retail Holdings agreement allows either party to terminate for convenience by giving 90 days' written notice. The Bluefin Logistics agreement allows either party to terminate for convenience by giving 60 days' written notice.",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-151",
-     "quote": "Either party may terminate this Agreement for convenience by giving 90 days' written notice.",
+     "quote": "[redacted]",
      "n": 0
     },
     {
      "doc": "DOC-154",
-     "quote": "Either party may terminate for convenience by giving 60 days' written notice.",
+     "quote": "[redacted]",
      "n": 0
     }
    ],

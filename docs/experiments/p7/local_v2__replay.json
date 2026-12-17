@@ -418,11 +418,11 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "There are 24 employees (office = LON). Scope: employee-wide dataset. [D1]\n\nAnnual leave: 25 days per year, in addition to UK public holidays. [1]",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-137",
-     "quote": "Annual leave: 25 days per year, in addition to UK public holidays.",
+     "quote": "[redacted]",
      "n": 1
     }
    ],
@@ -750,11 +750,11 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "Target: Revenue growth target | FY2026-27 value: 18 percent year on year",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-175",
-     "quote": "Target: Revenue growth target | FY2026-27 value: 18 percent year on year",
+     "quote": "[redacted]",
      "n": 0
     }
    ],
@@ -840,11 +840,11 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "Office: HYD | Month: Aug 2026 | Average occupancy (%): 84",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-165",
-     "quote": "Office: HYD | Month: Aug 2026 | Employees: 238 | Desks: 171 | Average occupancy (%): 84 | Peak occupancy (%): 98 | Peak day: Thu",
+     "quote": "[redacted]",
      "n": 0
     }
    ],
@@ -930,11 +930,11 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "The Head of Service Delivery is listed at Level 3 in Appendix B of the Major Incident SOP.",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-067",
-     "quote": "Stage: Level 3 | Who: Head of Service Delivery | When: Sev1 not restored after 4 hours",
+     "quote": "[redacted]",
      "n": 0
     }
    ],
@@ -1018,11 +1018,11 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "In Hyderabad the assembly point is Assembly Point A - north parking lot, Tower 3.",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-171",
-     "quote": "the assembly point is Assembly Point A - north parking lot, Tower 3.",
+     "quote": "[redacted]",
      "n": 0
     }
    ],
@@ -1108,11 +1108,11 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "The MTTR target for Sev1 incidents is 6 hours.",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-052",
-     "quote": "The MTTR target for Sev1 incidents is 6 hours.",
+     "quote": "[redacted]",
      "n": 0
     }
    ],
@@ -1198,11 +1198,11 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "Every suspected security incident must be reported to IT Security within 1 hour of discovery.",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-022",
-     "quote": "Every suspected security incident must be reported to IT Security within 1 hour of discovery. A lost or stolen laptop must be reported within 2 hours.",
+     "quote": "[redacted]",
      "n": 0
     }
    ],
@@ -1288,11 +1288,11 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "List Price (GBP): 392.52",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-105",
-     "quote": "SKU: SKU-KB-100 | Product: ShankDesk Service Management | List Price (INR): 42000 | List Price (SGD): 666.67 | List Price (GBP): 392.52 | List Price (USD): 500",
+     "quote": "[redacted]",
      "n": 0
     }
    ],
@@ -1379,11 +1379,11 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "Travel advances are for grades L1 and L2 without a corporate card. An employee who holds a corporate card cannot take a travel advance.",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-093",
-     "quote": "without a corporate card. An employee who holds a corporate card cannot take a travel advance.",
+     "quote": "[redacted]",
      "n": 0
     }
    ],
@@ -1548,16 +1548,16 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "If a Sev1 incident is not restored within 2 hours, the L1 service desk escalates to the duty service manager. At the executive stage (Sev1), the Head of Services & Operations for Gold clients or incidents lasting more than one business day is called.",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-052",
-     "quote": "If a Sev1 incident is not restored within 2 hours, the L1 service desk escalates to the duty service manager. After 4 hours the service manager escalates to the Head of Service Delivery, who informs the client's executive sponsor. Escalation contacts and the bridge checklist are in Appendix B of the Major Incident SOP (DOC-067).",
+     "quote": "[redacted]",
      "n": 0
     },
     {
      "doc": "DOC-063",
-     "quote": "4. Roles during an incident\n\n(cid:127) Incident lead: the Service Delivery Manager of the affected delivery team. (cid:127) Communications owner: the Director of Service Delivery for the account. (cid:127) Executive escalation: the Head of Services & Operations for Gold clients or incidents lasting more than one business day.",
+     "quote": "[redacted]",
      "n": 0
     }
    ],
@@ -1725,11 +1725,11 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "Purchases above the CFO's limit are approved by the CEO, as set out in the Procurement and Purchasing Policy.",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-179",
-     "quote": "Purchases above the CFO's limit are approved by the CEO, as set out in the Procurement and Purchasing Policy.",
+     "quote": "[redacted]",
      "n": 0
     }
    ],
@@ -1815,11 +1815,11 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "Payslips are released on the last working day of the month.",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-130",
-     "quote": "Payslips are released on the last working day of the month.",
+     "quote": "[redacted]",
      "n": 0
     }
    ],

@@ -452,11 +452,11 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "There are 24 employees (office = LON). Scope: employee-wide dataset. [D1]\n\nThey get 25 days of annual leave per year in London. [1]",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-137",
-     "quote": "Annual leave: 25 days per year, in addition to UK public holidays.",
+     "quote": "[redacted]",
      "n": 1
     }
    ],
@@ -716,7 +716,7 @@
    ],
    "status": "refused",
    "reason": "no_verified_claims",
-   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [],
    "sql_citations": 0,
    "provider": "ollama",
@@ -799,11 +799,11 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "The revenue growth target for FY2026-27 is 18 percent year on year. [1]",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-175",
-     "quote": "Target: Revenue growth target | FY2026-27 value: 18 percent year on year",
+     "quote": "[redacted]",
      "n": 1
     }
    ],
@@ -893,11 +893,11 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "In August 2026, the average desk occupancy in Hyderabad was 84%. [1]",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-165",
-     "quote": "Office: HYD | Month: Aug 2026 | Employees: 238 | Desks: 171 | Average occupancy (%): 84 | Peak occupancy (%): 98 | Peak day: Thu",
+     "quote": "[redacted]",
      "n": 1
     }
    ],
@@ -987,11 +987,11 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "The Head of Service Delivery is listed at Level 3 in Appendix B of the Major Incident SOP. [1]",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-067",
-     "quote": "Stage: Level 3 | Who: Head of Service Delivery | When: Sev1 not restored after 4 hours",
+     "quote": "[redacted]",
      "n": 1
     }
    ],
@@ -1079,11 +1079,11 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "The assembly point for the Hyderabad office is Assembly Point A - north parking lot, Tower 3. [1]",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-171",
-     "quote": "In Hyderabad the assembly point is Assembly Point A - north parking lot, Tower 3.",
+     "quote": "[redacted]",
      "n": 1
     }
    ],
@@ -1173,11 +1173,11 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "The MTTR target for Sev1 incidents is 6 hours. [1]",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-052",
-     "quote": "The MTTR target for Sev1 incidents is 6 hours.",
+     "quote": "[redacted]",
      "n": 1
     }
    ],
@@ -1267,11 +1267,11 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "Every suspected security incident must be reported to IT Security within 1 hour of discovery according to the Information Security Policy (Version 4). [1]",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-022",
-     "quote": "Every suspected security incident must be reported to IT Security within 1 hour of discovery.",
+     "quote": "[redacted]",
      "n": 1
     }
    ],
@@ -1361,11 +1361,11 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "The list price of ShankDesk Service Management in GBP is 392.52. [1]",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-105",
-     "quote": "SKU: SKU-KB-100 | Product: ShankDesk Service Management | List Price (INR): 42000 | List Price (SGD): 666.67 | List Price (GBP): 392.52 | List Price (USD): 500",
+     "quote": "[redacted]",
      "n": 1
     }
    ],
@@ -1456,16 +1456,16 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "Employees in grade L1 and L2 are eligible for travel advances. [1] Employees in grade L3 and above are eligible for corporate cards, which can be used for travel advances with department head approval for frequent travel. [2]",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-093",
-     "quote": "Travel advances are for grades L1 and L2 without a corporate card.",
+     "quote": "[redacted]",
      "n": 1
     },
     {
      "doc": "DOC-093",
-     "quote": "A corporate card is issued to employees in grade L3 and above; L2 only with department head approval for frequent travel.",
+     "quote": "[redacted]",
      "n": 2
     }
    ],
@@ -1553,11 +1553,11 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "Employees in grade L3 and above are eligible for a corporate card. [1]",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-093",
-     "quote": "A corporate card is issued to employees in grade L3 and above; L2 only with department head approval for frequent travel.",
+     "quote": "[redacted]",
      "n": 1
     }
    ],
@@ -1647,16 +1647,16 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "If a Sev1 incident is not restored within 2 hours, the L1 service desk escalates to the duty service manager. [1] At the executive stage, the Head of Services & Operations for Gold clients or incidents lasting more than one business day is called. [2]",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-052",
-     "quote": "If a Sev1 incident is not restored within 2 hours, the L1 service desk escalates to the duty service manager.",
+     "quote": "[redacted]",
      "n": 1
     },
     {
      "doc": "DOC-063",
-     "quote": "4. Roles during an incident\n\n(cid:127) Incident lead: the Service Delivery Manager of the affected delivery team. (cid:127) Communications owner: the Director of Service Delivery for the account. (cid:127) Executive escalation: the Head of Services & Operations for Gold clients or incidents lasting more than one business day.",
+     "quote": "[redacted]",
      "n": 2
     }
    ],
@@ -1747,16 +1747,16 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "A claim arrived after the submission window: exception code EXC-01 applies. [1] The submission window is 30 days from the expense date. [2]",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-089",
-     "quote": "Late claims are coded EXC-01 when they arrive after the submission window set in Section 3.1 of the Expense Reimbursement Policy. The window length is not repeated here: always read the policy version in force on the expense date.",
+     "quote": "[redacted]",
      "n": 1
     },
     {
      "doc": "DOC-086",
-     "quote": "Claims must be submitted in the expense system within 30 days of the date the expense was incurred. The window was shortened from 45 days (Version 1) to 30 days from 1 April 2026.",
+     "quote": "[redacted]",
      "n": 2
     }
    ],
@@ -1846,7 +1846,7 @@
    ],
    "status": "refused",
    "reason": "no_verified_claims",
-   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [],
    "sql_citations": 0,
    "provider": "ollama",
@@ -1930,11 +1930,11 @@
    ],
    "status": "answered",
    "reason": "",
-   "answer": "Payslips are released on the last working day of the month. [1]",
+   "answer": "[redacted: protected source - see var/eval_p7]",
    "citations": [
     {
      "doc": "DOC-130",
-     "quote": "Salaries are paid monthly, paid on the last working day. Payslips are released on the last working day of the month.",
+     "quote": "[redacted]",
      "n": 1
     }
    ],
