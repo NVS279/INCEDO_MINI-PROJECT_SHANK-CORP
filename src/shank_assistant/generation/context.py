@@ -32,6 +32,7 @@ from dataclasses import dataclass
 
 from shank_assistant.core.config import ContextConfig
 from shank_assistant.retrieval.adaptive import key_terms
+from shank_assistant.retrieval.as_of import TemporalScope
 from shank_assistant.retrieval.dense import Evidence
 from shank_assistant.retrieval.sparse import identifiers, keyword_terms
 
@@ -213,3 +214,59 @@ def conflict_notes(question: str, evidence: list[Evidence]) -> list[str]:
             "difference with both citations."
         )
     return notes[:2]
+
+
+_TITLE_VERSION = re.compile(r"\s*[-(,]?\s*\(?(?:version|v)\s*\d+[^)]*\)?\s*$", re.I)
+
+
+def version_notes(
+    question: str, scope: TemporalScope, evidence: list[Evidence], named: set[int]
+) -> list[str]:
+    """Phase 7A: make the requested period and the applicable version unambiguous to the model,
+    deterministically, from the AUTHORIZED evidence only (nothing about documents the user cannot
+    read). Emitted only for historical / version questions (explicit date or range, compare
+    mode). Fixes: hosted models refused version-1 questions answered by a later version's
+    'what changed' line; the local model used the current value for a past year."""
+    if not (scope.compare or scope.range_start is not None or scope.explicit):
+        return []
+    policies: dict[str, dict[int, Evidence]] = {}
+    for e in evidence:
+        d = e.doc
+        if d.policy_id and d.policy_version:
+            policies.setdefault(d.policy_id, {}).setdefault(int(d.policy_version), e)
+    if not policies:
+        return []
+    first = (scope.range_start or scope.as_of).isoformat()
+    last = scope.as_of.isoformat()
+    parts: list[str] = []
+    for versions in policies.values():
+        any_ev = next(iter(versions.values()))
+        name = _TITLE_VERSION.sub("", any_ev.doc.title).strip() or any_ev.doc.title
+        spans = "; ".join(
+            f"version {v}: {e.doc.effective_from} to {e.doc.effective_to or 'present'}"
+            for v, e in sorted(versions.items())
+        )
+        applied = sorted(
+            v
+            for v, e in versions.items()
+            if (e.doc.effective_from or "") <= last and (e.doc.effective_to or "9999") >= first
+        )
+        line = f"'{name}' in the evidence: {spans}."
+        if not scope.compare and applied:
+            line += f" In force for {scope.label()}: version {', '.join(map(str, applied))}."
+        missing = sorted(n for n in named if n not in versions)
+        if missing:
+            line += (
+                f" No evidence block is version {', '.join(map(str, missing))} itself; use a "
+                "later version's change statement only if it states that earlier value."
+            )
+        parts.append(line)
+    return [
+        "Version scope: the question asks about "
+        + (scope.label() if scope.explicit else "specific policy versions")
+        + ". "
+        + " ".join(parts[:3])
+        + " A change statement such as 'reduced from X to Y' is valid evidence: X is the earlier"
+        " version's value and Y the later one; answer with the value for the period or version"
+        " asked, with its version and citation."
+    ]

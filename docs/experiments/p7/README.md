@@ -96,7 +96,7 @@ Citations (answered cases with citations, n = 48): gold-document accuracy 44/48 
 completeness 42/48 (87.5 %); value-support accuracy 45/48 (93.8 %), completeness 41/48 (85.4 %);
 quotes verified 69/72. Latency: wall p50 6.7 s, p95 42.5 s (local cases); hosted p50 4.2 s
 (Groq) / 6.6 s (Gemini), local p50 31.9 s. Tokens sent 86,893 in / 7,902 out.
-RAM (`heldout_ram.json`, 492 samples): min available 3.2 GB, eval process RSS 1.67 GB.
+RAM (`heldout_ram.json`, 492 samples): min available 3.2 GB, eval process RSS 1.67 GB (the model-runner RSS was not captured: sampler bug fixed in P7A; 3B runner measured 2.08 GB in P7A).
 
 **Failure analysis (diagnosis only — nothing tuned on it):**
 - Version conflict 3/10: hosted models replied "not answerable" to questions about an
@@ -120,3 +120,21 @@ upstream free pool returned 429 and the circuit opened; 5 cases were withheld by
 Result: **judge coverage 3 of ~45 eligible — not a calibration.** Remaining judging (Gemini-served
 cases by Groq; Groq-served cases by Gemini) runs after the UTC reset:
 `SHANK_PROFILE=hosted python scripts/judge_p7.py heldout_p7 --judge groq --batch 3` (and `--judge gemini`).
+
+## 7. Phase 7A — offline corrections (2026-12-18, zero hosted calls)
+Arms use the same local model (`qwen2.5:3b-instruct`). `__replay` = saved model outputs re-verified with the
+FINAL 7A verifier (isolates the verifier effect from generation and context effects).
+
+| Set (dev, frozen before changes) | Before (old code) | Before outputs + new verifier | After (new context + verifier) |
+|---|---|---|---|
+| Version fixtures `version_fixtures_p7a.yaml` (15) | 8/15: 3 current values given for past questions, 1 answer for a non-existent version | 11/15 | **12/15**: **0 wrong answers**; 3 safe refusals (OCR-scanned archive quotes) |
+| Dev `version_conflict` cases (15) | 9/15: 4 `range_mismatch` false drops | **12/15** | 11/15 (R064: quote not found this run; noise ±1) |
+| Regression replay, dev runs (new verifier, saved outputs) | calib pack 35/40 · local_v3 17/20 · mh_base 6/8 · Groq/Gemini screens 11/12 each | calib **36/40** · 17/20 · 6/8 · 11/12 each | no regression |
+
+The hosted screen replays are **simulated**: saved hosted outputs, re-verified offline. New
+hosted behaviour under the version note is **unverified** until Phase 7B.
+Root causes and decisions: ADR 0024 addendum. The remaining version failures are quotes
+that cannot be matched exactly in noisy OCR scans of archived versions (V7-06/08/12,
+R021/R051). Verification fails closed on them, which is correct. Fuzzy quote matching on
+OCR text is **not** loosened: that is a citation-integrity trade-off for Phase 8/9 with
+your approval.

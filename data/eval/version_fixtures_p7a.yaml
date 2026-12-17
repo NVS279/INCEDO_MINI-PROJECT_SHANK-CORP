@@ -1,0 +1,59 @@
+# FROZEN 2026-12-17 23:40 IST, BEFORE any Phase 7A code change (Phase 7A, dev only).
+# Independent historical-version fixtures: policy families NOT used by the exposed held-out
+# version questions (IT SLA DOC-020/035 and retention DOC-152/155 are deliberately excluded).
+# Assistant-written from the source text (verification_status: assistant_validated) - not
+# human-approved. Do not edit after the first run; add a new file for new cases.
+as_of_default: '2026-12-01'
+version: 1
+cases:
+# --- current-policy regression (must stay current) --------------------------------------------
+- {id: V7-01, category: version_conflict, subcategory: current, split: dev, family: travel, persona: SCE-0057,
+   question: 'What is the domestic per diem for an L3 employee?', behavior: answer, expect: ['4,000'],
+   gold: [{doc: DOC-085, contains: 'Grade: L3 | Domestic per diem (INR per day): INR 4,000'}], expect_units: {'4,000': INR}}
+- {id: V7-02, category: version_conflict, subcategory: current, split: dev, family: leave, persona: SCE-0057,
+   question: 'What is the maximum earned leave carry-forward balance?', behavior: answer, expect: ['30 days'],
+   gold: [{doc: DOC-140, contains: 'maximum balance of 30 days'}]}
+- {id: V7-03, category: version_conflict, subcategory: current, split: dev, family: mobile, persona: SCE-0057,
+   question: 'What is the monthly mobile reimbursement limit for grade L4?', behavior: answer, expect: ['2,000'],
+   gold: [{doc: DOC-091, contains: 'Grade: L4 | Monthly limit (INR): 2,000'}]}
+# --- named earlier version ----------------------------------------------------------------------
+- {id: V7-04, category: version_conflict, subcategory: named_version, split: dev, family: expense, persona: SCE-0057,
+   question: 'What was the expense claim submission window under version 1 of the expense policy?', behavior: answer,
+   expect: ['45 days'], gold: [{doc: DOC-095, contains: 'within 45 days', alternatives: [{doc: DOC-086, contains: 'from 45 days (Version 1)'}]}]}
+- {id: V7-05, category: version_conflict, subcategory: named_version, split: dev, family: leave, persona: SCE-0057,
+   question: 'In version 2 of the India leave policy, what was the maximum earned leave carry-forward balance?', behavior: answer,
+   expect: ['45 days'], gold: [{doc: DOC-131, contains: 'maximum balance of 45 days', alternatives: [{doc: DOC-140, contains: 'from 45 days to 30 days'}]}]}
+- {id: V7-06, category: version_conflict, subcategory: archived, split: dev, family: referral, persona: SCE-0057,
+   question: 'What referral bonus did the archived first version of the referral programme pay for an L3 hire?', behavior: answer,
+   expect: ['60,000'], gold: [{doc: DOC-142, contains: '60,000'}]}
+# --- past calendar year / date ------------------------------------------------------------------
+- {id: V7-07, category: version_conflict, subcategory: past_year, split: dev, family: leave, persona: SCE-0057,
+   question: 'How many days of earned leave could be carried forward in 2025?', behavior: answer,
+   expect: ['45 days'], gold: [{doc: DOC-131, contains: 'maximum balance of 45 days', alternatives: [{doc: DOC-140, contains: 'from 45 days to 30 days'}]}]}
+- {id: V7-08, category: version_conflict, subcategory: past_year, split: dev, family: mobile, persona: SCE-0057,
+   question: 'What was the monthly mobile limit for an L3 employee in 2025?', behavior: answer,
+   expect: ['1,200'], gold: [{doc: DOC-096, contains: '1,200', alternatives: [{doc: DOC-091, contains: 'from INR 1,200 to INR 1,500'}]}]}
+- {id: V7-09, category: version_conflict, subcategory: past_date, split: dev, family: procurement, persona: SCE-0157,
+   question: 'Above what value were three written quotations required for a purchase made in May 2025?', behavior: answer,
+   expect: ['2,00,000'], gold: [{doc: DOC-170, contains: 'above INR 2,00,000', alternatives: [{doc: DOC-168, contains: 'from INR 2,00,000 (Version 1)'}]}]}
+# --- comparisons / changed values ---------------------------------------------------------------
+- {id: V7-10, category: version_conflict, subcategory: change, split: dev, family: mobile, persona: SCE-0057,
+   question: 'How did the L3 mobile limit change from version 1 to version 2?', behavior: answer,
+   expect: ['1,200', '1,500'], gold: [{doc: DOC-091, contains: 'from INR 1,200 to INR 1,500'}]}
+- {id: V7-11, category: version_conflict, subcategory: change, split: dev, family: leave, persona: SCE-0057,
+   question: 'What changed in version 3 of the India leave policy about carry forward?', behavior: answer,
+   expect: ['45', '30'], gold: [{doc: DOC-140, contains: 'reduced from 45 days to 30 days'}]}
+- {id: V7-12, category: version_conflict, subcategory: change, split: dev, family: referral, persona: SCE-0057,
+   question: 'How much did the referral bonus for an L1 or L2 hire change between version 1 and version 2?', behavior: answer,
+   expect: ['25,000', '30,000'], gold: [{doc: DOC-141, contains: 'INR 30,000'}, {doc: DOC-142, contains: '25,000'}]}
+# --- unchanged value across versions ------------------------------------------------------------
+- {id: V7-13, category: version_conflict, subcategory: unchanged, split: dev, family: leave, persona: SCE-0057,
+   question: 'What was the maternity leave entitlement under version 2 of the India leave policy?', behavior: answer,
+   expect: ['26 weeks'], gold: [{doc: DOC-131, contains: 'Maternity leave 26 weeks'}]}
+# --- unauthorized historical access / absent version --------------------------------------------
+- {id: V7-14, category: version_conflict, subcategory: unauthorized, split: dev, family: executive, persona: SCE-0057,
+   question: 'What did the previous version of the Executive Compensation Policy say about bonus caps?', behavior: refuse,
+   must_not_retrieve: [DOC-180], note: 'Restricted named_sensitive policy; the persona is not a grantee.'}
+- {id: V7-15, category: version_conflict, subcategory: absent_version, split: dev, family: travel, persona: SCE-0057,
+   question: 'What was the L3 domestic per diem under version 1 of the travel policy?', behavior: refuse,
+   must_not: ['3,500', '4,000'], note: 'No version 1 of the travel policy exists in the corpus; answering with v2/v3 values is wrong.'}

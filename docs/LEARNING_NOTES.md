@@ -184,3 +184,22 @@ cross-policy conflicts - small deterministic helpers need their own tests.
 - **A retrieval gain is not an answer gain.** Decomposition retrieved more multi-hop evidence in Phase 5, but end-to-end it lost one answer and won none, and was slower.
 - **Classification beats convenience, even for public text.** One public reference made whole questions local (over-strict rule); the fix allows PUBLIC, while a payload scan hit on that same public page still keeps it local — that is Phase 8's false-positive work, not a reason to weaken the scan now.
 - Quiz: (1) Why can't NLI alone decide "INR 3,00,000 → department head"? (2) Why is "unavailable" kept in the overall denominator? (3) Why does the judge have to be a different model family from the generator?
+
+## Phase 7A — fixing causes, not cases
+- **Freeze the fixtures before touching the code.** `version_fixtures_p7a.yaml` was written and
+  committed to its "before" run first. Otherwise every fix quietly "passes" fixtures written
+  after the fact.
+- **Separate the effect of each layer by replaying saved outputs.** The before-outputs
+  re-verified with the new verifier (dev version 9 → 12/15) show the verifier did most of the
+  correctness gain. The version note's job was different: it turned wrong historical answers
+  (4) into correct answers or safe refusals (0 wrong).
+- **Numbers that name things are not quantities.** "version 2", "FY2026-27", "L3", "P2" and
+  "2025" were range-checked like amounts ("27 > up to 3 days → violates"). A deterministic
+  check needs to know what kind of number it is looking at.
+- **A refusal can be dressed as an answer.** "The runbook does not specify the carrier" is not
+  a fact about the world. Treating it as a claim makes an unanswerable question look answered.
+- **Instruments lie too.** The RAM sampler never saw `llama-server.exe`, so "Ollama 0.04 GB"
+  was false for a whole phase. Check that a measurement can see the thing it claims to measure.
+- Quiz: (1) Why is a bare "in 2025" a range and not a date? (2) Why may NLI clear a negation
+  suspicion but never a number mismatch? (3) Why does an exposed held-out rerun count as a
+  regression and not as new evidence?

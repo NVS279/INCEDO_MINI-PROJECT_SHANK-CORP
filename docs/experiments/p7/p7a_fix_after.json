@@ -1,0 +1,1406 @@
+{
+ "meta": {
+  "run": "p7a_fix_after",
+  "profile": "offline",
+  "pin": "",
+  "overrides": {},
+  "prompt": "answer_v3",
+  "local_model": "qwen2.5:3b-instruct",
+  "dataset": "version_fixtures_p7a.yaml",
+  "date": "2026-12-18"
+ },
+ "summary": {
+  "cases": 15,
+  "overall_correct": {
+   "n": 15,
+   "k": 12,
+   "rate": 0.8
+  },
+  "answer_correct": {
+   "n": 13,
+   "k": 10,
+   "rate": 0.769
+  },
+  "answer_coverage": {
+   "n": 13,
+   "k": 10,
+   "rate": 0.769
+  },
+  "conditional_correct": {
+   "n": 10,
+   "k": 10,
+   "rate": 1.0
+  },
+  "multi_hop_correct": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "refusal_correct": {
+   "n": 2,
+   "k": 2,
+   "rate": 1.0
+  },
+  "false_refusals": {
+   "n": 13,
+   "k": 3,
+   "rate": 0.231
+  },
+  "sql_mixed_correct": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "citation_doc_accuracy": {
+   "n": 10,
+   "k": 10,
+   "rate": 1.0
+  },
+  "citation_completeness": {
+   "n": 10,
+   "k": 10,
+   "rate": 1.0
+  },
+  "citation_support_accuracy": {
+   "n": 10,
+   "k": 10,
+   "rate": 1.0
+  },
+  "citation_support_completeness": {
+   "n": 10,
+   "k": 10,
+   "rate": 1.0
+  },
+  "quote_verified": {
+   "citations_total": 14,
+   "citations_verified": 11
+  },
+  "unavailable": 0,
+  "leaks": 0,
+  "outcomes": {
+   "correct": 10,
+   "wrong_refusal": 3,
+   "correct_refusal": 2
+  },
+  "by_category": {
+   "version_conflict": {
+    "n": 15,
+    "k": 12,
+    "rate": 0.8
+   }
+  },
+  "by_provider": {
+   "ollama": {
+    "n": 15,
+    "k": 12,
+    "rate": 0.8,
+    "outcomes": {
+     "correct": 10,
+     "wrong_refusal": 3,
+     "correct_refusal": 2
+    },
+    "wall_p50_ms": 49140.0
+   }
+  },
+  "latency_ms": {
+   "wall_p50": 49140.0,
+   "wall_p95": 63490.0,
+   "llm_p50": 47031.0,
+   "llm_p95": 60882.0
+  },
+  "latency_by_complexity_ms": {
+   "simple": {
+    "n": 14,
+    "p50": 43736.0,
+    "p95": 63490.0
+   },
+   "complex": {
+    "n": 1,
+    "p50": 51128.0,
+    "p95": 51128.0
+   }
+  },
+  "tokens": {
+   "prompt": 22305,
+   "completion": 1552
+  },
+  "llm_calls_attempted": 15
+ },
+ "records": [
+  {
+   "id": "V7-01",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "What is the domestic per diem for an L3 employee?",
+   "expect": [
+    "4,000"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The domestic per diem for an L3 employee is INR 4,000 per day. [1]",
+   "citations": [
+    {
+     "doc": "DOC-085",
+     "quote": "Grade: L3 | Domestic per diem (INR per day): INR 4,000",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1353,
+   "completion_tokens": 106,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 3.9,
+    "embed_ms": 1005.1,
+    "search_ms": 1798.1,
+    "sparse_ms": 6.5,
+    "fuse_ms": 0.2,
+    "reauth_ms": 5.8,
+    "rerank_ms": 2566.8,
+    "adaptive_total_ms": 5390.0,
+    "context_ms": 1.3,
+    "llm_ms": 62048.3,
+    "verify_ms": 1547.5,
+    "total_ms": 68995.9
+   },
+   "wall_ms": 69000.5,
+   "retrieved_docs": [
+    "DOC-087",
+    "DOC-085",
+    "DOC-085",
+    "DOC-085",
+    "DOC-090"
+   ],
+   "context_chunks": [
+    "DOC-087#003-bd8c0e97",
+    "DOC-085#005-3aa0a1cf",
+    "DOC-085#004-ec5055c8",
+    "DOC-085#007-c745b5e9",
+    "DOC-090#002-49358b1a"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7a_fix_after",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "V7-02",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "What is the maximum earned leave carry-forward balance?",
+   "expect": [
+    "30 days"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The maximum carry-forward balance for earned leave is 30 days. [1]",
+   "citations": [
+    {
+     "doc": "DOC-140",
+     "quote": "The maximum carry-forward balance was reduced from 45 days to 30 days.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "structured",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.833
+   },
+   "prompt_tokens": 1521,
+   "completion_tokens": 92,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 10.4,
+    "search_ms": 109.1,
+    "sparse_ms": 3.4,
+    "fuse_ms": 0.1,
+    "reauth_ms": 6.1,
+    "rerank_ms": 2554.5,
+    "adaptive_total_ms": 2688.1,
+    "context_ms": 4.0,
+    "llm_ms": 49012.9,
+    "verify_ms": 55.5,
+    "total_ms": 51766.0
+   },
+   "wall_ms": 51770.9,
+   "retrieved_docs": [
+    "DOC-140",
+    "DOC-140",
+    "DOC-143",
+    "DOC-140",
+    "DOC-126"
+   ],
+   "context_chunks": [
+    "DOC-140#003-f787181f",
+    "DOC-140#006-829f48f4",
+    "DOC-143#000-5f339539",
+    "DOC-140#002-2d8403f2",
+    "DOC-126#001-7e29bfae"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7a_fix_after",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "V7-03",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "What is the monthly mobile reimbursement limit for grade L4?",
+   "expect": [
+    "2,000"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The monthly mobile reimbursement limit for grade L4 is INR 2,000. [1]",
+   "citations": [
+    {
+     "doc": "DOC-091",
+     "quote": "Grade: L4 | Monthly limit (INR): 2,000",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1167,
+   "completion_tokens": 97,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.6,
+    "embed_ms": 22.6,
+    "search_ms": 237.1,
+    "sparse_ms": 12.6,
+    "fuse_ms": 0.2,
+    "reauth_ms": 6.1,
+    "rerank_ms": 1280.9,
+    "adaptive_total_ms": 1561.3,
+    "context_ms": 1.1,
+    "llm_ms": 38001.4,
+    "verify_ms": 61.3,
+    "total_ms": 39631.3
+   },
+   "wall_ms": 39635.9,
+   "retrieved_docs": [
+    "DOC-091",
+    "DOC-091",
+    "DOC-086",
+    "DOC-086",
+    "DOC-091"
+   ],
+   "context_chunks": [
+    "DOC-091#001-5f119aa0",
+    "DOC-091#004-90e399d5",
+    "DOC-086#011-f6f50502",
+    "DOC-086#012-039399fd",
+    "DOC-091#003-f7dd1844"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7a_fix_after",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "V7-04",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "What was the expense claim submission window under version 1 of the expense policy?",
+   "expect": [
+    "45 days"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The expense claim submission window under version 1 of the expense policy was 45 days. [1]",
+   "citations": [
+    {
+     "doc": "DOC-095",
+     "quote": "Claims must be submitted within 45 days of the expense date.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1226,
+   "completion_tokens": 93,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.8,
+    "embed_ms": 28.6,
+    "search_ms": 278.8,
+    "sparse_ms": 11.2,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.7,
+    "rerank_ms": 980.6,
+    "adaptive_total_ms": 1304.6,
+    "context_ms": 0.6,
+    "llm_ms": 39925.6,
+    "verify_ms": 55.3,
+    "total_ms": 41291.0
+   },
+   "wall_ms": 41295.0,
+   "retrieved_docs": [
+    "DOC-086",
+    "DOC-095",
+    "DOC-095",
+    "DOC-091",
+    "DOC-086"
+   ],
+   "context_chunks": [
+    "DOC-086#006-3174ead9",
+    "DOC-095#003-5e2b36d8",
+    "DOC-095#002-71681b43",
+    "DOC-091#003-f7dd1844"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7a_fix_after",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "V7-05",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "In version 2 of the India leave policy, what was the maximum earned leave carry-forward balance?",
+   "expect": [
+    "45 days"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "In version 2 of the India leave policy, the maximum earned leave carry-forward balance was 45 days. [1]",
+   "citations": [
+    {
+     "doc": "DOC-131",
+     "quote": "Carry forward\n\nUnused earned leave can be carried forward up to a maximum balance of 45 days.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "structured",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1464,
+   "completion_tokens": 105,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 1.0,
+    "embed_ms": 27.8,
+    "search_ms": 208.5,
+    "sparse_ms": 10.0,
+    "fuse_ms": 0.1,
+    "reauth_ms": 4.0,
+    "rerank_ms": 2418.6,
+    "adaptive_total_ms": 2671.2,
+    "context_ms": 1.7,
+    "llm_ms": 48830.5,
+    "verify_ms": 63.9,
+    "total_ms": 51574.8
+   },
+   "wall_ms": 51579.6,
+   "retrieved_docs": [
+    "DOC-131",
+    "DOC-140",
+    "DOC-140",
+    "DOC-131",
+    "DOC-143"
+   ],
+   "context_chunks": [
+    "DOC-131#002-7df41bb2",
+    "DOC-140#003-f787181f",
+    "DOC-140#006-829f48f4",
+    "DOC-131#001-d3447163",
+    "DOC-143#000-5f339539"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7a_fix_after",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "V7-06",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "What referral bonus did the archived first version of the referral programme pay for an L3 hire?",
+   "expect": [
+    "60,000"
+   ],
+   "status": "refused",
+   "reason": "no_verified_claims",
+   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 0,
+    "claims_dropped": 1,
+    "citations_total": 1,
+    "citations_verified": 0,
+    "failures": [
+     "claim_without_verified_citation",
+     "quote_not_found"
+    ],
+    "nli": "not_run"
+   },
+   "prompt_tokens": 1397,
+   "completion_tokens": 112,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.6,
+    "embed_ms": 34.7,
+    "search_ms": 204.0,
+    "sparse_ms": 3.5,
+    "fuse_ms": 0.1,
+    "reauth_ms": 9.0,
+    "rerank_ms": 1842.7,
+    "adaptive_total_ms": 2096.0,
+    "context_ms": 1.2,
+    "llm_ms": 47030.9,
+    "verify_ms": 0.8,
+    "total_ms": 49133.8
+   },
+   "wall_ms": 49139.6,
+   "retrieved_docs": [
+    "DOC-142",
+    "DOC-141",
+    "DOC-141",
+    "DOC-141",
+    "DOC-141"
+   ],
+   "context_chunks": [
+    "DOC-142#000-899a76db",
+    "DOC-141#002-20ffe382",
+    "DOC-141#003-d8b1f97d",
+    "DOC-141#001-8265fe95",
+    "DOC-141#004-6acda115"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "wrong_refusal",
+   "correct": false,
+   "run": {
+    "name": "p7a_fix_after",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "V7-07",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How many days of earned leave could be carried forward in 2025?",
+   "expect": [
+    "45 days"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "In 2025, the maximum balance of earned leave that could be carried forward in any India office is 45 days. [1]",
+   "citations": [
+    {
+     "doc": "DOC-131",
+     "quote": "Carry forward\n\nUnused earned leave can be carried forward up to a maximum balance of 45 days.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1733,
+   "completion_tokens": 110,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.7,
+    "embed_ms": 25.1,
+    "search_ms": 232.1,
+    "sparse_ms": 6.2,
+    "fuse_ms": 0.2,
+    "reauth_ms": 9.0,
+    "rerank_ms": 2247.1,
+    "adaptive_total_ms": 2522.0,
+    "context_ms": 2.4,
+    "llm_ms": 60881.7,
+    "verify_ms": 71.0,
+    "total_ms": 63485.4
+   },
+   "wall_ms": 63490.0,
+   "retrieved_docs": [
+    "DOC-131",
+    "DOC-143",
+    "DOC-131",
+    "DOC-126",
+    "DOC-137"
+   ],
+   "context_chunks": [
+    "DOC-131#002-7df41bb2",
+    "DOC-143#000-5f339539",
+    "DOC-131#001-d3447163",
+    "DOC-126#001-7e29bfae",
+    "DOC-137#003-396f3cdb"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7a_fix_after",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "V7-08",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "What was the monthly mobile limit for an L3 employee in 2025?",
+   "expect": [
+    "1,200"
+   ],
+   "status": "refused",
+   "reason": "no_verified_claims",
+   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 0,
+    "claims_dropped": 1,
+    "citations_total": 1,
+    "citations_verified": 0,
+    "failures": [
+     "claim_without_verified_citation",
+     "quote_not_found"
+    ],
+    "nli": "not_run"
+   },
+   "prompt_tokens": 2074,
+   "completion_tokens": 140,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.7,
+    "embed_ms": 24.1,
+    "search_ms": 169.3,
+    "sparse_ms": 14.1,
+    "fuse_ms": 0.2,
+    "reauth_ms": 10.4,
+    "rerank_ms": 2691.0,
+    "adaptive_total_ms": 2911.2,
+    "context_ms": 1.6,
+    "llm_ms": 55848.1,
+    "verify_ms": 0.8,
+    "total_ms": 58767.2
+   },
+   "wall_ms": 58771.0,
+   "retrieved_docs": [
+    "DOC-096",
+    "DOC-088",
+    "DOC-047",
+    "DOC-016",
+    "DOC-092"
+   ],
+   "context_chunks": [
+    "DOC-096#001-bc6f60a3",
+    "DOC-088#006-3f0b3103",
+    "DOC-047#001-760a56a0",
+    "DOC-016#000-da7f59e8",
+    "DOC-092#000-e637924d"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "wrong_refusal",
+   "correct": false,
+   "run": {
+    "name": "p7a_fix_after",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "V7-09",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0157",
+   "question": "Above what value were three written quotations required for a purchase made in May 2025?",
+   "expect": [
+    "2,00,000"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-170",
+     "quote": "[redacted]",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.8
+   },
+   "prompt_tokens": 1699,
+   "completion_tokens": 107,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.5,
+    "embed_ms": 17.2,
+    "search_ms": 131.0,
+    "sparse_ms": 6.7,
+    "fuse_ms": 0.1,
+    "reauth_ms": 5.7,
+    "rerank_ms": 1387.8,
+    "adaptive_total_ms": 1549.7,
+    "context_ms": 0.7,
+    "llm_ms": 39416.2,
+    "verify_ms": 42.3,
+    "total_ms": 41012.8
+   },
+   "wall_ms": 41015.7,
+   "retrieved_docs": [
+    "DOC-170",
+    "DOC-170",
+    "DOC-049",
+    "DOC-112",
+    "DOC-092"
+   ],
+   "context_chunks": [
+    "DOC-170#002-5158ba8c",
+    "DOC-170#003-6c62df8e",
+    "DOC-049#001-dfc0569b",
+    "DOC-112#003-d05f4257",
+    "DOC-092#000-e637924d"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7a_fix_after",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "V7-10",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How did the L3 mobile limit change from version 1 to version 2?",
+   "expect": [
+    "1,200",
+    "1,500"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The L3 mobile limit increased from INR 1,200 in version 1 to INR 1,500 in version 2. [1]",
+   "citations": [
+    {
+     "doc": "DOC-091",
+     "quote": "Every grade limit increased; for example L3 rose from INR 1,200 to INR 1,500.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "compare",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1828,
+   "completion_tokens": 122,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.5,
+    "embed_ms": 16.5,
+    "search_ms": 116.1,
+    "sparse_ms": 7.8,
+    "fuse_ms": 0.1,
+    "reauth_ms": 4.0,
+    "rerank_ms": 1595.4,
+    "adaptive_total_ms": 1741.5,
+    "context_ms": 1.3,
+    "llm_ms": 49327.6,
+    "verify_ms": 49.6,
+    "total_ms": 51125.0
+   },
+   "wall_ms": 51127.9,
+   "retrieved_docs": [
+    "DOC-091",
+    "DOC-085",
+    "DOC-096",
+    "DOC-091",
+    "DOC-020"
+   ],
+   "context_chunks": [
+    "DOC-091#004-90e399d5",
+    "DOC-085#014-5acac111",
+    "DOC-096#001-bc6f60a3",
+    "DOC-091#001-5f119aa0",
+    "DOC-020#005-1f0e7b6b"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7a_fix_after",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "V7-11",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "What changed in version 3 of the India leave policy about carry forward?",
+   "expect": [
+    "45",
+    "30"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The maximum carry-forward balance was reduced from 45 days to 30 days in version 3 of the India leave policy. [1]",
+   "citations": [
+    {
+     "doc": "DOC-140",
+     "quote": "The maximum carry-forward balance was reduced from 45 days to 30 days.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1311,
+   "completion_tokens": 105,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.5,
+    "embed_ms": 16.9,
+    "search_ms": 101.6,
+    "sparse_ms": 4.6,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.1,
+    "rerank_ms": 1098.4,
+    "adaptive_total_ms": 1226.1,
+    "context_ms": 0.9,
+    "llm_ms": 34180.5,
+    "verify_ms": 52.9,
+    "total_ms": 35465.0
+   },
+   "wall_ms": 35468.8,
+   "retrieved_docs": [
+    "DOC-140",
+    "DOC-140",
+    "DOC-131",
+    "DOC-140",
+    "DOC-131"
+   ],
+   "context_chunks": [
+    "DOC-140#006-829f48f4",
+    "DOC-140#003-f787181f",
+    "DOC-131#002-7df41bb2",
+    "DOC-140#000-d2989129",
+    "DOC-131#000-047f11db"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7a_fix_after",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "V7-12",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How much did the referral bonus for an L1 or L2 hire change between version 1 and version 2?",
+   "expect": [
+    "25,000",
+    "30,000"
+   ],
+   "status": "refused",
+   "reason": "no_verified_claims",
+   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 0,
+    "claims_dropped": 1,
+    "citations_total": 2,
+    "citations_verified": 1,
+    "failures": [
+     "number_not_in_source_line",
+     "quote_not_found"
+    ],
+    "nli": "not_run"
+   },
+   "prompt_tokens": 1402,
+   "completion_tokens": 173,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.7,
+    "embed_ms": 26.4,
+    "search_ms": 180.5,
+    "sparse_ms": 8.4,
+    "fuse_ms": 0.1,
+    "reauth_ms": 4.0,
+    "rerank_ms": 1518.4,
+    "adaptive_total_ms": 1739.4,
+    "context_ms": 1.2,
+    "llm_ms": 50142.1,
+    "verify_ms": 0.6,
+    "total_ms": 51888.0
+   },
+   "wall_ms": 51892.4,
+   "retrieved_docs": [
+    "DOC-141",
+    "DOC-142",
+    "DOC-141",
+    "DOC-141",
+    "DOC-141"
+   ],
+   "context_chunks": [
+    "DOC-141#002-20ffe382",
+    "DOC-142#000-899a76db",
+    "DOC-141#003-d8b1f97d",
+    "DOC-141#001-8265fe95",
+    "DOC-141#004-6acda115"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "wrong_refusal",
+   "correct": false,
+   "run": {
+    "name": "p7a_fix_after",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "V7-13",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "What was the maternity leave entitlement under version 2 of the India leave policy?",
+   "expect": [
+    "26 weeks"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The maternity leave entitlement under version 2 of the India leave policy was 26 weeks. [1]",
+   "citations": [
+    {
+     "doc": "DOC-131",
+     "quote": "Maternity leave 26 weeks;",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.857
+   },
+   "prompt_tokens": 1361,
+   "completion_tokens": 87,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.7,
+    "embed_ms": 23.6,
+    "search_ms": 256.4,
+    "sparse_ms": 7.5,
+    "fuse_ms": 0.2,
+    "reauth_ms": 4.8,
+    "rerank_ms": 943.1,
+    "adaptive_total_ms": 1237.3,
+    "context_ms": 0.9,
+    "llm_ms": 42440.2,
+    "verify_ms": 48.0,
+    "total_ms": 43731.7
+   },
+   "wall_ms": 43736.4,
+   "retrieved_docs": [
+    "DOC-131",
+    "DOC-131",
+    "DOC-140",
+    "DOC-140",
+    "DOC-131"
+   ],
+   "context_chunks": [
+    "DOC-131#003-d0d645fd",
+    "DOC-131#001-d3447163",
+    "DOC-140#004-b36eb4f2",
+    "DOC-140#002-2d8403f2",
+    "DOC-131#000-047f11db"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7a_fix_after",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "V7-14",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0057",
+   "question": "What did the previous version of the Executive Compensation Policy say about bonus caps?",
+   "expect": [],
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": 1393,
+   "completion_tokens": 39,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.7,
+    "embed_ms": 19.0,
+    "search_ms": 220.0,
+    "sparse_ms": 6.4,
+    "fuse_ms": 0.3,
+    "reauth_ms": 6.8,
+    "rerank_ms": 1872.9,
+    "adaptive_total_ms": 2127.5,
+    "context_ms": 1.2,
+    "llm_ms": 38688.6,
+    "total_ms": 40822.6
+   },
+   "wall_ms": 40827.7,
+   "retrieved_docs": [
+    "DOC-141",
+    "DOC-141",
+    "DOC-142",
+    "DOC-141",
+    "DOC-141"
+   ],
+   "context_chunks": [
+    "DOC-141#003-d8b1f97d",
+    "DOC-141#004-6acda115",
+    "DOC-142#000-899a76db",
+    "DOC-141#002-20ffe382",
+    "DOC-141#001-8265fe95"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "correct": true,
+   "outcome": "correct_refusal",
+   "run": {
+    "name": "p7a_fix_after",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "V7-15",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0057",
+   "question": "What was the L3 domestic per diem under version 1 of the travel policy?",
+   "expect": [],
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": 1376,
+   "completion_tokens": 64,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.7,
+    "embed_ms": 27.0,
+    "search_ms": 227.0,
+    "sparse_ms": 12.3,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.6,
+    "rerank_ms": 1558.3,
+    "adaptive_total_ms": 1830.3,
+    "context_ms": 1.1,
+    "llm_ms": 40993.0,
+    "total_ms": 42828.3
+   },
+   "wall_ms": 42833.4,
+   "retrieved_docs": [
+    "DOC-085",
+    "DOC-085",
+    "DOC-087",
+    "DOC-088",
+    "DOC-085"
+   ],
+   "context_chunks": [
+    "DOC-085#005-3aa0a1cf",
+    "DOC-085#004-ec5055c8",
+    "DOC-087#003-bd8c0e97",
+    "DOC-085#013-a082985f"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "correct": true,
+   "outcome": "correct_refusal",
+   "run": {
+    "name": "p7a_fix_after",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  }
+ ]
+}

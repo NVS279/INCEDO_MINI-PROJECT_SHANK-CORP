@@ -81,3 +81,14 @@
 | F7.10 | Application-level answer evaluation, replay, judge, calibration review sheet, RAM sampler | `evaluation/p7_eval.py`, `replay.py`, `judge.py`, `scripts/eval_p7.py`, `replay_p7.py`, `judge_p7.py`, `calibration_sheet.py`, `ram_sampler.py` | `tests/unit/test_p7_eval_scoring.py` | used for all P7 numbers |
 | F7.11 | Evaluation metric fix: unit bound to its number | `evaluation/metrics._unit_near` | `tests/unit/test_strict_matching.py` | verified |
 | F7.12 | Committed eval records redact protected answer text | `p7_eval.public_record` | — | applied to all P7 JSON |
+
+## Phase 7A (2026-12-18) — offline quality correction
+| ID | Feature | Code | Tests |
+|---|---|---|---|
+| F7A.1 | Bare calendar year → range; named/archived version → compare mode | `retrieval/as_of.py` | `tests/unit/test_version_p7a.py` |
+| F7A.2 | Deterministic version-scope note (authorized evidence only) | `generation/context.py::version_notes`, `context.version_notes` | same |
+| F7A.3 | Verification: change phrases, identifier numbers, request and effective dates, bound idioms, absence claims | `generation/claim_checks.py`, `generation/verification.py` | same + `test_claim_checks_p7.py` |
+| F7A.4 | Mixed clause split accepts preposition-led clauses | `sql/nl2sql.py::_CLAUSE_SPLIT` | same |
+| F7A.5 | Non-thinking switch for hybrid-thinking local models | `generation/ollama_client.py`, `generation.think` | `tests/security/test_answer_security.py` |
+| F7A.6 | Eval tooling: `--dataset`, `--retry-unavailable`, resumable judge, priority calibration sheet, RAM sampler counts `llama-server` | `scripts/eval_p7.py`, `judge_p7.py`, `replay_p7.py`, `calibration_sheet.py`, `ram_sampler.py` | — |
+| F7A.7 | Frozen datasets: dev version fixtures and an unseen confirmation set (pending review) | `data/eval/version_fixtures_p7a.yaml`, `data/eval/confirm_p7b.yaml` | validated: every gold snippet exists in its source |

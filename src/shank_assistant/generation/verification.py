@@ -36,6 +36,7 @@ from pydantic import BaseModel, Field, ValidationError
 from shank_assistant.generation.claim_checks import (
     claim_form_problem,
     entity_mismatch,
+    identifier_numbers,
     negation_flip,
     number_units,
     range_check,
@@ -258,6 +259,12 @@ def _without_titles(text: str, cites: list[VerifiedCitation]) -> str:
     return text
 
 
+def _date_numbers(iso: str) -> set[str]:
+    """Number tokens of an ISO date as a claim may write it: 2026-12-01 -> {2026, 12, 1}."""
+    m = re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", iso.strip())
+    return {m[1], str(int(m[2])), str(int(m[3]))} if m else set()
+
+
 def _premise(vc: VerifiedCitation) -> str:
     """NLI premise: the cited source line, cut around the quote when the line is long."""
     line = cited_line(vc)
@@ -277,9 +284,16 @@ def verify(
     nli: NliScorer | None = None,
     contradiction_threshold: float = 0.8,
     negation_entailment: float = 0.5,
+    context_dates: tuple[str, ...] = (),
 ) -> VerificationReport:
+    """`context_dates`: ISO dates the model was GIVEN outside the quotes (the request's as-of
+    date or period). A claim may restate them ("As of 2026-12-01, ...") without the number check
+    failing (P7A); cited documents' effective dates are added per claim below."""
     rep = VerificationReport()
-    allowed_numbers = numbers_in(question)
+    question_numbers = numbers_in(question)
+    allowed_numbers = set(question_numbers)
+    for d in context_dates:
+        allowed_numbers |= _date_numbers(d)
     pending: list[tuple[str, list[VerifiedCitation], bool, bool]] = []
     for claim in draft.claims:
         text = clean_claim_text(claim.text)
@@ -307,6 +321,9 @@ def verify(
         reason = claim_form_problem(text, subquestions)
         if reason is None:
             supported = set().union(*(numbers_in(x) for x in support))
+            for g in good:  # the cited block header shows its effective dates to the model
+                for eff in (g.evidence.doc.effective_from, g.evidence.doc.effective_to):
+                    supported |= _date_numbers(eff or "")
             bare = _without_titles(text, good)
             if numbers_in(bare) - supported - allowed_numbers:
                 reason = "number_not_in_source_line"
@@ -322,8 +339,9 @@ def verify(
         # 3,00,000 is approved by the department head" over "Up to 5,00,000 | Approver: ...")
         # needs range reasoning NLI cannot do: the range is checked HERE, deterministically; a
         # value inside every stated bound makes an NLI contradiction non-decisive.
+        idents = identifier_numbers(bare)
         q_vals = [(n, u) for n, u in number_units(bare)
-                  if n in allowed_numbers and n not in supported]  # fmt: skip
+                  if n in question_numbers and n not in supported and n not in idents]  # fmt: skip
         q_only = False
         if q_vals:
             verdict = range_check(q_vals, support)

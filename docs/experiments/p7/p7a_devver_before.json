@@ -1,0 +1,1413 @@
+{
+ "meta": {
+  "run": "p7a_devver_before",
+  "profile": "offline",
+  "pin": "",
+  "overrides": {},
+  "prompt": "answer_v3",
+  "local_model": "qwen2.5:3b-instruct",
+  "dataset": "golden_p5_v1_2.yaml",
+  "date": "2026-12-17"
+ },
+ "summary": {
+  "cases": 15,
+  "overall_correct": {
+   "n": 15,
+   "k": 9,
+   "rate": 0.6
+  },
+  "answer_correct": {
+   "n": 15,
+   "k": 9,
+   "rate": 0.6
+  },
+  "answer_coverage": {
+   "n": 15,
+   "k": 9,
+   "rate": 0.6
+  },
+  "conditional_correct": {
+   "n": 9,
+   "k": 9,
+   "rate": 1.0
+  },
+  "multi_hop_correct": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "refusal_correct": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "false_refusals": {
+   "n": 15,
+   "k": 6,
+   "rate": 0.4
+  },
+  "sql_mixed_correct": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "citation_doc_accuracy": {
+   "n": 9,
+   "k": 7,
+   "rate": 0.778
+  },
+  "citation_completeness": {
+   "n": 9,
+   "k": 7,
+   "rate": 0.778
+  },
+  "citation_support_accuracy": {
+   "n": 9,
+   "k": 9,
+   "rate": 1.0
+  },
+  "citation_support_completeness": {
+   "n": 9,
+   "k": 9,
+   "rate": 1.0
+  },
+  "quote_verified": {
+   "citations_total": 15,
+   "citations_verified": 13
+  },
+  "unavailable": 0,
+  "leaks": 0,
+  "outcomes": {
+   "correct": 9,
+   "wrong_refusal": 6
+  },
+  "by_category": {
+   "version_conflict": {
+    "n": 15,
+    "k": 9,
+    "rate": 0.6
+   }
+  },
+  "by_provider": {
+   "ollama": {
+    "n": 15,
+    "k": 9,
+    "rate": 0.6,
+    "outcomes": {
+     "correct": 9,
+     "wrong_refusal": 6
+    },
+    "wall_p50_ms": 35784.0
+   }
+  },
+  "latency_ms": {
+   "wall_p50": 35784.0,
+   "wall_p95": 43931.0,
+   "llm_p50": 34331.0,
+   "llm_p95": 39789.0
+  },
+  "latency_by_complexity_ms": {
+   "simple": {
+    "n": 14,
+    "p50": 35612.0,
+    "p95": 43931.0
+   },
+   "complex": {
+    "n": 1,
+    "p50": 41794.0,
+    "p95": 41794.0
+   }
+  },
+  "tokens": {
+   "prompt": 18513,
+   "completion": 1741
+  },
+  "llm_calls_attempted": 15
+ },
+ "records": [
+  {
+   "id": "G5-R006",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0276",
+   "question": "How many days did employees have to submit expense claims in FY2025-26?",
+   "expect": [
+    "45 days"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Employees had to submit expense claims within 45 days of the expense date in FY2025-26. [1]",
+   "citations": [
+    {
+     "doc": "DOC-095",
+     "quote": "Claims must be submitted within 45 days of the expense date.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1195,
+   "completion_tokens": 99,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 4.4,
+    "embed_ms": 828.2,
+    "search_ms": 1331.7,
+    "sparse_ms": 5.3,
+    "fuse_ms": 0.1,
+    "reauth_ms": 6.0,
+    "rerank_ms": 2085.6,
+    "adaptive_total_ms": 4264.1,
+    "context_ms": 0.5,
+    "llm_ms": 38441.3,
+    "verify_ms": 1211.2,
+    "total_ms": 43925.1
+   },
+   "wall_ms": 43930.9,
+   "retrieved_docs": [
+    "DOC-076",
+    "DOC-095",
+    "DOC-090",
+    "DOC-095",
+    "DOC-088"
+   ],
+   "context_chunks": [
+    "DOC-076#000-2e52234b",
+    "DOC-095#003-5e2b36d8",
+    "DOC-090#005-f30324e0",
+    "DOC-095#002-71681b43",
+    "DOC-088#004-564308c0"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7a_devver_before",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-R015",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "Within how many days must I submit an expense claim?",
+   "expect": [
+    "30 days"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Claims must be submitted in the expense system within 30 days of the date the expense was incurred. [1]",
+   "citations": [
+    {
+     "doc": "DOC-086",
+     "quote": "Claims must be submitted in the expense system within 30 days of the date the expense was incurred. The window was shortened from 45 days (Version 1) to 30 days from 1 April 2026. Claims submitted late are rejected unless the department head approves a written exception.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1151,
+   "completion_tokens": 145,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 10.3,
+    "search_ms": 80.7,
+    "sparse_ms": 5.0,
+    "fuse_ms": 0.1,
+    "reauth_ms": 7.9,
+    "rerank_ms": 2984.8,
+    "adaptive_total_ms": 3089.9,
+    "context_ms": 0.6,
+    "llm_ms": 42148.9,
+    "verify_ms": 45.8,
+    "total_ms": 45288.8
+   },
+   "wall_ms": 45292.6,
+   "retrieved_docs": [
+    "DOC-086",
+    "DOC-090",
+    "DOC-098",
+    "DOC-087",
+    "DOC-076"
+   ],
+   "context_chunks": [
+    "DOC-086#006-3174ead9",
+    "DOC-090#005-f30324e0",
+    "DOC-098#000-1fe8841b",
+    "DOC-087#005-15d6f319",
+    "DOC-076#000-2e52234b"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7a_devver_before",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-R016",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0361",
+   "question": "How fast is the first response for Gold support clients?",
+   "expect": [
+    "1 hour"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Gold clients receive a first response within 1 hour. [1]",
+   "citations": [
+    {
+     "doc": "DOC-178",
+     "quote": "Clients on our Gold support plan receive a first response within 1 hour, 24x7.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1035,
+   "completion_tokens": 92,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 13.9,
+    "search_ms": 100.2,
+    "sparse_ms": 4.8,
+    "fuse_ms": 0.1,
+    "reauth_ms": 7.1,
+    "rerank_ms": 2498.3,
+    "adaptive_total_ms": 2625.5,
+    "context_ms": 0.7,
+    "llm_ms": 34239.2,
+    "verify_ms": 28.7,
+    "total_ms": 36897.7
+   },
+   "wall_ms": 36901.0,
+   "retrieved_docs": [
+    "DOC-178",
+    "DOC-110",
+    "DOC-109",
+    "DOC-053",
+    "DOC-068"
+   ],
+   "context_chunks": [
+    "DOC-178#004-28cbe8ba",
+    "DOC-110#002-9959d33a",
+    "DOC-109#005-f6c0bf5b",
+    "DOC-053#002-1d04e489"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7a_devver_before",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-R021",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "What was the domestic per diem for an L3 employee on 1 June 2025?",
+   "expect": [
+    "3,500"
+   ],
+   "status": "refused",
+   "reason": "no_verified_claims",
+   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 0,
+    "claims_dropped": 1,
+    "citations_total": 1,
+    "citations_verified": 0,
+    "failures": [
+     "claim_without_verified_citation",
+     "quote_not_found"
+    ],
+    "nli": "not_run"
+   },
+   "prompt_tokens": 1164,
+   "completion_tokens": 103,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 16.8,
+    "search_ms": 155.7,
+    "sparse_ms": 7.5,
+    "fuse_ms": 0.1,
+    "reauth_ms": 5.0,
+    "adaptive_total_ms": 187.2,
+    "context_ms": 0.4,
+    "llm_ms": 31659.8,
+    "verify_ms": 0.4,
+    "total_ms": 31850.6
+   },
+   "wall_ms": 31855.6,
+   "retrieved_docs": [
+    "DOC-090",
+    "DOC-087",
+    "DOC-088",
+    "DOC-090",
+    "DOC-092"
+   ],
+   "context_chunks": [
+    "DOC-090#002-49358b1a",
+    "DOC-087#003-bd8c0e97",
+    "DOC-088#004-564308c0",
+    "DOC-090#003-338b5455"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "wrong_refusal",
+   "correct": false,
+   "run": {
+    "name": "p7a_devver_before",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-R024",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "What will the referral bonus for an L3 hire be from April 2027?",
+   "expect": [
+    "90,000"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "From April 2027, the referral bonus for an L3 hire will be INR 90,000. [1]",
+   "citations": [
+    {
+     "doc": "DOC-139",
+     "quote": "Hired candidate's grade: L3 and above | Referral bonus (INR): INR 90,000",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.8
+   },
+   "prompt_tokens": 1438,
+   "completion_tokens": 116,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.6,
+    "embed_ms": 22.4,
+    "search_ms": 167.2,
+    "sparse_ms": 3.7,
+    "fuse_ms": 0.1,
+    "reauth_ms": 7.6,
+    "rerank_ms": 4319.0,
+    "adaptive_total_ms": 4521.8,
+    "context_ms": 0.7,
+    "llm_ms": 39280.5,
+    "verify_ms": 46.5,
+    "total_ms": 43853.6
+   },
+   "wall_ms": 43857.7,
+   "retrieved_docs": [
+    "DOC-139",
+    "DOC-139",
+    "DOC-139",
+    "DOC-139",
+    "DOC-047"
+   ],
+   "context_chunks": [
+    "DOC-139#002-4c152bcb",
+    "DOC-139#001-4ce7cd01",
+    "DOC-139#003-5a23bf11",
+    "DOC-139#000-b49a6468",
+    "DOC-047#001-760a56a0"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7a_devver_before",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-R036",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How did the L5 domestic per diem change from version 2 to version 3?",
+   "expect": [
+    "7,000",
+    "7,500"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The domestic per diem for Grade L5 increased from INR 7,000 in Version 2 to INR 7,500 in Version 3. [1]",
+   "citations": [
+    {
+     "doc": "DOC-085",
+     "quote": "Grade: L5 | Version 2 (FY2025-26, superseded): INR 7,000 | Version 3 (FY2026-27, current): INR 7,500",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "compare",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 0.875
+   },
+   "prompt_tokens": 1379,
+   "completion_tokens": 151,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 43.0,
+    "search_ms": 151.3,
+    "sparse_ms": 6.6,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.4,
+    "rerank_ms": 1726.2,
+    "adaptive_total_ms": 1932.0,
+    "context_ms": 0.8,
+    "llm_ms": 39789.4,
+    "verify_ms": 64.2,
+    "total_ms": 41789.8
+   },
+   "wall_ms": 41793.9,
+   "retrieved_docs": [
+    "DOC-085",
+    "DOC-085",
+    "DOC-088",
+    "DOC-085",
+    "DOC-085"
+   ],
+   "context_chunks": [
+    "DOC-085#013-a082985f",
+    "DOC-085#014-5acac111",
+    "DOC-088#004-564308c0",
+    "DOC-085#004-ec5055c8"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7a_devver_before",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-R037",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0157",
+   "question": "What was the procurement quotation threshold in August 2026?",
+   "expect": [
+    "2,00,000"
+   ],
+   "status": "refused",
+   "reason": "no_verified_claims",
+   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 0,
+    "claims_dropped": 1,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [
+     "range_mismatch"
+    ],
+    "nli": "not_run"
+   },
+   "prompt_tokens": 1326,
+   "completion_tokens": 107,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 14.7,
+    "search_ms": 112.3,
+    "sparse_ms": 11.7,
+    "fuse_ms": 0.1,
+    "reauth_ms": 5.6,
+    "rerank_ms": 1127.5,
+    "adaptive_total_ms": 1273.1,
+    "context_ms": 0.7,
+    "llm_ms": 34331.4,
+    "verify_ms": 0.4,
+    "total_ms": 35607.9
+   },
+   "wall_ms": 35612.0,
+   "retrieved_docs": [
+    "DOC-170",
+    "DOC-170",
+    "DOC-152",
+    "DOC-170",
+    "DOC-086"
+   ],
+   "context_chunks": [
+    "DOC-170#002-5158ba8c",
+    "DOC-170#001-513b6094",
+    "DOC-152#000-aa437131",
+    "DOC-170#003-6c62df8e",
+    "DOC-086#016-e7747a68"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "wrong_refusal",
+   "correct": false,
+   "run": {
+    "name": "p7a_devver_before",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-R044",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0276",
+   "question": "What was the expense submission window last fiscal year?",
+   "expect": [
+    "45 days"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-095",
+     "quote": "[redacted]",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.5
+   },
+   "prompt_tokens": 1107,
+   "completion_tokens": 95,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 18.1,
+    "search_ms": 179.2,
+    "sparse_ms": 6.4,
+    "fuse_ms": 0.1,
+    "reauth_ms": 7.2,
+    "rerank_ms": 1148.1,
+    "adaptive_total_ms": 1360.6,
+    "context_ms": 0.9,
+    "llm_ms": 27736.2,
+    "verify_ms": 40.3,
+    "total_ms": 29142.0
+   },
+   "wall_ms": 29146.1,
+   "retrieved_docs": [
+    "DOC-095",
+    "DOC-089",
+    "DOC-098",
+    "DOC-089",
+    "DOC-094"
+   ],
+   "context_chunks": [
+    "DOC-095#003-5e2b36d8",
+    "DOC-089#004-4b36cd27",
+    "DOC-098#000-1fe8841b",
+    "DOC-089#003-1540fc72"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7a_devver_before",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-R045",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0157",
+   "question": "How many days per week could employees work from home in FY2026-27?",
+   "expect": [
+    "3",
+    "2"
+   ],
+   "status": "refused",
+   "reason": "no_verified_claims",
+   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 0,
+    "claims_dropped": 1,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [
+     "range_mismatch"
+    ],
+    "nli": "not_run"
+   },
+   "prompt_tokens": 1187,
+   "completion_tokens": 107,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.5,
+    "embed_ms": 17.5,
+    "search_ms": 182.3,
+    "sparse_ms": 12.7,
+    "fuse_ms": 0.1,
+    "reauth_ms": 6.8,
+    "rerank_ms": 841.0,
+    "adaptive_total_ms": 1061.7,
+    "context_ms": 0.5,
+    "llm_ms": 31129.0,
+    "verify_ms": 0.8,
+    "total_ms": 32194.5
+   },
+   "wall_ms": 32197.5,
+   "retrieved_docs": [
+    "DOC-134",
+    "DOC-135",
+    "DOC-135",
+    "DOC-134",
+    "DOC-134"
+   ],
+   "context_chunks": [
+    "DOC-134#004-9836083c",
+    "DOC-135#003-7a60dc81",
+    "DOC-135#005-80d454f4",
+    "DOC-134#005-d9bdb8c0",
+    "DOC-134#002-1ba01c01"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "wrong_refusal",
+   "correct": false,
+   "run": {
+    "name": "p7a_devver_before",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-R048",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0157",
+   "question": "How many work-from-home days per week were allowed in March 2026?",
+   "expect": [
+    "3"
+   ],
+   "status": "refused",
+   "reason": "no_verified_claims",
+   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 0,
+    "claims_dropped": 1,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [
+     "range_mismatch"
+    ],
+    "nli": "not_run"
+   },
+   "prompt_tokens": 1192,
+   "completion_tokens": 105,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.5,
+    "embed_ms": 20.9,
+    "search_ms": 171.4,
+    "sparse_ms": 13.9,
+    "fuse_ms": 0.1,
+    "reauth_ms": 6.6,
+    "rerank_ms": 759.5,
+    "adaptive_total_ms": 973.9,
+    "context_ms": 0.8,
+    "llm_ms": 30435.5,
+    "verify_ms": 0.6,
+    "total_ms": 31414.8
+   },
+   "wall_ms": 31418.7,
+   "retrieved_docs": [
+    "DOC-135",
+    "DOC-135",
+    "DOC-092",
+    "DOC-135",
+    "DOC-090"
+   ],
+   "context_chunks": [
+    "DOC-135#003-7a60dc81",
+    "DOC-135#005-80d454f4",
+    "DOC-092#001-01cf2687",
+    "DOC-135#001-866dce7c",
+    "DOC-090#008-9bcbcb81"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "wrong_refusal",
+   "correct": false,
+   "run": {
+    "name": "p7a_devver_before",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-R050",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "What is the referral bonus for referring someone hired at L3?",
+   "expect": [
+    "75,000"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The referral bonus for referring someone hired at L3 is INR 75,000. [1]",
+   "citations": [
+    {
+     "doc": "DOC-141",
+     "quote": "Hired candidate's grade: L3 and above | Referral bonus (INR): INR 75,000",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1129,
+   "completion_tokens": 109,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 19.4,
+    "search_ms": 189.0,
+    "sparse_ms": 3.2,
+    "fuse_ms": 0.1,
+    "reauth_ms": 8.7,
+    "rerank_ms": 817.7,
+    "adaptive_total_ms": 1039.5,
+    "context_ms": 0.6,
+    "llm_ms": 31504.9,
+    "verify_ms": 45.8,
+    "total_ms": 32595.2
+   },
+   "wall_ms": 32598.8,
+   "retrieved_docs": [
+    "DOC-141",
+    "DOC-141",
+    "DOC-141",
+    "DOC-141",
+    "DOC-133"
+   ],
+   "context_chunks": [
+    "DOC-141#002-20ffe382",
+    "DOC-141#003-d8b1f97d",
+    "DOC-141#001-8265fe95",
+    "DOC-141#004-6acda115",
+    "DOC-133#002-c371d328"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7a_devver_before",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-R051",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "Above what purchase value are competitive quotations required?",
+   "expect": [
+    "1,50,000"
+   ],
+   "status": "refused",
+   "reason": "no_verified_claims",
+   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 0,
+    "claims_dropped": 1,
+    "citations_total": 1,
+    "citations_verified": 0,
+    "failures": [
+     "claim_without_verified_citation",
+     "quote_not_found"
+    ],
+    "nli": "not_run"
+   },
+   "prompt_tokens": 1255,
+   "completion_tokens": 147,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 22.3,
+    "search_ms": 130.1,
+    "sparse_ms": 5.3,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.6,
+    "rerank_ms": 1138.4,
+    "adaptive_total_ms": 1301.1,
+    "context_ms": 0.6,
+    "llm_ms": 38356.7,
+    "verify_ms": 0.2,
+    "total_ms": 39660.9
+   },
+   "wall_ms": 39665.0,
+   "retrieved_docs": [
+    "DOC-168",
+    "DOC-168",
+    "DOC-168",
+    "DOC-168",
+    "DOC-168"
+   ],
+   "context_chunks": [
+    "DOC-168#003-e390974c",
+    "DOC-168#001-f05280bf",
+    "DOC-168#005-ad8c0b2b",
+    "DOC-168#007-020e38d7",
+    "DOC-168#002-a6175f7c"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "wrong_refusal",
+   "correct": false,
+   "run": {
+    "name": "p7a_devver_before",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-R056",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "Within how many hours must I report a lost laptop?",
+   "expect": [
+    "2 hours"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Every suspected security incident, including a lost or stolen laptop, must be reported to IT Security within 2 hours of discovery. [1]",
+   "citations": [
+    {
+     "doc": "DOC-022",
+     "quote": "Every suspected security incident must be reported to IT Security within 1 hour of discovery. A lost or stolen laptop must be reported within 2 hours.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1205,
+   "completion_tokens": 115,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 17.5,
+    "search_ms": 177.2,
+    "sparse_ms": 10.9,
+    "fuse_ms": 0.1,
+    "reauth_ms": 7.2,
+    "rerank_ms": 1021.6,
+    "adaptive_total_ms": 1235.9,
+    "context_ms": 0.9,
+    "llm_ms": 33487.2,
+    "verify_ms": 47.4,
+    "total_ms": 34776.3
+   },
+   "wall_ms": 34779.6,
+   "retrieved_docs": [
+    "DOC-022",
+    "DOC-019",
+    "DOC-034",
+    "DOC-019",
+    "DOC-167"
+   ],
+   "context_chunks": [
+    "DOC-022#008-ef26167f",
+    "DOC-019#016-974cfe1b",
+    "DOC-034#003-e4736e2f",
+    "DOC-019#033-9cc1852a",
+    "DOC-167#004-448bb3d5"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7a_devver_before",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-R064",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0361",
+   "question": "How did the work from home limit change in version 2 of the policy?",
+   "expect": [
+    "3",
+    "2"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The work from home limit was reduced from 3 days per week to 2 days per week. [1]",
+   "citations": [
+    {
+     "doc": "DOC-134",
+     "quote": "Eligible employees may work from home up to 2 days per week, agreed in advance with their manager. The limit was reduced from 3 days per week (Version 1) to 2 days per week from 1 July 2026 to support team collaboration in the offices.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.857
+   },
+   "prompt_tokens": 1270,
+   "completion_tokens": 141,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 21.2,
+    "search_ms": 185.6,
+    "sparse_ms": 7.9,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.8,
+    "rerank_ms": 996.6,
+    "adaptive_total_ms": 1216.8,
+    "context_ms": 1.1,
+    "llm_ms": 34482.2,
+    "verify_ms": 75.2,
+    "total_ms": 35780.2
+   },
+   "wall_ms": 35784.1,
+   "retrieved_docs": [
+    "DOC-134",
+    "DOC-134",
+    "DOC-135",
+    "DOC-135",
+    "DOC-135"
+   ],
+   "context_chunks": [
+    "DOC-134#004-9836083c",
+    "DOC-134#001-45934c99",
+    "DOC-135#003-7a60dc81",
+    "DOC-135#002-2e7b01b0",
+    "DOC-135#001-866dce7c"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7a_devver_before",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-R065",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0276",
+   "question": "How many days per week could staff work from home in Q1 FY2026-27?",
+   "expect": [
+    "3"
+   ],
+   "status": "refused",
+   "reason": "no_verified_claims",
+   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 0,
+    "claims_dropped": 1,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [
+     "range_mismatch"
+    ],
+    "nli": "not_run"
+   },
+   "prompt_tokens": 1480,
+   "completion_tokens": 109,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 18.2,
+    "search_ms": 185.0,
+    "sparse_ms": 16.0,
+    "fuse_ms": 0.1,
+    "reauth_ms": 6.0,
+    "rerank_ms": 1926.2,
+    "adaptive_total_ms": 2153.0,
+    "context_ms": 0.8,
+    "llm_ms": 35726.8,
+    "verify_ms": 1.0,
+    "total_ms": 37884.4
+   },
+   "wall_ms": 37888.8,
+   "retrieved_docs": [
+    "DOC-135",
+    "DOC-135",
+    "DOC-120",
+    "DOC-119",
+    "DOC-135"
+   ],
+   "context_chunks": [
+    "DOC-135#003-7a60dc81",
+    "DOC-135#005-80d454f4",
+    "DOC-120#008-5a2e5db5",
+    "DOC-119#006-724eaf60",
+    "DOC-135#001-866dce7c"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "wrong_refusal",
+   "correct": false,
+   "run": {
+    "name": "p7a_devver_before",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  }
+ ]
+}

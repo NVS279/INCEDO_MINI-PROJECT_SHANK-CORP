@@ -259,6 +259,8 @@ class ContextConfig(_Strict):
     # cited sources is NAMED as not answered (status partial) instead of silently omitted.
     # 0 disables.
     part_coverage_min: float = Field(default=0.0, ge=0.0, le=1.0)
+    # P7A: deterministic version-scope note for historical / version questions (ADR 0024).
+    version_notes: bool = True
 
 
 class GenerationConfig(_Strict):
@@ -270,6 +272,8 @@ class GenerationConfig(_Strict):
     keep_alive: str = "0"  # unload right after the answer (RAM); eval batches override
     est_ram_gb: float = Field(default=2.1, gt=0)
     timeout_s: float = Field(default=180.0, gt=0)
+    # P7A: Ollama "think" flag for hybrid-thinking models (qwen3 -> false); None = not sent.
+    think: bool | None = None
     # Answer-relevance check (P1-044): share of the question's key terms that the verified
     # claims + their source lines + cited titles must mention. 0 disables; calibrated in exp_015.
     min_answer_relevance: float = Field(default=0.0, ge=0.0, le=1.0)

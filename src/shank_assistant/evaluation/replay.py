@@ -50,7 +50,9 @@ def replay(
         out.update(status="refused", answer="", citations=[], reason="model_not_answerable")
     else:
         rep = verify(draft, mapping, plan.standalone, subquestions=tuple(plan.subqueries),
-                     nli=nli, contradiction_threshold=contradiction_threshold)  # fmt: skip
+                     nli=nli, contradiction_threshold=contradiction_threshold,
+                     context_dates=tuple(d.isoformat() for d in (plan.scope.as_of,
+                                         plan.scope.range_start) if d is not None))  # fmt: skip
         rel = answer_relevance(plan.standalone, rep, plan.expansions) if rep.claims else 0.0
         if not rep.claims or rel < min_relevance:
             why = "no_verified_claims" if not rep.claims else "off_target_answer"

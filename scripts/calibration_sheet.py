@@ -37,6 +37,26 @@ refusal and version cases).
 """
 
 
+def _priority_order(
+    items: list[dict[str, Any]], cases: dict[str, Any], recs: dict[str, Any]
+) -> tuple[list[dict[str, Any]], set[str]]:
+    """Priority subset (<= 18): failures/refusals first, then one case per key category."""
+    pri: list[str] = []
+    for it in items:
+        r = recs.get(it["id"])
+        if r and r["outcome"] not in ("correct", "correct_refusal"):
+            pri.append(it["id"])
+    for cat in ("multi_hop", "version_conflict", "unanswerable", "acl", "mixed", "sql",
+                "single_doc", "conversational"):  # fmt: skip
+        picked = [
+            it["id"] for it in items if cases[it["id"]].category == cat and it["id"] not in pri
+        ]
+        pri += picked[:2]
+    pri = pri[:18]
+    first = [it for i in pri for it in items if it["id"] == i]
+    return first + [it for it in items if it["id"] not in pri], set(pri)
+
+
 def main() -> int:
     run = sys.argv[1]
     s = load_settings()
@@ -46,17 +66,31 @@ def main() -> int:
     verdicts: dict[str, Any] = {}
     for jpath in sorted((PROJECT_ROOT / "docs/experiments/p7").glob(f"{run}__judge_*.json")):
         verdicts.update(json.loads(jpath.read_text("utf-8"))["verdicts"])
-    prio = {"multi_hop", "version_conflict", "unanswerable", "acl"}
+    order, priority = _priority_order(pack["cases"], cases, recs)
     out = [
         f"# Judge-calibration review sheet - run `{run}`",
         "",
         "Status: **awaiting human review** (nothing here is human-approved).",
         "",
         HOW,
+        f"## Review first: {len(priority)} priority cases (sections 1-{len(priority)})",
+        "Chosen deterministically: every case the system got wrong or refused, then one per "
+        "category (multi-hop, version, refusal/ACL, numeric, mixed), up to 18. The rest of the 40 "
+        "follow; review them when you have time.",
+        "",
+        "| # | Case | Category | Automated verdict | Your verdict (fill in YAML) |",
+        "|---|---|---|---|---|",
     ]
-    for i, item in enumerate(pack["cases"], start=1):
+    for n, item in enumerate(order, start=1):
+        r = recs.get(item["id"])
+        out.append(
+            f"| {n} | {item['id']} | {cases[item['id']].category} | "
+            f"{r['outcome'] if r else 'not run'} | |"
+        )
+    out.append("")
+    for i, item in enumerate(order, start=1):
         c, r = cases[item["id"]], recs.get(item["id"])
-        tag = " [priority]" if c.category in prio or i % 4 == 0 else ""
+        tag = " [priority]" if item["id"] in priority else ""
         out += [
             f"## {i}. {c.id} - {c.category}{tag}",
             "",
@@ -65,29 +99,40 @@ def main() -> int:
         ]
         if c.history:
             out.append(f"- **Earlier turns:** {' / '.join(c.history)}")
-        out.append(f"- **Expected values:** {', '.join(c.expect) or '-'}")
+        out.append(f"- **Expected answer (values):** {', '.join(c.expect) or '-'}")
         for g in c.gold:
-            out.append(f"- **Gold snippet ({g.doc}):** {g.contains[:300]}")
+            out.append(f"- **Relevant evidence ({g.doc}):** {g.contains[:300]}")
         if r is None:
             out += ["- **System answer:** (not run)", ""]
             continue
         out += [
             f"- **System status:** {r['status']} via {r['provider']} {r.get('model', '')}",
-            "- **System answer:**",
+            "- **Actual answer:**",
             "",
             "  > " + r["answer"].replace("\n", "\n  > "),
             "",
         ]
         for q in r["citations"]:
             out.append(f'  - cited {q["doc"]}: "{q["quote"][:300]}"')
-        out.append(f"- **Deterministic score:** {r['outcome']}")
+        det_ok = r["outcome"] in ("correct", "correct_refusal")
+        out.append(f"- **Automated verdict (deterministic):** {r['outcome']}")
+        fails = (r.get("verification") or {}).get("failures") or []
+        if fails:
+            out.append(f"- **Verifier dropped claims because:** {', '.join(fails)}")
         if item["id"] in verdicts:
             v = verdicts[item["id"]]
+            jud_ok = v["correctness"] in ("correct", "correct_refusal")
             out.append(
                 f"- **Judge (provisional):** {v['correctness']}, faithful={v['faithful']}"
                 f"; {v.get('reason', '')}"
             )
-        out.append("")
+            if jud_ok != det_ok:
+                out.append("- **Disagreement:** judge and deterministic scorer differ - decide.")
+        out += [
+            "- **Human verdict required:** correct / faithful / citations / refusal "
+            "(+ `label_issue` if the expected answer itself looks wrong)",
+            "",
+        ]
     dest = s.data_path / "review" / f"judge_calibration_{run}.md"
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text("\n".join(out), encoding="utf-8")

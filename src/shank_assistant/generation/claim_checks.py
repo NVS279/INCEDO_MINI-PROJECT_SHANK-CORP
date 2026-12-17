@@ -109,6 +109,26 @@ _BOUND = re.compile(
 )
 
 
+_CHANGE = re.compile(
+    r"\bfrom\s+(?:inr|rs\.?|₹|£|\$|usd|gbp|sgd)?\s*\d[\d,]*(?:\.\d+)?(?:\s+[a-z()%-]+){0,4}?\s+to\s+",
+    re.I,
+)
+# Numbers that NAME something (a version, fiscal year, grade, priority, quarter, year) are not
+# quantities: never range-checked as if they were amounts (P7A: "version 2" vs "from 180").
+_IDENT = re.compile(
+    # a fiscal-year / year range first, both ends: FY2026-27, 2025-26 (dev G5-R045/R065: "27"
+    # was range-checked against "up to 3 days")
+    r"\b(?:fy\s?)?((?:19|20)\d{2})\s?[-/]\s?(\d{2}(?:\d{2})?)\b"
+    r"|\b(?:version|ver\.?|v|fy|grade|level|l|p|sev(?:erity)?|q|h|tier|phase|step|section)\s*-?\s*(\d+)\b"
+    r"|\b((?:19|20)\d{2})\b",
+    re.I,
+)
+
+
+def identifier_numbers(text: str) -> set[str]:
+    return {g for m in _IDENT.finditer(text) for g in m.groups() if g}
+
+
 def range_check(values: Iterable[tuple[str, str | None]], support: Iterable[str]) -> str:
     """A claim that applies a source RULE to a value taken from the question ("a purchase of
     INR 3,00,000 is approved by ...") is checked against the bounds its cited line states
@@ -116,6 +136,9 @@ def range_check(values: Iterable[tuple[str, str | None]], support: Iterable[str]
     "within" (bounds found, all satisfied) or "none" (no comparable bound: unknown)."""
     bounds: list[tuple[str, str | None, float]] = []
     for line in support:
+        # "reduced from 180 days to 90 days" states a CHANGE, not a lower bound (P7A: a valid
+        # version-change claim was dropped as range_mismatch).
+        line = _CHANGE.sub(" ", line)
         for m in _BOUND.finditer(line):
             unit = _CURRENCY.get((m.group(2) or "").lower()) if m.group(2) else None
             bounds.append((m.group(1).lower(), unit, float(_canon_num(m.group(3)))))
@@ -204,10 +227,22 @@ def _key(s: str) -> str:
     return _WS.sub(" ", s.lower()).strip()
 
 
+# A "claim" that only reports what the sources do NOT say is a refusal in disguise, not a fact
+# (P7A): it must not turn an unanswerable question into an "answered" one.
+_ABSENCE = re.compile(
+    r"\b(?:does|do|did)\s*(?:not|n't)\s+(?:specify|mention|state|say|provide|include|contain|"
+    r"list|indicate|cover|define)\b|\b(?:is|are|was|were)\s+not\s+(?:specified|mentioned|stated|"
+    r"provided|listed|defined|covered)\b|\bno\s+(?:information|details?|mention)\b",
+    re.I,
+)
+
+
 def claim_form_problem(claim: str, subquestions: Iterable[str] = ()) -> str | None:
     t = claim.strip()
     if t.endswith("?"):
         return "claim_is_question"
+    if _ABSENCE.search(t):
+        return "claim_states_absence"
     k = _key(t)
     if k and any(k == _key(q) for q in subquestions):
         return "claim_copies_subquestion"
@@ -216,10 +251,21 @@ def claim_form_problem(claim: str, subquestions: Iterable[str] = ()) -> str | No
 
 # --- 4. negation ---------------------------------------------------------------------------------
 _NEG = re.compile(r"\b(?:not|no|never|none|cannot|neither|nor|ineligible|prohibited)\b|n't\b", re.I)
+# Bound idioms are wording, not negation: "not less than $684" = "at least / minimum $684"
+# (P7A: G5-T013-type false drop). Removed before any negation test.
+_BOUND_IDIOM = re.compile(
+    r"\b(?:not|no)\s+(?:less|more|fewer|later|earlier|greater|lower|higher|sooner)\s+than\b"
+    r"|\bnot\s+(?:to\s+)?exceed(?:ing|s)?\b|\bno\s+(?:later|sooner)\b",
+    re.I,
+)
+
+
+def _strip_idioms(text: str) -> str:
+    return _BOUND_IDIOM.sub(" ", text)
 
 
 def negated(text: str) -> bool:
-    return _NEG.search(text) is not None
+    return _NEG.search(_strip_idioms(text)) is not None
 
 
 _WORD = re.compile(r"[a-z][a-z-]{3,}")
@@ -228,6 +274,7 @@ _WORD = re.compile(r"[a-z][a-z-]{3,}")
 def _governed(quote: str) -> set[str]:
     """Content words (5-char stems) within three words after each negation in `quote`."""
     out: set[str] = set()
+    quote = _strip_idioms(quote)
     for m in _NEG.finditer(quote):
         tail = quote[m.end() : m.end() + 40].lower()
         out |= {w[:5] for w in _WORD.findall(tail)[:3]}
@@ -238,7 +285,10 @@ def negation_flip(claim: str, quotes: Iterable[str]) -> bool:
     """A quote negates something the claim affirms: a negation in the quote governs a content
     word the claim also uses ("not eligible" vs "eligible"). A negation elsewhere in the quote
     ("When: Sev1 not restored after 4 hours" for "Level 3 is the Head of Service Delivery") is
-    irrelevant to the claim (P7 dev false drop G5-R007)."""
+    irrelevant to the claim (P7 dev false drop G5-R007). This is a HEURISTIC suspicion (a
+    wording test), not a deterministic contradiction: the verifier lets NLI entailment resolve
+    it, whereas deterministic contradictions (numbers, units, entities, ranges) are final before
+    NLI runs. Bound idioms ("not less than") are not negations (P7A)."""
     if negated(claim):
         return False
     words = {w[:5] for w in _WORD.findall(claim.lower())}

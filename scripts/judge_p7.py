@@ -44,6 +44,7 @@ def main() -> int:
     ap.add_argument("--model", default="")
     ap.add_argument("--batch", type=int, default=5)
     ap.add_argument("--replay", action="store_true")
+    ap.add_argument("--dataset", default="golden_p5_v1_2.yaml", help="data/eval file of the run")
     ap.add_argument("--pace", type=float, default=20.0, help="seconds between judge calls (TPM)")
     ns = ap.parse_args()
     over: dict[str, Any] = {"generation": {"local_fallback": False}, "providers": {
@@ -54,7 +55,7 @@ def main() -> int:
     app = open_app(s)
     judge_model = s.providers[ns.judge].model or ""
     jfam = family(ns.judge, judge_model)
-    cases = {c.id: c for c in load_golden(PROJECT_ROOT / "data/eval/golden_p5_v1_2.yaml").cases}
+    cases = {c.id: c for c in load_golden(PROJECT_ROOT / "data/eval" / ns.dataset).cases}
     if ns.replay:
         data = json.loads((PROJECT_ROOT / f"docs/experiments/p7/{ns.run}__replay.json")
                           .read_text(encoding="utf-8"))  # fmt: skip
@@ -63,6 +64,15 @@ def main() -> int:
         recs = load_checkpoint(s.data_path / "eval_p7" / f"{ns.run}.jsonl")
     llm = build_routed(app, OllamaClient("http://127.0.0.1:11434", "none", EgressPolicy(s)))
     todo, skipped = [], {}
+    # Resume (P7B): verdicts already saved for this run/judge are kept and not re-requested.
+    prev_path = (
+        PROJECT_ROOT
+        / "docs/experiments/p7"
+        / (f"{ns.run}{'__replay' if ns.replay else ''}__judge_{ns.judge}.json")
+    )
+    prev: dict[str, Any] = (
+        json.loads(prev_path.read_text(encoding="utf-8"))["verdicts"] if prev_path.exists() else {}
+    )
     for rid, rec in recs.items():
         case = cases[rid]
         ok, _ = eligibility(case, rec, app.catalog)
@@ -76,9 +86,11 @@ def main() -> int:
             [(case, rec)], eligibility(case, rec, app.catalog)[1]
         ).payload_scan_passed:
             skipped[rid] = "payload_scan"  # would be egress-denied; never sent, never batched
+        elif rid in prev:
+            continue  # judged earlier; kept below
         else:
             todo.append((case, rec))
-    verdicts: dict[str, Any] = {}
+    verdicts: dict[str, Any] = dict(prev)
     calls = 0
     for i in range(0, len(todo), ns.batch):
         if i:

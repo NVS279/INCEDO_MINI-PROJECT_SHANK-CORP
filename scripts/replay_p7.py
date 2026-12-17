@@ -25,6 +25,7 @@ def main() -> int:
     ap.add_argument("--threshold", type=float, default=None)
     ap.add_argument("--no-nli", action="store_true")
     ap.add_argument("--tag", default="")
+    ap.add_argument("--dataset", default="golden_p5_v1_2.yaml", help="data/eval file of the runs")
     ns = ap.parse_args()
     app = open_app()
     s = app.settings
@@ -32,7 +33,7 @@ def main() -> int:
     nli = None if ns.no_nli else NliModel(
         v.model_dir(s.data_path / s.reranking.cache_dir), v.nli_file, v.nli_max_tokens)  # fmt: skip
     thr = ns.threshold if ns.threshold is not None else v.contradiction_threshold
-    gs = load_golden(PROJECT_ROOT / "data" / "eval" / "golden_p5_v1_2.yaml")
+    gs = load_golden(PROJECT_ROOT / "data" / "eval" / ns.dataset)
     cases = {c.id: c for c in gs.cases}
     today = date.fromisoformat(gs.as_of_default)
     for run in ns.runs:

@@ -32,7 +32,7 @@ def main() -> int:
             for p in psutil.process_iter(["name", "memory_info"]):
                 name = (p.info["name"] or "").lower()
                 rss = p.info["memory_info"].rss if p.info["memory_info"] else 0
-                if name.startswith("ollama"):
+                if name.startswith(("ollama", "llama-server")):  # P7A: runner is llama-server.exe
                     oll += rss
                 elif name.startswith("python"):
                     py = max(py, rss)

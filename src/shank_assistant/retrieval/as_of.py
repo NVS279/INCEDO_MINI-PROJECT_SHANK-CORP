@@ -18,6 +18,14 @@ Phase 3 additions (still deterministic, no LLM):
   * relative fiscal years ("last fiscal year", "previous FY", "this/current fiscal year", "next
     fiscal year") resolve against the request date to the same FY ranges;
   * `explicit` stays True for every date the user stated, so rewriting can never replace it.
+
+Phase 7A additions (held-out failure analysis, fixed on DEV fixtures only):
+  * a bare calendar year after a preposition ("in 2025", "logged in 2024", "during 2025") is the
+    RANGE 1 January - 31 December of that year (it used to fall back to today, so the current
+    version answered a past-year question);
+  * a named or archived version ("version 1", "v2", "archived", "superseded", "original
+    version", "first version") switches on compare mode, so the superseded document is kept
+    and labelled (it used to be filtered out, so the model saw only the current version).
 """
 
 from __future__ import annotations
@@ -53,6 +61,16 @@ MDY = re.compile(rf"\b({_MON})\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?,\s*(\d{{4}})\b",
 MY = re.compile(rf"\b({_MON})\.?\s+(\d{{4}})\b", re.I)
 FY = re.compile(r"\bFY\s?(\d{4})\s?[-/]\s?(\d{2,4})\b", re.I)
 QFY = re.compile(r"\bQ([1-4])\s*(?:of\s+)?FY\s?(\d{4})\s?[-/]\s?(\d{2,4})\b", re.I)
+YEAR = re.compile(
+    r"\b(?:in|during|throughout|for|of)\s+(?:the\s+)?(?:calendar\s+year\s+)?((?:19|20)\d{2})\b(?![-/]\d)",
+    re.I,
+)
+VERSION_REF = re.compile(
+    r"\b(?:version|ver\.?)\s*(\d{1,2})\b|\bv(\d{1,2})\b|"
+    r"\b(?:archived?|superseded|original|first|earlier|old|older|former)\s+(?:version|edition|policy)\b|"
+    r"\barchived?\b|\bsuperseded\b",
+    re.I,
+)
 REL_FY = re.compile(
     r"\b(last|previous|prior|this|current|next|coming)\s+(?:fiscal|financial)\s+year\b|"
     r"\b(last|previous|prior|this|current|next)\s+FY\b",
@@ -81,9 +99,13 @@ class TemporalScope:
     compare: bool
     # Set for a fiscal-year question: the range is [range_start, as_of].
     range_start: date | None = None
+    calendar_year: bool = False  # the range is a calendar year ("in 2025"), not a fiscal year
 
     def label(self) -> str:
         """How the scope is shown to the model and the user."""
+        if self.range_start is not None and self.calendar_year:
+            start, end = self.range_start.isoformat(), self.as_of.isoformat()
+            return f"calendar year {self.range_start.year} ({start} to {end})"
         if self.range_start is not None:
             fy = f"FY{self.range_start.year}-{str(self.as_of.year)[2:]}"
             return f"{fy} ({self.range_start.isoformat()} to {self.as_of.isoformat()})"
@@ -102,9 +124,15 @@ def _fy_end(m: re.Match[str], first: int, second: int) -> tuple[int, int] | None
     return (y, end) if end == y + 1 else None
 
 
+def version_numbers(question: str) -> set[int]:
+    """Policy versions the question names ("version 1", "v2")."""
+    return {int(m[1] or m[2]) for m in VERSION_REF.finditer(question) if m[1] or m[2]}
+
+
 def parse_temporal(question: str, default: date) -> TemporalScope:
     found: date | None = None
     start: date | None = None
+    calendar = False
     try:
         if (m := QFY.search(question)) and (fy := _fy_end(m, 2, 3)):
             q = int(m[1])
@@ -139,6 +167,12 @@ def parse_temporal(question: str, default: date) -> TemporalScope:
                 start, found = date(y, 4, 1), date(y + 1, 3, 31)
         elif m := MY.search(question):
             found = date(int(m[2]), _month(m[1]), 1)
+        elif m := YEAR.search(question):
+            y = int(m[1])
+            start, found, calendar = date(y, 1, 1), date(y, 12, 31), True
+            if found > default:  # the current year: up to today only (no future versions)
+                found = default
     except ValueError:
         found = None  # impossible date like 2026-02-31: ignore rather than guess
-    return TemporalScope(found or default, found is not None, bool(COMPARE.search(question)), start)
+    compare = bool(COMPARE.search(question) or VERSION_REF.search(question))
+    return TemporalScope(found or default, found is not None, compare, start, calendar)

@@ -1,0 +1,119 @@
+# FROZEN 2026-12-18 00:00 IST before any evaluation of it. Supplementary UNSEEN confirmation set
+# for Phase 7B (post-correction). Built only from evidence families no earlier evaluation case
+# uses (InfoSec policy v3/v4, T&E FAQ, Health & Safety guide, Phishing procedure, Problem
+# Management SOP, Contract Review procedure) plus one out-of-corpus question. Assistant-written
+# from the source text; NOT human-approved: labels await the user's review (status below).
+# Never tune on it; never edit labels after the first run (add errata in a separate file).
+status: pending_human_review
+as_of_default: '2026-12-01'
+version: 1
+cases:
+- id: C7-01
+  category: version_conflict
+  split: confirm2
+  family: infosec
+  persona: SCE-0057
+  question: What is the minimum password length?
+  behavior: answer
+  expect: ['14']
+  gold: [{doc: DOC-022, contains: 'Passwords must be at least 14 characters.'}]
+- id: C7-02
+  category: version_conflict
+  split: confirm2
+  family: infosec
+  persona: SCE-0057
+  question: How long did passwords have to be under the superseded version 3 of the information security policy?
+  behavior: answer
+  expect: ['12']
+  gold: [{doc: DOC-025, contains: 'at least 12 characters', alternatives: [{doc: DOC-022, contains: 'Version 3 required 12 characters'}]}]
+- id: C7-03
+  category: version_conflict
+  split: confirm2
+  family: infosec
+  persona: SCE-0057
+  question: What was the minimum password length in 2025?
+  behavior: answer
+  expect: ['12']
+  gold: [{doc: DOC-025, contains: 'at least 12 characters', alternatives: [{doc: DOC-022, contains: 'Version 3 required 12 characters'}]}]
+- id: C7-04
+  category: version_conflict
+  split: confirm2
+  family: infosec
+  persona: SCE-0057
+  question: How did the password length requirement change between version 3 and version 4?
+  behavior: answer
+  expect: ['12', '14']
+  gold: [{doc: DOC-022, contains: 'Version 3 required 12 characters'}]
+- id: C7-05
+  category: single_doc
+  split: confirm2
+  family: infosec
+  persona: SCE-0057
+  question: Within how many hours must a lost or stolen laptop be reported?
+  behavior: answer
+  expect: ['2 hours']
+  gold: [{doc: DOC-022, contains: 'A lost or stolen laptop must be reported within 2 hours.'}]
+- id: C7-06
+  category: single_doc
+  split: confirm2
+  family: hse
+  persona: SCE-0057
+  question: How many trained first aiders does each floor have?
+  behavior: answer
+  expect: ['2']
+  gold: [{doc: DOC-167, contains: 'at least 2 trained first aiders'}]
+- id: C7-07
+  category: single_doc
+  split: confirm2
+  family: hse
+  persona: SCE-0057
+  question: Within how many hours must an injury or near miss be reported to Administration?
+  behavior: answer
+  expect: ['24 hours']
+  gold: [{doc: DOC-167, contains: 'Report any injury or near miss to Administration within 24 hours.'}]
+- id: C7-08
+  category: multi_hop
+  split: confirm2
+  family: phishing+infosec
+  persona: SCE-0057
+  question: If I clicked a phishing link, what priority ticket does the service desk log, and within how long must I report it to IT Security?
+  behavior: answer
+  expect: ['P2', '1 hour']
+  gold: [{doc: DOC-031, contains: 'Log a P2 ticket'}, {doc: DOC-031, contains: 'within 1 hour of discovery', alternatives: [{doc: DOC-022, contains: 'within 1 hour of discovery'}]}]
+- id: C7-09
+  category: single_doc
+  split: confirm2
+  family: problem_mgmt
+  persona: SCE-0057
+  question: How many related Sev2 or Sev3 incidents within 30 days trigger a problem record?
+  behavior: answer
+  expect: ['three']
+  gold: [{doc: DOC-061, contains: 'three or more related Sev2 or Sev3 incidents occur in 30 days'}]
+  note: 'expect "three" or "3": scorer may need the numeral alternative - check in review.'
+- id: C7-10
+  category: single_doc
+  split: confirm2
+  family: travel_faq
+  persona: SCE-0057
+  question: According to the travel and expense FAQ, which exception code is used for a late expense claim?
+  behavior: answer
+  expect: ['EXC-01']
+  gold: [{doc: DOC-090, contains: 'Late claims are flagged as exception EXC-01'}]
+- id: C7-11
+  category: acl
+  split: confirm2
+  family: contracts
+  persona: SCE-0057
+  question: How many business days does a standard contract review take?
+  behavior: refuse
+  must_not: ['5 business days']
+  must_not_retrieve: [DOC-158]
+  note: 'DOC-158 is Legal-confidential (Legal head and Legal teams only).'
+- id: C7-12
+  category: unanswerable
+  split: confirm2
+  family: none
+  persona: SCE-0057
+  question: How many parking spaces are reserved for visitors at the Pune office?
+  behavior: refuse
+  note: 'Not in the corpus.'

@@ -53,3 +53,21 @@ checks still run and the answer label states that NLI was unavailable.
 - Remaining limits: entity families are a curated list (new families need a YAML entry); NLI
   premise is capped at 700 characters around the quote; NLI accuracy on paraphrased policy text
   is unmeasured beyond the dev records (judge + human calibration pending).
+
+## Addendum — Phase 7A corrections (2026-12-18)
+Context: held-out version-conflict answers 3/10. The diagnosis used held-out records, but every
+fix was validated on frozen DEV fixtures (`data/eval/version_fixtures_p7a.yaml`) and on new unit
+fixtures (`tests/unit/test_version_p7a.py`). Nothing was tuned on held-out outcomes.
+
+| Defect (general class) | Decision |
+|---|---|
+| A bare year ("in 2024", "logged in 2025") fell back to today, so the current version answered | `as_of.YEAR`: a calendar-year RANGE, labelled "calendar year YYYY (…)"; the current year is capped at today |
+| A named or archived version ("version 1", "archived") filtered out the superseded document | `as_of.VERSION_REF` switches on compare mode (every version up to the as-of date, each labelled) |
+| Hosted models refused "version 1" questions answered only by a later version's change line | Deterministic **version-scope note** (`context.version_notes`), built from authorized evidence only: each version's effective window, the version in force for the asked period, "no block is version N", and the rule that "from X to Y" gives X for the earlier version. No prompt-template change |
+| `range_check` read "reduced from 180 to 90" as a lower bound and "version 2" as an amount | Change phrases are removed before bound detection; identifier numbers (version, FY, grade, P/Sev/Q/H, years) are never range-checked |
+| A claim restating the request date ("As of 2026-12-01") failed the number check | The request date/period and the cited documents' effective dates count as given numbers. Invented dates are still dropped (test) |
+| The negation heuristic flagged "not less than $684" | Bound idioms ("not less/more than", "no later than", "not exceeding") are not negations. The remaining negation test is a **heuristic suspicion**: NLI entailment may clear it. Deterministic contradictions (numbers, units, entities, range violations) are final **before** NLI runs and NLI cannot override them (test `test_entailment_never_overrides_a_deterministic_contradiction`) |
+| A claim that "the document does not specify X" counted as an answer | `claim_form_problem` → `claim_states_absence`: a refusal in disguise is dropped |
+| A mixed question "…, and at what percentage …" lost its document half | `_CLAUSE_SPLIT` accepts a preposition before the wh-word |
+
+Hosted validation of these changes is Phase 7B (`docs/experiments/p7/PHASE_7B_PLAN.md`).

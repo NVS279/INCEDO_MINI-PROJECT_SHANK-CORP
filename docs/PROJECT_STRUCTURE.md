@@ -79,7 +79,7 @@ data/
                                                                       (+dev_p3_multihop; the 145 exposed cases = regression suite), router_p3.yaml
                                                                       P5: golden_p5.yaml + .lock.json (FROZEN 200: dev/test/confirm), golden_p5_new.yaml
                                                                       (new cases + errata), families_p5.yaml, revalidation_p5.yaml (label changes),
-                                                                      regression_145_revalidated.yaml (generated), judge_calibration_p7.yaml
+                                                                      regression_145_revalidated.yaml (generated), judge_calibration_p7.yaml, version_fixtures_p7a.yaml (P7A dev), confirm_p7b.yaml (P7B unseen)
                                                                       P5 hardening: golden_p5_errata_v1_2.yaml -> golden_p5_v1_2.yaml
                                                                       (generated), sql_expectations_p5.yaml, adjudication_p5_posthoc.yaml
                                                                       -> regression_145_adjudicated.yaml (generated, POST-HOC)
@@ -131,6 +131,7 @@ docs/experiments/ committed experiment summaries (no answer text)
 | What counts as verified | `generation/verification.py`, `generation/claim_checks.py`, NLI `configs/base.yaml` `verification` (+ `tests/unit/test_claim_checks_p7.py`, `tests/security/test_answer_security.py`) |
 | Entity families for the claim-question check | `data/verification_entities.yaml` |
 | Answer-level evaluation (P7) | `scripts/eval_p7.py` (run), `scripts/replay_p7.py` (re-verify), `scripts/judge_p7.py` (judge), `scripts/calibration_sheet.py` (human review) |
+| Historical-version handling (P7A) | `retrieval/as_of.py` (year range, version refs), `generation/context.py::version_notes`; plan for hosted validation `docs/experiments/p7/PHASE_7B_PLAN.md` |
 | Evaluation questions / metrics | `data/eval/seed_questions_p1.yaml`, `evaluation/metrics.py`; new `configs/experiments/exp_NNN.yaml` |
 | API endpoint / contract | `api/app.py` + `api/schemas.py` + mirror type in `frontend/src/api.ts` (+ `tests/integration/test_api.py`, `tests/security/test_api_security.py`) |
 | How a citation is highlighted | `citations/resolver.py` (+ `tests/integration/test_citation_resolver.py`) |

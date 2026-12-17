@@ -37,6 +37,7 @@ class OllamaClient:
         keep_alive: str = "0",
         timeout_s: float = 180.0,
         transport: httpx.BaseTransport | None = None,
+        think: bool | None = None,
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.host = httpx.URL(self.base_url).host
@@ -45,6 +46,9 @@ class OllamaClient:
         self._policy = policy
         self._transport = GuardedTransport(policy, transport)
         self.last_stats: dict[str, Any] = {}
+        # Hybrid-thinking models (qwen3): False = non-thinking mode for grounded answers (P7A).
+        # None = field not sent (models without a thinking mode).
+        self._think = think
 
     def generate(
         self, request: GenerationRequest, *, cancel: threading.Event | None = None
@@ -63,6 +67,8 @@ class OllamaClient:
                 "seed": 7,
             },
         }
+        if self._think is not None:
+            body["think"] = self._think
         if request.response_schema is not None:
             body["format"] = request.response_schema
         ticket = EgressRequest(

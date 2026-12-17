@@ -193,3 +193,24 @@ Hosted-served 28/40 vs local-served 25/29 are different case populations (not a 
 the controlled comparison is the dev common subset). Judge: 3 cases (quota) — provisional;
 judge–human agreement unmeasured until the 40-case pack is reviewed. Details and failure analysis:
 `docs/experiments/p7/README.md` §5–6, `docs/phases/phase-07-report.md`.
+
+## Phase 7A (offline corrections, 2026-12-18) — dev only, no hosted calls
+New frozen datasets:
+- `version_fixtures_p7a.yaml`: 15 dev cases (current, named, archived, past-year, change,
+  unchanged, unauthorized and absent version), from policy families the exposed held-out
+  version cases do not use.
+- `confirm_p7b.yaml`: 12-case UNSEEN supplementary confirmation set from unused evidence
+  families. Frozen; labels await the user's review; evaluated only in Phase 7B.
+
+Results (local 3B; details in `docs/experiments/p7/README.md` §7):
+- Fixtures: 8 → 12/15, with 0 wrong answers.
+- Dev version cases: 9 → 11–12/15.
+- No regression on replayed dev runs.
+
+New evaluation tooling:
+- `eval_p7.py --dataset/--retry-unavailable`.
+- `judge_p7.py` resumes and accepts `--dataset`.
+- `replay_p7.py --dataset`.
+- The calibration sheet puts its priority subset first.
+
+The held-out 80 stays as recorded: **exposed**. Any rerun is a post-correction regression.

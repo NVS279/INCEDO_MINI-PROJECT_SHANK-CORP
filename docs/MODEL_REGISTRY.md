@@ -5,6 +5,7 @@ Rule: **no measured result ⇒ not run.** Status values: measured · pending · 
 | Model | ID / quant | Licence | Status | Measured (Phase 0 smoke, 10 prompts, num_ctx 2048, temp 0) |
 |---|---|---|---|---|
 | `qwen2.5:3b-instruct` | 357c53fb659c · Q4_K_M · 3.09B · 1.9 GB download · 32K ctx | **Qwen RESEARCH LICENSE** (non-commercial research/evaluation only; commercial use needs an Alibaba Cloud licence; "Built with Qwen" attribution if a derived model is distributed) | **measured · provisional answer model (kept by user decision 2026-12-04 for this non-commercial prototype; final choice = Phase 7 bakeoff)** | Score **9/10** in both runs (same failure S09); cold load 4.8–5.2 s; latency p50 2.65–2.83 s, max 11.1 s (first prompt incl. load); generation 12.1–16.6 tok/s (median 12.9–13.3); peak Ollama-tree RSS **2.02 GB** (run 2; run 1 RSS invalid — sampler bug, fixed); min system available 4.58–4.69 GB; unload verified (`ollama ps` empty, RAM recovered to 6.72 GB); no errors, no swapping observed (swap 0.17 GB) |
+| `qwen3:4b` (P7A challenger, user-authorised download 2026-12-17) | 359d7dd4bcda · Q4_K_M · 4.0B · 2.5 GB · 262K ctx (Ollama manifest) · hybrid thinking | **Apache-2.0** (licence layer in the Ollama manifest) | **not selected** (P7A: 9/10 vs 10/10, 37 % slower, +2 GB) | see "Phase 7A local challenger" |
 | `llama3:latest` (8B) | 365c0bd3c000 · 4.7 GB | Meta Llama 3 Community Licence (licence layer in manifest; not shown on Ollama page) | **deferred — unsafe on this session's RAM** | Admission lock refused before loading: need 7.30 GB (5.3 est. + 2.0 reserve), had 6.66 GB. Re-run from Claude Code CLI (frees ~2 GB used by Claude Desktop) |
 | `mxbai-embed-large:latest` | 468836162de7 · 669 MB | Apache-2.0 (per Ollama library; verify) | pending | Not in spec candidates; Phase 2 only via ADR |
 
@@ -110,3 +111,22 @@ re-verified live), **[A]** application-tracked (`provider_usage`, UTC day).
 Uncertainties: Gemini/Groq billing state is not API-readable (user-confirmed free plans);
 Gemini free limits per model must be read in AI Studio; app counts use UTC days, providers may
 reset differently (Gemini Pacific midnight, Groq rolling); unused quota does not accumulate.
+
+## Phase 7A local challenger (2026-12-18; same code, same 10 dev cases, local only)
+Cases G5-R004 R020 R061 R079 R017 D007 R074 D028 R036 R048: numeric, multi-source, refusal,
+restricted, mixed and historical. Both arms re-verified with the final 7A verifier (`__replay`).
+The RAM sampler now counts `llama-server.exe` (Ollama's model runner).
+
+| Model | Correct | Wall p50 / p95 | Runner RSS (Ollama tree) | Min available RAM | Structured-output failures | Admission failures / unavailable |
+|---|---|---|---|---|---|---|
+| `qwen2.5:3b-instruct` (baseline) | **10/10** | **44.6 / 62.2 s** | **2.59 GB** | 3.58 GB | 0 | 0 / 0 |
+| `qwen3:4b` Q4_K_M, `think: false`, est_ram 4.2 GB | 9/10 (answered unanswerable D007) | 60.9 / 79.9 s | 4.64 GB | 2.38 GB | 0 | 0 / 0 |
+
+Citation adherence: value-support accuracy 7/7 for both arms. Quotes verified: 9/9 (3B) and 10/11 (4B).
+
+**Decision: retain `qwen2.5:3b-instruct`.** On this subset the 4B is not better and is about
+37 % slower, with about 2 GB more resident memory. The 3B's research-only licence remains a
+documented limitation of this non-commercial prototype; the Apache-2.0 4B is the known swap
+(`generation.model: qwen3:4b`, `generation.think: false`, `est_ram_gb: 4.2`). The 4B model
+stays installed (2.5 GB); remove it with `ollama rm qwen3:4b` if disk space matters.
+Limitation: n = 10, so this does not rule out a 4B gain on harder cases.

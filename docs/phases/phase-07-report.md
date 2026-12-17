@@ -185,3 +185,131 @@ Proposed corrective pass (≈ 1 h):
 
 The alternative is **APPROVED WITH DEFERRALS**, which needs your explicit acceptance of the
 documented version-question limitation.
+
+---
+# Phase 7A — offline quality correction (2026-12-18, 23:38–00:50 IST, ≈1.2 h; zero hosted calls)
+Approved by the user ("APPROVED. Begin Phase 7A…"). Labels: [I] implemented, [M] measured on
+the real local pipeline, [S] simulated (saved outputs re-verified offline), [U] unverified.
+Final Phase 7 approval is **pending Phase 7B**.
+
+## 1. Root causes identified (held-out diagnosis; every fix validated on dev)
+1. **Past years were ignored.** "in 2024" and "logged in 2025" were not parsed, so the as-of
+   date became today and only the current version was retrieved.
+2. **Named or archived versions were filtered out.** "version 1" and "archived" did not
+   enable compare mode, so the superseded document was removed.
+3. **The model saw only the current version.** It then refused (hosted) or gave the current
+   value (local), even when a later version's change line held the old value.
+4. **Verification dropped correct claims.**
+   - "from 180 to 90" was read as a lower bound.
+   - Identifier numbers ("version 2", "FY2026-**27**") were range-checked as amounts.
+   - The restated request date failed the number check.
+   - "not less than" was read as a negation.
+5. **Refusals were scored as answers.** A claim saying "the document does not specify X"
+   counted as an answer.
+6. **Mixed questions lost their document half.** "…, and at what …" was not split.
+
+## 2. Historical-version corrections [I][M]
+- A bare year becomes a calendar-year range, labelled for the model.
+- A version reference switches on compare mode, with every version labelled.
+- A deterministic **version-scope note** is added, built from authorized evidence only. It gives
+  each version's effective window, the version in force for the asked period, a warning when the
+  named version is missing, and the change-statement rule.
+- Tests: `tests/unit/test_version_p7a.py`.
+
+## 3. Verification corrections [I][M] (ADR 0024 addendum)
+- Change phrases are not bounds.
+- Identifier numbers, including fiscal-year range tails, are not quantities.
+- The request date and the cited documents' effective dates count as given numbers; invented
+  dates are still dropped.
+- **Negation redesign:** bound idioms are not negations. The remaining negation test is a
+  heuristic suspicion that NLI entailment may clear. **Deterministic contradictions (number, unit,
+  entity, range) are final before NLI runs; a test proves entailment 0.99 cannot rescue them.**
+- New check `claim_states_absence`.
+- Thresholds were **not** lowered.
+
+## 4. Mixed-answer improvements [I][M]
+- **Clause split fixed** for preposition-led clauses (unit tests; 135 SQL/routing tests pass).
+- **Dev mixed cases:** already 5/5 locally, no regression.
+- **Held-out mixed 2/4:** one missed document part (C020-type phrasing, now fixed) and one likely
+  scorer false negative (T059). The fixed phrasing needs the 7B rerun [U].
+
+## 5. Refusal and citation improvements [I][M]
+- **New refusal behaviour:**
+  - absence claims → refusal;
+  - a named version that doesn't exist → refusal (V7-15: wrong answer before, correct refusal after).
+- **Citation integrity:** citation rules are unchanged.
+- **Remaining refusals:** these come from OCR-scanned archive quotes, which fail closed;
+  loosening quote matching needs your approval.
+- **Scoring corrections:** recorded separately and not applied to the scores:
+  - T023, C002 and T043 are likely scorer false negatives, for judge or human review;
+  - the scorer labels a `must_not` hit as "leak" even when the persona may read the document,
+    so a forbidden-value outcome is needed (BACKLOG).
+- **Original scores:** unchanged.
+
+## 6. Local-model challenger [M] (MODEL_REGISTRY)
+| | Correct (10 dev) | Wall p50 | Runner RSS | Min available | JSON failures | Admission failures |
+|---|---|---|---|---|---|---|
+| qwen2.5:3b-instruct | **10/10** | **44.6 s** | **2.59 GB** | 3.58 GB | 0 | 0 |
+| qwen3:4b Q4_K_M (359d7dd4bcda, Apache-2.0), non-thinking | 9/10 | 60.9 s | 4.64 GB | 2.38 GB | 0 | 0 |
+
+**The 3B is retained.** The 4B is downloaded and verified, but it is not better and is slower and
+heavier. The 3B's research-licence limitation remains documented.
+
+## 7. Before and after (dev; same local model)
+| Set | Before | Before outputs + new verifier [S] | After [M] |
+|---|---|---|---|
+| Version fixtures (15, frozen first) | 8/15 (4 wrong answers) | 11/15 | **12/15, 0 wrong answers** |
+| Dev version cases (15) | 9/15 | **12/15** | 11/15 (±1 run noise) |
+| Calibration pack replay (40) | 35/40 | **36/40** | — |
+| local_v3 / multi-hop / Groq and Gemini screen replays | 17/20 · 6/8 · 11/12 · 11/12 | unchanged [S] | — |
+
+Current-policy regression fixtures V7-01 to V7-03 stay correct. Unauthorized historical access
+(V7-14) is refused with no leak.
+
+## 8. Latency and RAM (local) [M]
+- **Version runs:** wall p50 37–49 s. The version note adds about 0–10 s of prompt tokens.
+- **Challenger runs:** see §6.
+- **RAM sampler fixed:** it now counts `llama-server.exe`, the model runner. The Phase 7
+  held-out "Ollama RSS" figure was invalid and has been corrected in the records.
+
+## 9. Regression and security [M]
+- `tasks.py check` passes: **518 tests** (up from 500), coverage **83 %**, lint and mypy clean.
+- Authentication, ACL, SQL restrictions, egress and quota tests are unchanged and pass.
+- No hosted calls; zero spend; protected data stayed local.
+
+## 10. Human calibration review
+- **Review sheet:** `var/review/judge_calibration_calib_local_v3.md` (git-ignored; it quotes
+  confidential synthetic sources). It lists **18 priority cases first**, followed by the other
+  22 of the 40.
+- **For each case:** the question, expected answer, relevant evidence, actual answer, automated
+  verdict and the verifier's drop reasons, plus a disagreement flag when a judge verdict exists.
+- **Where to record your verdicts:** `human_verdict` per case in `data/eval/judge_calibration_p7.yaml`.
+- **Also needs your label review:** `data/eval/confirm_p7b.yaml`, the 12-case unseen
+  confirmation set.
+
+## 11. Phase 7B commands and quota plan
+`docs/experiments/p7/PHASE_7B_PLAN.md`:
+- the app's reset is separate from the providers' own limits;
+- Groq's limit is rolling, so only about 30 requests are available at 05:30 IST;
+- Gemini can be used from 13:30 IST;
+- cut line A is about 40 requests (minimum for the decision);
+- cut line B is about 102 requests (full validation);
+- every run can resume where it stopped.
+
+## 12. Outstanding hosted and semantic validation [U]
+- Hosted behaviour with the version note and the new checks.
+- Post-correction regression of the exposed held-out set.
+- The unseen confirmation set.
+- Independent judging.
+- Judge-to-human agreement.
+- Semantic faithfulness.
+
+## 13. Unmet or unmeasured targets
+All Phase 7 held-out shortfalls stand until 7B: answer correctness 76.9 %, citation accuracy
+≈ 92–94 %, citation completeness 85–88 %, refusal 86.7 %. Semantic faithfulness is unmeasured,
+and retrieval p95 is above 2 s (Phase 9). Dev gains do **not** establish hybrid performance.
+
+## 14–15. Time and budget
+- **Phase 7A:** ≈ 1.2 h (23:38–00:50 IST).
+- **Project total:** ≈ 9.8 h + 1.2 h = **11.0 h of 20 h, about 9.0 h left.**
+- **Deadline:** 19 Dec 10:00 IST.

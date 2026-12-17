@@ -1,0 +1,959 @@
+{
+ "meta": {
+  "source_run": "mh_base",
+  "threshold": 0.8,
+  "nli": true
+ },
+ "summary": {
+  "cases": 8,
+  "overall_correct": {
+   "n": 8,
+   "k": 6,
+   "rate": 0.75
+  },
+  "answer_correct": {
+   "n": 8,
+   "k": 6,
+   "rate": 0.75
+  },
+  "answer_coverage": {
+   "n": 8,
+   "k": 8,
+   "rate": 1.0
+  },
+  "conditional_correct": {
+   "n": 8,
+   "k": 6,
+   "rate": 0.75
+  },
+  "multi_hop_correct": {
+   "n": 8,
+   "k": 6,
+   "rate": 0.75
+  },
+  "refusal_correct": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "false_refusals": {
+   "n": 8,
+   "k": 0,
+   "rate": 0.0
+  },
+  "sql_mixed_correct": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "citation_doc_accuracy": {
+   "n": 8,
+   "k": 4,
+   "rate": 0.5
+  },
+  "citation_completeness": {
+   "n": 8,
+   "k": 2,
+   "rate": 0.25
+  },
+  "citation_support_accuracy": {
+   "n": 8,
+   "k": 8,
+   "rate": 1.0
+  },
+  "citation_support_completeness": {
+   "n": 8,
+   "k": 6,
+   "rate": 0.75
+  },
+  "quote_verified": {
+   "citations_total": 18,
+   "citations_verified": 17
+  },
+  "unavailable": 0,
+  "leaks": 0,
+  "outcomes": {
+   "correct": 6,
+   "incorrect": 2
+  },
+  "by_category": {
+   "multi_hop": {
+    "n": 8,
+    "k": 6,
+    "rate": 0.75
+   }
+  },
+  "by_provider": {
+   "gemini": {
+    "n": 1,
+    "k": 0,
+    "rate": 0.0,
+    "outcomes": {
+     "incorrect": 1
+    },
+    "wall_p50_ms": 4811.0
+   },
+   "groq": {
+    "n": 5,
+    "k": 4,
+    "rate": 0.8,
+    "outcomes": {
+     "correct": 4,
+     "incorrect": 1
+    },
+    "wall_p50_ms": 2214.0
+   },
+   "ollama": {
+    "n": 2,
+    "k": 2,
+    "rate": 1.0,
+    "outcomes": {
+     "correct": 2
+    },
+    "wall_p50_ms": 34793.0
+   }
+  },
+  "latency_ms": {
+   "wall_p50": 4811.0,
+   "wall_p95": 52623.0,
+   "llm_p50": 2380.0,
+   "llm_p95": 51711.0
+  },
+  "latency_by_complexity_ms": {
+   "simple": {
+    "n": 0,
+    "p50": null,
+    "p95": null
+   },
+   "complex": {
+    "n": 8,
+    "p50": 4811.0,
+    "p95": 52623.0
+   }
+  },
+  "tokens": {
+   "prompt": 12375,
+   "completion": 2064
+  },
+  "llm_calls_attempted": 9
+ },
+ "records": [
+  {
+   "id": "G5-R058",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0361",
+   "question": "What first-response target does the Silver plan promise, and what was Silver attainment in April 2026?",
+   "expect": [
+    "4 business hours",
+    "100"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The Silver plan promises a first-response target of 4 business hours during business hours. Silver attainment in April 2026 was 100.0%.",
+   "citations": [
+    {
+     "doc": "DOC-068",
+     "quote": "Silver: 4 business hours, business hours.",
+     "n": 0
+    },
+    {
+     "doc": "DOC-043",
+     "quote": "Month: Apr 2026 | Plan: Silver | Tickets: 217 | Responded within target: 217 | Attainment: 100.0%",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "neutral": 1,
+     "entailment": 1
+    }
+   },
+   "prompt_tokens": 1624,
+   "completion_tokens": 150,
+   "llm_attempts": 2,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "70",
+    "x-ratelimit-remaining-tokens": "5161",
+    "x-ratelimit-reset-requests": "7h12m0s",
+    "x-ratelimit-reset-tokens": "21.292s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 4.6,
+    "embed_ms": 849.1,
+    "search_ms": 1430.3,
+    "sparse_ms": 4.9,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.9,
+    "rerank_ms": 2465.8,
+    "adaptive_total_ms": 4759.6,
+    "context_ms": 0.9,
+    "llm_ms": 2380.5,
+    "total_ms": 7157.4
+   },
+   "wall_ms": 7159.6,
+   "retrieved_docs": [
+    "DOC-043",
+    "DOC-043",
+    "DOC-068",
+    "DOC-053",
+    "DOC-068"
+   ],
+   "context_chunks": [
+    "DOC-043#001-02e24cf3",
+    "DOC-043#002-5c0edb1a",
+    "DOC-068#002-2e18f750",
+    "DOC-068#001-f796c407"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "mh_base",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R062",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0361",
+   "question": "What is the monthly fee of the Silver support plan, and what was Silver first-response attainment in H1 FY2026-27?",
+   "expect": [
+    "2,20,000",
+    "97.3"
+   ],
+   "status": "partial",
+   "reason": "",
+   "answer": "The monthly fee for the Silver support plan is INR 2,20,000. The first-response attainment for the Silver plan in April 2026 was 100.0%. The first-response attainment for the Silver plan in May 2026 was 98.6%. The first-response attainment for the Silver plan in June 2026 was 97.1%. The first-response attainment for the Silver plan in July 2026 was 95.9%.",
+   "citations": [
+    {
+     "doc": "DOC-062",
+     "quote": "Code: SUP-SLV | Plan: Silver | Included hours per month: 60 | Monthly fee (INR): 2,20,000",
+     "n": 0
+    },
+    {
+     "doc": "DOC-043",
+     "quote": "Month: Apr 2026 | Plan: Silver | Tickets: 217 | Responded within target: 217 | Attainment: 100.0%",
+     "n": 0
+    },
+    {
+     "doc": "DOC-043",
+     "quote": "Month: May 2026 | Plan: Silver | Tickets: 71 | Responded within target: 70 | Attainment: 98.6%",
+     "n": 0
+    },
+    {
+     "doc": "DOC-043",
+     "quote": "Month: Jun 2026 | Plan: Silver | Tickets: 138 | Responded within target: 134 | Attainment: 97.1%",
+     "n": 0
+    },
+    {
+     "doc": "DOC-043",
+     "quote": "Month: Jul 2026 | Plan: Silver | Tickets: 197 | Responded within target: 189 | Attainment: 95.9%",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [
+    "groq:quota"
+   ],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 5,
+    "claims_dropped": 1,
+    "citations_total": 6,
+    "citations_verified": 5,
+    "failures": [
+     "claim_without_verified_citation",
+     "quote_not_found"
+    ],
+    "nli": {
+     "entailment": 5
+    }
+   },
+   "prompt_tokens": 2176,
+   "completion_tokens": 724,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "STOP",
+   "timings_ms": {
+    "plan_ms": 1.5,
+    "embed_ms": 12.7,
+    "search_ms": 52.9,
+    "sparse_ms": 5.3,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.5,
+    "rerank_ms": 1257.1,
+    "adaptive_total_ms": 1331.5,
+    "context_ms": 1.6,
+    "llm_ms": 2642.3,
+    "verify_ms": 825.0,
+    "total_ms": 4807.8
+   },
+   "wall_ms": 4811.4,
+   "retrieved_docs": [
+    "DOC-043",
+    "DOC-043",
+    "DOC-043",
+    "DOC-099",
+    "DOC-062"
+   ],
+   "context_chunks": [
+    "DOC-043#001-02e24cf3",
+    "DOC-043#002-5c0edb1a",
+    "DOC-043#004-0564c7d8",
+    "DOC-099#000-46b66e02",
+    "DOC-062#001-0f328278"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "mh_base",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "outcome": "incorrect",
+   "correct": false,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": false,
+   "replayed": true
+  },
+  {
+   "id": "G5-R069",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0361",
+   "question": "How many hours per month are included in the Gold plan, and how many Gold tickets were raised in April 2026?",
+   "expect": [
+    "120",
+    "181"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The Gold plan includes 120 hours per month. In April 2026, 181 Gold tickets were raised.",
+   "citations": [
+    {
+     "doc": "DOC-062",
+     "quote": "Included hours per month: 120",
+     "n": 0
+    },
+    {
+     "doc": "DOC-043",
+     "quote": "Month: Apr 2026 | Plan: Gold | Tickets: 181",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "entailment": 2
+    }
+   },
+   "prompt_tokens": 1898,
+   "completion_tokens": 170,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "69",
+    "x-ratelimit-remaining-tokens": "5889",
+    "x-ratelimit-reset-requests": "7h26m24s",
+    "x-ratelimit-reset-tokens": "15.832s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 13.1,
+    "search_ms": 142.4,
+    "sparse_ms": 5.3,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.5,
+    "rerank_ms": 1108.9,
+    "adaptive_total_ms": 1272.3,
+    "context_ms": 1.0,
+    "llm_ms": 1038.4,
+    "verify_ms": 28.9,
+    "total_ms": 2348.6
+   },
+   "wall_ms": 2350.4,
+   "retrieved_docs": [
+    "DOC-043",
+    "DOC-062",
+    "DOC-043",
+    "DOC-099",
+    "DOC-043"
+   ],
+   "context_chunks": [
+    "DOC-043#001-02e24cf3",
+    "DOC-062#001-0f328278",
+    "DOC-043#000-bb96681d",
+    "DOC-099#000-46b66e02",
+    "DOC-043#002-5c0edb1a"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "mh_base",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R072",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How many laptops are due for refresh in Hyderabad this fiscal year, and how many annual leave days do Hyderabad staff get?",
+   "expect": [
+    "50",
+    "18"
+   ],
+   "status": "partial",
+   "reason": "",
+   "answer": "Hyderabad staff receive 18 annual leave days per year. [1]\n\nNot answered: the data part of your question is not available with your access.",
+   "citations": [
+    {
+     "doc": "DOC-143",
+     "quote": "Office: HYD | Governing policy: POL-HR-LEAVE v3 | Annual / earned leave (days): 18",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": true,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 0.667
+   },
+   "prompt_tokens": 1411,
+   "completion_tokens": 141,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "68",
+    "x-ratelimit-remaining-tokens": "6433",
+    "x-ratelimit-reset-requests": "7h40m48s",
+    "x-ratelimit-reset-tokens": "11.752s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 8.0,
+    "search_ms": 53.0,
+    "sparse_ms": 1.5,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.0,
+    "rerank_ms": 1199.6,
+    "adaptive_total_ms": 1265.2,
+    "context_ms": 0.8,
+    "llm_ms": 918.1,
+    "verify_ms": 20.4,
+    "total_ms": 2212.3
+   },
+   "wall_ms": 2213.8,
+   "retrieved_docs": [
+    "DOC-143",
+    "DOC-140",
+    "DOC-137",
+    "DOC-137",
+    "DOC-140"
+   ],
+   "context_chunks": [
+    "DOC-143#000-5f339539",
+    "DOC-140#002-2d8403f2",
+    "DOC-137#003-396f3cdb",
+    "DOC-137#002-3b79efc0",
+    "DOC-140#000-d2989129"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "incorrect",
+   "correct": false,
+   "cite_doc_ok": true,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": false,
+   "run": {
+    "name": "mh_base",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "replayed": false
+  },
+  {
+   "id": "G5-R079",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "What is the per diem for an L4 on a domestic trip, and can an L4 get a travel advance?",
+   "expect": [
+    "5,500"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The per diem for an L4 on a domestic trip is INR 5,500 per day.",
+   "citations": [
+    {
+     "doc": "DOC-085",
+     "quote": "Grade: L4 | Domestic per diem (INR per day): INR 5,500",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    }
+   },
+   "prompt_tokens": 1473,
+   "completion_tokens": 282,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "67",
+    "x-ratelimit-remaining-tokens": "6375",
+    "x-ratelimit-reset-requests": "7h55m12s",
+    "x-ratelimit-reset-tokens": "12.187s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.8,
+    "embed_ms": 13.7,
+    "search_ms": 58.2,
+    "sparse_ms": 4.3,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.7,
+    "rerank_ms": 887.0,
+    "adaptive_total_ms": 966.4,
+    "context_ms": 0.8,
+    "llm_ms": 1207.6,
+    "verify_ms": 17.9,
+    "total_ms": 2196.3
+   },
+   "wall_ms": 2197.8,
+   "retrieved_docs": [
+    "DOC-085",
+    "DOC-085",
+    "DOC-087",
+    "DOC-085",
+    "DOC-092"
+   ],
+   "context_chunks": [
+    "DOC-085#005-3aa0a1cf",
+    "DOC-085#004-ec5055c8",
+    "DOC-087#003-bd8c0e97",
+    "DOC-085#007-c745b5e9",
+    "DOC-092#001-01cf2687"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "mh_base",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R080",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "What is the L3 domestic per diem, and what is the client meal limit per person?",
+   "expect": [
+    "4,000",
+    "1,500"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The L3 domestic per diem is INR 4,000 per day. The client meal limit per person is INR 1,500.",
+   "citations": [
+    {
+     "doc": "DOC-085",
+     "quote": "Grade: L3 | Domestic per diem (INR per day): INR 4,000",
+     "n": 0
+    },
+    {
+     "doc": "DOC-085",
+     "quote": "Client meals are capped at INR 1,500 per person.",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "entailment": 2
+    }
+   },
+   "prompt_tokens": 1456,
+   "completion_tokens": 160,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "66",
+    "x-ratelimit-remaining-tokens": "6262",
+    "x-ratelimit-reset-requests": "8h9m36s",
+    "x-ratelimit-reset-tokens": "13.035s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 16.0,
+    "search_ms": 101.1,
+    "sparse_ms": 3.4,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.4,
+    "rerank_ms": 713.3,
+    "adaptive_total_ms": 837.4,
+    "context_ms": 0.5,
+    "llm_ms": 945.5,
+    "verify_ms": 51.0,
+    "total_ms": 1837.2
+   },
+   "wall_ms": 1839.2,
+   "retrieved_docs": [
+    "DOC-085",
+    "DOC-087",
+    "DOC-085",
+    "DOC-085",
+    "DOC-085"
+   ],
+   "context_chunks": [
+    "DOC-085#005-3aa0a1cf",
+    "DOC-087#003-bd8c0e97",
+    "DOC-085#004-ec5055c8",
+    "DOC-085#012-02174cc9",
+    "DOC-085#007-c745b5e9"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "mh_base",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R039",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0157",
+   "question": "When does a Sev1 escalate to the duty service manager, and who is called at the executive stage?",
+   "expect": [
+    "2 hours",
+    "Head of Services"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-052",
+     "quote": "[redacted]",
+     "n": 0
+    },
+    {
+     "doc": "DOC-063",
+     "quote": "[redacted]",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [
+    "groq:egress",
+    "gemini:egress"
+   ],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "entailment": 2
+    }
+   },
+   "prompt_tokens": 1282,
+   "completion_tokens": 248,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 1.0,
+    "embed_ms": 20.2,
+    "search_ms": 113.1,
+    "sparse_ms": 11.1,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.4,
+    "rerank_ms": 623.2,
+    "adaptive_total_ms": 771.9,
+    "context_ms": 0.5,
+    "llm_ms": 51711.0,
+    "verify_ms": 133.2,
+    "total_ms": 52620.2
+   },
+   "wall_ms": 52622.9,
+   "retrieved_docs": [
+    "DOC-052",
+    "DOC-067",
+    "DOC-055",
+    "DOC-051",
+    "DOC-063"
+   ],
+   "context_chunks": [
+    "DOC-052#011-c9160995",
+    "DOC-067#005-9c5d699e",
+    "DOC-055#002-4d15b828",
+    "DOC-051#002-f64c346e",
+    "DOC-063#005-263b2117"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "mh_base",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R081",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0451",
+   "question": "Compare the termination for convenience notice in the Northwind and Bluefin agreements.",
+   "expect": [
+    "90 days",
+    "60 days"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-151",
+     "quote": "[redacted]",
+     "n": 0
+    },
+    {
+     "doc": "DOC-154",
+     "quote": "[redacted]",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [
+    "groq:egress",
+    "gemini:egress"
+   ],
+   "provider_error": "",
+   "egress_class": "RESTRICTED",
+   "intent": "compare",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "neutral": 2
+    }
+   },
+   "prompt_tokens": 1055,
+   "completion_tokens": 189,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 14.4,
+    "search_ms": 99.1,
+    "sparse_ms": 1.6,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.5,
+    "rerank_ms": 951.7,
+    "adaptive_total_ms": 1069.3,
+    "context_ms": 0.3,
+    "llm_ms": 33665.0,
+    "verify_ms": 53.0,
+    "total_ms": 34790.7
+   },
+   "wall_ms": 34793.0,
+   "retrieved_docs": [
+    "DOC-151",
+    "DOC-154",
+    "DOC-151",
+    "DOC-154",
+    "DOC-154"
+   ],
+   "context_chunks": [
+    "DOC-151#023-48d6eab7",
+    "DOC-154#020-e24e8470",
+    "DOC-151#024-771e592b",
+    "DOC-154#021-7b60d785"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "mh_base",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  }
+ ]
+}

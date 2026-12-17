@@ -1,1 +1,7 @@
-{"min_available_gb": 3.2, "ollama_rss_gb": 0.04, "python_rss_gb": 1.67, "samples": 492}
+{
+ "min_available_gb": 3.2,
+ "python_rss_gb": 1.67,
+ "samples": 492,
+ "ollama_rss_gb_INVALID": 0.04,
+ "note": "P7A correction: the sampler did not count llama-server.exe (the Ollama model runner), so ollama_rss_gb is invalid; min_available_gb and python_rss_gb are valid."
+}

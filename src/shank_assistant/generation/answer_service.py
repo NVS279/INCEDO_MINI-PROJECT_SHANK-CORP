@@ -39,7 +39,7 @@ from shank_assistant.core.errors import (
 )
 from shank_assistant.core.request_context import request_scope
 from shank_assistant.core.resources import HeavyModelLock, available_ram_gb
-from shank_assistant.generation.context import assemble, authority_label
+from shank_assistant.generation.context import assemble, authority_label, version_notes
 from shank_assistant.generation.llm_client import (
     ChatMessage,
     GenerationRequest,
@@ -63,7 +63,7 @@ from shank_assistant.indexing.catalog import Catalog
 from shank_assistant.query.plan import QueryPlan, understand
 from shank_assistant.query.router import RETRIEVAL_INTENTS
 from shank_assistant.retrieval.adaptive import AdaptiveRetriever, key_terms
-from shank_assistant.retrieval.as_of import TemporalScope
+from shank_assistant.retrieval.as_of import TemporalScope, version_numbers
 from shank_assistant.retrieval.dense import DenseRetriever, Evidence
 from shank_assistant.retrieval.hybrid import HybridRetriever
 from shank_assistant.retrieval.sparse import keyword_terms
@@ -349,6 +349,12 @@ class AnswerService:
             base.reason = "no_usable_evidence"
             return base
         notes = list(ctx.notes)
+        if self.s.context.version_notes:
+            vnotes = version_notes(
+                question, scope, [i.evidence for i in ctx.items], version_numbers(question)
+            )
+            notes = vnotes + notes
+            base.route["context"]["version_note"] = bool(vnotes)
         if self.s.context.list_parts and len(plan.subqueries) > 1:
             parts = "; ".join(f"({n}) {q}" for n, q in enumerate(plan.subqueries, start=1))
             notes.append(
@@ -471,6 +477,9 @@ class AnswerService:
             nli=self.nli,
             contradiction_threshold=v.contradiction_threshold,
             negation_entailment=v.negation_entailment,
+            context_dates=tuple(
+                d.isoformat() for d in (plan.scope.as_of, plan.scope.range_start) if d is not None
+            ),
         )
 
     def _call_llm(

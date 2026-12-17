@@ -208,6 +208,25 @@ def test_loopback_ollama_request_carries_schema_and_no_stream(ingested: Any) -> 
     assert res.status == "refused" and res.reason == "model_not_answerable"
     assert seen["stream"] is False and seen["options"]["temperature"] == 0.0
     assert "properties" in seen["format"]
+    assert "think" not in seen  # P7A: not sent unless configured (models without thinking)
+
+
+def test_non_thinking_flag_is_sent_when_configured(ingested: Any) -> None:
+    """P7A qwen3 challenger: generation.think=false must reach Ollama as top-level think=false."""
+    seen: dict[str, Any] = {}
+
+    class Local(httpx.BaseTransport):
+        def handle_request(self, request: httpx.Request) -> httpx.Response:
+            seen.update(json.loads(request.content))
+            reply = {"answerable": False, "claims": [], "refusal_reason": "x"}
+            return httpx.Response(200, json={"message": {"content": json.dumps(reply)}})
+
+    client = OllamaClient(
+        "http://127.0.0.1:11434", "qwen3", EgressPolicy(ingested.settings), transport=Local(),
+        think=False,
+    )  # fmt: skip
+    _svc(ingested, client).ask("What is the L3 per diem?", "SCE-0057", TODAY)
+    assert seen["think"] is False
 
 
 def test_resident_gb_uses_larger_of_reported_and_measured(

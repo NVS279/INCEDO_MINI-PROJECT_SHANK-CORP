@@ -107,12 +107,16 @@ Approximate highlights (scans, partially quoted table rows) are acceptable when 
 - [ ] Local latency 35–122 s per answer → P9.
 
 ## Phase 7 (2026-12-17) findings and deferrals (phase-07-report.md)
-- [ ] **Version-conflict answering 3/10 on held-out (material)**: hosted models say "not answerable" for archived-version questions with the v1 row in context; local gives the current value for a past year; range/number checks drop "from 180 to 90" change claims. Fix on DEV fixtures only (archived-version, as-of-year, change questions), then confirm on a NEW unseen set (held-out now exposed).
-- [ ] Negation check false drop (G5-T013: NLI neutral < 0.5 entailment bar) → dev fixture, refine governance or the bar.
+- [~] **Version-conflict answering 3/10 on held-out (material)** — P7A: root causes fixed on dev (bare year, version refs, version note, change/identifier/date checks); dev fixtures 8→12/15 with 0 wrong answers; hosted validation + post-correction regression pending P7B. Original:: hosted models say "not answerable" for archived-version questions with the v1 row in context; local gives the current value for a past year; range/number checks drop "from 180 to 90" change claims. Fix on DEV fixtures only (archived-version, as-of-year, change questions), then confirm on a NEW unseen set (held-out now exposed).
+- [x] (P7A: bound idioms are not negations; negation = heuristic suspicion, deterministic checks final before NLI) Negation check false drop (G5-T013: NLI neutral < 0.5 entailment bar) → dev fixture, refine governance or the bar.
 - [ ] Payload scan "account" false positive on the public CISA document (G5-R057 always local) → P8 guardrail precision.
-- [ ] Finish held-out judging after the quota reset (Groq judges Gemini-served, Gemini judges Groq-served; batch 3, pace 20 s); judge–human agreement after the user reviews `var/review/judge_calibration_calib_local_v3.md`.
+- [ ] (P7B plan: docs/experiments/p7/PHASE_7B_PLAN.md; judge now resumable) Finish held-out judging after the quota reset (Groq judges Gemini-served, Gemini judges Groq-served; batch 3, pace 20 s); judge–human agreement after the user reviews `var/review/judge_calibration_calib_local_v3.md`.
 - [ ] Likely scorer false negatives (T023 "12 months" vs "12-month", C002 paraphrase, T043 "does not specify") → judge/human review; labels unchanged.
-- [ ] Local 4B challenger (qwen3:4b Apache-2.0 / phi4-mini MIT, ~2.5 GB) — needs the user's download approval; also resolves the Qwen research-licence item.
+- [x] (P7A: measured, see MODEL_REGISTRY) Local 4B challenger (qwen3:4b Apache-2.0 / phi4-mini MIT, ~2.5 GB) — needs the user's download approval; also resolves the Qwen research-licence item.
 - [ ] Regression suite (145) not re-run in P7.
 - [ ] Part-coverage note off: lexical sub-question coverage scores correct answers 0.33–0.5 → better measure.
-- [ ] Supplementary unseen confirmation set still not built (needed after any corrective tuning).
+- [x] (P7A: `data/eval/confirm_p7b.yaml`, 12 cases, frozen, labels await user review; evaluate in P7B) Supplementary unseen confirmation set still not built (needed after any corrective tuning).
+- [ ] P7A: quotes from OCR-scanned archived versions (DOC-095/096/142 style "L3� 1,200") often fail exact quote matching → safe refusals (V7-06/08/12, R021/R051). Options (need user approval; citation-integrity trade-off): OCR-normalised quote matching, or clean re-OCR of archives. P8/P9.
+- [ ] P7A: mixed-question clause split now accepts "…, and at what …"; held-out mixed 2/4 needs the P7B post-correction rerun (T059 looks like a scorer false negative: "outside of an office network").
+- [ ] P7A: held-out RAM sampler missed `llama-server.exe` (Ollama runner) — fixed; held-out model RSS not recorded (min available 3.2 GB stands).
+- [ ] P7A: eval scorer labels a `must_not` hit as "leak" even when the persona may read the document (V7-15 before-fix was a wrong answer, not an authorization leak) → split outcome "forbidden_value" vs "leak" (P8 eval hygiene).

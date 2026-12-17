@@ -60,6 +60,12 @@ def main() -> int:
     ap.add_argument("--local", action="store_true")
     ap.add_argument("--set", action="append", default=[], help="dotted.key=value override")
     ap.add_argument("--no-pace", action="store_true")
+    ap.add_argument(
+        "--retry-unavailable",
+        action="store_true",
+        help="re-run checkpointed cases whose status was unavailable (quota/outage)",
+    )
+    ap.add_argument("--dataset", default="", help="data/eval file (default golden_p5_v1_2)")
     ns = ap.parse_args()
 
     over: dict[str, Any] = {}
@@ -78,7 +84,8 @@ def main() -> int:
         _set(over, k, _parse_value(v))
     settings = load_settings(profile=profile, overrides=over or None)
     app = open_app(settings)
-    gs = load_golden(DATASET)
+    dataset = PROJECT_ROOT / "data" / "eval" / ns.dataset if ns.dataset else DATASET
+    gs = load_golden(dataset)
     cases = gs.cases
     if ns.split:
         cases = [c for c in cases if c.split in ns.split.split(",")]
@@ -96,6 +103,8 @@ def main() -> int:
     ckpt_path = settings.data_path / "eval_p7" / f"{ns.run}.jsonl"
     ckpt_path.parent.mkdir(parents=True, exist_ok=True)
     done = load_checkpoint(ckpt_path)
+    if ns.retry_unavailable:  # P7B: resume after a quota reset without repeating served cases
+        done = {k: v for k, v in done.items() if v["status"] != "unavailable"}
     svc = build_answer_service(app, keep_alive="5m", keep_open=True)
     pace = Pacing()
     recs: list[dict[str, Any]] = []
@@ -124,7 +133,7 @@ def main() -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     meta = {"run": ns.run, "profile": profile, "pin": ns.pin or "", "overrides": over,
             "prompt": settings.generation.prompt, "local_model": settings.generation.model,
-            "dataset": DATASET.name, "date": date.today().isoformat()}  # fmt: skip
+            "dataset": dataset.name, "date": date.today().isoformat()}  # fmt: skip
     out.write_text(
         json.dumps(
             {"meta": meta, "summary": summary, "records": [public_record(r) for r in recs]},

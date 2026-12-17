@@ -441,8 +441,11 @@ def _value_in(q: str, value: str) -> bool:
 
 # Split a compound question ("How many X ..., and what is the policy on Y?") so that the SQL
 # route parses only the clause about records; the other clause is answered from documents.
+# P7A: a preposition may lead the second clause ("..., and at what percentage ...", "and in
+# which office ..."); without it the document half of a mixed question was dropped.
 _CLAUSE_SPLIT = re.compile(
-    r",?\s+and\s+(?=(?:what|how|who|which|when|where|is|are|does|do|can|on)\b)|;\s*|\?\s+",
+    r",?\s+and\s+(?=(?:(?:at|in|for|from|to|by|under|with|after|before|within)\s+)?"
+    r"(?:what|how|who|which|when|where|is|are|does|do|can|on)\b)|;\s*|\?\s+",
     re.I,
 )
 
