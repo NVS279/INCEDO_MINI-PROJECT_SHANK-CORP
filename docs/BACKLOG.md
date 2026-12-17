@@ -100,7 +100,8 @@ Approximate highlights (scans, partially quoted table rows) are acceptable when 
 - [x] Retry/failed-call quota accounting; estimated-token admission (input + output allowance).
 - [x] Retire / access-narrowing UI controls (owner head/delegate only).
 - [x] Governance-path history regression tests (retire, ACL narrowing, follow-up context).
-- [ ] Browser walkthrough not run: demo-credential read blocked by the assistant's permission check → user to allow, or run manually (RUNBOOK).
-- [ ] Hosted answer + attribution not yet shown live in the closing pass (0 hosted requests used) → with the browser walkthrough.
+- [x] Browser walkthrough 18/18 (after the user allowed the credential read).
+- [x] Hosted answer + attribution shown live in the browser (Groq, 2 requests).
+- [ ] No audit screen for the auditor (API only) → optional, P10 UI polish.
 - [ ] Local G5-R002 (restricted leave register) refused at verification → P7 generator/verifier.
 - [ ] Local latency 35–122 s per answer → P9.

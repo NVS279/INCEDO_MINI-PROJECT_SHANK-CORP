@@ -2,15 +2,15 @@
 **Current phase:** 6 — GATE REACHED 2026-12-17 (self-assessed APPROVED WITH DEFERRALS in a
 user-authorised conditional autonomous run; `docs/phases/phase-06-report.md`). **Awaiting the user's
 explicit approval before Phase 7.** P5 self-assessed APPROVED WITH DEFERRALS (phase-05-report.md).
-**Closing pass (user-approved, from 20:06 IST):** defects fixed (why-panel attribution, retry/
-failed-call quota accounting, retire/revoke UI); 19 live dev checks with the real local model;
-browser walkthrough PENDING (demo-credential read blocked by the assistant permission check).
-Temporary caps profile `hosted_p6close` must be deleted after the gate. P5 accepted by the user.
+**Closing pass DONE (20:06–20:50 IST, ≈0.75 h):** defects fixed (why-panel attribution, retry/
+failed-call quota accounting, retire/revoke UI); 19 live dev checks (real local model); browser
+walkthrough 18/18; hosted use 2 Groq requests; temporary caps profile deleted. Self-assessed
+APPROVED WITH DEFERRALS — **awaiting the user's Phase 6 approval; do not start Phase 7.**
 **Last approved gate (by the user):** Phase 5 (accepted with deferrals, 2026-12-17); Phase 4 · **Last commit:** `git log -1` (local only; never pushed)
 **Execution rules:** V4.1 amendment (ADR 0018). Standing rule: report component-, integration- AND
 live-application-level verification separately in every phase.
-**Budget used:** P5 4.3 h + corrective ≈0.85 h; P6 ≈0.8 h by `date` (16:05–16:50 IST, plus a usage-limit
-pause). Total ≈ 6.8 h of 20 h → ≈ 13.2 h left. Deadline 2026-12-19 10:00 IST.
+**Budget used:** P5 4.3 h + corrective ≈0.65 h; P6 ≈0.8 h + closing ≈0.75 h (commit/`date` times).
+Total ≈ 7.3 h of 20 h → ≈ 12.7 h left. Deadline 2026-12-19 10:00 IST.
 **Sign-in:** real login (ADR 0022). Demo passwords: `tasks.py accounts seed-demo` →
 `var/secrets/demo_credentials.local.txt` (git-ignored; never print/commit).
 **Hosted:** default OFFLINE; opt-in `SHANK_PROFILE=hosted` (ADR 0023): groq `openai/gpt-oss-20b` →

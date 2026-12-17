@@ -1,0 +1,30 @@
+{
+ "run": "2026-12-17 ~20:30-20:46 IST, built-in browser, real sign-in, API profile hosted_p6close (temporary caps), real Ollama + Groq",
+ "test_harness_notes": [
+  "file input filled with a synthetic markdown File via DataTransfer (browser tools cannot pick files from disk); the form itself submitted",
+  "window.confirm stubbed to return true (native dialogs cannot be clicked by the tools); the prompted texts were captured"
+ ],
+ "checks": [
+  {"step": "invalid credentials", "persona": "SCE-0057", "result": "generic 'Sign-in failed' message", "ok": true},
+  {"step": "login + conversation history listed", "persona": "SCE-0057", "result": "signed in; own conversations listed", "ok": true},
+  {"step": "history after retire (Zephyrine, retired earlier)", "result": "answer shown as Hidden with access-change notice", "ok": true},
+  {"step": "mixed question, hosted", "q": "London headcount + London annual leave", "result": "24 employees [D1] + 25 days [1]; why: groq:openai/gpt-oss-20b (hosted, free tier), verification answered, 2.9 s", "ok": true},
+  {"step": "clickable citation + source viewer", "result": "DOC-137 v1 internal, verified quote highlighted", "ok": true},
+  {"step": "unauthorized SQL", "q": "Sales gross payroll Nov 2026", "result": "denied, no figures", "ok": true},
+  {"step": "document question, hosted", "q": "planning exchange rate", "result": "INR 84.00 per USD [1] DOC-085; why: groq:openai/gpt-oss-20b (hosted)", "ok": true},
+  {"step": "admin revokes employee sessions (API) while browser signed in", "result": "browser returned to sign-in; admin GET /api/admin/audit 403", "ok": true},
+  {"step": "role navigation: L3 uploader", "persona": "SCE-0157", "result": "Documents panel without manage section; nothing to review", "ok": true},
+  {"step": "wrong-department upload (payroll_policy type)", "result": "Request not permitted; nothing stored", "ok": true},
+  {"step": "valid upload (service_sop, department_team)", "result": "UPL-EA3740E65B in_review; uploader cannot approve", "ok": true},
+  {"step": "independent approval", "persona": "SCE-0151", "result": "queue with preview; Approve for OPERATIONS -> published", "ok": true},
+  {"step": "publication + retrieval", "result": "answer cites UPL-EA3740E65B; why: ollama:qwen2.5:3b-instruct (local), fallback skipped groq/gemini/openrouter:egress (confidential), 33.4 s", "ok": true},
+  {"step": "access revocation (UI)", "result": "confirm prompt; 'Access for dept_head:operations removed'; head's earlier answer now Hidden", "ok": true},
+  {"step": "retirement (UI)", "result": "confirm prompt; 'UPL-EA3740E65B retired.'", "ok": true},
+  {"step": "system admin navigation + direct API", "persona": "SCE-0008", "result": "no manage section, nothing to review; retire 403; audit 403", "ok": true},
+  {"step": "security auditor", "persona": "SCE-0453", "result": "audit 200 metadata only (id, at_utc, actor, action, outcome, target) incl. admin's denied retire; retire 403; revoke-sessions 403", "ok": true},
+  {"step": "logout", "result": "204 then /api/me 401", "ok": true}
+ ],
+ "passed": "18/18",
+ "hosted_requests_used": {"groq": 2, "gemini": 0, "openrouter": 0, "tokens_groq": 2840},
+ "index_after": "8b119cdc8c7f, 2009 chunks = published"
+}

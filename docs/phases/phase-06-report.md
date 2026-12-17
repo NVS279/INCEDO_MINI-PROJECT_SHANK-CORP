@@ -174,9 +174,69 @@ included) via `configs/profiles/hosted_p6close.yaml` (removed after the gate).
   providers were skipped by egress (`groq:egress, gemini:egress, openrouter:egress`). **0 hosted
   requests** were spent on it.
 
-### Browser walkthrough
-**NOT RUN YET (unverified).** Signing in requires reading the git-ignored demo password file,
-which the assistant's permission check blocked in this session. Pending the user's permission;
-until then, browser-level items (navigation, viewer, governance controls in the browser, the
-hosted answer with attribution shown in the panel) remain unverified. API-level equivalents are
-verified (23/23 earlier checks + 19 closing checks + integration tests).
+### Browser walkthrough (built-in browser, real sign-in) — 18/18 [M]
+Evidence: `docs/experiments/p6_closing/browser_walkthrough.json`. Two test-harness steps are
+disclosed there: a synthetic file was attached to the upload input by script, and native
+confirmation dialogs were auto-accepted (their texts were captured).
+- **Employee:** wrong password gives the generic error; sign-in works; history is listed; the
+  earlier Zephyrine answer is Hidden (its source was retired).
+  - Mixed hosted answer: London 24 employees [D1] + 25 days of leave [1]. Why panel:
+    `groq:openai/gpt-oss-20b (hosted, free tier)`, verification answered.
+  - The citation opens the viewer with the verified quote (DOC-137 v1).
+  - Out-of-scope payroll question: denied, no figures.
+  - Document question (hosted): INR 84.00 per USD [1].
+- **Session revocation:** the system admin revoked the employee's sessions through the API while
+  the browser was signed in; the browser returned to sign-in.
+- **Department L3 (uploader):**
+  - no manage section;
+  - wrong-department type refused, nothing stored;
+  - valid upload `UPL-EA3740E65B` in review;
+  - the uploader's queue is empty (no self-approval).
+- **Department head:**
+  - approval from the queue preview → published (reindex);
+  - question → cited, served by `ollama:qwen2.5:3b-instruct (local)`, with "Fallback: skipped
+    groq:egress, gemini:egress, openrouter:egress" (confidential);
+  - Remove access `dept_head:operations` (confirm) → the head's own earlier answer immediately
+    Hidden;
+  - Retire (confirm) → retired.
+- **System admin:** no manage section, nothing to review; direct API retire 403, audit 403.
+- **Security auditor:** audit metadata only, including the admin's denied attempt; retire and
+  revoke-sessions 403. There is no audit screen in the UI (API only; a dashboard is not a P6 surface).
+- **Logout:** 204, then `/api/me` 401.
+
+### Permission revocation surfaces
+| Surface | Result |
+|---|---|
+| Dense + sparse retrieval | revoked or retired documents are not cited (live and tests); every hit is re-checked against the catalog, and the index is rebuilt |
+| SQL access | grants re-resolved per request; revoked dataset grants hide stored SQL answers (P5 test) |
+| Citation resolution, page images | 404 after revocation (tests, live) |
+| Conversation history, previews, follow-ups | whole answer hidden (live browser + tests); previews are the user's own question; follow-up context uses only the user's own questions |
+| Cached answers/evidence | **N/A**: no answer or evidence cache exists (reranker and embedding caches hold model weights or vectors keyed by text, never served to users) |
+| Document downloads | **N/A** beyond page images (no download endpoint) |
+| Existing sessions | identity and ACL resolved on every request; admin session revocation verified live |
+| Dashboard / audit visibility | auditor-only metadata API; no dashboard surface exists (N/A) |
+Content already shown to a user cannot be recalled; the system only stops serving it.
+
+### Hosted usage, closing pass (application-tracked, provider-confirmed by successful responses)
+Groq 2 requests, 2,840 tokens (both successful). Gemini 0. OpenRouter 0. Caps not reached; no
+warnings. Phase 6 total: 9 metadata/smoke calls + 8 answer calls = 17 live hosted calls.
+
+## Closing gate assessment (closing pass, 2026-12-17)
+| Perspective | Assessment |
+|---|---|
+| Employee | sign-in, answers with citations and viewer, honest refusals, hidden history after revocation: verified in the browser |
+| Department manager | upload → review → publish → retrieve → narrow → retire, all in the UI; no self-approval; wrong-department refused |
+| Business analyst | count, sum, average, weighted sum and ranking correct live; mixed answers keep both parts; denied data parts are named without figures |
+| Administrator | session revocation works; no content, approval or audit access |
+| Security and privacy | 0 leaks across browser, live API, integration and mocked-transport tests; restricted and confidential data ran locally; SQL never sent to a model; offline default; credentials never logged |
+| Evaluation specialist | dev questions only; mocked vs live labelled; structural completeness is not reported as semantic correctness; parser vs end-to-end SQL kept apart |
+| Software engineer | 471 tests + 16 UI tests, coverage 83 %; temporary caps removed; index consistent (2,009 = 2,009) |
+
+**Implemented and measured live:** all items above. **Simulated (mocked transport / fake clock):**
+quota exhaustion, provider failure chains, session expiry timing. **Unverified:** Gemini and
+OpenRouter answering inside the app in the closing pass (not needed: Groq served; both answered
+live in the first pass), and semantic answer quality (Phase 7).
+
+**Recommended status: APPROVED WITH DEFERRALS.** Deferrals: local answer quality and latency (P7/P9);
+Groq reliability observation; no MFA (prototype); keyword classifier precision (P8). No
+authorization, leakage or integration defect is open.

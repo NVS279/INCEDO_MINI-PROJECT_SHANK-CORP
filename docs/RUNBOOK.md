@@ -49,7 +49,7 @@ retrieval fails closed until then, by design). `embedding model … not in var/m
 - Quota warnings: audit action `provider_quota_warning`; usage table `provider_usage` in `var/shank.db`.
 - Documents: sign in → Documents. Reviewers approve per department scope; retire/revoke from the API
   (`POST /api/documents/{id}/retire|revoke`). Publishing rebuilds the index inside the API process.
-- Phase 6 closing used a TEMPORARY capped profile `SHANK_PROFILE=hosted_p6close` (extra-request caps
-  for one day). It is deleted after the gate; permanent limits stay in `configs/base.yaml`.
+- Phase 6 closing used a TEMPORARY capped profile `hosted_p6close`; it has been deleted. Permanent
+  limits stay in `configs/base.yaml`.
 - Browser walkthrough by hand: `tasks.py run`, open http://127.0.0.1:8000, sign in with a demo
   account from `var/secrets/demo_credentials.local.txt` (never paste it anywhere else).

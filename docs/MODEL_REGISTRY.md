@@ -95,11 +95,11 @@ re-verified live), **[A]** application-tracked (`provider_usage`, UTC day).
 | | Groq `openai/gpt-oss-20b` | Gemini `gemini-3.1-flash-lite` | OpenRouter `nvidia/nemotron-3.5-lightning:free` |
 |---|---|---|---|
 | Free-tier limits | [P] 100 requests/day, 8,000 tokens/min (headers; requests replenish continuously: reset 14m24s after one call) | not exposed by the API; [D] per-model free limits are listed in AI Studio, reset at midnight Pacific (13:30 IST) | [P] account `is_free_tier: true`, key limit 100, usage 0; [D] free models ~20 req/min and a small daily cap for accounts without purchased credits |
-| Used today [A] | 4 requests (2 failed, cause not captured), 2,287 tokens | 2 requests, 2,618 tokens | 0 |
+| Used today before closing [A] | 4 requests (2 failed, cause not captured), 2,287 tokens | 2 requests, 2,618 tokens | 0 |
 | Used outside app tracking [P] | 1 smoke (86 tokens) + 1 model list | 2 smokes (1 HTTP 404 on another model) + 1 list | 2 smokes (1 upstream 429 on another model) + model list + key info |
-| Closing pass | 0 | 0 | 0 |
+| Closing pass [A] | 2 requests, 2,840 tokens (both OK) | 0 | 0 |
 | Configured app limits | 10 rpm · 80 rpd · 6,000 tpm · 100k tpd | 5 rpm · 50 rpd · 100k tpm · 200k tpd | 10 rpm · 40 rpd |
-| Estimated remaining today | ~94 [P-derived] / 74 under app limit | 48 under app limit (provider figure unknown) | 38 under app limit |
+| Estimated remaining today | ~92 [P-derived] / 72 under app limit | 48 under app limit (provider figure unknown) | 38 under app limit |
 | Reliability seen | 2/4 live answer calls errored (fell back) | 2/2 answer calls OK, 2.7 s smoke | 1 smoke OK (content null on 8 tokens) |
 | Phase 7 capacity (per day, app limits) | ≈ 75 answers, but ≤ 2–3 per minute (tpm) | ≈ 48 answers, 5/min | ≈ 38 answers |
 Uncertainties: Gemini/Groq billing state is not API-readable (user-confirmed free plans);
