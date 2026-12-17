@@ -12,6 +12,19 @@ department/team→confidential, named/sensitive→restricted; 2 legacy scans pla
 Confidential, restricted and unknown never leave the machine; internal only with explicit item
 approval + config; public only after PII/secret scan and the Phase 6 gate. Offline denies all.
 
+Phase 6 (ADR 0023): enforced by `EgressPolicy` + `payload_scan` + `GuardedTransport`. Hosted is
+opt-in (`SHANK_PROFILE=hosted`); free allowlisted models only; quotas persisted per provider;
+SQL results, conversation history and verification never leave. Gemini free tier may use inputs
+for product improvement, which is why only synthetic public/internal evidence is eligible.
+
+## Document lifecycle (Phase 6, ADR 0022)
+upload (owner dept = uploader dept = taxonomy owner) -> in_review -> approved by every required
+scope (never the uploader; admins never) -> published -> retired / superseded. Quarantine for
+sensitivity or domain mismatch; the other department sees metadata only. Narrowing access and
+retiring are immediate (every read re-checks the catalog); widening needs a new reviewed version.
+Previously shown answers built on a revoked source are hidden in history; content a user already
+saw or copied cannot be recalled.
+
 ## Ownership
 Primary owner per document type (`data/authority.yaml → owner_taxonomy`), co-owners for joint
 documents, external references have an internal custodian and keep publisher/licence/date.

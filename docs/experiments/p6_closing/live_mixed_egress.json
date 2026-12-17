@@ -1,0 +1,27 @@
+[
+ {
+  "id": "MIXED hosted (G5-D029)",
+  "persona": "SCE-0157",
+  "question": "How many client-months had service credits due, and what is the Gold plan's first response target?",
+  "expect": "SQL count + DOC-099 1 hour; SQL stays local",
+  "secs": 54.2,
+  "ram_free_before_gb": 7.61,
+  "status": "answered",
+  "text": "There are 28 client-months (service credit due). Scope: employee-wide dataset. [D1]\n\nClients buy one of three support plans. First-response targets are contractual: Gold 1 hour (24x7). [1] Plan: Gold | First response: 1 hour | Availability: 24x7. [2]",
+  "doc_citations": [
+   "DOC-052",
+   "DOC-053"
+  ],
+  "sql_citations": 1,
+  "model": "ollama:qwen2.5:3b-instruct",
+  "execution": "local",
+  "fallback": [
+   "groq:egress",
+   "gemini:egress",
+   "openrouter:egress"
+  ],
+  "verification": "answered",
+  "citation_1_http": 200,
+  "auto_check": null
+ }
+]

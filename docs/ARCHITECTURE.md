@@ -117,6 +117,26 @@ sequenceDiagram
   A-->>B: SourceOut; B->>A: GET page PNG (can_read again)
 ```
 
+## Phase 6: sign-in, governance and routed generation (ADR 0022, 0023)
+```mermaid
+flowchart LR
+  L[POST /api/auth/login] --> C[Argon2id verify + throttle] --> SS[(auth_sessions: sha256 token)]
+  R[Every request: cookie] --> SS --> D[Directory.resolve -> UserContext]
+  U[Upload] --> G{owner = uploader dept = taxonomy owner?} -- no --> X[403, nothing stored]
+  G -- yes --> Q{sensitivity / domain mismatch?} -- yes --> QU[quarantine + minimal cross review]
+  Q -- no --> RV[in_review] --> AP[approval by head/delegate of every scope, never uploader]
+  AP --> PB[published] --> IX[atomic reindex under answer lock]
+  PB --> RT[retire / narrow ACL: immediate via can_read, then reindex]
+  A[AnswerService] --> E{egress: PUBLIC, or INTERNAL synthetic + opt-in, scan clean?}
+  E -- yes --> HP[groq -> gemini -> openrouter: breaker, quota incl. est. tokens]
+  E -- no --> LO[Ollama under RAM admission]
+  HP -- fail/quota --> LO
+```
+- SQL results never reach a model. History re-authorizes every source on every read (whole answer
+  hidden if any source or data grant is no longer allowed); follow-up context uses only the
+  user's own earlier questions, never stored answers.
+- The "why" panel shows the provider and model that actually served, local or hosted, and fallbacks.
+
 ## Data model (Phase 1)
 Alembic 0001 `app_meta` (also holds `active_index`); 0002 `documents` (metadata, ACL principals,
 lifecycle, policy version + effective dates, sha256, parser version, normalised text),

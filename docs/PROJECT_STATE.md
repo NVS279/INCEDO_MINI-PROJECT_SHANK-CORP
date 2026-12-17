@@ -2,7 +2,11 @@
 **Current phase:** 6 — GATE REACHED 2026-12-17 (self-assessed APPROVED WITH DEFERRALS in a
 user-authorised conditional autonomous run; `docs/phases/phase-06-report.md`). **Awaiting the user's
 explicit approval before Phase 7.** P5 self-assessed APPROVED WITH DEFERRALS (phase-05-report.md).
-**Last approved gate (by the user):** Phase 4 · **Last commit:** `git log -1` (local only; never pushed)
+**Closing pass (user-approved, from 20:06 IST):** defects fixed (why-panel attribution, retry/
+failed-call quota accounting, retire/revoke UI); 19 live dev checks with the real local model;
+browser walkthrough PENDING (demo-credential read blocked by the assistant permission check).
+Temporary caps profile `hosted_p6close` must be deleted after the gate. P5 accepted by the user.
+**Last approved gate (by the user):** Phase 5 (accepted with deferrals, 2026-12-17); Phase 4 · **Last commit:** `git log -1` (local only; never pushed)
 **Execution rules:** V4.1 amendment (ADR 0018). Standing rule: report component-, integration- AND
 live-application-level verification separately in every phase.
 **Budget used:** P5 4.3 h + corrective ≈0.85 h; P6 ≈0.8 h by `date` (16:05–16:50 IST, plus a usage-limit

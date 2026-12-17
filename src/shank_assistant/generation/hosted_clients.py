@@ -65,6 +65,7 @@ class _Hosted:
             transport=GuardedTransport(policy, transport), timeout=timeout_s
         )
         self.last_stats: dict[str, Any] = {}
+        self.attempts = 0
 
     # -- provider specifics -----------------------------------------------------------------------
     def _headers(self) -> dict[str, str]:
@@ -111,9 +112,11 @@ class _Hosted:
         path, body = self._payload(request)
         ticket = self.ticket(request)
         t0 = time.perf_counter()
+        self.attempts = 0  # every request sent counts against the provider's quota
         for attempt in range(2):
             if cancel is not None and cancel.is_set():
                 raise ProviderError("cancelled", provider=self.name)
+            self.attempts += 1
             resp = self.send("POST", path, ticket, body)
             if resp.status_code in RETRY_STATUS and attempt == 0:
                 wait = _retry_after(resp.headers.get("retry-after"), self._backoff)

@@ -3,8 +3,9 @@
 **Run type:** conditional autonomous run authorised by the user (2026-12-17, user away ~15:40–20:00
 IST). The Phase 5 gate was self-assessed APPROVED WITH DEFERRALS (phase-05-report.md), which
 triggered this phase. This is user-authorised conditional advancement, **not an external review**.
-**Time (by `date`):** ≈16:05–16:50 IST, plus a usage-limit pause of unknown length → ≈0.8 h of
-wall-clock work recorded (V4.1 budget 3 h). Labels: [I] implemented, [M] measured, [U] unmeasured.
+**Time (corrected from commit/file timestamps):** first pass 15:55–16:43 IST (≈0.8 h wall clock;
+an assistant usage-limit interruption of unknown length fell inside the session, so active time
+is ≤ 0.8 h; the earlier "16:05–16:50" was an estimate). Closing pass: see § Closing pass. Labels: [I] implemented, [M] measured, [U] unmeasured.
 
 ## 1. Authentication and sessions [I][M] — ADR 0022
 - Argon2id password hashes only, with equal-time failure for unknown IDs and one generic message.
@@ -134,3 +135,48 @@ Live checks covered:
 
 **Status: GATE REACHED — self-assessed APPROVED WITH DEFERRALS** (§7). Stopping here. Phase 7
 needs the user's explicit approval.
+
+
+## Closing pass (user-approved, 2026-12-17 from 20:06 IST)
+Scope fixed by the user: no Phase 5 experiments, no held-out data, no model comparison; temporary
+app-enforced hosted caps (groq +5, gemini +5, openrouter +2 requests, retries and failures
+included) via `configs/profiles/hosted_p6close.yaml` (removed after the gate).
+
+### Defects found and fixed
+1. **Why panel mislabelled every model "(local)"** (frontend hard-coded label). Now the server
+   reports `execution` (hosted/local), the model that actually served
+   (`provider:model`), skipped providers with reasons (`fallback`) and `verification` status.
+2. **Retries were counted as one request** and failed calls charged 0 tokens. Now every attempt
+   is counted, failed calls are charged the estimate, and admission reserves room for a retry.
+   Estimated tokens = input chars/3 + the full output allowance (was chars/4).
+3. **No UI for retire / access narrowing.** Added "Published documents you manage" (owner
+   head/delegate only; same server rule as the actions; confirmation dialogs; status messages).
+4. Historical-answer protection already existed (P4): every stored answer's document sources and
+   SQL grants are re-authorized on every read; the whole answer is hidden otherwise. Added
+   governance-path regression tests (retire, ACL narrowing incl. follow-up context, citation and
+   page 404, conversation list).
+
+### Phase 5 live integration (authenticated API, real local model qwen2.5:3b, 19 dev questions)
+| Group | Result |
+|---|---|
+| Documents: current, ordinary, 2 historical (G5-R015/R004/R021/R006) | 4/4 correct values with valid citations (30 days; INR 500; INR 3,500 for 1 Jun 2025; 45 days in FY2025-26) |
+| SQL count, count, average, sum, weighted sum, ranking | 6/6 answered with table citations (141 BLR; 28; 96.65 %; INR 48,96,000; INR 1,54,05,000; HYD 238). Values match P5 reference SQL where a reference exists; ranking has no frozen reference |
+| Mixed, real model (G5-D032 local; G5-D029 local) | 2/2 complete: SQL figure + document policy, both cited (11 sick records + 10 days/year; 28 client-months + Gold 1 hour). Structural completeness only, not a semantic score |
+| Unanswerable (G5-D002, G5-R014) | 2/2 refused, no citations |
+| Authorization denial: SQL (G5-D027), document (G5-R034) | 2/2 refused, no figures, no leak |
+| Cross-path mixed (employee: HR payroll + payslip release) | SQL part denied with the generic note; document part answered from an all-employee document (DOC-136). Correct; nothing restricted disclosed |
+| Local restricted/confidential | R2 confidential multi-source (DOC-052 + DOC-063) answered; R3 restricted (DOC-175, 18 %) answered; R1 restricted (DOC-124) **refused at verification** (generated claims not supported → P7 quality, not a security failure). All three ran on `ollama:qwen2.5:3b-instruct`, execution local, no hosted provider contacted |
+
+- RAM: 7.35 GB free before the first local question (user closed apps); 4.4–6.2 GB during the
+  run. Admission was enforced, never bypassed. Latency 35–122 s per local answer (cold load
+  included; P9).
+- Egress: G5-D029 for the operations L3 retrieved confidential evidence, so all three hosted
+  providers were skipped by egress (`groq:egress, gemini:egress, openrouter:egress`). **0 hosted
+  requests** were spent on it.
+
+### Browser walkthrough
+**NOT RUN YET (unverified).** Signing in requires reading the git-ignored demo password file,
+which the assistant's permission check blocked in this session. Pending the user's permission;
+until then, browser-level items (navigation, viewer, governance controls in the browser, the
+hosted answer with attribution shown in the panel) remain unverified. API-level equivalents are
+verified (23/23 earlier checks + 19 closing checks + integration tests).

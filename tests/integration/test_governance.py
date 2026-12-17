@@ -162,7 +162,8 @@ def test_upload_review_publish_retrieve_then_retire(env: Any) -> None:
     active = get_active(app.catalog)
     assert active is not None and active.chunks == len(app.catalog.published_chunks())
     assert int(app.catalog.get_meta("last_build_reused_vectors") or 0) > 0  # only new embedded
-    events = ask(emp, new_conversation(emp), "What does the Zephyrine escalation runbook say?")
+    seen_cid = new_conversation(emp)
+    events = ask(emp, seen_cid, "What does the Zephyrine escalation runbook say?")
     answer = next(d for e, d in events if e == "answer")["message"]
     assert any(c["doc_id"] == doc_id for c in answer["citations"])
     # retire: effective immediately (catalog re-authorization) and removed from the index
@@ -171,8 +172,69 @@ def test_upload_review_publish_retrieve_then_retire(env: Any) -> None:
     events = ask(emp, new_conversation(emp), "What does the Zephyrine escalation runbook say?")
     answer = next(d for e, d in events if e == "answer")["message"]
     assert all(c["doc_id"] != doc_id for c in answer["citations"])
+    _assert_history_withdrawn(emp, seen_cid, doc_id)
     active = get_active(app.catalog)
     assert active is not None and active.chunks == len(app.catalog.published_chunks())
+
+
+def _assert_history_withdrawn(c: TestClient, cid: str, doc_id: str) -> None:
+    """The earlier answer built on `doc_id` is hidden whole: text, citations, why, source view."""
+    msgs = c.get(f"/api/conversations/{cid}").json()["messages"]
+    old = next(m for m in msgs if m["role"] == "assistant")
+    assert old["status"] == "withdrawn" and old["citations"] == [] and old["why"] is None
+    assert "Zephyrine" not in old["text"] and "Quorvane" not in old["text"]
+    assert c.get(f"/api/messages/{old['message_id']}/citations/1").status_code == 404
+    assert c.get(f"/api/documents/{doc_id}/pages/1.png").status_code == 404
+    # the conversation list (preview) carries only the user's own question as its title
+    assert all("withdrawn" not in str(x) for x in c.get("/api/conversations").json())
+
+
+QUORVANE = (
+    "# Quorvane Delivery Escalation Matrix\n\nThe Quorvane escalation matrix covers client "
+    "escalation for the gold plan service review. Second-level escalation within 4 hours goes "
+    "to the delivery head; SLA breach triggers a service credit review.\n"
+)
+
+
+def test_acl_narrowing_hides_history_citations_and_follow_up_context(env: Any) -> None:
+    app, svc = env
+    ops, head = as_user(svc, OPS_L3), as_user(svc, OPS_HEAD)
+    r = upload(ops, QUORVANE, title="Quorvane Delivery Escalation Matrix", access="department_team")
+    assert r.status_code == 201, r.text
+    doc_id = r.json()["doc_id"]
+    assert (
+        head.post(
+            f"/api/review/{doc_id}/approve", json={"scope": "operations"}, headers=WEB
+        ).json()["status"]
+        == "published"
+    )
+    doc = app.catalog.get_document(doc_id)
+    assert doc is not None and "dept_head:operations" in doc.read_principals
+    # the "manage" list (UI visibility) follows the same server rule as the actions
+    assert any(d["doc_id"] == doc_id for d in head.get("/api/documents/managed").json())
+    for other in (OPS_L3, EMP, SYS_ADMIN, CFO):
+        listed = as_user(svc, other).get("/api/documents/managed").json()
+        assert all(d["doc_id"] != doc_id for d in listed)
+        assert (
+            as_user(svc, other).post(f"/api/documents/{doc_id}/retire", headers=WEB).status_code
+            == 403
+        )
+    cid = new_conversation(head)
+    events = ask(head, cid, "What does the Quorvane escalation matrix say about second level?")
+    answer = next(d for e, d in events if e == "answer")["message"]
+    assert any(c["doc_id"] == doc_id for c in answer["citations"]), answer
+    # the head narrows the ACL, removing the head principal itself: effective at once
+    r = head.post(
+        f"/api/documents/{doc_id}/revoke", json={"principal": "dept_head:operations"}, headers=WEB
+    )
+    assert r.status_code == 200, r.text
+    _assert_history_withdrawn(head, cid, doc_id)
+    # follow-up in the same conversation: only the user's own earlier questions are context;
+    # the withdrawn answer text is never reused and the revoked source is not retrieved again
+    events = ask(head, cid, "And who receives it?")
+    follow = next(d for e, d in events if e == "answer")["message"]
+    assert all(c["doc_id"] != doc_id for c in follow["citations"])
+    assert "4 hours" not in follow["text"]
 
 
 def test_disguised_upload_is_quarantined_and_cross_review_is_minimal(env: Any) -> None:

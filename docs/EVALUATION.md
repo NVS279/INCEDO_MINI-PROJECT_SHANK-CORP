@@ -141,3 +141,15 @@ guard (single-fiscal-year snapshot; limitation).
 | Real-model answer correctness | 6 dev mixed | **not measured**: every document part was refused by the RAM admission guard (4.97-5.6 GB free < 5.6 GB needed with other apps open); not bypassed |
 Deterministic runs use `NoModelLLM` (0 model calls); document components there are "not
 generated", never counted as correct.
+
+
+## Phase 6 closing pass — live integration (2026-12-17, dev questions only; not a P7 evaluation)
+Real authenticated API, real local generator. Evidence: `docs/experiments/p6_closing/`.
+- Documents 4/4 correct values; SQL 6/6 (count, count, avg, sum, weighted sum, ranking);
+  unanswerable 2/2 refused; denial 2/2; cross-path mixed correct (data part denied, authorized
+  document part answered); real-model mixed 2/2 **structurally complete** (both parts present
+  and cited). Local protected-data answers: 2 answered, 1 refused at verification.
+- These are representative checks (n = 19), labelled [M] live. They are not a semantic
+  correctness or faithfulness score; that is Phase 7 (judge calibration, full mixed/multi-hop).
+- Parser-level SQL (dev 21/21, test 11/11, confirm 3/3) and end-to-end SQL (dev 20/20 via
+  `scripts/eval_app.py`) remain separate numbers; held-out end-to-end SQL is unmeasured (P7).

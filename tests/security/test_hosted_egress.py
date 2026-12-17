@@ -245,12 +245,42 @@ def test_payload_scan_blocks_pii_secrets_and_canaries(
 def test_quota_exhaustion_falls_back_to_next_free_provider_then_local(
     rig: Any, offline_settings: Settings, ingested: Any
 ) -> None:
-    routed, g, o, local = rig(hosted_settings(offline_settings), limits=Limits(rpm=10, rpd=2))
+    # rpd 3: admission reserves room for one retry (+2), so each provider serves exactly twice
+    routed, g, o, local = rig(hosted_settings(offline_settings), limits=Limits(rpm=10, rpd=3))
     providers = [routed.generate(req(Classification.PUBLIC)).provider for _ in range(6)]
     assert providers == ["groq", "groq", "openrouter", "openrouter", "ollama", "ollama"]
     assert len(g.requests) == 2 and len(o.requests) == 2 and local.calls == 2
     warn = [e for e in AuditLog(ingested.engine).events("provider_quota_warning")]
     assert {e["target"] for e in warn} >= {"groq", "openrouter"}
+
+
+def test_quota_counts_retries_failures_and_estimated_tokens(
+    rig: Any, offline_settings: Settings, ingested: Any
+) -> None:
+    """Simulated (mock transport): every attempt counts; failures are charged the estimate;
+    a request whose estimated tokens (input + full output allowance) would exceed a limit is
+    refused BEFORE it is sent."""
+    routed, g, o, _local = rig(
+        hosted_settings(offline_settings),
+        groq=Capture(status=429),
+        orr=Capture(status=503),
+        limits=Limits(rpm=10, rpd=10, tpm=100_000, tpd=100_000),
+    )
+    routed.generate(req(Classification.PUBLIC))
+    usage = routed._quota.usage
+    assert usage("groq")["rpd"] == 2 and usage("groq")["tpd"] == 0  # 429 + retry, no tokens
+    assert usage("openrouter")["rpd"] == 2 and usage("openrouter")["tpd"] > 0  # charged estimate
+    # token admission: the output allowance alone exceeds tpm -> refused before sending
+    routed, g, o, _local = rig(
+        hosted_settings(offline_settings), limits=Limits(rpm=10, rpd=10, tpm=100, tpd=100_000)
+    )
+    out = routed.generate(req(Classification.PUBLIC))
+    assert out.provider == "ollama" and g.requests == [] and o.requests == []
+    assert out.fallback_from == ("groq:quota", "openrouter:quota")
+    # persisted: a new tracker on the same database sees the same counts
+    from shank_assistant.generation.quota import QuotaTracker as QT
+
+    assert QT(ingested.engine).usage("groq") == routed._quota.usage("groq")
 
 
 def test_rate_limit_and_errors_trip_breaker_and_fall_back(

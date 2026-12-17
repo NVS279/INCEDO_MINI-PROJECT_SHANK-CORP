@@ -248,7 +248,7 @@ Claims are tagged **[I]** implemented, **[M]** measured, **[Inf]** inferred, **[
 20. **Budget**: hardening ≈ 1.9 h. Phase 5 total ≈ 4.3 h vs the 3 h target (+1.3 h, user-requested hardening). Project ≈ 5.1 h of 20 h used, **≈ 14.9 h left**.
 
 
-## Corrective pass: live-application routing (2026-12-17, 15:14-16:05 IST, ≈ 0.85 h)
+## Corrective pass: live-application routing (2026-12-17; commit times 15:14-15:53 IST, ≈ 0.65 h wall clock; earlier "16:05 / 0.85 h" was an estimate, corrected)
 **Why:** a live API check found (a) mixed data + document questions silently dropped the
 document half, (b) a policy-rate question answered with unrelated expense claims, (c) headcount
 never reached SQL. The SQL evaluation had called the parser directly, so **every SQL score above
@@ -271,10 +271,16 @@ unmeasured until Phase 7 (no held-out run in this pass).
   versioned documents carry theirs. Nothing invented.
 
 **Measured [M]:** see EVALUATION.md "Application-level results".
-- Live API, 10 checks: every SQL, routing, denial and partial-answer outcome is correct.
-- Every model-generated part was refused by the RAM admission guard (not bypassed). The
-  first live check, before this pass, verified real-model document answers (3/3 correct,
-  versions right).
+- Live API, 10 checks (corrected breakdown): deterministic SQL answers correct 4/4 (L04 3,
+  L05 80, L10 19,29,584.50, plus the SQL half of L01/L02); SQL denial correct 1/1 (L06, no
+  figures); partially answered 3 (L01, L02: SQL part correct, document part unavailable; L07:
+  denied-part note correct); **0 model-generated answers** in this run: L03, L08, L09 and the
+  document parts of L01/L02 were refused by RAM admission (not bypassed). The first live
+  check, before this pass, verified 3/3 real-model document answers.
+- **Closing pass 2026-12-17 (Phase 6 closure, RAM available):** 19 dev questions through the
+  authenticated live API with the real local model, see phase-06-report.md § Closing pass and
+  `docs/experiments/p6_closing/`. Mixed-answer "complete" means both parts are present or
+  explicitly limited (structural); semantic correctness is a Phase 7 measurement.
 - Tests: `test_routing_orchestration.py` (66 cases through `AnswerService` and the API:
   - the 3 defects and their variations;
   - policy questions that use table words;

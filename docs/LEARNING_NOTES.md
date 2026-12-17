@@ -165,3 +165,12 @@ cross-policy conflicts - small deterministic helpers need their own tests.
 - **A win on dev is not a decision:** the per-document cap fixed multi-hop crowding on dev, then lost more single-document answers on the 145-case regression; it was rejected. Always check a change on every non-held-out set you have before shipping it.
 - **Label errata:** labels can be wrong too (a rounded average). Fix them openly, before any held-out run, and keep a record.
 - Quiz: (1) Why is a self-scoped user's company-wide question denied instead of answered? (2) Why can two documents with different IDs still be one evidence family? (3) Why report both held-out runs?
+
+## Phase 6 — real identity, document governance, hosted egress
+- **A session token is a password.** Store only its hash; expire it on idle and absolute time; end it on logout, disable and admin revocation. A copied database then cannot be replayed as cookies.
+- **Authorization lives in one place per decision.** The UI hides a "Retire" button the server would refuse, but the server check (`_owner_admin`) is the control; the list endpoint uses the same rule so the two cannot drift.
+- **Admin is not owner.** A system administrator can stop sessions, not read payroll or approve HR documents. Separation of duties limits what one stolen account can do.
+- **Revocation must reach the past.** A new answer is easy to deny; the dangerous copy is the old answer in history. Re-authorize every stored answer's sources on every read and hide the whole answer if one is gone (claim-level redaction is unreliable).
+- **Free is a configuration, not a promise.** Allowlist exact free model IDs, cap requests and estimated tokens below the published limits, count retries and failures, and fall back locally. Billing state the API cannot show stays a documented assumption.
+- **Data classification decides the route, not the model's quality.** Restricted questions run locally even when a better hosted model is available.
+- Quiz: (1) Why hash session tokens but not show them hashed to the user? (2) Why does a failed hosted call still count against quota? (3) Why hide a whole historical answer instead of the one sentence from the revoked document?

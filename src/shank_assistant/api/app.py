@@ -148,15 +148,22 @@ def _citations_payload(res: AnswerResult, catalog: Catalog) -> list[dict[str, An
     return out
 
 
-def _served_model(res: AnswerResult, configured: str) -> str:
+def _served(res: AnswerResult, configured: str) -> tuple[str, str, list[str]]:
+    """(model shown, execution, fallback) from what ACTUALLY ran, never the configured default."""
+    if not res.llm_stats:
+        return "", "", []
     prov = res.route.get("provider")
-    if isinstance(prov, dict) and prov.get("name") and prov.get("name") != "ollama":
-        return f"{prov['name']}:{prov.get('model', '')}"
-    return configured
+    if not isinstance(prov, dict) or not prov.get("name"):
+        return configured, "local", []
+    skipped = [str(x) for x in prov.get("skipped", [])]
+    if prov["name"] == "ollama":
+        return f"ollama:{prov.get('model') or configured}", "local", skipped
+    return f"{prov['name']}:{prov.get('model', '')}", "hosted", skipped
 
 
 def _why(res: AnswerResult, model: str, prompt: str) -> dict[str, Any]:
     v = res.verification
+    served = _served(res, model)
     return WhyOut(
         intent=str(res.route.get("intent", "")),
         as_of=res.as_of or str(res.route.get("as_of", "")),
@@ -167,7 +174,10 @@ def _why(res: AnswerResult, model: str, prompt: str) -> dict[str, Any]:
         claims_removed=int(v.get("claims_dropped", 0)),
         reason=res.reason,
         # the model that ACTUALLY answered (Phase 6 routing), e.g. "gemini:gemini-3.1-flash-lite"
-        model=_served_model(res, model) if res.llm_stats else "",
+        model=served[0],
+        execution=served[1],
+        fallback=served[2],
+        verification=res.status,
         prompt=prompt if res.llm_stats else "",
         total_ms=round(res.timings_ms.get("total_ms", 0.0), 1),
     ).model_dump()

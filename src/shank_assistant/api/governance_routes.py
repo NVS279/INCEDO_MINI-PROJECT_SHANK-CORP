@@ -108,6 +108,10 @@ def register(
     def mine(user: UserContext = Depends(current_user)) -> list[dict[str, Any]]:
         return need_gov().my_uploads(user)
 
+    @app.get("/api/documents/managed")
+    def managed(user: UserContext = Depends(current_user)) -> list[dict[str, Any]]:
+        return need_gov().managed(user)
+
     @app.get("/api/review/queue")
     def queue(user: UserContext = Depends(current_user)) -> list[dict[str, Any]]:
         return need_gov().queue(user)

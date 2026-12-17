@@ -63,3 +63,5 @@
 | F6.5 | Free hosted providers + quotas + circuit breaker + local fallback | `generation/hosted_clients.py`, `quota.py`, `routed_llm.py`, `app/container.py` | `tests/security/test_hosted_egress.py` | live-verified (15 calls) |
 | F6.6 | Payload PII/secret/canary scan on every outbound request | `guardrails/payload_scan.py` | same | verified (mock) |
 | F6.7 | Sign-in form + Documents panel | `frontend/src/App.tsx`, `components/Governance.tsx` | `frontend/src/auth.test.tsx` | UI tests + build |
+| F6.8 | Why panel: actual provider/model, local vs hosted, fallback, verification | `api/app.py` `_served`, `MessageView.tsx` | `test_api.py`, live closing run | live-verified (local) |
+| F6.9 | Manage published documents: retire / remove access (UI) | `governance.py` `managed`, `governance_routes.py`, `Governance.tsx` | `test_governance.py` | API-verified; browser pending |

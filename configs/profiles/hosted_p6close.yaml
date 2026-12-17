@@ -1,0 +1,19 @@
+# TEMPORARY (Phase 6 closing pass, 2026-12-17; delete after the gate). Same as `hosted`, plus
+# app-enforced caps on ADDITIONAL hosted requests today (UTC day 2026-12-17), retries and failed
+# calls included: groq +5 (4 used -> 9), gemini +5 (2 used -> 7), openrouter +2 (0 used -> 2).
+# Admission reserves one retry (+2), so these totals can never be exceeded.
+mode: "hosted"
+security_gate:
+  hosted_approved: true
+egress:
+  allow_internal_with_approval: true
+providers:
+  groq:
+    enabled: true
+    rpd: 9
+  gemini:
+    enabled: true
+    rpd: 7
+  openrouter:
+    enabled: true
+    rpd: 2

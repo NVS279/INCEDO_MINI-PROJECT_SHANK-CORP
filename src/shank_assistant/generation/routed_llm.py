@@ -71,7 +71,8 @@ class RoutedLLM:
         self, request: GenerationRequest, *, cancel: threading.Event | None = None
     ) -> GenerationResult:
         skipped: list[str] = []
-        est = sum(len(m.content) for m in request.messages) // 4 + request.max_tokens
+        # conservative admission estimate: ~3 chars/token for the input + the full output allowance
+        est = sum(len(m.content) for m in request.messages) // 3 + request.max_tokens
         for client, limits in self._hosted:
             decision = self._policy.decide(client.host, client.ticket(request))
             if not decision.allowed:
@@ -87,18 +88,19 @@ class RoutedLLM:
                 continue
             try:
                 out = client.generate(request, cancel=cancel)
-            except RateLimited:
-                self._quota.record(client.name, 0, limits)  # the attempt counts against quota
+            except RateLimited:  # rejected: requests count, tokens were not consumed
+                self._quota.record(client.name, 0, limits, getattr(client, "attempts", 1))
                 self._breaker.failure(client.name, open_now=True)
                 skipped.append(f"{client.name}:rate_limited")
                 continue
             except ProviderError as exc:  # message carries status only, never a key
-                self._quota.record(client.name, 0, limits)
+                # a failed call may still have consumed tokens: charge the estimate (conservative)
+                self._quota.record(client.name, est, limits, getattr(client, "attempts", 1))
                 self._breaker.failure(client.name)
                 skipped.append(f"{client.name}:error" + (f"({exc})"[:24] if str(exc) else ""))
                 continue
             used = (out.usage.prompt_tokens or 0) + (out.usage.completion_tokens or 0)
-            self._quota.record(client.name, used or est, limits)
+            self._quota.record(client.name, used or est, limits, getattr(client, "attempts", 1))
             self._breaker.success(client.name)
             self.last_stats = {**client.last_stats, "skipped": skipped}
             self._log(out.provider, request, skipped)

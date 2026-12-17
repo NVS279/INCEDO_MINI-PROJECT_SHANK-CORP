@@ -94,3 +94,13 @@ Approximate highlights (scans, partially quoted table rows) are acceptable when 
 - [ ] Quota day boundary UTC vs Gemini Pacific reset → margin kept; revisit if quotas tighten (P7).
 - [ ] Session expiry verified with a fake clock only (not waited live).
 - [x] Out-of-process ingestion vs API Qdrant lock (P4 backlog) → governance publishes inside the API process under the answer lock.
+
+## Phase 6 closing pass (2026-12-17)
+- [x] Why panel shows actual provider/model, local vs hosted, fallback, verification status.
+- [x] Retry/failed-call quota accounting; estimated-token admission (input + output allowance).
+- [x] Retire / access-narrowing UI controls (owner head/delegate only).
+- [x] Governance-path history regression tests (retire, ACL narrowing, follow-up context).
+- [ ] Browser walkthrough not run: demo-credential read blocked by the assistant's permission check → user to allow, or run manually (RUNBOOK).
+- [ ] Hosted answer + attribution not yet shown live in the closing pass (0 hosted requests used) → with the browser walkthrough.
+- [ ] Local G5-R002 (restricted leave register) refused at verification → P7 generator/verifier.
+- [ ] Local latency 35–122 s per answer → P9.

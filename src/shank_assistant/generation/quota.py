@@ -75,14 +75,17 @@ class QuotaTracker:
 
     def check(self, provider: str, limits: Limits, est_tokens: int) -> None:
         u = self.usage(provider)
-        if u["rpm"] + 1 > limits.rpm or u["rpd"] + 1 > limits.rpd:
+        # +2: a call may be retried once, and both attempts count against the provider quota
+        if u["rpm"] + 2 > limits.rpm or u["rpd"] + 2 > limits.rpd:
             raise QuotaExceeded(f"{provider}: request quota reached")
         if limits.tpm and u["tpm"] + est_tokens > limits.tpm:
             raise QuotaExceeded(f"{provider}: per-minute token quota reached")
         if limits.tpd and u["tpd"] + est_tokens > limits.tpd:
             raise QuotaExceeded(f"{provider}: daily token quota reached")
 
-    def record(self, provider: str, tokens: int, limits: Limits | None = None) -> None:
+    def record(
+        self, provider: str, tokens: int, limits: Limits | None = None, requests: int = 1
+    ) -> None:
         minute, day = self._periods()
         with self._lock, self._e.begin() as c:
             for period in (minute, day):
@@ -99,13 +102,14 @@ class QuotaTracker:
                     sa.insert(_U).values(
                         provider=provider,
                         period=period,
-                        requests=req + 1,
+                        requests=req + max(1, requests),
                         tokens=tok + max(0, tokens),
                     )
                 )
         if limits is not None:
             u = self.usage(provider)
-            hot = u["rpd"] >= WARN_AT * limits.rpd or (
+            # +1: one request is always held back for a retry, so warn against usable capacity
+            hot = u["rpd"] + 1 >= WARN_AT * limits.rpd or (
                 limits.tpd and u["tpd"] >= WARN_AT * limits.tpd
             )
             if hot and (provider, day) not in self._warned:

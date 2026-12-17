@@ -119,6 +119,9 @@ class WhyOut(BaseModel):
     model: str = ""
     prompt: str = ""
     total_ms: float = 0.0
+    execution: str = ""  # "hosted" | "local" | "" (no model ran, e.g. SQL-only or refusal)
+    fallback: list[str] = Field(default_factory=list)  # providers skipped and why (no content)
+    verification: str = ""  # answer status after claim verification
 
 
 class MessageOut(BaseModel):

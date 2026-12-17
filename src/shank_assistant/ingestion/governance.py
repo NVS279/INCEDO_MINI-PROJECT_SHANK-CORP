@@ -371,6 +371,21 @@ class Governance:
             and user.has_role("department_head", doc.owner, day)
         ) or user.has_role("delegated_reviewer", doc.owner, day)
 
+    def managed(self, user: UserContext) -> list[dict[str, Any]]:
+        """Published documents this user may retire or narrow (owner head / delegate only).
+        Metadata only: the same check (`_owner_admin`) guards the actions themselves."""
+        return [
+            {
+                "doc_id": d.doc_id,
+                "title": d.title,
+                "classification": d.classification,
+                "read_principals": list(d.read_principals),
+                "effective_from": str(d.effective_from or ""),
+            }
+            for d in sorted(self.catalog.list_documents(), key=lambda x: x.doc_id)
+            if d.lifecycle == "published" and self._owner_admin(user, d)
+        ]
+
     def my_uploads(self, user: UserContext) -> list[dict[str, Any]]:
         return [
             {

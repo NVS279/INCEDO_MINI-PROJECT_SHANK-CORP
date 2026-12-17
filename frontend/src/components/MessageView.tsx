@@ -86,7 +86,9 @@ export function MessageView({ message, onCite }: {
               <dt>Evidence passages</dt><dd>{message.why.retrieved_count}</dd>
               <dt>Claims verified / removed</dt><dd>{message.why.claims_verified} / {message.why.claims_removed}</dd>
               {message.why.reason && (<><dt>Outcome</dt><dd>{message.why.reason.replaceAll("_", " ")}</dd></>)}
-              {message.why.model && (<><dt>Model</dt><dd>{message.why.model} (local) · {message.why.prompt}</dd></>)}
+              {message.why.model && (<><dt>Model</dt><dd>{message.why.model} ({message.why.execution === "hosted" ? "hosted, free tier" : "local"}) · {message.why.prompt}</dd></>)}
+              {message.why.fallback && message.why.fallback.length > 0 && (<><dt>Fallback</dt><dd>skipped {message.why.fallback.join(", ")}</dd></>)}
+              {message.why.verification && (<><dt>Verification</dt><dd>{message.why.verification.replaceAll("_", " ")}</dd></>)}
               <dt>Time</dt><dd>{(message.why.total_ms / 1000).toFixed(1)} s</dd>
             </dl>
           )}

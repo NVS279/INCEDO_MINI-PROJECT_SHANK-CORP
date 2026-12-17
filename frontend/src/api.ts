@@ -15,6 +15,7 @@ export interface ReviewItem {
   co_owners?: string[]; reason?: string; supersedes?: string; preview?: string;
 }
 export interface MyUpload { doc_id: string; title: string; lifecycle: string; reason: string }
+export interface ManagedDoc { doc_id: string; title: string; classification: string; read_principals: string[]; effective_from: string }
 export interface Citation {
   number: number; source_type: "document"; doc_id: string; title: string; owner: string;
   version: string; effective: string; section: string; quote: string;
@@ -36,6 +37,7 @@ export interface Why {
   intent: string; as_of: string; rewritten_question: string; retrieved_count: number;
   sources_cited: number; claims_verified: number; claims_removed: number; reason: string;
   model: string; prompt: string; total_ms: number;
+  execution?: string; fallback?: string[]; verification?: string;
 }
 export interface Message {
   message_id: string; role: "user" | "assistant"; text: string; status: Status | "";
@@ -85,6 +87,9 @@ export const api = {
     }),
   myUploads: () => request<MyUpload[]>("/api/documents/mine"),
   reviewQueue: () => request<ReviewItem[]>("/api/review/queue"),
+  managed: () => request<ManagedDoc[]>("/api/documents/managed"),
+  retire: (id: string) => post(`/api/documents/${encodeURIComponent(id)}/retire`, {}),
+  revoke: (id: string, principal: string) => post(`/api/documents/${encodeURIComponent(id)}/revoke`, { principal }),
   approve: (id: string, scope: string) => post(`/api/review/${encodeURIComponent(id)}/approve`, { scope }),
   reject: (id: string, reason: string) => post(`/api/review/${encodeURIComponent(id)}/reject`, { reason }),
   cross: (id: string, decision: "release" | "block") => post(`/api/review/${encodeURIComponent(id)}/cross`, { decision }),
