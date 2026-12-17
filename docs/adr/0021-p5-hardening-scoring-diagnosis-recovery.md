@@ -73,3 +73,16 @@ The first Phase 5 gate (ADR 0020) passed several checks with methods too weak to
   were built on dev fixtures/unit tests, but their held-out results after the fix are not
   independent evidence. A supplementary unseen set is planned for Phase 7 (EVALUATION.md).
 - Stage traces are ready for Phase 9 observability (per-stage ids, no text).
+
+## Addendum (2026-12-17): corrective pass — clause routing and mixed orchestration
+**Decision:** route at clause level (`sql/routing.py`), so rule vocabulary beats table words.
+Mixed questions run SQL on the record clause and retrieval on the document clause, and name any
+missing component. SQL refuses (`unsupported`) any query it cannot fully apply. Neither path
+is ever a fallback for information the other path denied.
+**Alternatives rejected:**
+- an LLM router: non-deterministic, and costs a model call per question;
+- keeping question-level routing with more cue words: this was the root cause.
+**Trade-off:** G5-R072-style figures that are readable in a document but outside the user's SQL
+scope are not answered in mixed questions (no cross-path recovery).
+**Evidence:** EVALUATION.md "Application-level results"; frozen variations lock
+`data/eval/routing_variations_p5.lock`.

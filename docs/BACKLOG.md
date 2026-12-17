@@ -78,3 +78,11 @@ Approximate highlights (scans, partially quoted table rows) are acceptable when 
 - [ ] **Supplementary unseen confirmation set** (planned in EVALUATION.md): needs ~10-15 new internal documents (only ~5 internal families unused) → P7, before any P7 tuning.
 - [ ] **External-reference hashes**: 5/20 re-verified from retained raw bytes; 15 recorded hashes not re-checkable offline (only reviewed text copies kept) → keep raw HTML for future fetches (P11 or next corpus change).
 - [ ] Assistant-written questions over an assistant-written corpus (accepted assumption 5); 40-case judge-calibration pack `data/eval/judge_calibration_p7.yaml` awaits user review in P7.
+
+## Phase 5 corrective pass (2026-12-17)
+- [x] Mixed questions dropped the document part; rate questions hit the expense table; headcount never reached SQL → clause routing + mixed orchestration (`sql/routing.py`), app-level eval (`scripts/eval_app.py`).
+- [x] SQL answered broader questions silently (person/office/period ignored; value vs listing; "in INR" as filter) → guards return `unsupported` (G5-R002, G5-R032 fixed).
+- [ ] Real-model mixed-answer correctness not measured (RAM admission refused with other apps open) → re-run `scripts/eval_app.py --real-model --ids G5-D028..D033` in P7 with apps closed.
+- [ ] End-to-end held-out SQL correctness unmeasured (earlier scores parser-level) → P7 final held-out pass.
+- [ ] Policy for "document readable, data scope denied" (G5-R072 now answers only the document part) → P7 decision with the user.
+- [ ] Template parser coverage: value aggregates asked as nouns ("Silver attainment in April") fall back to documents → P7 parser/LLM-SQL review.

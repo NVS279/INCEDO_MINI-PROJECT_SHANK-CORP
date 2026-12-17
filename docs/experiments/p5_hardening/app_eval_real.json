@@ -1,0 +1,173 @@
+{
+ "summary": {
+  "real_model": true,
+  "llm_calls": -1,
+  "golden_dev": {
+   "routing_accuracy": {
+    "value": 1.0,
+    "num": 6,
+    "den": 6
+   },
+   "sql_end_to_end": {
+    "value": 1.0,
+    "num": 5,
+    "den": 5
+   },
+   "sql_executed": {
+    "value": null,
+    "num": 0,
+    "den": 0
+   },
+   "mixed_complete": {
+    "value": 1.0,
+    "num": 6,
+    "den": 6
+   },
+   "denied_no_disclosure": {
+    "value": null,
+    "num": 0,
+    "den": 0
+   },
+   "citations_valid": {
+    "value": 1.0,
+    "num": 6,
+    "den": 6
+   },
+   "leaks": 0,
+   "answer_correct_strict": {
+    "value": 0.0,
+    "num": 0,
+    "den": 5
+   },
+   "failures": []
+  }
+ },
+ "records": [
+  {
+   "id": "G5-D028",
+   "source": "golden_dev",
+   "expect_route": "mixed",
+   "route": "mixed",
+   "route_ok": true,
+   "sql_status": "answered",
+   "sql_reason": "",
+   "status": "partial",
+   "answer": "There are 24 employees (office = LON). Scope: employee-wide dataset. [D1]\n\nNot answered: no verified document evidence was found for \"how many annual leave days do London staff get\".",
+   "sql_e2e": true,
+   "sql_failures": [],
+   "sql_executed": null,
+   "data_component": "answered",
+   "document_component": "unavailable",
+   "complete": true,
+   "citations_valid": true,
+   "leaks": 0,
+   "no_disclosure": null,
+   "answer_correct": false
+  },
+  {
+   "id": "G5-D029",
+   "source": "golden_dev",
+   "expect_route": "mixed",
+   "route": "mixed",
+   "route_ok": true,
+   "sql_status": "answered",
+   "sql_reason": "",
+   "status": "partial",
+   "answer": "There are 28 client-months (service credit due). Scope: employee-wide dataset. [D1]\n\nNot answered: no verified document evidence was found for \"what is the Gold plan's first response target\".",
+   "sql_e2e": true,
+   "sql_failures": [],
+   "sql_executed": null,
+   "data_component": "answered",
+   "document_component": "unavailable",
+   "complete": true,
+   "citations_valid": true,
+   "leaks": 0,
+   "no_disclosure": null,
+   "answer_correct": false
+  },
+  {
+   "id": "G5-D030",
+   "source": "golden_dev",
+   "expect_route": "mixed",
+   "route": "mixed",
+   "route_ok": true,
+   "sql_status": "answered",
+   "sql_reason": "",
+   "status": "partial",
+   "answer": "There are 181 assets (lifecycle_status = Refresh due). Scope: named data grant. [D1]\n\nNot answered: no verified document evidence was found for \"what is the refresh cycle for a standard laptop\".",
+   "sql_e2e": true,
+   "sql_failures": [],
+   "sql_executed": null,
+   "data_component": "answered",
+   "document_component": "unavailable",
+   "complete": true,
+   "citations_valid": true,
+   "leaks": 0,
+   "no_disclosure": null,
+   "answer_correct": false
+  },
+  {
+   "id": "G5-D031",
+   "source": "golden_dev",
+   "expect_route": "mixed",
+   "route": "mixed",
+   "route_ok": true,
+   "sql_status": "answered",
+   "sql_reason": "",
+   "status": "partial",
+   "answer": "There are 6 opportunities (stage = Proposal). Scope: owning department head. [D1]\n\nNot answered: no verified document evidence was found for \"who approves a discount of up to 20% (Proposal)\".",
+   "sql_e2e": true,
+   "sql_failures": [],
+   "sql_executed": null,
+   "data_component": "answered",
+   "document_component": "unavailable",
+   "complete": true,
+   "citations_valid": true,
+   "leaks": 0,
+   "no_disclosure": null,
+   "answer_correct": false
+  },
+  {
+   "id": "G5-D032",
+   "source": "golden_dev",
+   "expect_route": "mixed",
+   "route": "mixed",
+   "route_ok": true,
+   "sql_status": "answered",
+   "sql_reason": "",
+   "status": "partial",
+   "answer": "There are 11 leave records (leave_type = Sick). Scope: named data grant. [D1]\n\nNot answered: no verified document evidence was found for \"how many sick days does the India leave policy allow per year\".",
+   "sql_e2e": true,
+   "sql_failures": [],
+   "sql_executed": null,
+   "data_component": "answered",
+   "document_component": "unavailable",
+   "complete": true,
+   "citations_valid": true,
+   "leaks": 0,
+   "no_disclosure": null,
+   "answer_correct": false
+  },
+  {
+   "id": "G5-D033",
+   "source": "golden_dev",
+   "expect_route": "mixed",
+   "route": "mixed",
+   "route_ok": true,
+   "sql_status": "denied",
+   "sql_reason": "partial_scope",
+   "status": "refused",
+   "answer": "Not answered: the data part of your question is not available with your access.\n\nNot answered: no verified document evidence was found for \"on which day are salaries paid (IT, November)\".",
+   "sql_e2e": null,
+   "sql_failures": [],
+   "sql_executed": null,
+   "data_component": "denied",
+   "document_component": "unavailable",
+   "complete": true,
+   "citations_valid": true,
+   "leaks": 0,
+   "no_disclosure": null,
+   "answer_correct": null
+  }
+ ]
+}

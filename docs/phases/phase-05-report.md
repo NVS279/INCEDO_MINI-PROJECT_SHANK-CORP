@@ -246,3 +246,75 @@ Claims are tagged **[I]** implemented, **[M]** measured, **[Inf]** inferred, **[
     - Answer-level semantic scoring and false-premise handling are P7 items.
     - Labels remain assistant-written (not human-approved).
 20. **Budget**: hardening ≈ 1.9 h. Phase 5 total ≈ 4.3 h vs the 3 h target (+1.3 h, user-requested hardening). Project ≈ 5.1 h of 20 h used, **≈ 14.9 h left**.
+
+
+## Corrective pass: live-application routing (2026-12-17, 15:14-16:05 IST, ≈ 0.85 h)
+**Why:** a live API check found (a) mixed data + document questions silently dropped the
+document half, (b) a policy-rate question answered with unrelated expense claims, (c) headcount
+never reached SQL. The SQL evaluation had called the parser directly, so **every SQL score above
+(dev 21/21, test 11/11, confirm 3/3) is PARSER-LEVEL**; end-to-end held-out SQL correctness is
+unmeasured until Phase 7 (no held-out run in this pass).
+**Implemented [I]:**
+- `sql/routing.py`: clause-level document / SQL / mixed classification (rule vocabulary beats
+  table words; record markers; document references). The 11-intent router is unchanged.
+- Mixed orchestration (`answer_service`): SQL runs on the record clause only; retrieval and
+  verification run on the document clause(s), carrying entities across; each component is
+  answered or explicitly named. A denied data part says only "not available with your access".
+- No cross-path recovery: a denied SQL question is never re-asked through documents, and a
+  document clause never reaches SQL.
+- SQL refuses to answer a different question: unapplied named entities and periods, value vs
+  listing, and "in INR" as a unit. These guards exposed and fixed two older wrong answers:
+  - G5-R002 counted all leave records instead of one person's leave;
+  - G5-R032 returned "No records match" for London payroll in INR (now 19,29,584.50).
+- An outage in a mixed answer reads "not answered right now", not "no evidence".
+- Citation version [M]: DOC-129 is an unversioned dataset view, so an empty version is correct;
+  versioned documents carry theirs. Nothing invented.
+
+**Measured [M]:** see EVALUATION.md "Application-level results".
+- Live API, 10 checks: every SQL, routing, denial and partial-answer outcome is correct.
+- Every model-generated part was refused by the RAM admission guard (not bypassed). The
+  first live check, before this pass, verified real-model document answers (3/3 correct,
+  versions right).
+- Tests: `test_routing_orchestration.py` (66 cases through `AnswerService` and the API:
+  - the 3 defects and their variations;
+  - policy questions that use table words;
+  - count, sum, average and ranking;
+  - unsupported cases;
+  - partial mixed answers;
+  - cross-path authorization;
+  - citation owner-scoping and version metadata).
+
+**Not measured [U]:** real-model mixed answer correctness (RAM), end-to-end held-out SQL (P7).
+**Consequence of the no-recovery rule:** G5-R072-style questions (an employee whose SQL scope
+denies company-wide asset counts) no longer get the figure from the employee-wide refresh document.
+This is accepted as the safer behaviour; revisit in P7 with an explicit policy for
+"document readable, data scope denied".
+
+## Phase 5 gate self-assessment (conditional autonomous run, user-authorised; NOT external review)
+- **End user:** routing, aggregations, mixed completeness, abstention, partial-answer wording and
+  citation access are verified through the API. Answer text quality depends on the generator
+  (P7).
+- **Business analyst:** counts, sums, averages, rankings, filters, units and periods are checked
+  against reference SQL (20/20). Known wrong operations are now refused instead of answered.
+  The aggregate-vs-listing coverage of the template parser stays narrow (P7).
+- **Evaluation:**
+  - Parser-level and end-to-end results are reported separately.
+  - Routes were frozen before the fix (lock hash); the 2 cases that lost independence are
+    disclosed.
+  - No held-out run; original artifacts preserved; unmeasured items labelled.
+- **Security:**
+  - Deny by default; 0 leaks; no cross-path recovery in either direction (tested).
+  - Denials disclose no values or counts.
+  - Citations are owner-scoped (404 for others).
+  - Hosted providers are still disabled.
+- **Engineering:**
+  - Production config unchanged except routing.
+  - Affected suites pass; the full `tasks.py check` runs before the commit.
+- **Status: APPROVED WITH DEFERRALS.**
+  - Deferrals:
+    - multi-hop generation quality, semantic answer scoring, end-to-end held-out SQL and the
+      supplementary set (P7);
+    - serving p95 2.20 s (P9);
+    - external hash limits (accepted);
+    - real-model mixed correctness (blocked by RAM; retried in P6/P7).
+  - Under the user's conditional authorisation, Phase 6 begins.

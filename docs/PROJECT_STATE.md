@@ -3,7 +3,15 @@
 **Last approved gate:** Phase 4 (APPROVED WITH MINOR DEFERRALS, 2026-12-16; owners in BACKLOG) · **Last commit:** `git log -1` (local only; never pushed)
 **Execution rules:** V4.1 amendment `docs/V4_1_AMENDMENT.md` (ADR 0018): ~20 h budget, selective experimentation, 10B/10C deferred.
 **Budget used:** P5 ≈ 2.4 h + hardening ≈ 1.9 h (12:29–14:20 IST, budget 2.5 h) = 4.3 h vs 3 h target (+1.3 h, user-requested hardening). Total ≈ 5.1 h of 20 h → ≈ 14.9 h left.
-**Next decision:** user approves Phase 6 after reading `docs/phases/phase-05-report.md`.
+**Phase 5 corrective pass DONE (≈0.85 h, 15:14-16:05 IST):** self-assessed APPROVED WITH DEFERRALS
+(phase-05-report.md); check 435 passed, cov 83 %. Standing rule for every remaining phase: report
+component-, integration- AND live-application-level verification separately.
+**Next decision:** CONDITIONAL AUTONOMOUS RUN (user away ~15:40-20:00 IST, 2026-12-17): finish the P5
+corrective pass (routing boundary + mixed orchestration; `sql/routing.py`, `evaluation/app_eval.py`,
+`tests/integration/test_routing_orchestration.py`, frozen `data/eval/routing_variations_p5.yaml`), self-assess
+the P5 gate, and only if APPROVED / APPROVED WITH DEFERRALS begin Phase 6 (user-authorised conditional
+advancement, not external review). Stop at the Phase 6 gate; never Phase 7 without approval. No pushes,
+no paid resources, never click/override 360 Total Security prompts (skip the step, report it).
 
 ## Active configuration (production, `configs/base.yaml`)
 - Profile `offline`; hosted gate closed; Gemini/Groq/OpenRouter `pending_phase6` (none excluded).

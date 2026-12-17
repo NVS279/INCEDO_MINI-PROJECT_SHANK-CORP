@@ -42,7 +42,8 @@ src/shank_assistant/                          the Python package (one sub-packag
                  index), experiments.py (staged variants, leaderboard), compare.py (paired bootstrap),
                  ocr_quality.py [P2]; golden_p5.py (assemble/freeze 200-case set, families, calibration pack),
                  sql_eval.py (structured NL->SQL scoring: intent + result + unit + leak) [P5];
-                 stage_diagnosis.py (per-stage retrieval tracing, loss classification) [P5 hardening]
+                 stage_diagnosis.py (per-stage retrieval tracing, loss classification) [P5 hardening];
+                 app_eval.py (application-level routing/SQL/mixed/citation scoring via AnswerService) [P5 corrective]
   app/           container.py: wires settings → DB → catalog → embedder → services      [P1]
   api/           app.py (FastAPI routes, SSE, security headers, CSRF guard), schemas.py (contracts), history.py
                  (owner-scoped conversations, re-authorized reads), dev_sessions.py (LOCAL dev personas), server.py [P4]
@@ -80,7 +81,7 @@ scripts/          tasks.py (all commands), check_resources, probe_storage, gener
                   generate_corpus, fetch_models, fetch_public_refs, ingest, ask, run_experiment, compare_runs,
                   ocr_quality, cleanup, bench_serving (balanced latency), answer_report (answer-level gate report),
                   build_business_db, check_corpus_distinct, build_golden_p5 (--freeze/--verify/--calibration/--revalidated/
-                  --corrected/--adjudicated), eval_sql, diagnose_retrieval [P5]
+                  --corrected/--adjudicated), eval_sql, diagnose_retrieval, eval_app [P5]
 tests/            unit/, integration/, security/, eval/ (+ e2e/ later); conftest blocks non-loopback network
 docs/             PROJECT_STATE (start here), specs/, phase_plans/, adr/, phases/, living docs, generated/
 var/              runtime state: DBs, Qdrant, models/, locks, reports, experiments/ records (git-ignored)
@@ -132,4 +133,5 @@ docs/experiments/ committed experiment summaries (no answer text)
 | Label fix after the freeze | `data/eval/golden_p5_errata_v1_2.yaml` (source-grounded, reason + evidence) → `build_golden_p5.py --corrected` |
 | SQL expected operation / value | `data/eval/sql_expectations_p5.yaml` (intent + reference SQL + answer) → `scripts/eval_sql.py` |
 | Equivalent evidence found by inspection | `data/eval/adjudication_p5_posthoc.yaml` (post-hoc only) → `build_golden_p5.py --adjudicated` |
+| Document vs SQL vs mixed routing | `sql/routing.py` (clause rules) + frozen `data/eval/routing_variations_p5.yaml` (never edit; lock) → `tests/integration/test_routing_orchestration.py`, `scripts/eval_app.py` |
 | Where retrieval loses evidence | `scripts/diagnose_retrieval.py --set historical|dev` (`HybridRetriever.trace_stages`) |

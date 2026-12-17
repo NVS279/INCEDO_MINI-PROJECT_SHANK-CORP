@@ -96,3 +96,48 @@ Plan for a genuinely unseen supplementary set before the final gate:
 - Labels: structured SQL expectations + strict-match units from the start; unanswerable cases
   audited by full-text search before freezing.
 - Used once, after the Phase 7 configuration is frozen; never for selection.
+
+## Route semantics (P5 corrective pass, defined 2026-12-17 BEFORE the routing fix)
+Classification of a retrieval-intent question (the 11-intent router runs first and is unchanged;
+greetings, out-of-scope etc. never reach this step):
+| Route | When | Execution | Outcomes |
+|---|---|---|---|
+| `document` | every clause asks for a rule, rate, entitlement, allowance, eligibility, limit, threshold, approver, procedure or deadline, or names no business dataset | authorized hybrid retrieval → generation → verification | verified answer, or **evidence-based abstention** after authorized retrieval (an unanswerable question still retrieves first) |
+| `sql` | every clause asks for an aggregate or listing over business RECORDS (counts, headcount, totals, averages, rankings, "my ..." records, status/period-bounded actuals) | authorized SQL sandbox only | computed answer with `[D1]`; `empty`; **denied** = refusal with no values, counts or document fallback; `unsupported` (no template, nothing denied) → treated as `document` |
+| `mixed` | at least one record clause AND at least one rule/document clause | each component independently: SQL on the record clause, retrieval + verification on the document clause(s) (shared entities carried over, e.g. the office) | both verified parts shown, each with its own citations; a component that cannot be answered is NAMED as missing ("not answered: ...") - never silently dropped; a denied SQL component discloses nothing beyond "not available with your access" and is never recovered from documents (and documents denied by ACL are never recovered from SQL) |
+A clause is a record clause only if it names a business dataset AND asks an aggregation/listing
+over records; rule vocabulary (rate, allowance, entitlement, eligible, limit, threshold, policy,
+approves, must, within, deadline, "do ... get", "can ... claim") makes it a document clause even
+when it mentions an expense, claim or leave term.
+**Levels of evidence reported separately**: routing accuracy (classifier vs frozen expected
+routes, `routing_variations_p5.yaml` + dev SQL/mixed cases), SQL parser accuracy
+(`scripts/eval_sql.py`, parser only), end-to-end SQL correctness (through `AnswerService`, the
+live API path, no LLM needed), mixed-question component completeness, citation validity,
+authorization outcomes, and real-model answer correctness where measured.
+**Relabelled**: every SQL score reported before this pass (dev 21/21, test 11/11, confirm 3/3)
+is PARSER-LEVEL. End-to-end held-out SQL correctness is unmeasured until Phase 7.
+
+**Amendments after the freeze (disclosed):** (1) a clause that names a document as its source
+("... in the Q2 pipeline report", "according to ...") is a document clause - found on dev case
+G5-R018; (2) the SQL service refuses (as `unsupported`, never `denied`) a query that would answer
+a broader or different question: a named entity or period it cannot apply ("Om Bose", "Dubai",
+"H1" on a table without quarters), a value asked but only a row listing computable ("What was
+Silver attainment?"), and "in INR" is a unit, not a currency filter. Found on dev cases and
+fixtures. **Independence**: RV-I08 and RV-I12 exposed the dataset-name false positive of the
+entity guard ("IT tickets", "SLA") and influenced that fix -> no longer independent; the other
+13 independent variations were never used for a fix. Fiscal-year tokens are not checked by the
+guard (single-fiscal-year snapshot; limitation).
+
+### Application-level results (P5 corrective pass, 2026-12-17; `scripts/eval_app.py`)
+| Level | Set | Result |
+|---|---|---|
+| Routing accuracy (classifier, frozen routes) | 15 dev / 15 independent variations | 9/15, 9/15 before the fix -> **15/15, 15/15** after (2 independent cases lost independence) |
+| Routing accuracy (through `AnswerService`) | 21 dev golden SQL + mixed | **21/21** |
+| SQL parser accuracy (`eval_sql.py`, parser only) | dev 21 | 21/21 (unchanged) |
+| **End-to-end SQL** (query the APP executed + answer shown) | dev golden | **20/20** answered cases + 2/2 denied without disclosure |
+| SQL path executed when routed (or correctly denied) | variations | 8/8 dev, 10/10 independent |
+| Mixed completeness (both parts present or explicitly named) | 6 dev mixed + 7 variations | 6/6, 3/3, 4/4 |
+| Citation validity / leaks | all | 100 % valid, **0 leaks** |
+| Real-model answer correctness | 6 dev mixed | **not measured**: every document part was refused by the RAM admission guard (4.97-5.6 GB free < 5.6 GB needed with other apps open); not bypassed |
+Deterministic runs use `NoModelLLM` (0 model calls); document components there are "not
+generated", never counted as correct.

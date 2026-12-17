@@ -21,7 +21,7 @@ from __future__ import annotations
 import hashlib
 import time
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 from typing import Any, Protocol
 
@@ -63,7 +63,7 @@ from shank_assistant.retrieval.as_of import TemporalScope
 from shank_assistant.retrieval.dense import DenseRetriever, Evidence
 from shank_assistant.retrieval.hybrid import HybridRetriever
 from shank_assistant.retrieval.sparse import keyword_terms
-from shank_assistant.sql.nl2sql import POLICY_CUES, looks_like_data_question
+from shank_assistant.sql.routing import route_question
 from shank_assistant.sql.service import SqlAnswer, SqlAnswerService
 
 REFUSAL = (
@@ -244,27 +244,42 @@ class AnswerService:
                 route=route,
                 timings_ms={"plan_ms": plan_ms},
             )
+        # Clause-level document / SQL / mixed routing (sql/routing.py, docs/EVALUATION.md).
         sql_part: SqlAnswer | None = None
-        if self.sql is not None and looks_like_data_question(plan.standalone):
-            progress("querying data")
-            t = time.perf_counter()
-            sql_part = self.sql.answer(plan.standalone, user)
-            route["sql"] = {
-                "status": sql_part.status,
-                "dataset": sql_part.dataset or "",
-                "path": sql_part.path,
-            }
-            sql_ms = (time.perf_counter() - t) * 1000
-            mixed = bool(POLICY_CUES.search(plan.standalone)) and sql_part.status == "answered"
-            if sql_part.status in ("answered", "empty", "error") and not mixed:
-                return _sql_only(rid, sql_part, route, {"plan_ms": plan_ms, "sql_ms": sql_ms})
-            if not mixed:
-                # Denied / no template: documents keep their OWN ACL and may still answer
-                # (e.g. an employee-wide summary report). The SQL denial is kept in the trace.
-                sql_part = None
+        doc_plan, doc_part = plan, plan.standalone
+        if self.sql is not None:
+            decision = route_question(plan.standalone)
+            route["data_route"] = decision.trace()
+            if decision.route != "document":
+                progress("querying data")
+                t = time.perf_counter()
+                sql_part = self.sql.answer(decision.data_clause, user)
+                route["sql"] = {
+                    "status": sql_part.status,
+                    "dataset": sql_part.dataset or "",
+                    "path": sql_part.path,
+                    "reason": sql_part.reason,
+                }
+                sql_ms = (time.perf_counter() - t) * 1000
+                if sql_part.status == "unsupported":
+                    # Nothing was denied: the template cannot express the question, so the
+                    # documents (under their own ACL) answer the WHOLE question.
+                    sql_part = None
+                elif decision.route == "sql":
+                    # Answered, empty, error or DENIED: never re-asked through documents, so
+                    # the document path cannot recover what the data scope refused.
+                    return _sql_only(rid, sql_part, route, {"plan_ms": plan_ms, "sql_ms": sql_ms})
+                else:
+                    # Mixed: documents answer only the document clause(s); the record clause
+                    # (answered, empty or denied) is never sent to retrieval.
+                    doc_part = decision.document_query()
+                    doc_plan = replace(
+                        understand(doc_part, (), today, self.s.query), scope=plan.scope
+                    )
+                    route["document_query"] = doc_part
         progress("retrieving")
         try:
-            ad = self.adaptive.run(plan, user, today, self.s.retrieval.top_k)
+            ad = self.adaptive.run(doc_plan, user, today, self.s.retrieval.top_k)
         except ResourceUnavailable:
             return AnswerResult(
                 rid, "unavailable", UNAVAILABLE, reason="retrieval_unavailable", route=route
@@ -288,12 +303,12 @@ class AnswerService:
         )
         if not ad.evidence:
             base.reason = "no_authorized_evidence"
-            return _merge_sql(base, sql_part) if sql_part is not None else base
+            return _merge_sql(base, sql_part, doc_part) if sql_part is not None else base
         if self.s.adaptive.abstain_without_llm and not ad.sufficiency.sufficient:
             base.reason = "insufficient_evidence"  # calibrated abstention: no model call
-            return base
-        res = self._generate(base, plan, ad.evidence, ad.scope, user.employee_id, progress)
-        return _merge_sql(res, sql_part) if sql_part is not None else res
+            return _merge_sql(base, sql_part, doc_part) if sql_part is not None else base
+        res = self._generate(base, doc_plan, ad.evidence, ad.scope, user.employee_id, progress)
+        return _merge_sql(res, sql_part, doc_part) if sql_part is not None else res
 
     def _generate(
         self,
@@ -489,19 +504,42 @@ def _sql_only(
     return res
 
 
-def _merge_sql(res: AnswerResult, part: SqlAnswer) -> AnswerResult:
+# Fixed wording for a mixed-question component that is not answered. The denied text says
+# nothing about values, row counts or whether matching records exist.
+MISSING_DATA = {
+    "denied": "Not answered: the data part of your question is not available with your access.",
+    "error": "Not answered: the data part of your question could not be computed right now.",
+}
+
+
+def _merge_sql(res: AnswerResult, part: SqlAnswer, doc_part: str) -> AnswerResult:
     """Mixed questions: the data part (deterministic, [D1]) is shown before the verified
-    document part; each keeps its own citations and verification. Never merged into one claim."""
-    data = part.text + " [D1]"
-    if res.status in ("answered", "partial"):
-        res.answer = f"{data}\n\n{res.answer}"
+    document part; each keeps its own citations and verification. Never merged into one claim,
+    and a component that cannot be answered is NAMED, never silently dropped."""
+    notes: list[str] = []
+    data = ""
+    if part.status in ("answered", "empty"):
+        data = part.text + (" [D1]" if part.citation else "")
+        res.sql_citations = [part.citation] if part.citation else []
     else:
-        res.answer = (
-            f"{data}\n\nNo verified policy evidence was found for the rest of the question."
+        notes.append(MISSING_DATA.get(part.status, MISSING_DATA["error"]))
+    doc_ok = res.status in ("answered", "partial")
+    body = res.answer if doc_ok else ""
+    asked = doc_part.rstrip(" ?")
+    if not doc_ok and res.status == "unavailable":
+        # An outage is not an absence of evidence: say which part could not be answered NOW.
+        notes.append(
+            f'Not answered right now: "{asked}" (the assistant is temporarily unavailable; '
+            "please try again shortly)."
         )
-        res.status = "partial"
-    res.sql_citations = [part.citation]
+    elif not doc_ok:
+        notes.append(f'Not answered: no verified document evidence was found for "{asked}".')
+    res.answer = "\n\n".join([p for p in (data, body) if p] + notes)
     res.route["mixed"] = True
+    res.route["components"] = {"data": part.status, "document": res.status}
+    if not (data and doc_ok):  # both present: keep the document part's own status
+        doc_down = res.status == "unavailable"
+        res.status = "partial" if (data or doc_ok) else ("unavailable" if doc_down else "refused")
     return res
 
 

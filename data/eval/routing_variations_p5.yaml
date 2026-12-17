@@ -1,0 +1,41 @@
+# Routing variations for the Phase 5 corrective pass (written and FROZEN 2026-12-17 before any
+# routing code change; lock = routing_variations_p5.lock). Expected routes follow the semantics in
+# docs/EVALUATION.md "Route semantics (P5 corrective)" and must never be edited to fit outputs.
+# split: dev = may be used while fixing; independent = checked only after the fix (if one of them
+# influences a fix, record it below under `lost_independence`).
+# route: document | sql | mixed   (classification of the question, persona-independent)
+# outcome (optional): denied = the SQL component must be refused with no values, counts or
+# document fallback for that component.
+version: 1
+lost_independence: []
+cases:
+  - {id: RV-D01, split: dev, route: mixed, question: "How many employees are in the Hyderabad office, and how many sick days do Hyderabad staff get?"}
+  - {id: RV-D02, split: dev, route: document, question: "What is the per diem rate for an L2 on an international trip?"}
+  - {id: RV-D03, split: dev, route: document, question: "What is the mileage allowance for driving a personal vehicle to a client site?"}
+  - {id: RV-D04, split: dev, route: sql, question: "How many staff are in the Finance department?"}
+  - {id: RV-D05, split: dev, route: sql, question: "What is the total headcount in the London office?"}
+  - {id: RV-D06, split: dev, route: document, question: "Which expense claims are reimbursable without a receipt?"}
+  - {id: RV-D07, split: dev, route: sql, question: "How many of my expense claims are still pending?"}
+  - {id: RV-D08, split: dev, route: sql, question: "What is the average amount of approved expense claims in Q1?"}
+  - {id: RV-D09, split: dev, route: sql, question: "Which office has the most open IT tickets?"}
+  - {id: RV-D10, split: dev, route: document, question: "Who is eligible to claim reimbursement for home internet?"}
+  - {id: RV-D11, split: dev, route: mixed, question: "How many laptops are due for refresh in Pune, and what is the standard refresh cycle for a laptop?"}
+  - {id: RV-D12, split: dev, route: document, question: "What is the expense claim submission deadline?"}
+  - {id: RV-D13, split: dev, route: mixed, question: "How many overdue invoices are there, and who approves writing off a bad debt?"}
+  - {id: RV-D14, split: dev, route: document, question: "How many earned leave days can be carried forward to next year?"}
+  - {id: RV-D15, split: dev, route: sql, outcome: denied, persona: SCE-0057, question: "What was the total gross payroll for the Sales department in November 2026?"}
+  - {id: RV-I01, split: independent, route: mixed, question: "How many people work in the Bengaluru office, and what is the annual leave entitlement there?"}
+  - {id: RV-I02, split: independent, route: document, question: "What is the reimbursement rate for using a personal car per kilometre?"}
+  - {id: RV-I03, split: independent, route: sql, question: "How many employees are in the Legal department?"}
+  - {id: RV-I04, split: independent, route: sql, question: "What is the headcount of the IT department?"}
+  - {id: RV-I05, split: independent, route: document, question: "What is the daily meal allowance on domestic travel?"}
+  - {id: RV-I06, split: independent, route: sql, question: "What is the total value of my expense claims this quarter?"}
+  - {id: RV-I07, split: independent, route: sql, question: "Which department has the highest total expense claim amount?"}
+  - {id: RV-I08, split: independent, route: mixed, question: "How many IT tickets were raised in April 2026, and what is the target resolution time for a P1 ticket?"}
+  - {id: RV-I09, split: independent, route: document, question: "Can an L2 employee claim business class travel?"}
+  - {id: RV-I10, split: independent, route: mixed, question: "How many Gold plan clients had a service credit due, and what does the Gold plan promise for first response?"}
+  - {id: RV-I11, split: independent, route: document, question: "Who approves an expense claim above INR 50,000?"}
+  - {id: RV-I12, split: independent, route: sql, question: "What is the average SLA attainment for Silver plan clients?"}
+  - {id: RV-I13, split: independent, route: sql, question: "How many opportunities are in the Negotiation stage?"}
+  - {id: RV-I14, split: independent, route: document, question: "Within how many days must a lost access card be reported?"}
+  - {id: RV-I15, split: independent, route: mixed, question: "How many assets are assigned to me, and what should I do if my laptop is stolen?"}

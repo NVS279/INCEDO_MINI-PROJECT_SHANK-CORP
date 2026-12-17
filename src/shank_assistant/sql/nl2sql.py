@@ -331,9 +331,11 @@ VOCAB: dict[str, DatasetVocab] = {
     ),
     "directory": DatasetVocab(
         (
-            r"how many employees",
+            r"how many (?:employees|staff|people|persons)\b",
             r"headcount",
             r"number of (?:employees|staff|people)",
+            # Rankings over people counts ("Which office has the most employees?").
+            r"(?:most|fewest|least|largest|smallest) (?:number of )?(?:employees|staff|people)",
             r"reports? to",
             r"who (?:is|are) (?:in|on) ",
             r"list (?:the )?employees",
@@ -654,6 +656,10 @@ def _filters(
                     and re.search(r"\bopen(ed)? (in|on|during)", q)
                 ):
                     continue
+                if col.endswith("currency") and re.search(rf"\bin {re.escape(val.lower())}\b", q):
+                    # "total payroll in INR" names the unit of the answer (the *_inr measure),
+                    # not a filter: London pays in GBP, so a currency filter returned nothing.
+                    continue
                 add(col, "=", val, f"{col} = {val}")
                 break
     g = re.search(r"\bgrade (l[1-5])\b|\b(l[1-5]) (?:employees|staff|grade)", q)
@@ -757,3 +763,74 @@ def build_sql(spec: QuerySpec) -> tuple[str, tuple[Any, ...]]:
         if spec.limit:
             sql += f" LIMIT {spec.limit}"
     return sql, tuple(params)
+
+
+# Capitalised words that are question syntax or units, never record constraints.
+_NEUTRAL_CAPS = {
+    "how",
+    "what",
+    "which",
+    "who",
+    "when",
+    "where",
+    "is",
+    "are",
+    "was",
+    "were",
+    "does",
+    "do",
+    "did",
+    "can",
+    "the",
+    "and",
+    "list",
+    "show",
+    "give",
+    "tell",
+    "inr",
+    "i",
+    "my",
+    "in",
+    "for",
+    "of",
+    "on",
+}
+
+
+def unconsumed_entities(raw: str, spec: QuerySpec) -> list[str]:
+    """Named entities in the question that no filter of `spec` uses ("Om Bose", "Dubai").
+
+    Why: the template parser ignores words it does not know, so "How many leave days did Om Bose
+    take?" became a count of ALL earned-leave records and "laptops due in the Dubai office" a
+    count of all offices. A query that silently drops a constraint answers a different question;
+    the caller must not answer it from SQL (P5 corrective pass)."""
+    used = " ".join(spec.labels + [str(v) for _e, _op, v in spec.filters]).lower()
+    for code, names in OFFICES.items():
+        if code.lower() in used:
+            used += " " + " ".join(names)
+    for dept, names in DEPARTMENTS.items():
+        if f"= {dept}" in used:
+            used += " " + " ".join(names)
+    used += " " + " ".join(MONTHS)
+    # Period words are constraints: consumed only when a quarter filter applied them.
+    if "q1, q2" in used:
+        used += " h1"
+    if "q3, q4" in used:
+        used += " h2"
+    # Words that name the dataset itself ("IT tickets", "client SLA") are not constraints.
+    vocab = VOCAB.get(spec.dataset)
+    used += " " + spec.dataset.replace("_", " ")
+    if vocab is not None:
+        used += " " + " ".join(vocab.triggers) + " " + vocab.noun
+    # Capitalised names plus period tokens (H1, Q3). Fiscal-year tokens are not checked: the
+    # snapshot covers one fiscal year (documented limitation).
+    words = re.findall(r"\b(?:[A-Z][A-Za-z]+|[HQhq][1-4])\b", raw)
+    out = []
+    for i, w in enumerate(words):
+        lw = w.lower()
+        if lw in _NEUTRAL_CAPS or (i == 0 and raw.lstrip().startswith(w)):
+            continue
+        if re.search(rf"\b{re.escape(lw)}\b", used):
+            continue
+        out.append(w)
+    return out

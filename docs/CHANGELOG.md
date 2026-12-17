@@ -1,4 +1,9 @@
 # Changelog
+## 0.5.2 — Phase 5 corrective pass: clause routing, mixed orchestration, app-level eval (2026-12-17)
+- Clause-level document/SQL/mixed routing; mixed answers keep both components or name the missing one.
+- SQL guards: unapplied entity/period, value-vs-listing, currency as unit -> `unsupported`.
+- Application-level evaluation (`scripts/eval_app.py`); previous SQL scores relabelled parser-level.
+
 ## 0.5.1 — Phase 5 hardening: correct scoring, label errata, stage diagnosis, ingestion fix (2026-12-17)
 - Structured SQL scoring (operation + value + unit + leak; reference SQL audited against the DB); count-vs-amount and "headcount" parser fixes built on dev fixtures (ADR 0021).
 - Strict document-answer matching (value tokens, word boundaries, units nearby); errata v1.2 (G5-D003 answerable + units) as a generated view; frozen set untouched.

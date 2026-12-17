@@ -25,6 +25,7 @@ from shank_assistant.sql.nl2sql import (
     data_clause,
     detect_dataset,
     parse,
+    unconsumed_entities,
 )
 from shank_assistant.sql.sandbox import SqlResult, SqlSandbox, SqlTimeout
 from shank_assistant.sql.validator import SqlRejected
@@ -37,6 +38,10 @@ SELF_CUE = re.compile(r"\b(my|mine|i|me|my team)\b", re.I)
 DENIED_TEXT = (
     "I can't show that data: it is outside the records your access allows. If you need it, "
     "request access from the data owner."
+)
+# The question asks for rows, not one value: only then may the answer be a listing.
+LIST_CUE = re.compile(
+    r"\b(list|show|which|who|what are|what were|my|mine|details|records|names?|ids?)\b", re.I
 )
 UNSUPPORTED_TEXT = "I couldn't turn this into a supported data query."
 EMPTY_TEXT = "No records match these conditions within the data you are authorized to see."
@@ -128,6 +133,18 @@ class SqlAnswerService:
         spec = parse(question, user, readable, self.distinct_values())
         if spec is None:
             return SqlAnswer("unsupported", UNSUPPORTED_TEXT, dataset=wanted, reason="no_template")
+        if spec.agg == "list" and not LIST_CUE.search(question):
+            # "What was Silver attainment in April?" asks for a value; a row listing would
+            # answer a different question. Documents (own ACL) answer it instead.
+            return SqlAnswer(
+                "unsupported", UNSUPPORTED_TEXT, dataset=wanted, reason="value_not_computable"
+            )
+        if unconsumed_entities(question, spec):
+            # A named constraint the template cannot apply: answering would silently answer a
+            # broader question. Not a denial - the caller may use documents (their own ACL).
+            return SqlAnswer(
+                "unsupported", UNSUPPORTED_TEXT, dataset=wanted, reason="unconsumed_entity"
+            )
         scope = scopes[spec.dataset]
         if scope.kind is RowKind.EMPLOYEES:
             # Self/team-scoped users get an answer only when the question is about their own
