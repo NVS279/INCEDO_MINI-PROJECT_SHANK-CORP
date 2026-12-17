@@ -62,9 +62,13 @@ class EgressPolicy:
         if not self._s.security_gate.hosted_approved and not probe:
             return EgressDecision(False, "hosted routing blocked before Phase 6 gate", level)
         prov = self._s.providers.get(req.provider)
-        if prov is None or prov.kind != "hosted" or not prov.enabled:
+        if prov is None or prov.kind != "hosted":
             return EgressDecision(False, "provider not enabled", level)
-        if prov.eligibility != "eligible":
+        # Approved synthetic smoke probes may reach a registered hosted provider that is not yet
+        # enabled (that is how free models/terms are verified); every rule below still applies.
+        if not probe and not prov.enabled:
+            return EgressDecision(False, "provider not enabled", level)
+        if not probe and prov.eligibility != "eligible":
             return EgressDecision(False, f"provider eligibility={prov.eligibility}", level)
         if host.lower() != prov.host.lower():
             return EgressDecision(False, "destination host not registered for provider", level)

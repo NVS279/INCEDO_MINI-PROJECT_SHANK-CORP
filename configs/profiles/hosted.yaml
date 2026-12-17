@@ -1,0 +1,16 @@
+# OPT-IN hosted profile (Phase 6 gate, ADR 0023). Use: SHANK_PROFILE=hosted
+# Only PUBLIC evidence, or INTERNAL synthetic evidence with item approval, that passes the PII/secret
+# scan may be sent to a free hosted model. CONFIDENTIAL/RESTRICTED/UNKNOWN and anything with PII
+# always run on local Ollama. SQL results are never sent to any model.
+mode: "hosted"
+security_gate:
+  hosted_approved: true
+egress:
+  allow_internal_with_approval: true
+providers:
+  groq:
+    enabled: true
+  gemini:
+    enabled: true
+  openrouter:
+    enabled: true

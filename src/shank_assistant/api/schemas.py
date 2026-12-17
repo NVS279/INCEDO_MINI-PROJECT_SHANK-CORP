@@ -30,7 +30,16 @@ class Me(BaseModel):
     department: str
     grade: str
     roles: list[str]
-    auth_mode: Literal["dev_persona"] = "dev_persona"  # Phase 6: "session"
+    auth_mode: Literal["dev_persona", "session"] = "dev_persona"
+
+
+class Login(BaseModel):
+    employee_id: str = Field(min_length=3, max_length=16)
+    password: str = Field(min_length=1, max_length=256)
+
+
+class AuthMode(BaseModel):
+    mode: Literal["dev_persona", "session"]
 
 
 class DevLogin(BaseModel):

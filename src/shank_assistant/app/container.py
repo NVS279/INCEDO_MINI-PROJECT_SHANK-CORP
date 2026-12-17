@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from typing import Any
 
 from alembic import command
 from alembic.config import Config
@@ -15,13 +16,17 @@ from sqlalchemy import Engine
 
 from shank_assistant.auth.identity import Directory
 from shank_assistant.core.audit import AuditLog
-from shank_assistant.core.config import PROJECT_ROOT, Settings, load_settings
+from shank_assistant.core.config import PROJECT_ROOT, ProviderSecrets, Settings, load_settings
 from shank_assistant.core.db import make_engine
 from shank_assistant.core.errors import ConfigError
+from shank_assistant.core.resources import HeavyModelLock
 from shank_assistant.embeddings import EmbeddingCache, make_embedder
 from shank_assistant.embeddings.base import Embedder
 from shank_assistant.generation.answer_service import AnswerService
+from shank_assistant.generation.hosted_clients import GeminiClient, GroqClient, OpenRouterClient
 from shank_assistant.generation.ollama_client import OllamaClient
+from shank_assistant.generation.quota import Limits, QuotaTracker
+from shank_assistant.generation.routed_llm import RoutedLLM
 from shank_assistant.guardrails.egress import EgressPolicy
 from shank_assistant.indexing.catalog import Catalog
 from shank_assistant.reranking import make_reranker
@@ -98,7 +103,55 @@ def build_answer_service(
     )
     retriever = build_retriever(app, keep_open=keep_open)
     return AnswerService(
-        s, app.catalog, app.directory, retriever, llm, app.audit, sql=build_sql_service(app)
+        s,
+        app.catalog,
+        app.directory,
+        retriever,
+        build_routed(app, llm),
+        app.audit,
+        sql=build_sql_service(app),
+    )
+
+
+HOSTED_CLIENTS: dict[str, Any] = {
+    "groq": GroqClient,
+    "gemini": GeminiClient,
+    "openrouter": OpenRouterClient,
+}
+
+
+def build_routed(app: App, local: OllamaClient) -> OllamaClient | RoutedLLM:
+    """Phase 6: in hosted mode, eligible free providers (with a key) come first, local last.
+    Offline mode, or no usable hosted provider, returns the local client unchanged."""
+    s = app.settings
+    if s.mode != "hosted" or not s.security_gate.hosted_approved:
+        return local
+    secrets = ProviderSecrets()
+    policy = EgressPolicy(s)
+    hosted = []
+    for name, prov in s.providers.items():
+        cls = HOSTED_CLIENTS.get(name)
+        key = getattr(secrets, f"{name}_api_key", None)
+        if cls is None or not prov.enabled or key is None or prov.model is None:
+            continue  # missing key => that provider stays disabled; others continue
+        hosted.append(
+            (
+                cls(prov.model, key, policy, prov.models_allowed),
+                Limits(prov.rpm, prov.rpd, prov.tpm, prov.tpd),
+            )
+        )
+    if not hosted:
+        return local
+    r = s.resources
+    return RoutedLLM(
+        hosted,
+        local,
+        policy,
+        QuotaTracker(app.engine, app.audit),
+        HeavyModelLock(s.lock_path, r.min_free_ram_gb, r.heavy_lock_timeout_s),
+        s.generation.est_ram_gb,
+        r.min_free_ram_gb,
+        audit=app.audit,
     )
 
 

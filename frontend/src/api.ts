@@ -6,7 +6,15 @@ export type Status =
   | "answered" | "partial" | "refused" | "unavailable" | "clarify" | "info" | "withdrawn" | "cancelled";
 
 export interface Persona { employee_id: string; full_name: string; department: string; grade: string }
-export interface Me extends Persona { roles: string[]; auth_mode: "dev_persona" }
+export type AuthMode = "dev_persona" | "session";
+export interface Me extends Persona { roles: string[]; auth_mode: AuthMode }
+/** Phase 6 governance: queue items carry content (preview) only for the owning reviewers. */
+export interface ReviewItem {
+  doc_id: string; title: string; owner: string; kind: "approval" | "cross_department" | "awaiting_cross_review" | "quarantined";
+  scopes: string[]; uploader_department: string; classification?: string; access_scope?: string;
+  co_owners?: string[]; reason?: string; supersedes?: string; preview?: string;
+}
+export interface MyUpload { doc_id: string; title: string; lifecycle: string; reason: string }
 export interface Citation {
   number: number; source_type: "document"; doc_id: string; title: string; owner: string;
   version: string; effective: string; section: string; quote: string;
@@ -48,6 +56,8 @@ export class ApiError extends Error {
 }
 
 const WRITE_HEADERS = { "Content-Type": "application/json", "X-Shank-Client": "web" };
+const post = (path: string, body?: unknown) =>
+  request<Record<string, unknown>>(path, { method: "POST", headers: WRITE_HEADERS, body: body === undefined ? undefined : JSON.stringify(body) });
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(path, { credentials: "same-origin", ...init });
@@ -63,7 +73,21 @@ export const api = {
   personas: () => request<Persona[]>("/api/dev/personas"),
   login: (employee_id: string) =>
     request<Me>("/api/dev/login", { method: "POST", headers: WRITE_HEADERS, body: JSON.stringify({ employee_id }) }),
-  logout: () => request<void>("/api/dev/logout", { method: "POST", headers: WRITE_HEADERS }),
+  logout: (mode: AuthMode = "dev_persona") =>
+    request<void>(mode === "session" ? "/api/auth/logout" : "/api/dev/logout", { method: "POST", headers: WRITE_HEADERS }),
+  authMode: () => request<{ mode: AuthMode }>("/api/auth/mode"),
+  passwordLogin: (employee_id: string, password: string) =>
+    request<Me>("/api/auth/login", { method: "POST", headers: WRITE_HEADERS, body: JSON.stringify({ employee_id, password }) }),
+  logoutAll: () => request<void>("/api/auth/logout-all", { method: "POST", headers: WRITE_HEADERS }),
+  upload: (form: FormData) =>
+    request<{ doc_id: string; status: string; note: string }>("/api/documents", {
+      method: "POST", headers: { "X-Shank-Client": "web" }, body: form,
+    }),
+  myUploads: () => request<MyUpload[]>("/api/documents/mine"),
+  reviewQueue: () => request<ReviewItem[]>("/api/review/queue"),
+  approve: (id: string, scope: string) => post(`/api/review/${encodeURIComponent(id)}/approve`, { scope }),
+  reject: (id: string, reason: string) => post(`/api/review/${encodeURIComponent(id)}/reject`, { reason }),
+  cross: (id: string, decision: "release" | "block") => post(`/api/review/${encodeURIComponent(id)}/cross`, { decision }),
   me: () => request<Me>("/api/me"),
   conversations: () => request<Conversation[]>("/api/conversations"),
   newConversation: () => request<Conversation>("/api/conversations", { method: "POST", headers: WRITE_HEADERS }),

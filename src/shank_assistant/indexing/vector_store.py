@@ -78,6 +78,27 @@ class QdrantVectorStore:
         ]
         self._client.upsert(collection, points=points, wait=True)
 
+    def vectors(
+        self, collection: str, chunk_ids: Sequence[str]
+    ) -> dict[str, tuple[str, list[float]]]:
+        """chunk_id -> (stored embedding key, vector). The caller reuses a vector only when the
+        key (hash of the exact embedded text + embedder) matches, so a publish re-embeds only
+        new or changed chunks."""
+        if not chunk_ids or not self.exists(collection):
+            return {}
+        by_point = {str(uuid.uuid5(POINT_NS, c)): c for c in chunk_ids}
+        out: dict[str, tuple[str, list[float]]] = {}
+        ids = list(by_point)
+        for i in range(0, len(ids), 256):
+            recs = self._client.retrieve(
+                collection, ids=ids[i : i + 256], with_vectors=True, with_payload=["ekey"]
+            )
+            for rec in recs:
+                key = (rec.payload or {}).get("ekey")
+                if isinstance(key, str):
+                    out[by_point[str(rec.id)]] = (key, list(rec.vector))
+        return out
+
     def count(self, collection: str) -> int:
         return int(self._client.count(collection, exact=True).count)
 

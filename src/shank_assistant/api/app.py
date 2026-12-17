@@ -17,7 +17,7 @@ import json
 import logging
 import threading
 from collections.abc import AsyncIterator, Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 from typing import Any, Protocol
@@ -28,15 +28,20 @@ from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
-from shank_assistant.api.dev_sessions import COOKIE, LOOPBACK_HOSTS, DevSessions
+from shank_assistant.api.dev_sessions import COOKIE as DEV_COOKIE
+from shank_assistant.api.dev_sessions import LOOPBACK_HOSTS
+from shank_assistant.api.governance_routes import AdminOps
+from shank_assistant.api.governance_routes import register as register_governance
 from shank_assistant.api.history import ConversationStore, StoredMessage
 from shank_assistant.api.schemas import (
     AskRequest,
+    AuthMode,
     CitationOut,
     ConversationDetail,
     ConversationOut,
     DevLogin,
     Health,
+    Login,
     Me,
     MessageOut,
     PageOut,
@@ -50,12 +55,14 @@ from shank_assistant.api.schemas import (
 )
 from shank_assistant.auth.access import can_read
 from shank_assistant.auth.identity import Directory, UserContext
+from shank_assistant.auth.login import LOCKED, LoginFailed, LoginService
 from shank_assistant.citations.resolver import CitationResolver
 from shank_assistant.core.audit import AuditLog
 from shank_assistant.core.config import PROJECT_ROOT, Settings
 from shank_assistant.core.errors import AccessDenied, ConfigError
 from shank_assistant.generation.answer_service import AnswerResult
 from shank_assistant.indexing.catalog import Catalog
+from shank_assistant.ingestion.governance import Governance
 from shank_assistant.sql.sandbox import SqlTimeout
 from shank_assistant.sql.service import SqlAnswerService, sql_citation_view
 from shank_assistant.sql.validator import SqlRejected
@@ -70,6 +77,15 @@ CSP = (
     "frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
 )
 FRONTEND_DIST = PROJECT_ROOT / "frontend" / "dist"
+
+
+SESSION_COOKIE = "shank_session"
+
+
+class Sessions(Protocol):
+    def create(self, employee_id: str) -> str: ...
+    def employee_for(self, token: str | None) -> str | None: ...
+    def revoke(self, token: str | None) -> None: ...
 
 
 class AskCancelled(Exception):
@@ -95,11 +111,16 @@ class ApiServices:
     answers: Answerer
     resolver: CitationResolver
     store: ConversationStore
-    sessions: DevSessions
+    sessions: Sessions
     model_name: str = ""
     prompt_name: str = ""
     audit: AuditLog | None = None
     sql: SqlAnswerService | None = None
+    login: LoginService | None = None  # Phase 6 real sign-in (None => only dev personas, tests)
+    governance: Governance | None = None  # Phase 6 upload/review/publish
+    admin: AdminOps | None = None  # Phase 6 operational admin (no content access)
+    # One answer OR one index swap at a time: publishing rebuilds the embedded Qdrant store.
+    gen_lock: threading.Lock = field(default_factory=threading.Lock)
 
 
 def _sse(event: str, data: dict[str, Any]) -> bytes:
@@ -175,6 +196,11 @@ def create_app(svc: ApiServices) -> FastAPI:
     s = svc.settings.api
     if s.dev_identities and s.host not in LOOPBACK_HOSTS:
         raise ConfigError("dev personas are local-only: bind the API to a loopback host")
+    auth_cfg = svc.settings.auth
+    if s.host not in LOOPBACK_HOSTS and not auth_cfg.cookie_secure:
+        raise ConfigError("a non-loopback bind requires auth.cookie_secure (HTTPS)")
+    cookie = DEV_COOKIE if s.dev_identities else SESSION_COOKIE
+    mode = "dev_persona" if s.dev_identities else "session"
     app = FastAPI(
         title="SHANK CORP Knowledge Assistant API",
         version="0.4.0",
@@ -189,7 +215,7 @@ def create_app(svc: ApiServices) -> FastAPI:
         allow_methods=["GET", "POST", "DELETE"],
         allow_headers=["content-type", CLIENT_HEADER],
     )
-    gen_lock = threading.Lock()  # one answer at a time (one heavy model; resource manager too)
+    gen_lock = svc.gen_lock  # one answer at a time (one heavy model) / no answer during reindex
     waiting = {"n": 0}
     waiting_lock = threading.Lock()
 
@@ -212,13 +238,16 @@ def create_app(svc: ApiServices) -> FastAPI:
 
     # -- identity --------------------------------------------------------------------------------
     def current_user(request: Request) -> UserContext:
-        emp = svc.sessions.employee_for(request.cookies.get(COOKIE))
+        emp = svc.sessions.employee_for(request.cookies.get(cookie))
         if emp is None:
+            raise HTTPException(401, "Sign in required")
+        if svc.login is not None and not svc.login.credentials.has_account(emp):
+            svc.sessions.revoke(request.cookies.get(cookie))  # account disabled after sign-in
             raise HTTPException(401, "Sign in required")
         try:
             return svc.directory.resolve(emp)  # fresh every request: deactivation is immediate
         except AccessDenied:
-            svc.sessions.revoke(request.cookies.get(COOKIE))
+            svc.sessions.revoke(request.cookies.get(cookie))
             raise HTTPException(401, "Sign in required") from None
 
     def _persona(emp: str) -> Persona:
@@ -255,10 +284,10 @@ def create_app(svc: ApiServices) -> FastAPI:
             user = svc.directory.resolve(emp)
         except AccessDenied:
             raise HTTPException(403, "Persona not available") from None
-        svc.sessions.revoke(request.cookies.get(COOKIE))
+        svc.sessions.revoke(request.cookies.get(cookie))
         token = svc.sessions.create(user.employee_id)
         response.set_cookie(
-            COOKIE,
+            cookie,
             token,
             httponly=True,
             samesite="strict",
@@ -270,8 +299,56 @@ def create_app(svc: ApiServices) -> FastAPI:
 
     @app.post("/api/dev/logout", status_code=204)
     def dev_logout(request: Request, response: Response) -> Response:
-        svc.sessions.revoke(request.cookies.get(COOKIE))
-        response.delete_cookie(COOKIE, path="/api")
+        if not s.dev_identities:
+            raise HTTPException(404, NOT_FOUND)
+        svc.sessions.revoke(request.cookies.get(cookie))
+        response.delete_cookie(cookie, path="/api")
+        response.status_code = 204
+        return response
+
+    # -- Phase 6 real sign-in ------------------------------------------------------------------
+    @app.get("/api/auth/mode", response_model=AuthMode)
+    def auth_mode() -> AuthMode:
+        return AuthMode(mode=mode)
+
+    @app.post("/api/auth/login", response_model=Me)
+    def login(body: Login, request: Request, response: Response) -> Me:
+        if svc.login is None or s.dev_identities:
+            raise HTTPException(404, NOT_FOUND)
+        address = request.client.host if request.client else ""
+        try:
+            user, token = svc.login.login(body.employee_id, body.password, address)
+        except LoginFailed as exc:
+            raise HTTPException(429 if exc.message == LOCKED else 401, exc.message) from None
+        svc.sessions.revoke(request.cookies.get(cookie))  # never reuse a pre-login token
+        response.set_cookie(
+            cookie,
+            token,
+            httponly=True,
+            samesite="strict",
+            secure=auth_cfg.cookie_secure,
+            path="/api",
+            max_age=auth_cfg.session_absolute_min * 60,
+        )
+        return _me(user)
+
+    @app.post("/api/auth/logout", status_code=204)
+    def logout(request: Request, response: Response) -> Response:
+        svc.sessions.revoke(request.cookies.get(cookie))
+        response.delete_cookie(cookie, path="/api")
+        response.status_code = 204
+        return response
+
+    @app.post("/api/auth/logout-all", status_code=204)
+    def logout_all(
+        request: Request, response: Response, user: UserContext = Depends(current_user)
+    ) -> Response:
+        revoke_all = getattr(svc.sessions, "revoke_all", None)
+        if revoke_all is not None:
+            revoke_all(user.employee_id)
+        if svc.audit is not None:
+            svc.audit.record(user.employee_id, "auth_logout_all", "ok", None)
+        response.delete_cookie(cookie, path="/api")
         response.status_code = 204
         return response
 
@@ -283,6 +360,7 @@ def create_app(svc: ApiServices) -> FastAPI:
             department=u.department,
             grade=u.grade,
             roles=roles,
+            auth_mode=mode,
         )
 
     @app.get("/api/me", response_model=Me)
@@ -507,6 +585,9 @@ def create_app(svc: ApiServices) -> FastAPI:
         except (ValueError, OSError):
             raise HTTPException(404, NOT_FOUND) from None
         return Response(png, media_type="image/png", headers={"Cache-Control": "private, no-store"})
+
+    # -- Phase 6 governance + admin (registered before the SPA catch-all) -------------------------
+    register_governance(app, svc.governance, current_user, svc.admin)
 
     # -- built frontend (same origin) ------------------------------------------------------------
     if FRONTEND_DIST.is_dir():

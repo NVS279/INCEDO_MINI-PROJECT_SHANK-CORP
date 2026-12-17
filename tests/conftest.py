@@ -46,7 +46,14 @@ def hosted_settings() -> Settings:
             "mode": "hosted",
             "security_gate": {"hosted_approved": True},
             "providers": {
-                "gemini": {"enabled": True, "eligibility": "eligible", "model": "test-model"}
+                "gemini": {
+                    "enabled": True,
+                    "eligibility": "eligible",
+                    "model": "test-model",
+                    "models_allowed": ["test-model"],
+                    "rpm": 5,
+                    "rpd": 5,
+                }
             },
         },
     )
@@ -101,6 +108,14 @@ def ingested(
     tmp_path_factory: pytest.TempPathFactory, corpus_root: Any, generated_dir: Any
 ) -> Iterator[Any]:
     """App with the full P1 corpus ingested, published and indexed (hashing embedder)."""
+    app = build_ingested(tmp_path_factory.mktemp("var"), corpus_root, generated_dir)
+    yield app
+    app.close()
+
+
+def build_ingested(data_dir: Any, corpus_root: Any, generated_dir: Any) -> Any:
+    """Separate workspace builder: tests that MUTATE the catalog/index (Phase 6 governance)
+    get their own copy instead of the shared session app."""
     import csv
     from datetime import date
 
@@ -113,7 +128,7 @@ def ingested(
     from shank_assistant.indexing.index_build import build_and_activate
     from shank_assistant.ingestion.pipeline import Ingestor, default_uploader
 
-    settings = make_test_settings(tmp_path_factory.mktemp("var"))
+    settings = make_test_settings(data_dir)
     migrate(settings)
     engine = make_engine(settings.sqlite_path)
     directory = Directory(generated_dir)
@@ -137,8 +152,7 @@ def ingested(
     app.ingest_results = results  # type: ignore[attr-defined]
     app.ingestor = ing  # type: ignore[attr-defined]
     app.metadata_rows = rows  # type: ignore[attr-defined]
-    yield app
-    app.close()
+    return app
 
 
 # ---- Phase 5: canonical business database built from the isolated master data ---------------

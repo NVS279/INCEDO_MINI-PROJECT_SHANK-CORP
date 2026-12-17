@@ -29,6 +29,8 @@ dependencies = [
     "fastapi>=0.115,<1",
     "uvicorn>=0.32,<1",
     "sqlglot>=26,<27",
+    "argon2-cffi>=23.1,<26",
+    "python-multipart>=0.0.18,<0.1",
 ]
 
 [dependency-groups]

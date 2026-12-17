@@ -1,0 +1,213 @@
+{
+  "calls": [
+    {
+      "at": "2026-12-17T11:01:56+00:00",
+      "provider": "groq",
+      "kind": "list",
+      "http": 200
+    },
+    {
+      "at": "2026-12-17T11:01:56+00:00",
+      "provider": "openrouter",
+      "kind": "list",
+      "http": 200
+    },
+    {
+      "at": "2026-12-17T11:01:56+00:00",
+      "provider": "openrouter",
+      "kind": "key_info",
+      "http": 200
+    },
+    {
+      "at": "2026-12-17T11:01:56+00:00",
+      "provider": "gemini",
+      "kind": "list",
+      "http": 200
+    },
+    {
+      "at": "2026-12-17T11:02:18+00:00",
+      "provider": "groq",
+      "kind": "smoke",
+      "model": "openai/gpt-oss-20b",
+      "ok": true,
+      "text": "",
+      "latency_ms": 708,
+      "usage": {
+        "prompt_tokens": 78,
+        "completion_tokens": 8
+      },
+      "ratelimit": {
+        "x-ratelimit-limit-requests": "100",
+        "x-ratelimit-limit-tokens": "8000",
+        "x-ratelimit-remaining-requests": "99",
+        "x-ratelimit-remaining-tokens": "7914",
+        "x-ratelimit-reset-requests": "14m24s",
+        "x-ratelimit-reset-tokens": "644ms"
+      }
+    },
+    {
+      "at": "2026-12-17T11:02:20+00:00",
+      "provider": "gemini",
+      "kind": "smoke",
+      "model": "gemini-2.5-flash-lite",
+      "ok": false,
+      "error": "HTTP 404"
+    },
+    {
+      "at": "2026-12-17T11:02:22+00:00",
+      "provider": "openrouter",
+      "kind": "smoke",
+      "model": "google/gemma-4-31b-it:free",
+      "ok": false,
+      "error": "rate limited (429)"
+    },
+    {
+      "at": "2026-12-17T11:02:32+00:00",
+      "provider": "gemini",
+      "kind": "smoke",
+      "model": "gemini-3.1-flash-lite",
+      "ok": true,
+      "text": "OK",
+      "latency_ms": 2723,
+      "usage": {
+        "prompt_tokens": 8,
+        "completion_tokens": 1
+      },
+      "ratelimit": {}
+    },
+    {
+      "at": "2026-12-17T11:02:36+00:00",
+      "provider": "openrouter",
+      "kind": "smoke",
+      "model": "nvidia/nemotron-3.5-lightning:free",
+      "ok": true,
+      "text": "None",
+      "latency_ms": 788,
+      "usage": {
+        "prompt_tokens": 23,
+        "completion_tokens": 8
+      },
+      "ratelimit": {}
+    }
+  ],
+  "key_present": {
+    "groq": true,
+    "openrouter": true,
+    "gemini": true
+  },
+  "providers": {
+    "groq": {
+      "list_http": 200,
+      "models": [
+        "allam-2-7b",
+        "canopylabs/orpheus-arabic-saudi",
+        "canopylabs/orpheus-v1-english",
+        "meta-llama/llama-prompt-guard-2-22m",
+        "meta-llama/llama-prompt-guard-2-86m",
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b",
+        "openai/gpt-oss-safeguard-20b",
+        "qwen/qwen3.8-27b",
+        "whisper-large-v3",
+        "whisper-large-v3-turbo"
+      ]
+    },
+    "openrouter": {
+      "list_http": 200,
+      "free_models": [
+        "google/gemma-4-26b-a4b-it:free",
+        "google/gemma-4-31b-it:free",
+        "liquid/lfm-3-1.7b:free",
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-lightning:free",
+        "nvidia/nemotron-3.5-super-vl:free",
+        "recursive/flint-v1.1:free",
+        "scaledown/toolcall-fast:free",
+        "scaledown/toolcall:free",
+        "z-ai/glm-5.3:free",
+        "~recursive/flint-latest:free",
+        "~z-ai/glm-latest:free"
+      ],
+      "free_context": {
+        "scaledown/toolcall-fast:free": 100000,
+        "~recursive/flint-latest:free": 262144,
+        "recursive/flint-v1.1:free": 262144,
+        "scaledown/toolcall:free": 1000000,
+        "liquid/lfm-3-1.7b:free": 262144,
+        "nvidia/nemotron-3.5-super-vl:free": 1000000,
+        "~z-ai/glm-latest:free": 1048576,
+        "z-ai/glm-5.3:free": 1048576,
+        "nvidia/nemotron-3.5-lightning:free": 1000000,
+        "nvidia/nemotron-3-ultra-550b-a55b:free": 1000000,
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": 256000,
+        "google/gemma-4-26b-a4b-it:free": 262144,
+        "google/gemma-4-31b-it:free": 262144
+      },
+      "account": {
+        "is_free_tier": true,
+        "limit": 100,
+        "usage": 0,
+        "limit_remaining": 100
+      }
+    },
+    "gemini": {
+      "list_http": 200,
+      "models": [
+        "antigravity-preview-05-2026",
+        "antigravity-preview-09-2026",
+        "antigravity-preview-latest",
+        "deep-research-max-preview-04-2026",
+        "deep-research-preview-04-2026",
+        "gemini-2.5-computer-use-preview-10-2025",
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-image",
+        "gemini-2.5-flash-lite",
+        "gemini-2.5-flash-preview-tts",
+        "gemini-2.5-pro",
+        "gemini-2.5-pro-preview-tts",
+        "gemini-3-flash-preview",
+        "gemini-3-pro-image",
+        "gemini-3-pro-image-preview",
+        "gemini-3.1-flash-image",
+        "gemini-3.1-flash-image-preview",
+        "gemini-3.1-flash-lite",
+        "gemini-3.1-flash-lite-image",
+        "gemini-3.1-flash-lite-preview",
+        "gemini-3.1-flash-tts-preview",
+        "gemini-3.1-pro-preview",
+        "gemini-3.1-pro-preview-customtools",
+        "gemini-3.5-flash",
+        "gemini-3.5-flash-lite",
+        "gemini-3.5-transcribe",
+        "gemini-3.6-flash",
+        "gemini-3.7-flash",
+        "gemini-3.8-flash",
+        "gemini-3.8-flash-lite-tts",
+        "gemini-3.8-flash-tts",
+        "gemini-4-argon",
+        "gemini-4-carbon",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
+        "gemini-flash-latest",
+        "gemini-flash-lite-latest",
+        "gemini-nano-banana-2.1",
+        "gemini-nano-banana-3",
+        "gemini-omni-1.1-flash",
+        "gemini-omni-1.2-flash",
+        "gemini-omni-flash-preview",
+        "gemini-pro-latest",
+        "gemini-robotics-er-2-preview",
+        "gemini-transcribe-1",
+        "gemma-4-26b-a4b-it",
+        "gemma-4-31b-it",
+        "lyria-3-clip-preview",
+        "lyria-3-pro-preview",
+        "lyria-3.5",
+        "lyria-4",
+        "nano-banana-pro-preview"
+      ]
+    }
+  },
+  "total_live_calls": 9
+}

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, ApiError, ask, type Conversation, type Me, type Message, type Persona, type Stage } from "./api";
+import { api, ApiError, ask, type AuthMode, type Conversation, type Me, type Message, type Persona, type Stage } from "./api";
+import { Governance } from "./components/Governance";
 import { MessageView, Progress } from "./components/MessageView";
 import { SourceViewer } from "./components/SourceViewer";
 
@@ -11,12 +12,48 @@ const EXAMPLES = [
 
 export default function App() {
   const [me, setMe] = useState<Me | null>(null);
+  const [mode, setMode] = useState<AuthMode>("session");
   const [checking, setChecking] = useState(true);
   useEffect(() => {
-    api.me().then(setMe, () => setMe(null)).finally(() => setChecking(false));
+    // Default to real sign-in; the persona picker only appears if the server says dev mode.
+    api.authMode().then((m) => setMode(m.mode), () => setMode("session"))
+      .finally(() => api.me().then(setMe, () => setMe(null)).finally(() => setChecking(false)));
   }, []);
   if (checking) return <p className="p-6 text-slate-500" aria-live="polite">Loading…</p>;
-  return me ? <Workspace me={me} onSignOut={() => api.logout().finally(() => setMe(null))} /> : <PersonaGate onSignedIn={setMe} />;
+  if (me) return <Workspace me={me} onSignOut={() => api.logout(me.auth_mode).finally(() => setMe(null))} />;
+  return mode === "dev_persona" ? <PersonaGate onSignedIn={setMe} /> : <LoginForm onSignedIn={setMe} />;
+}
+
+function LoginForm({ onSignedIn }: { onSignedIn: (m: Me) => void }) {
+  const [emp, setEmp] = useState("");
+  const [pw, setPw] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true); setError(null);
+    api.passwordLogin(emp.trim(), pw)
+      .then(onSignedIn, (err: unknown) => setError(err instanceof Error ? err.message : "Sign-in failed."))
+      .finally(() => { setBusy(false); setPw(""); });
+  };
+  return (
+    <main className="mx-auto mt-16 max-w-sm p-6">
+      <h1 className="text-2xl font-semibold text-slate-900">SHANK CORP Knowledge Assistant</h1>
+      <p className="mt-1 text-sm text-slate-600">Sign in with your employee ID. All data is synthetic.</p>
+      <form onSubmit={submit} className="mt-4 grid gap-3 text-sm">
+        <label>Employee ID
+          <input value={emp} onChange={(e) => setEmp(e.target.value)} autoComplete="username" required maxLength={16}
+            className="mt-1 w-full rounded border border-slate-300 p-2" />
+        </label>
+        <label>Password
+          <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" required maxLength={256}
+            className="mt-1 w-full rounded border border-slate-300 p-2" />
+        </label>
+        {error && <p role="alert" className="rounded-md bg-red-50 p-2 text-red-800">{error}</p>}
+        <button type="submit" disabled={busy} className="rounded-md bg-blue-700 px-3 py-2 font-medium text-white disabled:opacity-50">Sign in</button>
+      </form>
+    </main>
+  );
 }
 
 function DevBanner() {
@@ -69,6 +106,7 @@ function Workspace({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
   const [question, setQuestion] = useState("");
   const [viewer, setViewer] = useState<{ mid: string; n: number; kind?: "document" | "sql" } | null>(null);
   const [navOpen, setNavOpen] = useState(false);
+  const [docsOpen, setDocsOpen] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -119,7 +157,7 @@ function Workspace({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
 
   return (
     <div className="flex h-screen flex-col">
-      <DevBanner />
+      {me.auth_mode === "dev_persona" && <DevBanner />}
       <header className="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-2">
         <div className="flex items-center gap-2">
           <button type="button" className="rounded-md border border-slate-300 px-2 py-1 text-sm md:hidden"
@@ -130,7 +168,10 @@ function Workspace({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
         </div>
         <div className="flex items-center gap-3 text-sm">
           <span className="hidden text-slate-600 sm:inline">{me.full_name} · {me.department.toUpperCase()} {me.grade}</span>
-          <button type="button" onClick={onSignOut} className="rounded-md border border-slate-300 px-2 py-1 hover:bg-slate-100">Switch persona</button>
+          <button type="button" onClick={() => setDocsOpen(true)} className="rounded-md border border-slate-300 px-2 py-1 hover:bg-slate-100">Documents</button>
+          <button type="button" onClick={onSignOut} className="rounded-md border border-slate-300 px-2 py-1 hover:bg-slate-100">
+            {me.auth_mode === "dev_persona" ? "Switch persona" : "Sign out"}
+          </button>
         </div>
       </header>
       <div className="flex min-h-0 flex-1">
@@ -188,6 +229,7 @@ function Workspace({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
           </form>
         </main>
       </div>
+      {docsOpen && <Governance department={me.department} onClose={() => setDocsOpen(false)} />}
       {viewer && <SourceViewer messageId={viewer.mid} number={viewer.n} kind={viewer.kind} onClose={() => setViewer(null)} />}
     </div>
   );

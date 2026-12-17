@@ -6,14 +6,36 @@ exclusive lock, so out-of-process ingestion must not run while the API is up (BA
 
 from __future__ import annotations
 
-from shank_assistant.api.app import ApiServices, create_app
+import threading
+
+from shank_assistant.api.app import ApiServices, Sessions, create_app
 from shank_assistant.api.dev_sessions import DevSessions
+from shank_assistant.api.governance_routes import AdminOps
 from shank_assistant.api.history import ConversationStore
 from shank_assistant.app.container import build_answer_service, open_app
+from shank_assistant.auth.credentials import CredentialStore
 from shank_assistant.auth.data_access import authorized_datasets
+from shank_assistant.auth.login import LoginService
+from shank_assistant.auth.sessions import LoginThrottle, SessionStore, ThrottleRule
 from shank_assistant.citations.resolver import CitationResolver
 from shank_assistant.core.config import PROJECT_ROOT, Settings, load_settings
+from shank_assistant.indexing.index_build import build_and_activate
+from shank_assistant.ingestion.domain_classifier import DomainClassifier
+from shank_assistant.ingestion.governance import Governance, load_taxonomy
 from shank_assistant.ingestion.pipeline import Ingestor
+from shank_assistant.retrieval.dense import DenseRetriever
+
+
+def _close_dense(obj: object, depth: int = 0) -> None:
+    """Close every DenseRetriever reachable through retriever/dense attributes."""
+    if isinstance(obj, DenseRetriever):
+        obj.close()
+        return
+    if depth < 4:
+        for name in ("retriever", "dense"):
+            child = getattr(obj, name, None)
+            if child is not None:
+                _close_dense(child, depth + 1)
 
 
 def build_services(settings: Settings | None = None) -> ApiServices:
@@ -22,6 +44,38 @@ def build_services(settings: Settings | None = None) -> ApiServices:
     answers = build_answer_service(app, keep_open=True)
     # The ingestor is used only for its parse cache key (parser + OCR engine identity).
     ing = Ingestor(s, app.catalog, app.audit, app.directory, root=PROJECT_ROOT)
+    a = s.auth
+    creds = CredentialStore(app.engine, a.password_min_length)
+    store = SessionStore(app.engine, a.session_idle_min, a.session_absolute_min)
+    window, lock = a.failure_window_min * 60, a.lockout_min * 60
+    throttle = LoginThrottle(
+        app.engine,
+        ThrottleRule(a.max_failures_account, window, lock),
+        ThrottleRule(a.max_failures_address, window, lock),
+    )
+    gen_lock = threading.Lock()
+
+    def reindex() -> None:
+        # The API process owns the embedded Qdrant store: no answer may run while it is swapped.
+        with gen_lock:
+            _close_dense(answers)  # releases the exclusive store lock; reopened on next query
+            build_and_activate(
+                app.catalog, app.embedder, s.qdrant_path, contextual=s.embedding.contextual_prefix
+            )
+
+    gov = Governance(
+        catalog=app.catalog,
+        audit=app.audit,
+        directory=app.directory,
+        ingestor=Ingestor(s, app.catalog, app.audit, app.directory, root=PROJECT_ROOT),
+        reindex=reindex,
+        upload_dir=s.data_path / "uploads",
+        classifier=DomainClassifier(),
+        taxonomy=load_taxonomy(),
+        max_bytes=int(s.ingestion.max_file_mb * 1024 * 1024),
+        allowed_ext=tuple(s.ingestion.allowed_extensions),
+    )
+    sessions: Sessions = DevSessions(s.api.session_ttl_min) if s.api.dev_identities else store
     return ApiServices(
         settings=s,
         catalog=app.catalog,
@@ -34,11 +88,17 @@ def build_services(settings: Settings | None = None) -> ApiServices:
             s.api.retention_days,
             data_access=lambda u: set(authorized_datasets(u, app.directory)),
         ),
-        sessions=DevSessions(s.api.session_ttl_min),
+        sessions=sessions,
         model_name=s.generation.model,
         prompt_name=s.generation.prompt,
         audit=app.audit,
         sql=getattr(answers, "sql", None),
+        login=None
+        if s.api.dev_identities
+        else LoginService(creds, store, throttle, app.directory, app.audit),
+        governance=gov,
+        admin=AdminOps(creds, store, app.audit),
+        gen_lock=gen_lock,
     )
 
 

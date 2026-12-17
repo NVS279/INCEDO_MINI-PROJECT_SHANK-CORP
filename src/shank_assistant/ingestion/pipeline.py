@@ -148,7 +148,12 @@ class Ingestor:
             {"declared_owner": meta["owner"]},
         )
 
-    def ingest_item(self, uploader: UserContext, meta: dict[str, str]) -> ItemResult:
+    def ingest_item(
+        self, uploader: UserContext, meta: dict[str, str], review: bool = True
+    ) -> ItemResult:
+        """`review=True` is the documented seed import (acts as the recorded approvers).
+        `review=False` is a user upload (Phase 6): stops at in_review; humans approve via
+        `ingestion/governance.py`. Nothing is indexed before approval either way."""
         t0 = time.perf_counter()
         doc_id = meta["doc_id"]
         try:
@@ -224,7 +229,11 @@ class Ingestor:
                 "ocr_conf": parsed.ocr_mean_confidence,
             },
         )
-        status = self._review_and_publish(uploader, doc)
+        if review:
+            status = self._review_and_publish(uploader, doc)
+        else:
+            self.catalog.clear_approvals(doc.doc_id)  # new content => fresh approvals
+            status = "pending_review"
         return ItemResult(
             doc_id,
             status,

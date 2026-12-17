@@ -61,7 +61,11 @@ def make_services(
     ingested: Any, corpus_root: Any, llm: Any | None = None, sql_db: Any | None = None
 ) -> ApiServices:
     s = ingested.settings
-    s = s.model_copy(update={"api": s.api.model_copy(update={"dev_personas": PERSONAS})})
+    # Phase 6: production default is real login; these Phase 4/5 suites use the local persona
+    # stand-in explicitly (it still refuses any non-loopback bind).
+    s = s.model_copy(
+        update={"api": s.api.model_copy(update={"dev_personas": PERSONAS, "dev_identities": True})}
+    )
     dense = DenseRetriever(ingested.catalog, ingested.embedder, s.qdrant_path, s.retrieval,
                            ingested.audit)  # fmt: skip
     sparse = SparseIndex(ingested.engine) if s.retrieval.strategy != "dense" else None

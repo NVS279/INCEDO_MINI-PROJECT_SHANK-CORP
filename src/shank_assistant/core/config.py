@@ -59,11 +59,25 @@ class ProviderConfig(_Strict):
     base_url: str | None = None
     model: str | None = None
     eligibility: Literal["local", "pending_phase6", "eligible", "blocked_terms", "unavailable"]
+    # Phase 6 zero-cost controls: explicit model allowlist (verified free) + conservative limits
+    # set BELOW the provider's documented free-tier limits. 0 = no requests allowed.
+    models_allowed: tuple[str, ...] = ()
+    rpm: int = Field(default=0, ge=0)
+    rpd: int = Field(default=0, ge=0)
+    tpm: int = Field(default=0, ge=0)
+    tpd: int = Field(default=0, ge=0)
 
     @model_validator(mode="after")
     def _hosted_needs_eligibility(self) -> ProviderConfig:
         if self.kind == "hosted" and self.enabled and self.eligibility != "eligible":
             raise ValueError("a hosted provider can only be enabled when eligibility == 'eligible'")
+        if self.kind == "hosted" and self.enabled:
+            if self.model is None or self.model not in self.models_allowed:
+                raise ValueError("hosted model must be in models_allowed (verified free)")
+            if self.host == "openrouter.ai" and not self.model.endswith(":free"):
+                raise ValueError("OpenRouter models must be ':free' variants")
+            if min(self.rpm, self.rpd) <= 0:
+                raise ValueError("hosted provider needs explicit rpm/rpd quota limits")
         return self
 
 
@@ -259,13 +273,29 @@ class ApiConfig(_Strict):
     host: str = "127.0.0.1"
     port: int = Field(default=8000, gt=0, lt=65536)
     cors_origins: tuple[str, ...] = ("http://127.0.0.1:5173", "http://localhost:5173")
-    dev_identities: bool = True
+    dev_identities: bool = (
+        False  # Phase 6: real login; dev personas only for tests/explicit local use
+    )
     dev_personas: tuple[str, ...] = ()  # employee IDs offered in the persona picker
     session_ttl_min: int = Field(default=480, gt=0, le=1440)
     max_conversations: int = Field(default=200, gt=0)
     history_turns: int = Field(default=4, ge=0, le=20)  # earlier questions passed to rewrite
     retention_days: int = Field(default=30, gt=0)  # chat history expiry (spec 02-C)
     max_queue: int = Field(default=4, gt=0, le=50)  # waiting asks before "busy" (one LLM at a time)
+
+
+class AuthConfig(_Strict):
+    """Phase 6 real sign-in (ADR 0022). Times in minutes; throttle per account and per address."""
+
+    session_idle_min: int = Field(default=30, gt=0, le=480)
+    session_absolute_min: int = Field(default=480, gt=0, le=1440)
+    password_min_length: int = Field(default=12, ge=12, le=128)
+    max_failures_account: int = Field(default=5, gt=0, le=50)
+    max_failures_address: int = Field(default=20, gt=0, le=500)
+    failure_window_min: int = Field(default=15, gt=0)
+    lockout_min: int = Field(default=15, gt=0)
+    cookie_secure: bool = False  # http://127.0.0.1 only; REQUIRED true for any non-loopback bind
+    seed_accounts: tuple[str, ...] = ()  # demo employees given local passwords by the seed CLI
 
 
 class SqlConfig(_Strict):
@@ -300,11 +330,13 @@ class Settings(_Strict):
     context: ContextConfig = ContextConfig()
     generation: GenerationConfig
     api: ApiConfig = ApiConfig()
+    auth: AuthConfig = AuthConfig()
     sql: SqlConfig = SqlConfig()
 
     @model_validator(mode="after")
     def _hosted_mode_gate(self) -> Settings:
-        if self.mode == "hosted" and not self.security_gate.hosted_approved:
+        g = self.security_gate
+        if self.mode == "hosted" and not (g.hosted_approved or g.smoke_probes_approved):
             raise ValueError("hosted mode is blocked until the Phase 6 security gate is approved")
         return self
 

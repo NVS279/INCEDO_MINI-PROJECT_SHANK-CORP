@@ -18,6 +18,7 @@ it, so the answer never reveals that a restricted document exists.
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import time
 from collections.abc import Callable
@@ -55,6 +56,7 @@ from shank_assistant.generation.verification import (
     parse_draft,
     verify,
 )
+from shank_assistant.guardrails.payload_scan import scan as scan_payload
 from shank_assistant.indexing.catalog import Catalog
 from shank_assistant.query.plan import QueryPlan, understand
 from shank_assistant.query.router import RETRIEVAL_INTENTS
@@ -357,7 +359,9 @@ class AnswerService:
             ChatMessage(
                 role=Role.USER,
                 content=render_user(self.prompt, ev_text, question, scope.label(), notes),
-                classification=level,
+                # The typed question is the employee's own text: never weaker than INTERNAL, so
+                # hosted generation always needs explicit internal-egress opt-in (Phase 6).
+                classification=max(level, Classification.INTERNAL),
             ),
         )
         g = self.s.generation
@@ -368,7 +372,16 @@ class AnswerService:
             max_tokens=g.max_tokens,
             temperature=0.0,
             deadline_s=g.timeout_s,
+            # item-level approval: only the synthetic corpus is ever approved for egress; the
+            # config switch (egress.allow_internal_with_approval) is still required on top.
+            internal_egress_approved=all(e.doc.synthetic for e in shown_ev),
+            payload_scan_passed=not scan_payload(m.content for m in messages),
         )
+        base.route["egress"] = {
+            "classification": req.classification.name,
+            "scan_passed": req.payload_scan_passed,
+            "internal_approved": req.internal_egress_approved,
+        }
         progress("generating")
         t = time.perf_counter()
         draft: AnswerDraft | None = None
@@ -378,12 +391,25 @@ class AnswerService:
         try:
             # Inside the try: the provider status probe is egress too; a denied probe must give
             # "unavailable", never an unhandled error (exp_019 check: offline + external host).
+            routed = getattr(self.llm, "self_admits", False)  # Phase 6 RoutedLLM admits itself
+            if routed:
+                self.llm.release_heavy = self.retriever.release_heavy  # type: ignore[attr-defined]
             llm_need = max(0.0, g.est_ram_gb - self.llm.resident_gb()) + r.min_free_ram_gb
-            if available_ram_gb() < llm_need and self.retriever.release_heavy():
+            if not routed and available_ram_gb() < llm_need and self.retriever.release_heavy():
                 base.route["reranker_unloaded"] = True
-            with self.lock.admit(g.model, g.est_ram_gb, self.llm.resident_gb()):
+            admit = (
+                contextlib.nullcontext()
+                if routed
+                else self.lock.admit(g.model, g.est_ram_gb, self.llm.resident_gb())
+            )
+            with admit:
                 for attempt in range(2):  # one bounded repair attempt for invalid JSON
                     out = self.llm.generate(req)
+                    base.route["provider"] = {
+                        "name": out.provider,
+                        "model": out.model,
+                        "skipped": list(out.fallback_from),
+                    }
                     base.llm_stats = {**self.llm.last_stats, "attempts": attempt + 1}
                     base.model_output = out.text
                     draft = parse_draft(out.text)

@@ -90,6 +90,11 @@ def _build_sparse(
         raise ValidationFailed(f"sparse index fts_{rev} has {rows} rows, expected {len(items)}")
 
 
+def embed_key(doc: DocumentRecord, chunk: ChunkRecord, embedder: Embedder, contextual: bool) -> str:
+    text = embed_input(doc, chunk, contextual)
+    return hashlib.sha256(f"{embedder.model_id}|{embedder.dim}\n{text}".encode()).hexdigest()
+
+
 def get_active(catalog: Catalog) -> ActiveIndex | None:
     raw = catalog.get_meta(ACTIVE_KEY)
     return ActiveIndex(**json.loads(raw)) if raw else None
@@ -111,22 +116,36 @@ def build_and_activate(
         if fts_count(catalog.engine, rev) != current.chunks:
             _build_sparse(catalog, rev, items)
         return current, False
+    reused_count = 0
     with QdrantVectorStore(qdrant_path) as store:
         if not store.exists(collection):
             store.create(collection, embedder.dim)
+            # Reuse a stored vector only if its embedding key (sha256 of embedder id + the exact
+            # embedded text) matches: identical input to the identical model => identical vector.
+            keys = {c.chunk_id: embed_key(d, c, embedder, contextual) for d, c in items}
+            reuse: dict[str, list[float]] = {}
+            if current is not None and current.dim == embedder.dim:
+                old = store.vectors(current.collection, list(keys))
+                reuse = {cid: v for cid, (k, v) in old.items() if keys.get(cid) == k}
             for i in range(0, len(items), batch):
                 part = items[i : i + batch]
-                vectors = embedder.embed_documents([embed_input(d, c, contextual) for d, c in part])
+                todo = [(d, c) for d, c in part if c.chunk_id not in reuse]
+                fresh = embedder.embed_documents([embed_input(d, c, contextual) for d, c in todo])
+                new = dict(zip([c.chunk_id for _, c in todo], fresh, strict=True))
+                vectors = [reuse.get(c.chunk_id) or new[c.chunk_id] for _, c in part]
                 store.upsert(
                     collection,
                     [c.chunk_id for _, c in part],
                     vectors,
-                    [payload_for(d, c) for d, c in part],
+                    # ekey is stored but NOT part of the revision hash (payload_for)
+                    [{**payload_for(d, c), "ekey": keys[c.chunk_id]} for d, c in part],
                 )
+            reused_count = len(reuse)
         n = store.count(collection)
     if n != len(items):
         raise ValidationFailed(f"index {collection} has {n} points, expected {len(items)}")
     _build_sparse(catalog, rev, items)
     active = ActiveIndex(rev, collection, embedder.model_id, embedder.dim, n)
     catalog.set_meta(ACTIVE_KEY, json.dumps(active.__dict__))
+    catalog.set_meta("last_build_reused_vectors", str(reused_count))
     return active, True

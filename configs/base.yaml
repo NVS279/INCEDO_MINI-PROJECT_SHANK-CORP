@@ -26,24 +26,42 @@ egress:
   allow_internal_with_approval: false   # internal data stays local unless explicitly approved
 
 providers:                       # order = candidate fallback order; final order benchmarked in Phase 7
-  gemini:
-    enabled: false
-    kind: hosted
-    host: "generativelanguage.googleapis.com"
-    model: null
-    eligibility: "pending_phase6"      # free tier trains on inputs -> synthetic/public only
+  # Phase 6 (2026-12-17): ids verified live (docs/experiments/p6_providers/verification.json);
+  # limits set BELOW the free limits (Groq: account headers; others: provider docs). Disabled
+  # here (offline default); enabled only by the opt-in profile configs/profiles/hosted.yaml.
   groq:
     enabled: false
     kind: hosted
     host: "api.groq.com"
-    model: null
-    eligibility: "pending_phase6"
+    model: "openai/gpt-oss-20b"
+    eligibility: "eligible"            # Free plan; account headers: 100 req/day, 8000 tok/min
+    models_allowed: ["openai/gpt-oss-20b"]
+    rpm: 10
+    rpd: 80
+    tpm: 6000
+    tpd: 100000
+  gemini:
+    enabled: false
+    kind: hosted
+    host: "generativelanguage.googleapis.com"
+    model: "gemini-3.1-flash-lite"
+    eligibility: "eligible"            # free tier: inputs may be used to improve products -> synthetic/public only
+    models_allowed: ["gemini-3.1-flash-lite"]
+    rpm: 5
+    rpd: 50
+    tpm: 100000
+    tpd: 200000
   openrouter:
     enabled: false
     kind: hosted
     host: "openrouter.ai"
-    model: null
-    eligibility: "pending_phase6"      # terms text suggests credit purchase; re-verify in Phase 6
+    model: "nvidia/nemotron-3.5-lightning:free"
+    eligibility: "eligible"            # ':free' only, $0 pricing verified, account is_free_tier=true, no credits
+    models_allowed: ["nvidia/nemotron-3.5-lightning:free"]
+    rpm: 10
+    rpd: 40
+    tpm: 0
+    tpd: 0
   ollama:
     enabled: true
     kind: local
@@ -121,12 +139,25 @@ api:
   host: "127.0.0.1"                 # loopback only; dev personas refuse any other bind host
   port: 8000
   cors_origins: ["http://127.0.0.1:5173", "http://localhost:5173"]
-  dev_identities: true              # LOCAL DEVELOPMENT ONLY; replaced by real login in Phase 6
+  dev_identities: false             # Phase 6: real login (auth below). Persona picker = tests only
   dev_personas: ["SCE-0057", "SCE-0361", "SCE-0157", "SCE-0276", "SCE-0271", "SCE-0411"]  # synthetic demo employees
   session_ttl_min: 480
   history_turns: 4
   retention_days: 30
   max_queue: 4
+
+# ---- Phase 6 real sign-in (ADR 0022) ----
+auth:
+  session_idle_min: 30
+  session_absolute_min: 480
+  password_min_length: 12
+  max_failures_account: 5
+  max_failures_address: 20
+  failure_window_min: 15
+  lockout_min: 15
+  cookie_secure: false              # loopback http only; startup refuses a non-loopback bind without it
+  seed_accounts: ["SCE-0057", "SCE-0361", "SCE-0157", "SCE-0276", "SCE-0272", "SCE-0271",
+                  "SCE-0151", "SCE-0411", "SCE-0496", "SCE-0008", "SCE-0026", "SCE-0453"]
 
 # ---- Phase 5 secure structured data / NL->SQL (ADR 0020) ----
 sql:

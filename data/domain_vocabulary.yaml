@@ -1,0 +1,36 @@
+# Advisory domain classifier vocabulary (Phase 6, ADR 0022). Business rule data, not code.
+# The classifier NEVER grants or widens access: a strong mismatch between the declared owner and
+# the predicted department only quarantines the draft for cross-department review.
+# Terms are lower-case, matched on word boundaries; multi-word terms allowed.
+# Department vocabularies follow authority.yaml owner_taxonomy (topic != owner); a prediction
+# equal to the declared owner OR one of its declared co-owners counts as a match.
+departments:
+  finance: [invoice, invoices, payroll, ledger, general ledger, accounts payable, accounts receivable,
+            revenue, budget, budgets, forecast, ebitda, margin, tax, gst, tds, audit committee,
+            reconciliation, cash flow, capex, opex, vendor payment, journal entry, cost centre,
+            treasury, fiscal, quarter close, write-off, depreciation, statutory,
+            # owner_taxonomy: travel_expense_policy / expense_ledger are FINANCE documents
+            travel, per diem, reimbursement, expense claim, expense claims, mileage, corporate card,
+            travel advance, allowance]
+  hr: [leave, annual leave, sick leave, maternity, paternity, appraisal, performance review,
+       recruitment, hiring, onboarding, offboarding, attrition, salary band, compensation, grade,
+       employee handbook, grievance, disciplinary, notice period, probation, benefits,
+       headcount plan, training, learning and development, payslip, gratuity]
+  it: [laptop, password, vpn, firewall, ticket, incident, helpdesk, service desk, access request,
+       active directory, patch, server, backup, endpoint, mfa, phishing, software licence,
+       asset refresh, network, wifi, outage, change request, sso]
+  sales: [pipeline, opportunity, opportunities, quota, lead, leads, prospect, discount, deal,
+          proposal, crm, win rate, territory, account executive, commission, renewal, upsell,
+          pricing approval, closed won, closed lost]
+  operations: [sla, service credit, client, clients, service level, delivery, escalation,
+               first response, resolution time, gold plan, silver plan, bronze plan, onboarding plan,
+               runbook, uptime, service review, support tier, logistics, facility schedule]
+  legal: [contract, msa, nda, indemnity, liability, clause, governing law, litigation,
+          compliance, regulatory, privacy notice, data protection, intellectual property,
+          termination for cause, arbitration, counterparty, legal hold]
+  executive: [board, board meeting, strategy, transformation, merger, acquisition, investor,
+              shareholder, ceo, leadership offsite, executive committee, code name]
+  # owner_taxonomy: facilities_safety / procurement_policy / facilities_dataset
+  admin: [facilities, facility, maintenance, visitor, canteen, office supplies, parking, courier,
+          housekeeping, seating, fire drill, evacuation, procurement, purchase order, rate card,
+          vendor onboarding, pantry, security guard]
