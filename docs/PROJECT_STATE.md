@@ -1,12 +1,10 @@
 # PROJECT STATE (read first each session; keep ≤ 60 lines)
-**Current phase:** 11A DONE (frontend/branding/UX, 21:57→22:20 IST; ADR 0029, `docs/phases/phase-11a-report.md`),
-**awaiting the user's gate decision. Next (only after approval): 11B (final evaluation, delivery) → Phase 10 optional → final
-regression.** 11A: frontend only (no RAG/auth/eval change); vitest 25 passed; live Playwright walkthrough 3/3; both real-model
-smoke questions ended "Low memory" (admission) → D11A-1. Phase 9: approved with deferrals (18 Dec). Elapsed total ≈ 17.8 h.
-P9 measured: local dev p50 38.8→49.2 s, p95 84.4→96.1 s (memory pressure/model reloads likely; regression not conclusively
-excluded; local target NOT met); hosted dev p50 3.8 s (n=8); SQL during a local generation 0.05–0.09 s (was ≈60 s queue).
-Closing pass: atomic quota reserve/settle; dashboard browser walkthrough (admin OK, employee 403, no leaks); cancel/stall/lock
-tests. Final check: 638 passed, coverage 83 %, ruff/mypy clean; vitest 19 passed. Hosted used in P9: 6 attempts (closing pass: 0).
+**Current phase:** 11B DONE (final QA/eval/delivery, 22:45→23:30 IST 18 Dec; `docs/phases/phase-11b-report.md`),
+**awaiting the user's 11B gate decision. Phase 10 NOT started (postponed).** 11B: protocol frozen first (`e2cf15b`); no answer-pipeline
+change; unseen `confirm_p11b` 11/12 (L), `confirm_p7b` 12/12 (L), held-out 68/80 (replay); Edge walkthrough 4/4 incl. local CHRO
+answer 45.8 s and upload→independent approval→publish; hosted p50 3.4 s (n=27), local p50 30.8 s (n=5); check 638 passed, cov 83 %,
+vitest 25; 0 leaks. Final summary `docs/FINAL_EVALUATION.md`; demo `docs/DEMO_GUIDE.md`. Quota left 18 Dec UTC: Gemini 11, Groq ≈0;
+reset 05:30 IST. Elapsed total ≈ 18.6 h. Phase 11A approved with deferrals (18 Dec).
 **Phase 8 decision (user):** APPROVED WITH DEFERRALS — simulated held-out 46/46; live 13/14 (92.9 %) < 95 % (wording
 corrected); 0 leaks; benign FPR 0/40; residual: plain-text poisoning (dept review), OCR-confidence trade-off, eval sets share an
 author/attack families. Official P7/P8 numbers unchanged.
@@ -76,5 +74,5 @@ Experiment: `scripts/run_experiment.py CONFIG --mode retrieval|full [--variant V
 7. `tasks.py check` ≈ 2.5 min (377 tests, coverage 84 %).
 8. 360 Total Security blocks assistant PowerShell → use Bash/Python.
 
-## Next — only after the user's Phase 7 decision
-Phase 7B per `docs/experiments/p7/PHASE_7B_PLAN.md` (Groq ~30 req at 05:30 IST rolling; Gemini from 13:30 IST). User to review `var/review/judge_calibration_calib_local_v3.md` (18 priority cases) and `data/eval/confirm_p7b.yaml` labels.
+## Next — only after the user's 11B gate decision
+Demo per `docs/DEMO_GUIDE.md` (fresh quota after 05:30 IST). Optional after the gate: BACKLOG D11B-*, D11A-5/6 UI polish, Phase 10 (postponed).

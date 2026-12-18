@@ -1,4 +1,4 @@
-# Runbook (Phase 4 scope)
+# Runbook (final, Phase 11B; the per-phase sections below remain valid)
 | Task | Command | Notes |
 |---|---|---|
 | Fresh setup | `python scripts/tasks.py setup` | Creates `.tools/` (uv) and `.venv` from `uv.lock`; no admin |
@@ -72,3 +72,29 @@ retrieval fails closed until then, by design). `embedding model … not in var/m
   settled to actual use afterwards; failed/cancelled calls keep the estimate. Usage is in the Control Center and `provider_usage`.
 - **OCR confidence:** refreshed automatically after each publish/reindex in the API (new or changed scans only; audit
   `ocr_lowconf_refresh`). Full rebuild: `python scripts/ocr_confidence.py`; incremental: `--incremental`.
+
+## Demo configuration for a 16 GB Windows laptop (Phase 11B, measured 18 Dec 2026)
+Measured RAM: 15.7 GB total. With the Claude desktop app (≈4 GB), Chrome and WhatsApp open, free RAM was
+**5.3 GB** and both 11A smoke questions were refused by admission ("Low memory"). After stopping an old API
+process and closing other apps: **7.3 GB free**. The local answer path needs ≈3.6 GB (qwen2.5:3b, num_ctx 4096)
++ the 2.0 GB reserve `resources.min_free_ram_gb` (≈5.6 GB free needed before a local answer); the API with embedder, reranker and NLI loaded uses ≈1.3–2 GB.
+Safe order:
+1. Close browsers/IDEs/chat apps you do not need (keep one Edge window for the UI). Check: `python scripts/tasks.py resources`.
+2. Make sure no old `tasks.py run` / `run_api.py` is still running (Task Manager → python.exe); only one API may own the store.
+3. Start Ollama with one model slot (Git Bash, its own window):
+   `OLLAMA_MAX_LOADED_MODELS=1 OLLAMA_NUM_PARALLEL=1 OLLAMA_HOST=127.0.0.1:11434 ollama serve`
+4. Start the API: hosted demo `SHANK_PROFILE=hosted python scripts/tasks.py run`, or fully offline `python scripts/tasks.py run`.
+5. Open http://127.0.0.1:8000 in Edge; follow `docs/DEMO_GUIDE.md`. Ask one local (confidential) question first to warm the model.
+6. Afterwards: Ctrl+C the API, then stop Ollama.
+Hosted free quota resets at 05:30 IST (UTC midnight); configured daily caps: Groq 80 requests / 100k tokens, Gemini 50 / 200k.
+Usage so far: Control Center, or table `provider_usage` in `var/shank.db`.
+
+## Troubleshooting (final)
+| Symptom | Cause | Fix |
+|---|---|---|
+| "busy or low on resources" / Low memory | free RAM below model estimate + reserve | close apps, retry; never lower the reserve for a demo |
+| "free hosted quota is used up" | daily cap reached on all hosted providers and local model unavailable | start Ollama, or wait for 05:30 IST |
+| `Storage folder … already accessed` | a second process opened the embedded Qdrant store | stop the other API/eval process first |
+| Answer refused although the document exists | no quote could be verified, or relevance below threshold (fail-closed by design) | rephrase more specifically; see citations of related answers |
+| Login fails 5× | lockout 15 min | wait, or admin resets the password |
+| UI blank after code change | stale build | `python scripts/tasks.py ui-build` |

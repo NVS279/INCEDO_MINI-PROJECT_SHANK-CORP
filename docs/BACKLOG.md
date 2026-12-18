@@ -163,3 +163,15 @@ Approximate highlights (scans, partially quoted table rows) are acceptable when 
 | D11A-5 | UI quick wins (post-review): softer composer focus glow (titanium idle, cyan on typing); metallic ring avatar for assistant; move outcome hint below the answer; no Copy on system notes (stopped/cancelled); semantic colours for Control Center outcome bars; lift tertiary text to ≥4.5:1 (closes D11A-3) | deprioritised for 11B (deadline) | after 11B, if time | deferred |
 | D11A-6 | UI improvements: history grouped Today/Earlier; conversation title header; docked citation panel on wide screens (closes D11A-2); static ring mark on login | deprioritised for 11B (deadline) | after 11B, if time | deferred |
 
+
+## Phase 11B (2026-12-18) outcomes and open items (phase-11b-report.md)
+| ID | Item | Status |
+|---|---|---|
+| D11A-1 | Live verified local document answer | **closed** — CHRO confidential answer verified in Edge (45.8 s) with apps closed |
+| D9-6 (part) | Backup/restore drill | **done** for SQLite catalog + business DB (scratch copy); Qdrant store not drilled (rebuild via `ingest`) |
+| D11B-1 | Held-out 80 not re-run live in 11B (quota); final number is a replay of 7B answers | open — re-run after a quota reset if needed |
+| D11B-2 | Faithfulness / independent judge calibration unmeasured (no non-Gemini free judge quota) | open |
+| D11B-3 | 3B local model miscopies numbers / rewrites scanned-table rows → fail-closed refusals; loosening verification rejected | open (larger local model or GPU) |
+| D11B-4 | nDCG not implemented in the retrieval evaluator | open |
+| D11B-5 | Test upload `UPL-D1EC9B11E2` (synthetic "Shift handover checklist P11B") left published | retire if unwanted |
+| D11B-6 | Fresh-clone install on a second machine not executed | open |

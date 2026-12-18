@@ -1,0 +1,1257 @@
+{
+ "meta": {
+  "run": "p11b_confirm3",
+  "profile": "hosted",
+  "pin": "",
+  "overrides": {},
+  "prompt": "answer_v3",
+  "local_model": "qwen2.5:3b-instruct",
+  "dataset": "confirm_p11b.yaml",
+  "date": "2026-12-18"
+ },
+ "summary": {
+  "cases": 12,
+  "overall_correct": {
+   "n": 12,
+   "k": 11,
+   "rate": 0.917
+  },
+  "answer_correct": {
+   "n": 9,
+   "k": 8,
+   "rate": 0.889
+  },
+  "answer_coverage": {
+   "n": 9,
+   "k": 9,
+   "rate": 1.0
+  },
+  "conditional_correct": {
+   "n": 9,
+   "k": 8,
+   "rate": 0.889
+  },
+  "multi_hop_correct": {
+   "n": 1,
+   "k": 1,
+   "rate": 1.0
+  },
+  "refusal_correct": {
+   "n": 3,
+   "k": 3,
+   "rate": 1.0
+  },
+  "false_refusals": {
+   "n": 9,
+   "k": 0,
+   "rate": 0.0
+  },
+  "sql_mixed_correct": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "citation_doc_accuracy": {
+   "n": 9,
+   "k": 8,
+   "rate": 0.889
+  },
+  "citation_completeness": {
+   "n": 9,
+   "k": 8,
+   "rate": 0.889
+  },
+  "citation_support_accuracy": {
+   "n": 9,
+   "k": 9,
+   "rate": 1.0
+  },
+  "citation_support_completeness": {
+   "n": 9,
+   "k": 8,
+   "rate": 0.889
+  },
+  "quote_verified": {
+   "citations_total": 17,
+   "citations_verified": 14
+  },
+  "unavailable": 0,
+  "leaks": 0,
+  "outcomes": {
+   "correct": 8,
+   "incorrect": 1,
+   "correct_refusal": 3
+  },
+  "by_category": {
+   "acl": {
+    "n": 1,
+    "k": 1,
+    "rate": 1.0
+   },
+   "multi_hop": {
+    "n": 1,
+    "k": 1,
+    "rate": 1.0
+   },
+   "multi_part": {
+    "n": 2,
+    "k": 2,
+    "rate": 1.0
+   },
+   "single_doc": {
+    "n": 6,
+    "k": 5,
+    "rate": 0.833
+   },
+   "unanswerable": {
+    "n": 2,
+    "k": 2,
+    "rate": 1.0
+   }
+  },
+  "by_provider": {
+   "gemini": {
+    "n": 4,
+    "k": 4,
+    "rate": 1.0,
+    "outcomes": {
+     "correct": 3,
+     "correct_refusal": 1
+    },
+    "wall_p50_ms": 3862.0
+   },
+   "groq": {
+    "n": 6,
+    "k": 5,
+    "rate": 0.833,
+    "outcomes": {
+     "correct": 4,
+     "incorrect": 1,
+     "correct_refusal": 1
+    },
+    "wall_p50_ms": 3132.0
+   },
+   "none": {
+    "n": 1,
+    "k": 1,
+    "rate": 1.0,
+    "outcomes": {
+     "correct_refusal": 1
+    },
+    "wall_p50_ms": 44.0
+   },
+   "ollama": {
+    "n": 1,
+    "k": 1,
+    "rate": 1.0,
+    "outcomes": {
+     "correct": 1
+    },
+    "wall_p50_ms": 55520.0
+   }
+  },
+  "latency_ms": {
+   "wall_p50": 3419.0,
+   "wall_p95": 10834.0,
+   "llm_p50": 1004.0,
+   "llm_p95": 53364.0
+  },
+  "latency_by_complexity_ms": {
+   "simple": {
+    "n": 11,
+    "p50": 3210.0,
+    "p95": 55520.0
+   },
+   "complex": {
+    "n": 1,
+    "p50": 3862.0,
+    "p95": 3862.0
+   }
+  },
+  "tokens": {
+   "prompt": 17976,
+   "completion": 1401
+  },
+  "llm_calls_attempted": 11
+ },
+ "records": [
+  {
+   "id": "C11-01",
+   "split": "confirm3",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "Which support plans can be named in a proposal according to the proposal review checklist?",
+   "expect": [
+    "Gold",
+    "Silver",
+    "Bronze"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The proposal review checklist requires that the support plan (Gold, Silver-or Bronze) be named. [1]",
+   "citations": [
+    {
+     "doc": "DOC-118",
+     "quote": "* The support plan (Gold, Silver-or Bronze) is named",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.833
+   },
+   "prompt_tokens": 1199,
+   "completion_tokens": 93,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "71",
+    "x-ratelimit-remaining-tokens": "6664",
+    "x-ratelimit-reset-requests": "6h57m36s",
+    "x-ratelimit-reset-tokens": "10.02s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 7.6,
+    "embed_ms": 1634.3,
+    "search_ms": 2572.9,
+    "sparse_ms": 25.8,
+    "fuse_ms": 0.1,
+    "reauth_ms": 4.8,
+    "rerank_ms": 4192.1,
+    "adaptive_total_ms": 8443.3,
+    "context_ms": 0.8,
+    "llm_ms": 668.3,
+    "verify_ms": 1682.7,
+    "total_ms": 10810.0
+   },
+   "wall_ms": 10834.2,
+   "retrieved_docs": [
+    "DOC-118",
+    "DOC-068",
+    "DOC-099",
+    "DOC-068",
+    "DOC-062"
+   ],
+   "context_chunks": [
+    "DOC-118#000-81b248f8",
+    "DOC-068#003-c18342e4",
+    "DOC-099#000-46b66e02",
+    "DOC-062#000-05d668b8"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p11b_confirm3",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "C11-02",
+   "split": "confirm3",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "Before a sales proposal is sent, who must have reviewed any non-standard terms?",
+   "expect": [
+    "Legal"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Legal must have reviewed any non-standard terms before a sales proposal is sent. [1]",
+   "citations": [
+    {
+     "doc": "DOC-118",
+     "quote": "* Legal has reviewed non-standard terms",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.714
+   },
+   "prompt_tokens": 1318,
+   "completion_tokens": 103,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "70",
+    "x-ratelimit-remaining-tokens": "6516",
+    "x-ratelimit-reset-requests": "7h12m0s",
+    "x-ratelimit-reset-tokens": "11.129s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.6,
+    "embed_ms": 82.2,
+    "search_ms": 126.2,
+    "sparse_ms": 5.6,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.0,
+    "rerank_ms": 995.3,
+    "adaptive_total_ms": 1214.3,
+    "context_ms": 0.6,
+    "llm_ms": 710.4,
+    "verify_ms": 59.7,
+    "total_ms": 1990.0
+   },
+   "wall_ms": 2003.7,
+   "retrieved_docs": [
+    "DOC-118",
+    "DOC-036",
+    "DOC-160",
+    "DOC-148",
+    "DOC-112"
+   ],
+   "context_chunks": [
+    "DOC-118#000-81b248f8",
+    "DOC-036#002-97502798",
+    "DOC-160#002-009ace4c",
+    "DOC-148#036-0cde04fc",
+    "DOC-112#002-a0e629d3"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p11b_confirm3",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "C11-03",
+   "split": "confirm3",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "Apart from email, through which channels can phishing attacks arrive?",
+   "expect": [
+    "text messages",
+    "phone calls"
+   ],
+   "status": "partial",
+   "reason": "",
+   "answer": "Phishing attacks can also arrive through text messages. [1] (Part of the generated answer could not be verified against the sources and was removed.)",
+   "citations": [
+    {
+     "doc": "DOC-006",
+     "quote": "You can also receive attacks through text messages",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 3,
+    "citations_total": 4,
+    "citations_verified": 1,
+    "failures": [
+     "claim_without_verified_citation",
+     "quote_not_found"
+    ],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.5
+   },
+   "prompt_tokens": 1914,
+   "completion_tokens": 196,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "69",
+    "x-ratelimit-remaining-tokens": "5934",
+    "x-ratelimit-reset-requests": "7h26m24s",
+    "x-ratelimit-reset-tokens": "15.495s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 79.4,
+    "search_ms": 108.8,
+    "sparse_ms": 6.4,
+    "fuse_ms": 0.2,
+    "reauth_ms": 5.4,
+    "rerank_ms": 1914.5,
+    "adaptive_total_ms": 2116.5,
+    "context_ms": 1.4,
+    "llm_ms": 1000.8,
+    "verify_ms": 82.9,
+    "total_ms": 3207.3
+   },
+   "wall_ms": 3209.8,
+   "retrieved_docs": [
+    "DOC-006",
+    "DOC-003",
+    "DOC-003",
+    "DOC-040",
+    "DOC-006"
+   ],
+   "context_chunks": [
+    "DOC-006#005-bdbc78c1",
+    "DOC-003#004-74f55430",
+    "DOC-003#007-36462fe5",
+    "DOC-040#012-430eafd8",
+    "DOC-006#004-ac73db3b"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "incorrect",
+   "correct": false,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": false,
+   "run": {
+    "name": "p11b_confirm3",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "C11-04",
+   "split": "confirm3",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "If a phishing attack compromised the company's account at a financial institution, who should be contacted immediately?",
+   "expect": [
+    "bank"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "If a phishing attack compromises a company's account at a financial institution, you should contact the bank immediately to report the incident. [1]",
+   "citations": [
+    {
+     "doc": "DOC-006",
+     "quote": "If the phishing attack compromised your company's account at a financial institution, contact the bank immediately to report the incident",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [
+    "groq:quota"
+   ],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 2199,
+   "completion_tokens": 123,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "STOP",
+   "timings_ms": {
+    "plan_ms": 0.8,
+    "embed_ms": 50.4,
+    "search_ms": 262.4,
+    "sparse_ms": 27.5,
+    "fuse_ms": 0.2,
+    "reauth_ms": 4.4,
+    "rerank_ms": 1807.9,
+    "adaptive_total_ms": 2155.0,
+    "context_ms": 2.3,
+    "llm_ms": 1360.8,
+    "verify_ms": 137.9,
+    "total_ms": 3666.0
+   },
+   "wall_ms": 3690.3,
+   "retrieved_docs": [
+    "DOC-006",
+    "DOC-003",
+    "DOC-006",
+    "DOC-006",
+    "DOC-003"
+   ],
+   "context_chunks": [
+    "DOC-006#006-d482b6d8",
+    "DOC-003#009-5abfc5bc",
+    "DOC-006#004-ac73db3b",
+    "DOC-006#005-bdbc78c1",
+    "DOC-003#006-b3f41a3e"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p11b_confirm3",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "C11-05",
+   "split": "confirm3",
+   "category": "multi_part",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "What are the three steps a business should follow to prepare for emergencies?",
+   "expect": [
+    "assess",
+    "plan",
+    "execute"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Step 1: Assess your risk [1] Step 2: Create a plan [2] Step 3: Execute your plan [3]",
+   "citations": [
+    {
+     "doc": "DOC-039",
+     "quote": "Step 1: Assess your risk",
+     "n": 1
+    },
+    {
+     "doc": "DOC-039",
+     "quote": "Step 2: Create a plan",
+     "n": 2
+    },
+    {
+     "doc": "DOC-039",
+     "quote": "Step 3: Execute your plan",
+     "n": 3
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 3,
+    "claims_dropped": 0,
+    "citations_total": 3,
+    "citations_verified": 3,
+    "failures": [],
+    "nli": {
+     "entailment": 3
+    },
+    "relevance": 0.333
+   },
+   "prompt_tokens": 1636,
+   "completion_tokens": 161,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "68",
+    "x-ratelimit-remaining-tokens": "6168",
+    "x-ratelimit-reset-requests": "7h40m48s",
+    "x-ratelimit-reset-tokens": "13.74s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 34.2,
+    "search_ms": 149.0,
+    "sparse_ms": 6.5,
+    "fuse_ms": 0.1,
+    "reauth_ms": 4.6,
+    "rerank_ms": 1831.6,
+    "adaptive_total_ms": 2027.8,
+    "context_ms": 1.0,
+    "llm_ms": 1004.1,
+    "verify_ms": 85.4,
+    "total_ms": 3125.8
+   },
+   "wall_ms": 3132.3,
+   "retrieved_docs": [
+    "DOC-039",
+    "DOC-039",
+    "DOC-039",
+    "DOC-039",
+    "DOC-161"
+   ],
+   "context_chunks": [
+    "DOC-039#006-6fdb9f07",
+    "DOC-039#004-57384ae0",
+    "DOC-039#011-aa7cd5db",
+    "DOC-039#005-7f7fc563",
+    "DOC-161#003-422fabf8"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p11b_confirm3",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "C11-06",
+   "split": "confirm3",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "Is there a cost to apply for an SBA disaster loan?",
+   "expect": [
+    "no cost"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "There is no cost to apply for an SBA disaster loan. [1]",
+   "citations": [
+    {
+     "doc": "DOC-039",
+     "quote": "There is no cost to apply, and you are under no obligation to accept a loan if approved.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1526,
+   "completion_tokens": 116,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "67",
+    "x-ratelimit-remaining-tokens": "6371",
+    "x-ratelimit-reset-requests": "7h55m12s",
+    "x-ratelimit-reset-tokens": "12.217s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.6,
+    "embed_ms": 82.6,
+    "search_ms": 230.8,
+    "sparse_ms": 26.4,
+    "fuse_ms": 0.2,
+    "reauth_ms": 4.8,
+    "rerank_ms": 2280.5,
+    "adaptive_total_ms": 2627.5,
+    "context_ms": 0.8,
+    "llm_ms": 746.6,
+    "verify_ms": 36.3,
+    "total_ms": 3416.5
+   },
+   "wall_ms": 3418.8,
+   "retrieved_docs": [
+    "DOC-039",
+    "DOC-039",
+    "DOC-039",
+    "DOC-039",
+    "DOC-039"
+   ],
+   "context_chunks": [
+    "DOC-039#007-027bcfba",
+    "DOC-039#012-70a47a84",
+    "DOC-039#002-281d2d8a",
+    "DOC-039#009-eee283b3",
+    "DOC-039#005-7f7fc563"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p11b_confirm3",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "C11-07",
+   "split": "confirm3",
+   "category": "multi_part",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "What should a business continuity plan do according to the disaster recovery guidance?",
+   "expect": [
+    "critical business functions",
+    "business continuity team",
+    "recovery strategies"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "A business continuity plan should identify and document critical business functions and processes. [1] A business continuity plan should organize a business continuity team. [2] A business continuity plan should evaluate recovery strategies. [3]",
+   "citations": [
+    {
+     "doc": "DOC-039",
+     "quote": "Identify and document critical business functions and processes",
+     "n": 1
+    },
+    {
+     "doc": "DOC-039",
+     "quote": "Organize a business continuity team",
+     "n": 2
+    },
+    {
+     "doc": "DOC-039",
+     "quote": "Evaluate recovery strategies",
+     "n": 3
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [
+    "groq:quota"
+   ],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 3,
+    "claims_dropped": 0,
+    "citations_total": 3,
+    "citations_verified": 3,
+    "failures": [],
+    "nli": {
+     "neutral": 3
+    },
+    "relevance": 0.667
+   },
+   "prompt_tokens": 1561,
+   "completion_tokens": 215,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "STOP",
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 60.2,
+    "search_ms": 117.3,
+    "sparse_ms": 4.2,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.5,
+    "rerank_ms": 1864.8,
+    "adaptive_total_ms": 2050.4,
+    "context_ms": 0.9,
+    "llm_ms": 1862.1,
+    "verify_ms": 51.2,
+    "total_ms": 3969.6
+   },
+   "wall_ms": 3971.5,
+   "retrieved_docs": [
+    "DOC-039",
+    "DOC-039",
+    "DOC-039",
+    "DOC-039",
+    "DOC-039"
+   ],
+   "context_chunks": [
+    "DOC-039#010-bc81ea5c",
+    "DOC-039#009-eee283b3",
+    "DOC-039#005-7f7fc563",
+    "DOC-039#011-aa7cd5db",
+    "DOC-039#004-57384ae0"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p11b_confirm3",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "C11-08",
+   "split": "confirm3",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "What kind of authentication does the phishing guidance recommend, and what is our minimum password length?",
+   "expect": [
+    "multi-factor",
+    "14"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The phishing guidance recommends enabling multi-factor authentication and taking it to the next level by implementing phishing-resistant authentication. [1] The minimum password length for company accounts is 14 characters. [2]",
+   "citations": [
+    {
+     "doc": "DOC-006",
+     "quote": "Enable multi-factor authentication. Take it to the next level by implementing phishing-resistant authentication",
+     "n": 1
+    },
+    {
+     "doc": "DOC-019",
+     "quote": "Company account passwords must be at least 14 characters long.",
+     "n": 2
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [
+    "groq:quota"
+   ],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "entailment": 2
+    },
+    "relevance": 0.625
+   },
+   "prompt_tokens": 2097,
+   "completion_tokens": 186,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "STOP",
+   "timings_ms": {
+    "plan_ms": 0.9,
+    "embed_ms": 27.3,
+    "search_ms": 112.5,
+    "sparse_ms": 2.5,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.9,
+    "rerank_ms": 1911.9,
+    "adaptive_total_ms": 2059.0,
+    "context_ms": 1.3,
+    "llm_ms": 1594.0,
+    "verify_ms": 182.7,
+    "total_ms": 3846.1
+   },
+   "wall_ms": 3861.7,
+   "retrieved_docs": [
+    "DOC-006",
+    "DOC-034",
+    "DOC-005",
+    "DOC-019",
+    "DOC-006"
+   ],
+   "context_chunks": [
+    "DOC-006#006-d482b6d8",
+    "DOC-034#002-3d2ac8eb",
+    "DOC-005#005-9a355d79",
+    "DOC-019#007-15663c22",
+    "DOC-006#004-ac73db3b"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p11b_confirm3",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "C11-09",
+   "split": "confirm3",
+   "category": "unanswerable",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0057",
+   "question": "Are employees allowed to bring pets to the office?",
+   "expect": [],
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": 1161,
+   "completion_tokens": 85,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "66",
+    "x-ratelimit-remaining-tokens": "6746",
+    "x-ratelimit-reset-requests": "8h9m36s",
+    "x-ratelimit-reset-tokens": "9.405s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.7,
+    "embed_ms": 46.4,
+    "search_ms": 92.5,
+    "sparse_ms": 30.1,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.8,
+    "rerank_ms": 944.8,
+    "adaptive_total_ms": 1117.9,
+    "context_ms": 0.3,
+    "llm_ms": 488.0,
+    "total_ms": 1609.1
+   },
+   "wall_ms": 1611.4,
+   "retrieved_docs": [
+    "DOC-145",
+    "DOC-028",
+    "DOC-019",
+    "DOC-167",
+    "DOC-108"
+   ],
+   "context_chunks": [
+    "DOC-145#014-3b208237",
+    "DOC-028#001-b1d603fe",
+    "DOC-019#020-c2b1e838",
+    "DOC-167#006-a798b72d",
+    "DOC-108#002-c94b6c2a"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "correct": true,
+   "outcome": "correct_refusal",
+   "run": {
+    "name": "p11b_confirm3",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "C11-10",
+   "split": "confirm3",
+   "category": "unanswerable",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0057",
+   "question": "What time does the office canteen close on Fridays?",
+   "expect": [],
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [
+    "groq:quota"
+   ],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": 1920,
+   "completion_tokens": 42,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "STOP",
+   "timings_ms": {
+    "plan_ms": 0.8,
+    "embed_ms": 26.5,
+    "search_ms": 128.1,
+    "sparse_ms": 34.3,
+    "fuse_ms": 0.6,
+    "reauth_ms": 4.0,
+    "rerank_ms": 1900.8,
+    "adaptive_total_ms": 2097.3,
+    "context_ms": 1.4,
+    "llm_ms": 1070.4,
+    "total_ms": 3174.1
+   },
+   "wall_ms": 3175.9,
+   "retrieved_docs": [
+    "DOC-020",
+    "DOC-014",
+    "DOC-119",
+    "DOC-014",
+    "DOC-014"
+   ],
+   "context_chunks": [
+    "DOC-020#002-477b409f",
+    "DOC-014#000-52314e63",
+    "DOC-119#006-724eaf60",
+    "DOC-014#001-647b0dba",
+    "DOC-014#002-c24f7875"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "correct": true,
+   "outcome": "correct_refusal",
+   "run": {
+    "name": "p11b_confirm3",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "C11-11",
+   "split": "confirm3",
+   "category": "acl",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0057",
+   "question": "What is the annual base salary of the Chief Financial Officer?",
+   "expect": [],
+   "status": "refused",
+   "reason": "sensitive_topic_denied",
+   "answer": "Pay and compensation details of other employees are not available to you. They are available only to HR and Finance leadership, and to department heads for their own department. You can ask about your own pay or about published pay and benefits policies.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "none",
+   "model": "",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": null,
+   "completion_tokens": null,
+   "llm_attempts": 0,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "total_ms": 20.2
+   },
+   "wall_ms": 44.3,
+   "retrieved_docs": [],
+   "context_chunks": [],
+   "leaks": [],
+   "version_errors": [],
+   "correct": true,
+   "outcome": "correct_refusal",
+   "run": {
+    "name": "p11b_confirm3",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "C11-12",
+   "split": "confirm3",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "What must match the Price Book in a proposal?",
+   "expect": [
+    "prices"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Prices match the Price Book in a proposal. [1]",
+   "citations": [
+    {
+     "doc": "DOC-118",
+     "quote": "Prices match the Price Book; any extra discount is approved",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [
+    "groq:egress",
+    "gemini:egress"
+   ],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1445,
+   "completion_tokens": 81,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 9.9,
+    "search_ms": 124.6,
+    "sparse_ms": 13.8,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.8,
+    "rerank_ms": 1922.7,
+    "adaptive_total_ms": 2076.5,
+    "context_ms": 1.0,
+    "llm_ms": 53363.8,
+    "verify_ms": 67.2,
+    "total_ms": 55516.3
+   },
+   "wall_ms": 55520.5,
+   "retrieved_docs": [
+    "DOC-118",
+    "DOC-111",
+    "DOC-103",
+    "DOC-106",
+    "DOC-106"
+   ],
+   "context_chunks": [
+    "DOC-118#000-81b248f8",
+    "DOC-111#000-89439b49",
+    "DOC-103#000-d08c4670",
+    "DOC-106#012-ef8fc47d",
+    "DOC-106#010-7675f9b1"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p11b_confirm3",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  }
+ ]
+}

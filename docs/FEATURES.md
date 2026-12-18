@@ -134,3 +134,7 @@
 | F11A.7 | Collapsible sidebar (rail), mobile drawer, profile, role-gated Control Center link (display hint) | `App.tsx` | live walkthrough (employee vs ops) |
 | F11A.8 | Restyled citation drawer, table citations, governance drawer (status chips), Control Center | `SourceViewer.tsx`, `TableCitation.tsx`, `Governance.tsx`, `ControlCenter.tsx` | existing vitest + live walkthrough |
 
+| F11B.1 | Final frozen evaluation protocol + new unseen confirmation set (12, assistant-authored) | `docs/experiments/p11b/PROTOCOL.md`, `data/eval/confirm_p11b.yaml` | live run `docs/experiments/p7/p11b_confirm3.json` (11/12) |
+| F11B.2 | Live end-to-end verification in system Edge: login/logout, reveal, policy, historical, multi-hop, SQL, mixed, unanswerable, denied and authorised-confidential (local), citation highlight, upload → independent approval → publish, Control Center masking | `frontend/e2e/p11b_live.spec.ts` | `docs/experiments/p11b/browser_live.json` (4/4 tests) |
+| F11B.3 | Compact local/SQL latency sample through the running API (no hosted quota) | `scripts/latency_p11b.py` | `docs/experiments/p11b/latency_local_sql.json` |
+| F11B.4 | Delivery docs: README, demo guide, final evaluation summary, RUNBOOK demo configuration + troubleshooting | `README.md`, `docs/DEMO_GUIDE.md`, `docs/FINAL_EVALUATION.md`, `docs/RUNBOOK.md` | — |

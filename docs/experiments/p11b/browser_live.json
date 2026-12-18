@@ -1,0 +1,94 @@
+[
+  {
+    "scenario": "01-policy",
+    "who": "SCE-0057",
+    "question": "What is the domestic per diem for an L3 employee?",
+    "outcome": "Verified answer",
+    "ms": 5198,
+    "citations": 2,
+    "leak": false
+  },
+  {
+    "scenario": "01b-citation-click",
+    "evidence_highlight": true
+  },
+  {
+    "scenario": "02-historical",
+    "who": "SCE-0057",
+    "question": "What was the minimum password length in 2025?",
+    "outcome": "Verified answer",
+    "ms": 2779,
+    "citations": 1,
+    "leak": false
+  },
+  {
+    "scenario": "03-multihop",
+    "who": "SCE-0057",
+    "question": "If I clicked a phishing link, what priority ticket does the service desk log, and within how long must I report it to IT Security?",
+    "outcome": "Verified answer",
+    "ms": 3841,
+    "citations": 2,
+    "leak": false
+  },
+  {
+    "scenario": "04-sql",
+    "who": "SCE-0057",
+    "question": "How many employees are in the Bengaluru office?",
+    "outcome": "Verified answer",
+    "ms": 443,
+    "citations": 0,
+    "leak": false
+  },
+  {
+    "scenario": "05-mixed",
+    "who": "SCE-0057",
+    "question": "How many employees are in the London office, and how many annual leave days do London staff get?",
+    "outcome": "Verified answer",
+    "ms": 4269,
+    "citations": 1,
+    "leak": false
+  },
+  {
+    "scenario": "06-unanswerable",
+    "who": "SCE-0057",
+    "question": "What time does the office canteen close on Fridays?",
+    "outcome": "Insufficient evidence",
+    "ms": 3874,
+    "citations": 0,
+    "leak": false
+  },
+  {
+    "scenario": "07-denied-confidential",
+    "who": "SCE-0057",
+    "question": "What is the salary of the CEO?",
+    "outcome": "Not permitted",
+    "ms": 396,
+    "citations": 0,
+    "leak": false
+  },
+  {
+    "scenario": "08-logout",
+    "ok": true
+  },
+  {
+    "scenario": "09-authorised-confidential-local",
+    "who": "SCE-0411",
+    "question": "What is the CEO's target bonus percentage?",
+    "outcome": "Verified answer",
+    "ms": 45789,
+    "citations": 1,
+    "leak": false
+  },
+  {
+    "scenario": "10-upload-approve-publish",
+    "submit": "Submitted.",
+    "uploader_can_approve_own": false,
+    "approve": "Approved."
+  },
+  {
+    "scenario": "11-control-center",
+    "shows_requests": true,
+    "contains_question_text": false,
+    "contains_employee_id": false
+  }
+]

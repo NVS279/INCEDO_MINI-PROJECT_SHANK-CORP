@@ -1,0 +1,66 @@
+[
+ {
+  "kind": "local_confidential_first",
+  "s": 20.03,
+  "status": "answered",
+  "reason": "",
+  "model": "ollama:qwen2.5:3b-instruct",
+  "free_ram_gb_before": 4.39
+ },
+ {
+  "kind": "local_confidential_warm",
+  "s": 29.3,
+  "status": "answered",
+  "reason": "",
+  "model": "ollama:qwen2.5:3b-instruct",
+  "free_ram_gb_before": 4.29
+ },
+ {
+  "kind": "local_confidential_warm",
+  "s": 30.82,
+  "status": "answered",
+  "reason": "",
+  "model": "ollama:qwen2.5:3b-instruct",
+  "free_ram_gb_before": 4.28
+ },
+ {
+  "kind": "sql_or_directory",
+  "s": 0.04,
+  "status": "answered",
+  "reason": "sql_answered",
+  "model": "",
+  "free_ram_gb_before": 4.27
+ },
+ {
+  "kind": "sql_or_directory",
+  "s": 0.02,
+  "status": "answered",
+  "reason": "sql_answered",
+  "model": "",
+  "free_ram_gb_before": 4.26
+ },
+ {
+  "kind": "sql_or_directory",
+  "s": 0.02,
+  "status": "answered",
+  "reason": "sql_answered",
+  "model": "",
+  "free_ram_gb_before": 4.25
+ },
+ {
+  "kind": "sql_or_directory",
+  "s": 0.12,
+  "status": "info",
+  "reason": "self_profile",
+  "model": "",
+  "free_ram_gb_before": 4.24
+ },
+ {
+  "kind": "sql_or_directory",
+  "s": 0.02,
+  "status": "answered",
+  "reason": "sql_answered",
+  "model": "",
+  "free_ram_gb_before": 4.24
+ }
+]

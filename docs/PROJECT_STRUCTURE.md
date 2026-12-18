@@ -66,7 +66,7 @@ src/shank_assistant/                          the Python package (one sub-packag
 frontend/        React 19 + Vite 8 + TS 5.9 + Tailwind 4 + three (lazy): src/App.tsx (login, shell/sidebar, home, chat),
                  src/index.css (design tokens, ADR 0029), src/api.ts (typed client, SSE), src/components/ (BrandReveal,
                  Composer, AnswerText, MessageView, SourceViewer, TableCitation, Governance, ControlCenter),
-                 src/*.test.tsx (vitest), e2e/ (Playwright, system Edge; ux_walkthrough.spec.ts = P11A live walkthrough)
+                 src/*.test.tsx (vitest), e2e/ (Playwright, system Edge; ux_walkthrough.spec.ts = P11A live walkthrough; p11b_live.spec.ts = P11B final live verification)
 data/
   facts.yaml, glossary.yaml, authority.yaml, policy_registry.yaml   business rules + authority (source of truth)
   company_bible.md, intentional_traps.md                              narrative + designed difficulty
@@ -132,7 +132,7 @@ docs/experiments/ committed experiment summaries (no answer text)
 | Answer prompt | new file `configs/prompts/answer_vN.yaml` + `generation.prompt` |
 | What counts as verified | `generation/verification.py`, `generation/claim_checks.py`, NLI `configs/base.yaml` `verification` (+ `tests/unit/test_claim_checks_p7.py`, `tests/security/test_answer_security.py`) |
 | Entity families for the claim-question check | `data/verification_entities.yaml` |
-| Answer-level evaluation (P7) | `scripts/eval_p7.py` (run), `scripts/replay_p7.py` (re-verify), `scripts/judge_p7.py` (judge), `scripts/calibration_sheet.py` (human review) |
+| Answer-level evaluation (P7) | `scripts/eval_p7.py` (run), `scripts/replay_p7.py` (re-verify), `scripts/judge_p7.py` (judge), `scripts/calibration_sheet.py` (human review); P11B: `scripts/latency_p11b.py`, `data/eval/confirm_p11b.yaml`, `docs/experiments/p11b/` (protocol, browser, latency, backup drill); summary `docs/FINAL_EVALUATION.md` |
 | Guard stack (P8, ADR 0027) | `guardrails/injection.py`, `guardrails/output_guard.py`, `generation/ocr_confidence.py`, `data/egress_allowlist.yaml`; red team `scripts/redteam_p8.py` + `evaluation/redteam.py` + `data/eval/redteam_p8.yaml` (tune on dev only) |
 | Sensitive topics / about me (P7C) | `guardrails/sensitive.py` + `data/sensitive_topics.yaml`; `generation/profile_answer.py`; role check `scripts/role_check.py` + `data/eval/roles_p7c.yaml` |
 | Historical-version handling (P7A) | `retrieval/as_of.py` (year range, version refs), `generation/context.py::version_notes`; plan for hosted validation `docs/experiments/p7/PHASE_7B_PLAN.md` |

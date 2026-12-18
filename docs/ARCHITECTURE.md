@@ -1,11 +1,11 @@
-# Architecture (Phase 3: hybrid + reranked + adaptive retrieval — boxes marked ⏳ are not built yet)
+# Architecture (final, Phase 11B — all boxes are built; parent expansion exists but is not wired. One-page view: README.md)
 
 ## Components
 ```mermaid
 flowchart LR
   CLI[Dev CLI ask.py ✅ P1] --> SVC[AnswerService ✅]
-  UI[React UI ⏳ P4] -.-> API[FastAPI ⏳ P4]
-  API -.-> SVC
+  UI[React UI ✅ P4/P11A] --> API[FastAPI ✅ P4]
+  API --> SVC
   SVC --> DIR[Directory → trusted UserContext ✅]
   SVC --> QP[Query plan ✅ P3: router 11 intents, follow-up rewrite, glossary, FY/quarter dates]
   SVC --> AD[AdaptiveRetriever ✅ P3: ≤3 subqueries, ≤2 corrections, deadline, sufficiency]
@@ -18,7 +18,7 @@ flowchart LR
   SVC --> CTX[Context assembly ✅ P3: dedupe, table trim, budget, authority + conflict notes]
   SVC --> LOCK[HeavyModelLock ✅]
   SVC --> OC[OllamaClient ✅] --> EG{EgressPolicy ✅} -->|loopback only| OLL[Ollama qwen2.5:3b]
-  EG -. denied offline .-> HOST[Gemini / Groq / OpenRouter — disabled]
+  EG -. public/internal only .-> HOST[Groq → Gemini free tier, opt-in profile hosted ✅ P6]
   SVC --> VER[Verification ✅ quote/number/unit/entity/claim-form/range + local NLI P7] --> CIT[Server-built citations]
   ING[Ingestor ✅] --> SAFE[Safety checks] --> PARSE[Parsers + Tesseract OCR ✅ P2] --> PC[(Parse cache ✅ P2)]
   PARSE --> CH[Chunker registry ✅ recursive/fixed/parent-child/semantic, table-aware] --> CAT

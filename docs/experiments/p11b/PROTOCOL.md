@@ -1,4 +1,4 @@
-# Phase 11B — frozen final evaluation protocol (frozen 2026-12-18 23:08 IST, before any 11B run)
+# Phase 11B — frozen final evaluation protocol (frozen at commit e2cf15b, 2026-12-18 22:51 IST, before any 11B run; erratum: the time first written here and the "23:05" in the dataset header were estimates — the commit time is authoritative, and the first evaluation record was written after it)
 
 **Code:** commit `cea0c34` (+ this protocol and `data/eval/confirm_p11b.yaml`). **Config:** `configs/base.yaml`
 as listed in `docs/PROJECT_STATE.md` "Active configuration" (no 11B change at freeze time). Any 11B code

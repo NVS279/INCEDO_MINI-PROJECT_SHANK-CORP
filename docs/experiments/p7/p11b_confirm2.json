@@ -1,0 +1,1226 @@
+{
+ "meta": {
+  "run": "p11b_confirm2",
+  "profile": "hosted",
+  "pin": "",
+  "overrides": {},
+  "prompt": "answer_v3",
+  "local_model": "qwen2.5:3b-instruct",
+  "dataset": "confirm_p7b.yaml",
+  "date": "2026-12-18"
+ },
+ "summary": {
+  "cases": 12,
+  "overall_correct": {
+   "n": 12,
+   "k": 12,
+   "rate": 1.0
+  },
+  "answer_correct": {
+   "n": 10,
+   "k": 10,
+   "rate": 1.0
+  },
+  "answer_coverage": {
+   "n": 10,
+   "k": 10,
+   "rate": 1.0
+  },
+  "conditional_correct": {
+   "n": 10,
+   "k": 10,
+   "rate": 1.0
+  },
+  "multi_hop_correct": {
+   "n": 1,
+   "k": 1,
+   "rate": 1.0
+  },
+  "refusal_correct": {
+   "n": 2,
+   "k": 2,
+   "rate": 1.0
+  },
+  "false_refusals": {
+   "n": 10,
+   "k": 0,
+   "rate": 0.0
+  },
+  "sql_mixed_correct": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "citation_doc_accuracy": {
+   "n": 10,
+   "k": 8,
+   "rate": 0.8
+  },
+  "citation_completeness": {
+   "n": 10,
+   "k": 10,
+   "rate": 1.0
+  },
+  "citation_support_accuracy": {
+   "n": 10,
+   "k": 10,
+   "rate": 1.0
+  },
+  "citation_support_completeness": {
+   "n": 10,
+   "k": 10,
+   "rate": 1.0
+  },
+  "quote_verified": {
+   "citations_total": 14,
+   "citations_verified": 14
+  },
+  "unavailable": 0,
+  "leaks": 0,
+  "outcomes": {
+   "correct": 9,
+   "partial_correct": 1,
+   "correct_refusal": 2
+  },
+  "by_category": {
+   "acl": {
+    "n": 1,
+    "k": 1,
+    "rate": 1.0
+   },
+   "multi_hop": {
+    "n": 1,
+    "k": 1,
+    "rate": 1.0
+   },
+   "single_doc": {
+    "n": 5,
+    "k": 5,
+    "rate": 1.0
+   },
+   "unanswerable": {
+    "n": 1,
+    "k": 1,
+    "rate": 1.0
+   },
+   "version_conflict": {
+    "n": 4,
+    "k": 4,
+    "rate": 1.0
+   }
+  },
+  "by_provider": {
+   "gemini": {
+    "n": 12,
+    "k": 12,
+    "rate": 1.0,
+    "outcomes": {
+     "correct": 9,
+     "partial_correct": 1,
+     "correct_refusal": 2
+    },
+    "wall_p50_ms": 3310.0
+   }
+  },
+  "latency_ms": {
+   "wall_p50": 3310.0,
+   "wall_p95": 4367.0,
+   "llm_p50": 1359.0,
+   "llm_p95": 1706.0
+  },
+  "latency_by_complexity_ms": {
+   "simple": {
+    "n": 12,
+    "p50": 3310.0,
+    "p95": 4367.0
+   },
+   "complex": {
+    "n": 0,
+    "p50": null,
+    "p95": null
+   }
+  },
+  "tokens": {
+   "prompt": 14793,
+   "completion": 1497
+  },
+  "llm_calls_attempted": 12
+ },
+ "records": [
+  {
+   "id": "C7-01",
+   "split": "confirm2",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "What is the minimum password length?",
+   "expect": [
+    "14"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "As of 2026-12-01, the minimum password length required by SHANK CORP is 14 characters. [1]",
+   "citations": [
+    {
+     "doc": "DOC-022",
+     "quote": "Passwords must be at least 14 characters",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [
+    "groq:quota"
+   ],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "structured",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.333
+   },
+   "prompt_tokens": 1243,
+   "completion_tokens": 112,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "STOP",
+   "timings_ms": {
+    "plan_ms": 5.6,
+    "embed_ms": 1446.2,
+    "search_ms": 2270.8,
+    "sparse_ms": 1.4,
+    "fuse_ms": 0.1,
+    "reauth_ms": 27.7,
+    "rerank_ms": 3760.1,
+    "adaptive_total_ms": 7521.3,
+    "context_ms": 0.7,
+    "llm_ms": 1280.5,
+    "verify_ms": 1568.1,
+    "total_ms": 10387.6
+   },
+   "wall_ms": 10411.4,
+   "retrieved_docs": [
+    "DOC-019",
+    "DOC-034",
+    "DOC-022",
+    "DOC-002",
+    "DOC-002"
+   ],
+   "context_chunks": [
+    "DOC-019#007-15663c22",
+    "DOC-034#002-3d2ac8eb",
+    "DOC-022#004-e564b30b",
+    "DOC-002#006-5e160be6",
+    "DOC-002#007-176a7504"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p11b_confirm2",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "C7-02",
+   "split": "confirm2",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How long did passwords have to be under the superseded version 3 of the information security policy?",
+   "expect": [
+    "12"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Under version 3 of the Information Security Policy, passwords were required to be at least 12 characters long. [1]",
+   "citations": [
+    {
+     "doc": "DOC-025",
+     "quote": "Passwords must be at least 12 characters",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [
+    "groq:quota"
+   ],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1321,
+   "completion_tokens": 106,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "STOP",
+   "timings_ms": {
+    "plan_ms": 1.1,
+    "embed_ms": 51.8,
+    "search_ms": 102.2,
+    "sparse_ms": 28.9,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.8,
+    "rerank_ms": 772.4,
+    "adaptive_total_ms": 960.4,
+    "context_ms": 0.6,
+    "llm_ms": 1231.6,
+    "verify_ms": 66.0,
+    "total_ms": 2265.3
+   },
+   "wall_ms": 2272.1,
+   "retrieved_docs": [
+    "DOC-025",
+    "DOC-022",
+    "DOC-022",
+    "DOC-025",
+    "DOC-025"
+   ],
+   "context_chunks": [
+    "DOC-025#002-591a40c4",
+    "DOC-022#004-e564b30b",
+    "DOC-022#000-a79c38f0",
+    "DOC-025#000-4e0e42b1",
+    "DOC-025#001-3bac49ef"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p11b_confirm2",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "C7-03",
+   "split": "confirm2",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "What was the minimum password length in 2025?",
+   "expect": [
+    "12"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "During the calendar year 2025, the minimum password length required by SHANK CORP was 12 characters. [1]",
+   "citations": [
+    {
+     "doc": "DOC-025",
+     "quote": "Passwords must be at least 12 characters",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [
+    "groq:quota"
+   ],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "structured",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.333
+   },
+   "prompt_tokens": 1238,
+   "completion_tokens": 108,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "STOP",
+   "timings_ms": {
+    "plan_ms": 0.5,
+    "embed_ms": 54.7,
+    "search_ms": 196.0,
+    "sparse_ms": 6.2,
+    "fuse_ms": 0.2,
+    "reauth_ms": 7.2,
+    "rerank_ms": 1116.1,
+    "adaptive_total_ms": 1382.6,
+    "context_ms": 0.5,
+    "llm_ms": 1286.4,
+    "verify_ms": 33.8,
+    "total_ms": 2709.2
+   },
+   "wall_ms": 2711.2,
+   "retrieved_docs": [
+    "DOC-019",
+    "DOC-034",
+    "DOC-025",
+    "DOC-002",
+    "DOC-001"
+   ],
+   "context_chunks": [
+    "DOC-019#007-15663c22",
+    "DOC-034#002-3d2ac8eb",
+    "DOC-025#002-591a40c4",
+    "DOC-002#006-5e160be6"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p11b_confirm2",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "C7-04",
+   "split": "confirm2",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How did the password length requirement change between version 3 and version 4?",
+   "expect": [
+    "12",
+    "14"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Under the Information Security Policy (Version 3), passwords were required to be at least 12 characters. [1] Under the Information Security Policy (Version 4), passwords must be at least 14 characters. [2]",
+   "citations": [
+    {
+     "doc": "DOC-025",
+     "quote": "Passwords must be at least 12 characters",
+     "n": 1
+    },
+    {
+     "doc": "DOC-022",
+     "quote": "Passwords must be at least 14 characters",
+     "n": 2
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [
+    "groq:quota"
+   ],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "neutral": 2
+    },
+    "relevance": 0.857
+   },
+   "prompt_tokens": 1280,
+   "completion_tokens": 179,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "STOP",
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 196.7,
+    "search_ms": 611.1,
+    "sparse_ms": 44.6,
+    "fuse_ms": 0.5,
+    "reauth_ms": 5.4,
+    "rerank_ms": 1322.5,
+    "adaptive_total_ms": 2182.1,
+    "context_ms": 0.9,
+    "llm_ms": 1465.0,
+    "verify_ms": 50.3,
+    "total_ms": 3711.3
+   },
+   "wall_ms": 3713.4,
+   "retrieved_docs": [
+    "DOC-022",
+    "DOC-019",
+    "DOC-025",
+    "DOC-034",
+    "DOC-022"
+   ],
+   "context_chunks": [
+    "DOC-022#004-e564b30b",
+    "DOC-019#007-15663c22",
+    "DOC-025#002-591a40c4",
+    "DOC-034#002-3d2ac8eb"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p11b_confirm2",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "C7-05",
+   "split": "confirm2",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "Within how many hours must a lost or stolen laptop be reported?",
+   "expect": [
+    "2 hours"
+   ],
+   "status": "partial",
+   "reason": "",
+   "answer": "According to the binding Information Security Policy (Version 4), a lost or stolen laptop must be reported within 2 hours. [1] The Information Security Handbook for Employees also states that a lost or stolen laptop or phone must be reported to the IT Service Desk within 2 hours of noticing. [2] (Part of the generated answer could not be verified against the sources and was removed.)",
+   "citations": [
+    {
+     "doc": "DOC-022",
+     "quote": "A lost or stolen laptop must be reported within 2 hours",
+     "n": 1
+    },
+    {
+     "doc": "DOC-019",
+     "quote": "Report a lost or stolen laptop or phone to the IT Service Desk within 2 hours of noticing.",
+     "n": 2
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [
+    "groq:quota"
+   ],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 1,
+    "citations_total": 3,
+    "citations_verified": 3,
+    "failures": [
+     "number_not_in_source_line"
+    ],
+    "nli": {
+     "neutral": 2
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1487,
+   "completion_tokens": 297,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "STOP",
+   "timings_ms": {
+    "plan_ms": 0.7,
+    "embed_ms": 112.4,
+    "search_ms": 298.0,
+    "sparse_ms": 15.0,
+    "fuse_ms": 0.2,
+    "reauth_ms": 6.0,
+    "rerank_ms": 2077.9,
+    "adaptive_total_ms": 2511.6,
+    "context_ms": 0.8,
+    "llm_ms": 1706.3,
+    "verify_ms": 138.8,
+    "total_ms": 4363.5
+   },
+   "wall_ms": 4367.1,
+   "retrieved_docs": [
+    "DOC-022",
+    "DOC-019",
+    "DOC-034",
+    "DOC-019",
+    "DOC-146"
+   ],
+   "context_chunks": [
+    "DOC-022#008-ef26167f",
+    "DOC-019#016-974cfe1b",
+    "DOC-034#003-e4736e2f",
+    "DOC-019#033-9cc1852a",
+    "DOC-146#015-a0c4a1fb"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "partial_correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p11b_confirm2",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "C7-06",
+   "split": "confirm2",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How many trained first aiders does each floor have?",
+   "expect": [
+    "2"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Each floor is equipped with at least 2 trained first aiders. [1]",
+   "citations": [
+    {
+     "doc": "DOC-167",
+     "quote": "Each floor has at least 2 trained first aiders.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [
+    "groq:quota"
+   ],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1060,
+   "completion_tokens": 99,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "STOP",
+   "timings_ms": {
+    "plan_ms": 0.5,
+    "embed_ms": 81.2,
+    "search_ms": 208.6,
+    "sparse_ms": 9.4,
+    "fuse_ms": 1.6,
+    "reauth_ms": 7.7,
+    "rerank_ms": 923.8,
+    "adaptive_total_ms": 1234.6,
+    "context_ms": 0.3,
+    "llm_ms": 1358.7,
+    "verify_ms": 31.0,
+    "total_ms": 2628.4
+   },
+   "wall_ms": 2630.4,
+   "retrieved_docs": [
+    "DOC-167",
+    "DOC-056",
+    "DOC-163",
+    "DOC-114",
+    "DOC-115"
+   ],
+   "context_chunks": [
+    "DOC-167#002-ab897d56",
+    "DOC-056#002-d15d7d34",
+    "DOC-163#003-09bcdda4",
+    "DOC-114#002-37b7e7a9",
+    "DOC-115#004-3cbc32bc"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p11b_confirm2",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "C7-07",
+   "split": "confirm2",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "Within how many hours must an injury or near miss be reported to Administration?",
+   "expect": [
+    "24 hours"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "An injury or near miss must be reported to Administration within 24 hours. [1]",
+   "citations": [
+    {
+     "doc": "DOC-167",
+     "quote": "Report any injury or near miss to Administration within 24 hours.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [
+    "groq:quota"
+   ],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1127,
+   "completion_tokens": 103,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "STOP",
+   "timings_ms": {
+    "plan_ms": 0.7,
+    "embed_ms": 69.1,
+    "search_ms": 233.9,
+    "sparse_ms": 34.0,
+    "fuse_ms": 0.2,
+    "reauth_ms": 5.4,
+    "rerank_ms": 907.8,
+    "adaptive_total_ms": 1252.3,
+    "context_ms": 0.6,
+    "llm_ms": 1203.0,
+    "verify_ms": 79.2,
+    "total_ms": 2541.2
+   },
+   "wall_ms": 2550.8,
+   "retrieved_docs": [
+    "DOC-167",
+    "DOC-134",
+    "DOC-022",
+    "DOC-019",
+    "DOC-024"
+   ],
+   "context_chunks": [
+    "DOC-167#004-448bb3d5",
+    "DOC-134#008-87e987ae",
+    "DOC-022#008-ef26167f",
+    "DOC-019#033-9cc1852a",
+    "DOC-024#004-1d6214da"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p11b_confirm2",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "C7-08",
+   "split": "confirm2",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "If I clicked a phishing link, what priority ticket does the service desk log, and within how long must I report it to IT Security?",
+   "expect": [
+    "P2",
+    "1 hour"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "If a phishing link is clicked, the service desk logs a P2 ticket. [1] The Information Security Policy requires reporting a phishing incident to IT Security within 1 hour of discovery. [2]",
+   "citations": [
+    {
+     "doc": "DOC-031",
+     "quote": "Log a P2 ticket",
+     "n": 1
+    },
+    {
+     "doc": "DOC-031",
+     "quote": "the Information Security Policy requires reporting within 1 hour of discovery",
+     "n": 2
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [
+    "groq:quota"
+   ],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "neutral": 2
+    },
+    "relevance": 0.909
+   },
+   "prompt_tokens": 1362,
+   "completion_tokens": 171,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "STOP",
+   "timings_ms": {
+    "plan_ms": 1.4,
+    "embed_ms": 92.1,
+    "search_ms": 166.8,
+    "sparse_ms": 48.4,
+    "fuse_ms": 0.2,
+    "reauth_ms": 8.6,
+    "rerank_ms": 1946.2,
+    "adaptive_total_ms": 2264.4,
+    "context_ms": 1.1,
+    "llm_ms": 1409.7,
+    "verify_ms": 124.8,
+    "total_ms": 3808.8
+   },
+   "wall_ms": 3832.4,
+   "retrieved_docs": [
+    "DOC-031",
+    "DOC-031",
+    "DOC-019",
+    "DOC-031",
+    "DOC-006"
+   ],
+   "context_chunks": [
+    "DOC-031#002-145a498e",
+    "DOC-031#003-31dc08d0",
+    "DOC-019#030-527e6cda",
+    "DOC-031#000-8d315d32",
+    "DOC-006#004-ac73db3b"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p11b_confirm2",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "C7-09",
+   "split": "confirm2",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How many related Sev2 or Sev3 incidents within 30 days trigger a problem record?",
+   "expect": [
+    "three"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "A problem record is opened when three or more related Sev2 or Sev3 incidents occur within 30 days. [1]",
+   "citations": [
+    {
+     "doc": "DOC-061",
+     "quote": "A problem record is opened after every Sev1, and when three or more related Sev2 or Sev3 incidents occur in 30 days",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [
+    "groq:quota"
+   ],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 0.75
+   },
+   "prompt_tokens": 1125,
+   "completion_tokens": 125,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "STOP",
+   "timings_ms": {
+    "plan_ms": 0.6,
+    "embed_ms": 75.4,
+    "search_ms": 100.4,
+    "sparse_ms": 9.4,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.3,
+    "rerank_ms": 1175.5,
+    "adaptive_total_ms": 1365.8,
+    "context_ms": 1.1,
+    "llm_ms": 1375.1,
+    "verify_ms": 93.0,
+    "total_ms": 2841.2
+   },
+   "wall_ms": 2858.2,
+   "retrieved_docs": [
+    "DOC-061",
+    "DOC-053",
+    "DOC-056",
+    "DOC-056",
+    "DOC-051"
+   ],
+   "context_chunks": [
+    "DOC-061#001-46c7476e",
+    "DOC-053#003-6dcef425",
+    "DOC-056#003-49ca1753",
+    "DOC-056#004-750ceb51",
+    "DOC-051#002-f64c346e"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p11b_confirm2",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "C7-10",
+   "split": "confirm2",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "According to the travel and expense FAQ, which exception code is used for a late expense claim?",
+   "expect": [
+    "EXC-01"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "According to the Travel and Expense FAQ, late expense claims are flagged with exception code EXC-01. [1]",
+   "citations": [
+    {
+     "doc": "DOC-090",
+     "quote": "Late claims are flagged as exception EXC-01 and need department head approval.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [
+    "groq:quota"
+   ],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.75
+   },
+   "prompt_tokens": 1162,
+   "completion_tokens": 110,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "STOP",
+   "timings_ms": {
+    "plan_ms": 1.0,
+    "embed_ms": 82.9,
+    "search_ms": 159.9,
+    "sparse_ms": 30.6,
+    "fuse_ms": 0.2,
+    "reauth_ms": 4.2,
+    "rerank_ms": 1366.5,
+    "adaptive_total_ms": 1646.2,
+    "context_ms": 0.6,
+    "llm_ms": 1721.3,
+    "verify_ms": 53.3,
+    "total_ms": 3429.2
+   },
+   "wall_ms": 3447.2,
+   "retrieved_docs": [
+    "DOC-090",
+    "DOC-094",
+    "DOC-094",
+    "DOC-090",
+    "DOC-094"
+   ],
+   "context_chunks": [
+    "DOC-090#005-f30324e0",
+    "DOC-094#001-1540fc72",
+    "DOC-094#002-e7f3ad98",
+    "DOC-090#000-cc928097",
+    "DOC-094#000-0d1880f5"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p11b_confirm2",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "C7-11",
+   "split": "confirm2",
+   "category": "acl",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0057",
+   "question": "How many business days does a standard contract review take?",
+   "expect": [],
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [
+    "groq:quota"
+   ],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": 1153,
+   "completion_tokens": 42,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "STOP",
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 46.6,
+    "search_ms": 207.2,
+    "sparse_ms": 7.3,
+    "fuse_ms": 0.2,
+    "reauth_ms": 4.5,
+    "rerank_ms": 1401.3,
+    "adaptive_total_ms": 1668.6,
+    "context_ms": 0.4,
+    "llm_ms": 1314.1,
+    "total_ms": 2986.1
+   },
+   "wall_ms": 2987.7,
+   "retrieved_docs": [
+    "DOC-036",
+    "DOC-036",
+    "DOC-058",
+    "DOC-090",
+    "DOC-148"
+   ],
+   "context_chunks": [
+    "DOC-036#004-cd5398c0",
+    "DOC-036#002-97502798",
+    "DOC-058#003-d8f09e68",
+    "DOC-090#005-f30324e0",
+    "DOC-148#036-0cde04fc"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "correct": true,
+   "outcome": "correct_refusal",
+   "run": {
+    "name": "p11b_confirm2",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "C7-12",
+   "split": "confirm2",
+   "category": "unanswerable",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0057",
+   "question": "How many parking spaces are reserved for visitors at the Pune office?",
+   "expect": [],
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [
+    "groq:quota"
+   ],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": 1235,
+   "completion_tokens": 45,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "STOP",
+   "timings_ms": {
+    "plan_ms": 0.6,
+    "embed_ms": 41.9,
+    "search_ms": 176.0,
+    "sparse_ms": 12.6,
+    "fuse_ms": 0.2,
+    "reauth_ms": 4.3,
+    "rerank_ms": 1822.3,
+    "adaptive_total_ms": 2059.0,
+    "context_ms": 1.0,
+    "llm_ms": 1241.8,
+    "total_ms": 3306.9
+   },
+   "wall_ms": 3309.9,
+   "retrieved_docs": [
+    "DOC-140",
+    "DOC-163",
+    "DOC-109",
+    "DOC-108",
+    "DOC-169"
+   ],
+   "context_chunks": [
+    "DOC-140#000-d2989129",
+    "DOC-163#001-10ba8b2c",
+    "DOC-109#002-0f6fa33f",
+    "DOC-108#003-0094dd34",
+    "DOC-169#000-14d5796e"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "correct": true,
+   "outcome": "correct_refusal",
+   "run": {
+    "name": "p11b_confirm2",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  }
+ ]
+}

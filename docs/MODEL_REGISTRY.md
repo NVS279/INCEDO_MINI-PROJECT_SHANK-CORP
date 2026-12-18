@@ -130,3 +130,10 @@ documented limitation of this non-commercial prototype; the Apache-2.0 4B is the
 (`generation.model: qwen3:4b`, `generation.think: false`, `est_ram_gb: 4.2`). The 4B model
 stays installed (2.5 GB); remove it with `ollama rm qwen3:4b` if disk space matters.
 Limitation: n = 10, so this does not rule out a 4B gain on harder cases.
+
+## Phase 11B (2026-12-18) — final configuration, no model changes
+Models and providers unchanged (qwen2.5:3b-instruct local; Groq `openai/gpt-oss-20b` → Gemini `gemini-3.1-flash-lite`;
+OpenRouter disabled; BGE-small, bge-reranker-v2-m3 INT8, nli-deberta-v3-xsmall). 11B usage: Groq 6 requests,
+Gemini 21 (configured caps enforced atomically; no billing). Provider free terms were **not re-fetched** in 11B
+(last verified P6/P7, 17 Dec); re-check the provider pages before any public demonstration.
+Measured 11B: hosted p50 3.4 s / p95 8.9 s (n = 27); local p50 30.8 s (n = 5), first answer after start 46–56 s.
