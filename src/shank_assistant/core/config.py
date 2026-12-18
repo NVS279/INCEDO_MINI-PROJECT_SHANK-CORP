@@ -331,7 +331,7 @@ class GuardrailsConfig(_Strict):
 
 
 class AttachmentsConfig(_Strict):
-    """Phase 10 personal conversation attachments (ADR 0028). Off by default: when disabled, the
+    """Phase 10 personal conversation attachments (ADR 0030). Off by default: when disabled, the
     API exposes no attachment routes and the answer path is byte-for-byte the pre-P10 path."""
 
     enabled: bool = False

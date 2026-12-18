@@ -1,6 +1,6 @@
 """Attachment service: upload once, retrieve authorized attachment evidence per question.
 
-Security model (ADR 0028):
+Security model (ADR 0030):
 * Ownership = (employee_id, conversation_id), checked on every call with server-side identity.
 * Classification is fixed at CONFIDENTIAL whatever the user says: generation that sees attachment
   evidence is local-only through the existing egress policy (no new exception, no override).

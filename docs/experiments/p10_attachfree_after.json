@@ -1,0 +1,34 @@
+{
+ "config": "configs/experiments/p10_attachfree_after.yaml",
+ "measured_utc": "2026-12-18T18:59:30Z",
+ "questions": 145,
+ "order": [
+  "production",
+  "production"
+ ],
+ "cooldown_s": 5.0,
+ "blocks": [
+  {
+   "variant": "production",
+   "p50": 1371,
+   "p95": 1938,
+   "ram_available_start_gb": 6.11
+  },
+  {
+   "variant": "production",
+   "p50": 1331,
+   "p95": 1774,
+   "ram_available_start_gb": 6.06
+  }
+ ],
+ "summary": {
+  "production": {
+   "queries": 290,
+   "p50_ms": 1331,
+   "p95_ms": 1839,
+   "max_ms": 2182,
+   "mean_ms": 1334,
+   "within_2s_share": 0.983
+  }
+ }
+}

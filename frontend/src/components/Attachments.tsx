@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api, ApiError, type Attachment } from "../api";
 import { Composer } from "./Composer";
 
-/** Phase 10 (ADR 0028): personal attachments for one conversation. Rendered only when the server
+/** Phase 10 (ADR 0030): personal attachments for one conversation. Rendered only when the server
  * reports `attachments: true` on /api/health; otherwise the app uses the plain Composer. Files are
  * processed once on upload (parse/OCR/embedding happen on the server); the chips show only
  * metadata. Image thumbnails are local object URLs - the image is never fetched back. */

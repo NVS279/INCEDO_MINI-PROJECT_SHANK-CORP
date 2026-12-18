@@ -102,7 +102,7 @@ def build_services(settings: Settings | None = None) -> ApiServices:
         allowed_ext=tuple(s.ingestion.allowed_extensions),
     )
     sessions: Sessions = DevSessions(s.api.session_ttl_min) if s.api.dev_identities else store
-    # P10 (ADR 0028): built only when the flag is on; reuses the loaded query embedder.
+    # P10 (ADR 0030): built only when the flag is on; reuses the loaded query embedder.
     atts = (
         AttachmentService(s, AttachmentStore(s.data_path / "attachments.sqlite"), app.embedder,
                           app.audit)

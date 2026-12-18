@@ -1,4 +1,4 @@
-"""Phase 10: personal conversation attachments (ADR 0028).
+"""Phase 10: personal conversation attachments (ADR 0030).
 
 An attachment belongs to ONE user and ONE conversation. It is parsed once with the existing
 ingestion parsers (Tesseract OCR for images and scanned PDF pages), chunked with the production

@@ -1,0 +1,89 @@
+{
+  "rows": [
+    {
+      "file": "data/raw/finance/DOC-069.pdf",
+      "bytes": 454019,
+      "status": "ready",
+      "reason": "",
+      "ms": 2797.0,
+      "chunks": 3,
+      "pages": 2,
+      "ocr": true,
+      "ocr_conf": 0.9238,
+      "reuse_ms": 2.64,
+      "reused_same_id": true
+    },
+    {
+      "file": "data/raw/it/DOC-035.pdf",
+      "bytes": 196451,
+      "status": "ready",
+      "reason": "",
+      "ms": 653.6,
+      "chunks": 2,
+      "pages": 1,
+      "ocr": true,
+      "ocr_conf": 0.8618,
+      "reuse_ms": 2.01,
+      "reused_same_id": true
+    },
+    {
+      "file": "data/raw/admin/DOC-168.docx",
+      "bytes": 38409,
+      "status": "ready",
+      "reason": "",
+      "ms": 516.5,
+      "chunks": 9,
+      "pages": null,
+      "ocr": false,
+      "ocr_conf": null,
+      "reuse_ms": 2.68,
+      "reused_same_id": true
+    },
+    {
+      "file": "data/raw/admin/DOC-164.xlsx",
+      "bytes": 5934,
+      "status": "ready",
+      "reason": "",
+      "ms": 633.4,
+      "chunks": 3,
+      "pages": null,
+      "ocr": false,
+      "ocr_conf": null,
+      "reuse_ms": 1.46,
+      "reused_same_id": true
+    },
+    {
+      "file": "data/raw/finance/DOC-071.csv",
+      "bytes": 10837,
+      "status": "ready",
+      "reason": "",
+      "ms": 2994.0,
+      "chunks": 26,
+      "pages": null,
+      "ocr": false,
+      "ocr_conf": null,
+      "reuse_ms": 1.69,
+      "reused_same_id": true
+    },
+    {
+      "file": "generated/receipt.png",
+      "bytes": 23695,
+      "status": "ready",
+      "reason": "",
+      "ms": 245.5,
+      "chunks": 1,
+      "pages": 1,
+      "ocr": true,
+      "ocr_conf": 0.961,
+      "reuse_ms": 1.73,
+      "reused_same_id": true
+    }
+  ],
+  "attachment_retrieval_ms": 7.4,
+  "retrieved": 3,
+  "attachment_free_lookup_ms_per_ask": 0.057,
+  "rss_before_mb": 98,
+  "rss_peak_mb": 518,
+  "available_ram_gb_after": 5.75,
+  "date": "2026-12-19 00:31"
+}

@@ -1,5 +1,5 @@
 """Phase 10 attachments: upload -> grounded answer with attachment citation -> follow-up ->
-removal, plus limits, OCR images and the flag-off / attachment-free paths (ADR 0028)."""
+removal, plus limits, OCR images and the flag-off / attachment-free paths (ADR 0030)."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ def _answer(events: list[tuple[str, dict[str, Any]]]) -> dict[str, Any]:
 
 
 def test_text_attachment_answer_cites_attachment_and_stays_local(env: Any) -> None:
-    svc, llm, c, cid = env
+    _svc, llm, c, cid = env
     r = upload(c, cid, "offsite_note.txt", NOTE)
     assert r.status_code == 201, r.text
     att = r.json()
@@ -50,7 +50,7 @@ def test_text_attachment_answer_cites_attachment_and_stays_local(env: Any) -> No
 
 
 def test_follow_up_and_process_once(env: Any) -> None:
-    svc, llm, c, cid = env
+    _svc, _llm, c, cid = env
     first = upload(c, cid, "note.txt", NOTE).json()
     again = upload(c, cid, "renamed.txt", NOTE).json()
     assert again["attachment_id"] == first["attachment_id"]  # same bytes, same chat: reused
@@ -61,7 +61,7 @@ def test_follow_up_and_process_once(env: Any) -> None:
 
 
 def test_csv_attachment_row_citation(env: Any) -> None:
-    svc, llm, c, cid = env
+    _svc, _llm, c, cid = env
     csv = b"item,amount_inr,approved_by\nLaptop stand,2400,SCE-0001\nMonitor arm,3100,SCE-0002\n"
     att = upload(c, cid, "claims.csv", csv).json()
     assert att["status"] == "ready", att
@@ -70,7 +70,7 @@ def test_csv_attachment_row_citation(env: Any) -> None:
 
 
 def test_removal_withdraws_answer_and_citation(env: Any) -> None:
-    svc, llm, c, cid = env
+    _svc, _llm, c, cid = env
     att = upload(c, cid, "note.txt", NOTE).json()
     msg = _answer(ask(c, cid, "What is the taxi limit in the attached note?"))
     assert c.delete(f"/api/conversations/{cid}/attachments/{att['attachment_id']}",
@@ -96,7 +96,7 @@ def test_removal_withdraws_answer_and_citation(env: Any) -> None:
     ],
 )
 def test_bad_files_are_rejected_gracefully(env: Any, name: str, data: bytes, reason: str) -> None:
-    svc, llm, c, cid = env
+    _svc, _llm, c, cid = env
     r = upload(c, cid, name, data)
     assert r.status_code == 201, r.text
     assert r.json()["status"] == "rejected" and r.json()["reason"] == reason
@@ -118,7 +118,7 @@ def test_limits_size_and_count(ingested: Any, corpus_root: Any, tmp_path: Path) 
 def test_image_ocr_attachment(env: Any) -> None:
     from PIL import Image, ImageDraw, ImageFont
 
-    svc, llm, c, cid = env
+    svc, _llm, c, cid = env
     img = Image.new("RGB", (1400, 260), "white")
     d = ImageDraw.Draw(img)
     font = ImageFont.load_default(size=44)

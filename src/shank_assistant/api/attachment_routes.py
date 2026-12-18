@@ -1,4 +1,4 @@
-"""Phase 10 attachment routes (registered only when `attachments.enabled`; ADR 0028).
+"""Phase 10 attachment routes (registered only when `attachments.enabled`; ADR 0030).
 
 Every route resolves the caller from the server-side session and checks conversation ownership
 first; missing and forbidden items answer the same 404 (no existence leak). Responses carry
