@@ -26,6 +26,15 @@ class OcrLowConf:
             self.data = json.loads(path.read_text(encoding="utf-8"))
         self.stale: set[str] = set()
 
+    @classmethod
+    def merged(cls, base: OcrLowConf | None, extra: dict[str, dict[str, object]]) -> OcrLowConf:
+        """A per-request copy with extra entries (P10: attachment OCR tokens). The shared
+        instance is never mutated, so one user's attachment never affects another request."""
+        out = cls.__new__(cls)
+        out.data = {**(base.data if base is not None else {}), **extra}
+        out.stale = set()
+        return out
+
     def available(self) -> bool:
         return bool(self.data)
 

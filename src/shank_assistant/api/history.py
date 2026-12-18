@@ -80,6 +80,8 @@ class ConversationStore:
         self.engine, self.catalog, self.retention = engine, catalog, retention_days
         # Phase 5: user -> datasets they may currently read (re-authorizes SQL citations).
         self.data_access = data_access
+        # Phase 10: (owner, conversation, doc_id) -> attachment still exists in THIS chat.
+        self.attachment_ok: Callable[[str, str, str], bool] | None = None
 
     # -- conversations -------------------------------------------------------------------------
     def create(self, owner: str, title: str = "New conversation") -> str:
@@ -231,6 +233,14 @@ class ConversationStore:
         payload: dict[str, Any] = json.loads(r.payload or "{}")
         msg = StoredMessage(r.message_id, r.role, r.text, r.status, r.created_at, payload)
         cited = {c["doc_id"] for c in payload.get("citations", [])}
+        att = {d for d in cited if d.startswith("ATT-")}
+        if att:  # deleted/expired attachment or another chat -> the answer is withdrawn
+            ok = self.attachment_ok
+            if ok is None or not all(ok(user.employee_id, r.conversation_id, d) for d in att):
+                return StoredMessage(
+                    r.message_id, r.role, WITHDRAWN_TEXT, "withdrawn", r.created_at, {}
+                )
+            cited -= att
         datasets = {d for c in payload.get("sql_citations", []) for d in c.get("datasets", [])}
         if datasets and (self.data_access is None or not datasets <= self.data_access(user)):
             return StoredMessage(

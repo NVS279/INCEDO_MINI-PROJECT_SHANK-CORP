@@ -1,0 +1,6 @@
+# Phase 10 non-regression: attachment-free serving path (route -> plan -> retrieval + rerank),
+# production configuration only, same dev questions as serving_latency_p5.yaml. Run once before (p10_attachfree_before.yaml)
+# and once after the Phase 10 changes (copy: p10_attachfree_after.yaml).
+dataset: [data/eval/seed_questions_p1.yaml, data/eval/dev_p2.yaml, data/eval/dev_p3.yaml, data/eval/dev_p3_multihop.yaml]
+variants:
+  production: {}

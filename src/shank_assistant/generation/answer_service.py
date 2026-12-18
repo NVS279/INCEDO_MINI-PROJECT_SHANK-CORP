@@ -27,10 +27,10 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import date
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
 from shank_assistant.auth.access import can_read
-from shank_assistant.auth.identity import Directory
+from shank_assistant.auth.identity import Directory, UserContext
 from shank_assistant.core.audit import AuditLog
 from shank_assistant.core.classification import Classification
 from shank_assistant.core.config import Settings
@@ -87,6 +87,11 @@ from shank_assistant.retrieval.hybrid import HybridRetriever
 from shank_assistant.retrieval.sparse import keyword_terms
 from shank_assistant.sql.routing import route_question
 from shank_assistant.sql.service import SqlAnswer, SqlAnswerService
+
+if TYPE_CHECKING:  # P10: attachments import retrieval/ingestion; type-only to avoid cycles
+    from shank_assistant.attachments.service import AttachmentContext
+
+ATTACHMENT_PREFIX = "ATT-"  # attachment evidence ids (attachments/service.py PREFIX)
 
 REFUSAL = (
     "I can't answer that from the documents available to you. "
@@ -257,13 +262,16 @@ class AnswerService:
         progress: Progress | None = None,
         on_sources: SourcesHook | None = None,
         cancel: threading.Event | None = None,
+        attachments: AttachmentContext | None = None,
     ) -> AnswerResult:
         """`history`: the SAME user's earlier questions in this conversation (oldest first). The
         caller must pass only that user's own turns; answers are never re-injected.
         `cancel` (P9): set by the API when the client stops/leaves; aborts local generation."""
         token = _CANCEL.set(cancel)
         try:
-            return self._ask_traced(question, employee_id, today, history, progress, on_sources)
+            return self._ask_traced(
+                question, employee_id, today, history, progress, on_sources, attachments
+            )
         finally:
             _CANCEL.reset(token)
 
@@ -275,6 +283,7 @@ class AnswerService:
         history: tuple[str, ...] | list[str],
         progress: Progress | None,
         on_sources: SourcesHook | None,
+        attachments: AttachmentContext | None = None,
     ) -> AnswerResult:
         with request_scope() as rid:
             t0 = time.perf_counter()
@@ -287,6 +296,7 @@ class AnswerService:
                 hist,
                 progress or _no_progress,
                 on_sources,
+                attachments,
             )
             res.timings_ms["total_ms"] = (time.perf_counter() - t0) * 1000
             self.audit.record(
@@ -318,6 +328,7 @@ class AnswerService:
         history: tuple[str, ...],
         progress: Progress,
         on_sources: SourcesHook | None = None,
+        attachments: AttachmentContext | None = None,
     ) -> AnswerResult:
         q = question.strip()
         if not q or len(q) > MAX_QUESTION_CHARS:
@@ -363,6 +374,8 @@ class AnswerService:
                 route=route,
                 timings_ms={"plan_ms": plan_ms},
             )
+        if attachments is not None and _refers_to_attachment(q):
+            return self._ask_attachment(rid, plan, route, plan_ms, user, attachments, progress)
         # Clause-level document / SQL / mixed routing (sql/routing.py, docs/EVALUATION.md).
         sql_part: SqlAnswer | None = None
         doc_plan, doc_part = plan, plan.standalone
@@ -420,6 +433,12 @@ class AnswerService:
             )
         if _UNLOADED.get():
             route["llm_unloaded_for_rerank"] = True
+        if attachments is not None:  # P10 combined question: company evidence first
+            a = self.s.attachments
+            extra = attachments.evidence(doc_plan.standalone, a.top_k, a.combined_min_similarity)
+            route["attachments"] = {"mode": "combined", "chunks": len(extra)}
+            if extra:
+                ad.evidence = [*ad.evidence, *extra]
         route.update(
             attempts=ad.attempts,
             queries=ad.queries,
@@ -446,11 +465,47 @@ class AnswerService:
         if on_sources is not None:
             on_sources(tuple(dict.fromkeys(e.doc.title for e in ad.evidence)))
         res = self._generate(
-            base, doc_plan, ad.evidence, ad.scope, user.employee_id, progress, check
+            base, doc_plan, ad.evidence, ad.scope, user.employee_id, progress, check, attachments
         )
         if personal_note and res.status in ("answered", "partial"):
             res.answer = f"{res.answer}\n\n{personal_note}"
         return _merge_sql(res, sql_part, doc_part) if sql_part is not None else res
+
+    def _ask_attachment(
+        self,
+        rid: str,
+        plan: QueryPlan,
+        route: dict[str, Any],
+        plan_ms: float,
+        user: UserContext,
+        attachments: AttachmentContext,
+        progress: Progress,
+    ) -> AnswerResult:
+        """P10 attachment-only question ("what is the total on this invoice?"): evidence comes
+        from this user's attachments in this conversation only; no SQL, no company retrieval.
+        Same sensitive-topic guard, generation, verification, output guard and egress policy."""
+        check = self.guard.check(plan.standalone)
+        route["sensitive"] = check.trace()
+        denied = self.guard.decide(check, user)
+        if denied is not None:
+            return AnswerResult(rid, "refused", denied, reason="sensitive_topic_denied",
+                                route=route, timings_ms={"plan_ms": plan_ms})  # fmt: skip
+        progress("retrieving")
+        t = time.perf_counter()
+        evidence = attachments.evidence(plan.standalone, self.s.attachments.top_k)
+        route["attachments"] = {"mode": "attachment_only", "chunks": len(evidence)}
+        base = AnswerResult(
+            rid, "refused", REFUSAL, as_of=plan.scope.label(),
+            retrieved=[(e.chunk.chunk_id, e.doc.doc_id, e.score) for e in evidence],
+            timings_ms={"plan_ms": plan_ms, "attachment_retrieval_ms":
+                        (time.perf_counter() - t) * 1000},
+            route=route,
+        )  # fmt: skip
+        if not evidence:
+            base.reason = "no_attachment_evidence"
+            return base
+        return self._generate(base, plan, evidence, plan.scope, user.employee_id, progress,
+                              check, attachments)  # fmt: skip
 
     def _make_room_for_reranker(self) -> None:
         """A warm local LLM (serve_keep_alive) stays loaded only while measured free RAM still
@@ -473,6 +528,7 @@ class AnswerService:
         employee_id: str,
         progress: Progress = _no_progress,
         check: TopicCheck | None = None,
+        attachments: AttachmentContext | None = None,
     ) -> AnswerResult:
         question = plan.standalone
         t = time.perf_counter()
@@ -586,7 +642,10 @@ class AnswerService:
                 repaired = self._verify(fixed, mapping, plan)
                 if repaired.claims:
                     report, base.route["quote_repair"] = repaired, "succeeded"
-        guard_claims(report, self.out_guard, self.ocr, question)
+        ocr = self.ocr
+        if attachments is not None and attachments.low_conf():
+            ocr = OcrLowConf.merged(self.ocr, attachments.low_conf())  # P8 rule, attachment OCR
+        guard_claims(report, self.out_guard, ocr, question)
         base.verification = _summary(report)
         if not report.nli_used:
             base.label = NO_NLI_LABEL
@@ -615,6 +674,11 @@ class AnswerService:
                 base.answer = msg or REFUSAL
                 return base
         cited = {c.evidence.doc.doc_id for cl in report.claims for c in cl.citations}
+        att_cited = {d for d in cited if d.startswith(ATTACHMENT_PREFIX)}
+        if att_cited and (attachments is None or not attachments.authorized(att_cited)):
+            base.reason = "release_reauthorization_failed"  # attachment deleted / not this chat
+            return base
+        cited -= att_cited
         docs = self.catalog.get_documents(cited)
         if set(docs) != cited or not all(can_read(user, d) for d in docs.values()):
             base.reason = "release_reauthorization_failed"
@@ -859,6 +923,12 @@ def guard_claims(
             report.dropped_claims += 1
             report.failures.append(why)
     report.claims = kept
+
+
+def _refers_to_attachment(question: str) -> bool:
+    from shank_assistant.attachments.service import refers_to_attachment
+
+    return refers_to_attachment(question)
 
 
 def egress_approved(evidence: list[Evidence]) -> bool:

@@ -13,6 +13,8 @@ from shank_assistant.api.dev_sessions import DevSessions
 from shank_assistant.api.governance_routes import AdminOps
 from shank_assistant.api.history import ConversationStore
 from shank_assistant.app.container import build_answer_service, open_app
+from shank_assistant.attachments.service import AttachmentService
+from shank_assistant.attachments.store import AttachmentStore
 from shank_assistant.auth.credentials import CredentialStore
 from shank_assistant.auth.data_access import authorized_datasets
 from shank_assistant.auth.login import LoginService
@@ -100,6 +102,15 @@ def build_services(settings: Settings | None = None) -> ApiServices:
         allowed_ext=tuple(s.ingestion.allowed_extensions),
     )
     sessions: Sessions = DevSessions(s.api.session_ttl_min) if s.api.dev_identities else store
+    # P10 (ADR 0028): built only when the flag is on; reuses the loaded query embedder.
+    atts = (
+        AttachmentService(s, AttachmentStore(s.data_path / "attachments.sqlite"), app.embedder,
+                          app.audit)
+        if s.attachments.enabled
+        else None
+    )  # fmt: skip
+    if atts is not None:
+        atts.purge_expired()  # retention: expired attachments never survive a restart
     return ApiServices(
         settings=s,
         catalog=app.catalog,
@@ -125,6 +136,7 @@ def build_services(settings: Settings | None = None) -> ApiServices:
         gen_lock=gen_lock,
         metrics=metrics,
         provider_status=getattr(answers.llm, "status", None),
+        attachments=atts,
     )
 
 

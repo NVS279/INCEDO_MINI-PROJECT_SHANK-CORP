@@ -28,6 +28,7 @@ from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
+from shank_assistant.api.attachment_routes import register as register_attachments
 from shank_assistant.api.dev_sessions import COOKIE as DEV_COOKIE
 from shank_assistant.api.dev_sessions import LOOPBACK_HOSTS
 from shank_assistant.api.governance_routes import AdminOps
@@ -53,6 +54,7 @@ from shank_assistant.api.schemas import (
     TableView,
     WhyOut,
 )
+from shank_assistant.attachments.service import AttachmentService
 from shank_assistant.auth.access import can_read
 from shank_assistant.auth.identity import Directory, UserContext
 from shank_assistant.auth.login import LOCKED, LoginFailed, LoginService
@@ -82,6 +84,7 @@ FRONTEND_DIST = PROJECT_ROOT / "frontend" / "dist"
 
 
 SESSION_COOKIE = "shank_session"
+ATT_OWNER = "Your attachment"  # P10: personal attachments have no catalog owner
 
 
 class Sessions(Protocol):
@@ -137,6 +140,7 @@ class ApiServices:
     gen_lock: ReindexGate = field(default_factory=ReindexGate)
     metrics: MetricsStore | None = None  # P9 dashboard (masked metadata only)
     provider_status: Callable[[], list[dict[str, Any]]] | None = None  # breaker + quota view
+    attachments: AttachmentService | None = None  # P10; used only if attachments.enabled
 
 
 def _progress_event(item: str) -> bytes:
@@ -155,12 +159,14 @@ def _citations_payload(res: AnswerResult, catalog: Catalog) -> list[dict[str, An
     out = []
     for c in res.citations:
         d = docs.get(c.doc_id)
+        if c.doc_id.startswith("ATT-"):
+            d = None  # personal attachment: never a catalog document
         out.append(
             {
                 "number": c.number,
                 "doc_id": c.doc_id,
                 "title": c.title,
-                "owner": d.owner if d else "",
+                "owner": d.owner if d else (ATT_OWNER if c.doc_id.startswith("ATT-") else ""),
                 "version": c.version,
                 "effective": c.effective,
                 "section": c.section,
@@ -257,6 +263,12 @@ def create_app(svc: ApiServices) -> FastAPI:
         allow_headers=["content-type", CLIENT_HEADER],
     )
     gen_lock = svc.gen_lock  # no answer during reindex; heavy models admitted per stage
+    # P10: attachments exist only when the flag is on; otherwise every path below is unchanged.
+    atts = svc.attachments if svc.settings.attachments.enabled else None
+    if atts is not None:
+        svc.store.attachment_ok = lambda o, c, d: (
+            (r := atts.row_for(o, d)) is not None and r.conversation_id == c
+        )
     waiting = {"n": 0}
     waiting_lock = threading.Lock()
 
@@ -299,7 +311,8 @@ def create_app(svc: ApiServices) -> FastAPI:
 
     @app.get("/api/health", response_model=Health)
     def health() -> Health:
-        return Health(index_ready=svc.catalog.get_meta("active_index") is not None)
+        return Health(index_ready=svc.catalog.get_meta("active_index") is not None,
+                      attachments=atts is not None)  # fmt: skip
 
     @app.get("/api/dev/personas", response_model=list[Persona])
     def personas() -> list[Persona]:
@@ -435,6 +448,8 @@ def create_app(svc: ApiServices) -> FastAPI:
     def delete_conversation(cid: str, user: UserContext = Depends(current_user)) -> Response:
         if not svc.store.delete(user.employee_id, cid):
             raise HTTPException(404, NOT_FOUND)
+        if atts is not None:  # P10: a deleted chat takes its attachments with it
+            atts.delete_conversation(user.employee_id, cid)
         return Response(status_code=204)
 
     # -- ask (SSE) -------------------------------------------------------------------------------
@@ -449,6 +464,8 @@ def create_app(svc: ApiServices) -> FastAPI:
                 raise HTTPException(503, "The assistant is busy. Please try again shortly.")
             waiting["n"] += 1
         history = svc.store.user_questions(user.employee_id, cid, s.history_turns)
+        att_ctx = atts.context(user.employee_id, cid) if atts is not None else None
+        extra: dict[str, Any] = {"attachments": att_ctx} if att_ctx is not None else {}
         user_msg = svc.store.add(user.employee_id, cid, "user", body.question.strip())
         loop = asyncio.get_running_loop()
         queue: asyncio.Queue[str] = asyncio.Queue()
@@ -474,6 +491,7 @@ def create_app(svc: ApiServices) -> FastAPI:
                         progress=progress,
                         on_sources=on_sources,
                         cancel=cancel,  # P9: aborts an in-flight local generation
+                        **extra,  # P10: only when this chat has ready attachments
                     )
                     if cancel.is_set():  # stopped mid-generation: store/show nothing
                         raise AskCancelled(recorded=True)
@@ -561,6 +579,8 @@ def create_app(svc: ApiServices) -> FastAPI:
         )
         if cite is None:
             raise HTTPException(404, NOT_FOUND)
+        if str(cite["doc_id"]).startswith("ATT-"):
+            return _attachment_source(n, cite, user)
         doc = svc.catalog.get_document(cite["doc_id"])
         if doc is None or not can_read(user, doc):
             raise HTTPException(404, NOT_FOUND)
@@ -597,6 +617,25 @@ def create_app(svc: ApiServices) -> FastAPI:
             text_after=view.text_after,
             table=TableView(**view.table) if view.table else None,
         )
+
+    def _attachment_source(n: int, cite: dict[str, Any], user: UserContext) -> SourceOut:
+        """P10: re-authorized on every view (owner + still present); text around the quote."""
+        row = atts.row_for(user.employee_id, cite["doc_id"]) if atts is not None else None
+        start, end = int(cite["span"][0]), int(cite["span"][1])
+        # Rows are immutable (new bytes = new attachment), so the verified span still holds.
+        if row is None or not 0 <= start < end <= len(row.text):
+            raise HTTPException(404, NOT_FOUND)
+        return SourceOut(
+            number=n, doc_id=cite["doc_id"], title=row.filename, owner="Your attachment",
+            version="", effective="", classification="confidential (personal attachment)",
+            source_format=row.ext.lstrip("."), quote=cite["quote"], viewer="text",
+            precision="exact", precision_note=(
+                "Text read by OCR from your image; check numbers against the original."
+                if row.ocr_used else ""),
+            location=str(cite.get("section") or ""), section=str(cite.get("section") or ""),
+            text_before=row.text[max(0, start - 400):start],
+            text_after=row.text[end:end + 400],
+        )  # fmt: skip
 
     @app.get("/api/messages/{mid}/sql-citations/{n}", response_model=TableView)
     def sql_citation(mid: str, n: int, user: UserContext = Depends(current_user)) -> TableView:
@@ -659,6 +698,8 @@ def create_app(svc: ApiServices) -> FastAPI:
 
     # -- Phase 6 governance + admin (registered before the SPA catch-all) -------------------------
     register_governance(app, svc.governance, current_user, svc.admin)
+    if atts is not None:
+        register_attachments(app, atts, svc.store.owns, current_user)
 
     # -- built frontend (same origin) ------------------------------------------------------------
     if FRONTEND_DIST.is_dir():
