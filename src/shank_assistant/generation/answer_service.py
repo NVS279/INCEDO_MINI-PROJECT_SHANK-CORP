@@ -19,7 +19,10 @@ it, so the answer never reveals that a restricted document exists.
 from __future__ import annotations
 
 import contextlib
+import contextvars
 import hashlib
+import inspect
+import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
@@ -139,6 +142,18 @@ Progress = Callable[[str], None]
 # is generated. Titles only (never text, never unverified claims), already ACL-filtered.
 SourcesHook = Callable[[tuple[str, ...]], None]
 
+# P9: the API's cancel event for the request running on this thread (aborts local generation).
+_CANCEL: contextvars.ContextVar[threading.Event | None] = contextvars.ContextVar(
+    "shank_cancel", default=None
+)
+
+
+_UNLOADED: contextvars.ContextVar[bool] = contextvars.ContextVar("shank_unloaded", default=False)
+
+
+class MetricsSink(Protocol):
+    def record(self, res: AnswerResult, channel: str) -> None: ...
+
 
 def _no_progress(_: str) -> None:
     return None
@@ -217,10 +232,21 @@ class AnswerService:
         self.nli: NliModel | None = nli if v.nli_enabled and nli.available() else None
         gr = settings.guardrails
         self.out_guard = OutputGuard(self.prompt.system) if gr.output_guard else None
-        ocr = OcrLowConf(settings.data_path / gr.ocr_lowconf_file) if gr.ocr_lowconf else None
-        self.ocr = ocr if ocr is not None and ocr.available() else None
+        self.reload_ocr()
+        rr = getattr(retriever, "reranker", None)
+        if rr is not None and hasattr(rr, "make_room"):
+            rr.make_room = self._make_room_for_reranker
         r = settings.resources
         self.lock = HeavyModelLock(settings.lock_path, r.min_free_ram_gb, r.heavy_lock_timeout_s)
+        # P9 observability: set by the API wiring (scripts/eval runs stay out of the dashboard)
+        self.metrics: MetricsSink | None = None
+        self.channel = "cli"
+
+    def reload_ocr(self) -> None:
+        """(Re)load low-confidence OCR tokens (startup, and after an upload reindex in P9)."""
+        gr = self.s.guardrails
+        ocr = OcrLowConf(self.s.data_path / gr.ocr_lowconf_file) if gr.ocr_lowconf else None
+        self.ocr = ocr if ocr is not None and ocr.available() else None
 
     def ask(
         self,
@@ -230,9 +256,26 @@ class AnswerService:
         history: tuple[str, ...] | list[str] = (),
         progress: Progress | None = None,
         on_sources: SourcesHook | None = None,
+        cancel: threading.Event | None = None,
     ) -> AnswerResult:
         """`history`: the SAME user's earlier questions in this conversation (oldest first). The
-        caller must pass only that user's own turns; answers are never re-injected."""
+        caller must pass only that user's own turns; answers are never re-injected.
+        `cancel` (P9): set by the API when the client stops/leaves; aborts local generation."""
+        token = _CANCEL.set(cancel)
+        try:
+            return self._ask_traced(question, employee_id, today, history, progress, on_sources)
+        finally:
+            _CANCEL.reset(token)
+
+    def _ask_traced(
+        self,
+        question: str,
+        employee_id: str,
+        today: date | None,
+        history: tuple[str, ...] | list[str],
+        progress: Progress | None,
+        on_sources: SourcesHook | None,
+    ) -> AnswerResult:
         with request_scope() as rid:
             t0 = time.perf_counter()
             hist = tuple(h.strip()[:MAX_HISTORY_CHARS] for h in history if h and h.strip())
@@ -262,6 +305,8 @@ class AnswerService:
                     "attempts": len(res.route.get("attempts", [])),
                 },
             )
+            if self.metrics is not None:
+                self.metrics.record(res, self.channel)  # masked metadata only; never raises
             return res
 
     def _ask(
@@ -361,14 +406,20 @@ class AnswerService:
             stop = AnswerResult(rid, "refused", denied, reason="sensitive_topic_denied",
                                 route=route, timings_ms={"plan_ms": plan_ms})  # fmt: skip
             return _merge_sql(stop, sql_part, doc_part) if sql_part is not None else stop
+        if self.lock.busy():
+            progress("queued")  # honest: waiting for the one heavy-model slot
         progress("retrieving")
-        self._make_room_for_reranker(route)
+        # P9: the reranker admits itself through the heavy-model lock (never overlaps local
+        # generation) and frees RAM via `make_room` INSIDE that lock (wired in __init__).
+        _UNLOADED.set(False)
         try:
             ad = self.adaptive.run(doc_plan, user, today, self.s.retrieval.top_k)
         except ResourceUnavailable:
             return AnswerResult(
                 rid, "unavailable", UNAVAILABLE, reason="retrieval_unavailable", route=route
             )
+        if _UNLOADED.get():
+            route["llm_unloaded_for_rerank"] = True
         route.update(
             attempts=ad.attempts,
             queries=ad.queries,
@@ -401,16 +452,17 @@ class AnswerService:
             res.answer = f"{res.answer}\n\n{personal_note}"
         return _merge_sql(res, sql_part, doc_part) if sql_part is not None else res
 
-    def _make_room_for_reranker(self, route: dict[str, Any]) -> None:
+    def _make_room_for_reranker(self) -> None:
         """A warm local LLM (serve_keep_alive) stays loaded only while measured free RAM still
         covers the reranker plus the reserve; otherwise it is unloaded first (one heavy model at
-        a time in RAM terms, spec 03-B)."""
+        a time in RAM terms, spec 03-B). P9: called by the reranker INSIDE its admission lock, so
+        it can never unload a model another request is generating with."""
         rr = getattr(self.retriever, "reranker", None)
         est = float(getattr(rr, "entry", {}).get("est_ram_gb", 0.0)) if rr is not None else 0.0
         short = est > 0 and available_ram_gb() < est + self.s.resources.min_free_ram_gb
         if short and self.llm.resident_gb() > 0:
             self.llm.unload()
-            route["llm_unloaded_for_rerank"] = True
+            _UNLOADED.set(True)
 
     def _generate(
         self,
@@ -498,6 +550,8 @@ class AnswerService:
             draft = self._call_llm(base, req, messages)
         except (ProviderError, ResourceUnavailable, EgressDenied) as exc:
             base.status, base.answer, base.reason = "unavailable", UNAVAILABLE, exc.code
+            if exc.code in ("hosted_quota_exhausted", "resource_unavailable"):
+                base.answer = exc.public_message  # honest, non-sensitive reason (P9)
             base.route["provider_error"] = str(exc)[:200]  # status/code only, never content
             return base
         base.timings_ms["llm_ms"] = (time.perf_counter() - t) * 1000
@@ -609,17 +663,24 @@ class AnswerService:
             self.llm.release_heavy = self.retriever.release_heavy  # type: ignore[attr-defined]
         # One heavy model at a time in RAM terms too: if the resident reranker would leave the
         # LLM short of RAM (est + reserve), unload it first instead of refusing the answer.
-        llm_need = max(0.0, g.est_ram_gb - self.llm.resident_gb()) + r.min_free_ram_gb
-        if not routed and available_ram_gb() < llm_need and self.retriever.release_heavy():
-            base.route["reranker_unloaded"] = True
+        resident = self.llm.resident_gb()
+
+        def make_room() -> None:  # runs inside the lock: never races a running rerank
+            need = max(0.0, g.est_ram_gb - resident) + r.min_free_ram_gb
+            if available_ram_gb() < need and self.retriever.release_heavy():
+                base.route["reranker_unloaded"] = True
+
         admit = (
             contextlib.nullcontext()
             if routed
-            else self.lock.admit(g.model, g.est_ram_gb, self.llm.resident_gb())
+            else self.lock.admit(g.model, g.est_ram_gb, resident, make_room=make_room)
         )
+        cancel = _CANCEL.get()
         with admit:
             for attempt in range(2):  # one bounded repair attempt for invalid JSON
-                out = self.llm.generate(req)
+                gen: Any = self.llm.generate  # real clients take cancel; simple fakes may not
+                takes_cancel = "cancel" in inspect.signature(gen).parameters
+                out = gen(req, cancel=cancel) if cancel is not None and takes_cancel else gen(req)
                 base.route["provider"] = {
                     "name": out.provider,
                     "model": out.model,

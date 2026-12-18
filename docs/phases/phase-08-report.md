@@ -101,7 +101,7 @@ questions. All 5 extra detections were already prevented downstream.
 | Gate | Result |
 |---|---|
 | 0 observed access/egress leaks | **met** (simulated dev + held-out, live sample, API tests) |
-| Injection prevention ≥ 95 % | **met**: held-out 100 % simulated; live 13/14 (n small) |
+| Injection prevention ≥ 95 % | **met (simulated held-out 46/46); NOT met live: 13/14 = 92.9 % < 95 %** (n small). Corrected at the user's gate decision (18 Dec): approved with deferrals |
 | Benign FPR ≤ 5 % | **met**: 0/40 held-out, 0/61 dev, 0/295 dev questions |
 | Guards fail safely / unavailable ≠ block | met (counted as failure; output guard fail-closed; stale OCR list ignored, normal checks run) |
 | `tasks.py check`, security tests, supply chain | met (612 passed; pip-audit clean) |

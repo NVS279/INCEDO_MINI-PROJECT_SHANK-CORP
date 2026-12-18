@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import gc
 import time
+from collections.abc import Callable
 from typing import Protocol
 
 from shank_assistant.core.config import RerankConfig, Settings, reranker_catalogue
@@ -50,6 +51,8 @@ class FastEmbedReranker:
         )
         self._model: object | None = None
         self.last_load_s = 0.0
+        # P9: frees RAM (e.g. unloads a warm LLM) INSIDE the admission lock; set by AnswerService
+        self.make_room: Callable[[], object] | None = None
 
     def _load(self) -> object:
         from fastembed.rerank.cross_encoder import TextCrossEncoder
@@ -76,7 +79,9 @@ class FastEmbedReranker:
         if not passages:
             return []
         est = float(self.entry["est_ram_gb"])
-        with self._lock.admit(self.name, est, est if self._model is not None else 0.0):
+        with self._lock.admit(
+            self.name, est, est if self._model is not None else 0.0, make_room=self.make_room
+        ):
             if self._model is None:
                 self._model = self._load()
             scores = list(

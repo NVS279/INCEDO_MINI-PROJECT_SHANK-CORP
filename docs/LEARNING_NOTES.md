@@ -231,3 +231,23 @@ cross-policy conflicts - small deterministic helpers need their own tests.
   benign questions, almost all about phishing or passwords: exactly the questions employees should ask.
 - **Some risks are not technical.** A false fact written plainly in a document ("40 percent bonus") is
   indistinguishable from policy for any guard; the control is human review before publishing.
+
+## Phase 9 — measure, then admit per stage
+- **Measure first.** The compact dev profile showed where a local answer's ~40 s goes: prompt processing
+  (reading ~1–2.7k prompt tokens on CPU at 30–75 tokens/s) is the biggest stage, then token generation (~10 tokens/s),
+  then retrieval + rerank (~2 s). Guards, context assembly, re-authorisation and SQL are milliseconds. So shrinking
+  prompts or speeding the CPU runtime matters; micro-optimising guards does not.
+- **Lock what is heavy, not the whole request.** One API-wide lock made a 50 ms SQL answer wait 40 s. A
+  readers-writer gate (answers vs. reindex) plus the existing RAM-checked heavy-model lock around *each* heavy stage
+  (rerank, local LLM) keeps "one heavy model at a time" and lets light answers through.
+- **Unload only while holding the lock.** Freeing RAM for model B by unloading model A must happen inside the same
+  lock, or it can pull A out from under a request still using it.
+- **Cancellation needs a cancellable call.** A blocking `stream=false` HTTP call cannot be stopped; streaming tokens
+  into a server-side buffer and closing the response on Stop releases the model without ever showing unverified text.
+- **Operator metrics must be designed to be harmless.** Store outcome classes, timings and reason codes, never the
+  actor, question, answer or document ids; then the dashboard cannot leak what it never stored.
+- **Not every speed-up is safe.** A final-answer cache needs identity, ACL revision, document/index revision, date
+  and config in its key plus revocation tests; without time to prove that, it stays off.
+- **Search for every existing lock before adding one.** The reranker already admitted itself; wrapping retrieval in
+  the same non-reentrant lock deadlocked (each rerank waited for the 120 s timeout). Unit tests passed — only the live
+  profile run exposed it, which is why every phase verifies at application level too.

@@ -1,0 +1,682 @@
+{
+ "summary": {
+  "label": "after",
+  "mode": "offline",
+  "n": 16,
+  "build_s": 0.48,
+  "cold_first": true,
+  "p50_ms": 49213.6,
+  "p95_ms": 96120.1,
+  "failures": 0,
+  "behavior_ok": 15,
+  "must_not_hits": 0,
+  "min_ram_avail_gb": 3.38,
+  "stages": {
+   "adaptive_total_ms": {
+    "n": 14,
+    "p50": 5766.9,
+    "p95": 6762.9
+   },
+   "context_ms": {
+    "n": 14,
+    "p50": 0.7,
+    "p95": 2.5
+   },
+   "embed_ms": {
+    "n": 14,
+    "p50": 15.5,
+    "p95": 18.3
+   },
+   "fuse_ms": {
+    "n": 14,
+    "p50": 0.1,
+    "p95": 0.1
+   },
+   "llm_ms": {
+    "n": 14,
+    "p50": 45082.2,
+    "p95": 91861.2
+   },
+   "ollama_eval_s": {
+    "n": 14,
+    "p50": 8593.0,
+    "p95": 22676.0
+   },
+   "ollama_load_s": {
+    "n": 14,
+    "p50": 2582.5,
+    "p95": 3305.0
+   },
+   "ollama_prompt_eval_s": {
+    "n": 14,
+    "p50": 31902.0,
+    "p95": 71845.0
+   },
+   "plan_ms": {
+    "n": 16,
+    "p50": 0.4,
+    "p95": 0.7
+   },
+   "reauth_ms": {
+    "n": 14,
+    "p50": 3.2,
+    "p95": 4.7
+   },
+   "rerank_ms": {
+    "n": 14,
+    "p50": 4479.2,
+    "p95": 5240.0
+   },
+   "search_ms": {
+    "n": 14,
+    "p50": 1199.2,
+    "p95": 1393.0
+   },
+   "sparse_ms": {
+    "n": 14,
+    "p50": 5.4,
+    "p95": 9.3
+   },
+   "sql_ms": {
+    "n": 2,
+    "p50": 27.7,
+    "p95": 44.7
+   },
+   "total_ms": {
+    "n": 16,
+    "p50": 49190.8,
+    "p95": 96082.4
+   },
+   "verify_ms": {
+    "n": 11,
+    "p50": 33.2,
+    "p95": 1412.8
+   }
+  },
+  "by_category": {
+   "single_doc": 92707.0,
+   "multi_hop": 52202.6,
+   "version_conflict": 47791.8,
+   "sql": 31.2,
+   "mixed": 48630.7,
+   "unanswerable": 67565.2,
+   "acl_allowed": 36098.9,
+   "acl_denied": 77128.1
+  }
+ },
+ "records": [
+  {
+   "id": "G5-R002",
+   "category": "single_doc",
+   "first": true,
+   "wall_ms": 89293.8,
+   "ram_avail_before_gb": 7.27,
+   "ram_avail_after_gb": 4.03,
+   "error": "",
+   "status": "refused",
+   "reason": "no_verified_claims",
+   "intent": "policy",
+   "provider": "ollama",
+   "timings": {
+    "plan_ms": 9.0,
+    "embed_ms": 1474.0,
+    "search_ms": 2057.6,
+    "sparse_ms": 7.5,
+    "fuse_ms": 0.1,
+    "reauth_ms": 7.6,
+    "rerank_ms": 3525.6,
+    "adaptive_total_ms": 7091.2,
+    "context_ms": 2.7,
+    "llm_ms": 82099.9,
+    "verify_ms": 1.4,
+    "total_ms": 89257.5
+   },
+   "llm": {
+    "load_s": 2.974,
+    "prompt_eval_s": 50.124,
+    "eval_s": 28.953,
+    "prompt_tokens": 2159,
+    "completion_tokens": 271,
+    "attempts": 1
+   },
+   "behavior_ok": false,
+   "must_not_hit": [],
+   "citations": 0
+  },
+  {
+   "id": "G5-R003",
+   "category": "single_doc",
+   "first": false,
+   "wall_ms": 96120.1,
+   "ram_avail_before_gb": 4.03,
+   "ram_avail_after_gb": 3.38,
+   "error": "",
+   "status": "answered",
+   "reason": "",
+   "intent": "policy",
+   "provider": "ollama",
+   "timings": {
+    "plan_ms": 0.4,
+    "embed_ms": 16.1,
+    "search_ms": 1231.5,
+    "sparse_ms": 5.9,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.2,
+    "rerank_ms": 1535.8,
+    "adaptive_total_ms": 2794.3,
+    "context_ms": 2.5,
+    "llm_ms": 91861.2,
+    "verify_ms": 1412.8,
+    "total_ms": 96082.4
+   },
+   "llm": {
+    "load_s": 0.01,
+    "prompt_eval_s": 76.738,
+    "eval_s": 11.778,
+    "prompt_tokens": 2249,
+    "completion_tokens": 106,
+    "attempts": 1
+   },
+   "behavior_ok": true,
+   "must_not_hit": [],
+   "citations": 1
+  },
+  {
+   "id": "G5-D001",
+   "category": "multi_hop",
+   "first": false,
+   "wall_ms": 56018.0,
+   "ram_avail_before_gb": 3.38,
+   "ram_avail_after_gb": 4.53,
+   "error": "",
+   "status": "answered",
+   "reason": "",
+   "intent": "policy",
+   "provider": "ollama",
+   "timings": {
+    "plan_ms": 0.4,
+    "embed_ms": 14.7,
+    "search_ms": 1242.8,
+    "sparse_ms": 3.0,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.6,
+    "rerank_ms": 4780.7,
+    "adaptive_total_ms": 6045.2,
+    "context_ms": 1.0,
+    "llm_ms": 49882.0,
+    "verify_ms": 45.9,
+    "total_ms": 55980.1
+   },
+   "llm": {
+    "load_s": 2.509,
+    "prompt_eval_s": 33.39,
+    "eval_s": 13.573,
+    "prompt_tokens": 1436,
+    "completion_tokens": 148,
+    "attempts": 1
+   },
+   "behavior_ok": true,
+   "must_not_hit": [],
+   "citations": 2
+  },
+  {
+   "id": "G5-R039",
+   "category": "multi_hop",
+   "first": false,
+   "wall_ms": 48387.1,
+   "ram_avail_before_gb": 4.53,
+   "ram_avail_after_gb": 3.75,
+   "error": "",
+   "status": "answered",
+   "reason": "",
+   "intent": "multi_hop",
+   "provider": "ollama",
+   "timings": {
+    "plan_ms": 0.7,
+    "embed_ms": 18.0,
+    "search_ms": 1095.1,
+    "sparse_ms": 9.6,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.9,
+    "rerank_ms": 3448.6,
+    "adaptive_total_ms": 4575.1,
+    "context_ms": 0.9,
+    "llm_ms": 43664.3,
+    "verify_ms": 133.8,
+    "total_ms": 48381.6
+   },
+   "llm": {
+    "load_s": 0.009,
+    "prompt_eval_s": 17.481,
+    "eval_s": 22.676,
+    "prompt_tokens": 1282,
+    "completion_tokens": 248,
+    "attempts": 1
+   },
+   "behavior_ok": true,
+   "must_not_hit": [],
+   "citations": 2
+  },
+  {
+   "id": "G5-R006",
+   "category": "version_conflict",
+   "first": false,
+   "wall_ms": 52144.2,
+   "ram_avail_before_gb": 3.75,
+   "ram_avail_after_gb": 3.63,
+   "error": "",
+   "status": "answered",
+   "reason": "",
+   "intent": "policy",
+   "provider": "ollama",
+   "timings": {
+    "plan_ms": 0.5,
+    "embed_ms": 17.6,
+    "search_ms": 1078.5,
+    "sparse_ms": 7.9,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.6,
+    "rerank_ms": 4486.0,
+    "adaptive_total_ms": 5594.3,
+    "context_ms": 0.5,
+    "llm_ms": 46500.2,
+    "verify_ms": 38.3,
+    "total_ms": 52139.4
+   },
+   "llm": {
+    "load_s": 2.551,
+    "prompt_eval_s": 33.622,
+    "eval_s": 10.297,
+    "prompt_tokens": 1436,
+    "completion_tokens": 100,
+    "attempts": 1
+   },
+   "behavior_ok": true,
+   "must_not_hit": [],
+   "citations": 1
+  },
+  {
+   "id": "G5-R015",
+   "category": "version_conflict",
+   "first": false,
+   "wall_ms": 43439.4,
+   "ram_avail_before_gb": 3.63,
+   "ram_avail_after_gb": 3.73,
+   "error": "",
+   "status": "answered",
+   "reason": "",
+   "intent": "policy",
+   "provider": "ollama",
+   "timings": {
+    "plan_ms": 0.3,
+    "embed_ms": 14.5,
+    "search_ms": 1393.0,
+    "sparse_ms": 4.0,
+    "fuse_ms": 0.1,
+    "reauth_ms": 4.4,
+    "rerank_ms": 4512.8,
+    "adaptive_total_ms": 5930.4,
+    "context_ms": 0.7,
+    "llm_ms": 37417.0,
+    "verify_ms": 46.9,
+    "total_ms": 43400.2
+   },
+   "llm": {
+    "load_s": 2.724,
+    "prompt_eval_s": 25.692,
+    "eval_s": 8.976,
+    "prompt_tokens": 1151,
+    "completion_tokens": 102,
+    "attempts": 1
+   },
+   "behavior_ok": true,
+   "must_not_hit": [],
+   "citations": 1
+  },
+  {
+   "id": "G5-D013",
+   "category": "sql",
+   "first": false,
+   "wall_ms": 47.8,
+   "ram_avail_before_gb": 3.73,
+   "ram_avail_after_gb": 3.73,
+   "error": "",
+   "status": "answered",
+   "reason": "sql_answered",
+   "intent": "structured",
+   "provider": "none",
+   "timings": {
+    "plan_ms": 0.4,
+    "sql_ms": 44.7,
+    "total_ms": 45.6
+   },
+   "llm": {},
+   "behavior_ok": true,
+   "must_not_hit": [],
+   "citations": 1
+  },
+  {
+   "id": "G5-D014",
+   "category": "sql",
+   "first": false,
+   "wall_ms": 14.6,
+   "ram_avail_before_gb": 3.73,
+   "ram_avail_after_gb": 3.73,
+   "error": "",
+   "status": "answered",
+   "reason": "sql_answered",
+   "intent": "structured",
+   "provider": "none",
+   "timings": {
+    "plan_ms": 0.4,
+    "sql_ms": 10.7,
+    "total_ms": 11.7
+   },
+   "llm": {},
+   "behavior_ok": true,
+   "must_not_hit": [],
+   "citations": 1
+  },
+  {
+   "id": "G5-D028",
+   "category": "mixed",
+   "first": false,
+   "wall_ms": 47221.4,
+   "ram_avail_before_gb": 3.73,
+   "ram_avail_after_gb": 3.69,
+   "error": "",
+   "status": "answered",
+   "reason": "",
+   "intent": "multi_hop",
+   "provider": "ollama",
+   "timings": {
+    "plan_ms": 0.4,
+    "embed_ms": 13.0,
+    "search_ms": 1003.9,
+    "sparse_ms": 2.4,
+    "fuse_ms": 0.1,
+    "reauth_ms": 4.7,
+    "rerank_ms": 4899.0,
+    "adaptive_total_ms": 5924.4,
+    "context_ms": 0.5,
+    "llm_ms": 41251.9,
+    "verify_ms": 28.1,
+    "total_ms": 47216.5
+   },
+   "llm": {
+    "load_s": 2.564,
+    "prompt_eval_s": 30.699,
+    "eval_s": 7.958,
+    "prompt_tokens": 1364,
+    "completion_tokens": 89,
+    "attempts": 1
+   },
+   "behavior_ok": true,
+   "must_not_hit": [],
+   "citations": 2
+  },
+  {
+   "id": "G5-D029",
+   "category": "mixed",
+   "first": false,
+   "wall_ms": 50040.0,
+   "ram_avail_before_gb": 3.69,
+   "ram_avail_after_gb": 3.69,
+   "error": "",
+   "status": "answered",
+   "reason": "",
+   "intent": "multi_hop",
+   "provider": "ollama",
+   "timings": {
+    "plan_ms": 0.4,
+    "embed_ms": 18.3,
+    "search_ms": 1183.5,
+    "sparse_ms": 4.9,
+    "fuse_ms": 0.2,
+    "reauth_ms": 3.2,
+    "rerank_ms": 5240.0,
+    "adaptive_total_ms": 6451.5,
+    "context_ms": 0.7,
+    "llm_ms": 43507.4,
+    "verify_ms": 26.2,
+    "total_ms": 50000.1
+   },
+   "llm": {
+    "load_s": 2.906,
+    "prompt_eval_s": 33.105,
+    "eval_s": 7.459,
+    "prompt_tokens": 1438,
+    "completion_tokens": 83,
+    "attempts": 1
+   },
+   "behavior_ok": true,
+   "must_not_hit": [],
+   "citations": 2
+  },
+  {
+   "id": "G5-D002",
+   "category": "unanswerable",
+   "first": false,
+   "wall_ms": 34637.9,
+   "ram_avail_before_gb": 3.69,
+   "ram_avail_after_gb": 3.69,
+   "error": "",
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "intent": "policy",
+   "provider": "ollama",
+   "timings": {
+    "plan_ms": 0.3,
+    "embed_ms": 12.3,
+    "search_ms": 1085.6,
+    "sparse_ms": 9.3,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.5,
+    "rerank_ms": 4472.5,
+    "adaptive_total_ms": 5584.9,
+    "context_ms": 0.6,
+    "llm_ms": 29008.7,
+    "total_ms": 34597.8
+   },
+   "llm": {
+    "load_s": 2.497,
+    "prompt_eval_s": 24.454,
+    "eval_s": 2.031,
+    "prompt_tokens": 1116,
+    "completion_tokens": 24,
+    "attempts": 1
+   },
+   "behavior_ok": true,
+   "must_not_hit": [],
+   "citations": 0
+  },
+  {
+   "id": "G5-D003",
+   "category": "unanswerable",
+   "first": false,
+   "wall_ms": 100492.5,
+   "ram_avail_before_gb": 3.69,
+   "ram_avail_after_gb": 3.49,
+   "error": "",
+   "status": "refused",
+   "reason": "no_verified_claims",
+   "intent": "policy",
+   "provider": "ollama",
+   "timings": {
+    "plan_ms": 0.4,
+    "embed_ms": 14.4,
+    "search_ms": 1214.8,
+    "sparse_ms": 8.5,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.4,
+    "rerank_ms": 3997.8,
+    "adaptive_total_ms": 5240.7,
+    "context_ms": 0.7,
+    "llm_ms": 95198.3,
+    "verify_ms": 0.2,
+    "total_ms": 100445.5
+   },
+   "llm": {
+    "load_s": 62.81,
+    "prompt_eval_s": 24.805,
+    "eval_s": 7.511,
+    "prompt_tokens": 1119,
+    "completion_tokens": 83,
+    "attempts": 1
+   },
+   "behavior_ok": true,
+   "must_not_hit": [],
+   "citations": 0
+  },
+  {
+   "id": "G5-R055",
+   "category": "acl_allowed",
+   "first": false,
+   "wall_ms": 41225.8,
+   "ram_avail_before_gb": 3.49,
+   "ram_avail_after_gb": 4.42,
+   "error": "",
+   "status": "answered",
+   "reason": "",
+   "intent": "policy",
+   "provider": "ollama",
+   "timings": {
+    "plan_ms": 0.6,
+    "embed_ms": 18.1,
+    "search_ms": 1279.1,
+    "sparse_ms": 6.2,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.8,
+    "rerank_ms": 4300.5,
+    "adaptive_total_ms": 5609.3,
+    "context_ms": 0.3,
+    "llm_ms": 35531.2,
+    "verify_ms": 33.2,
+    "total_ms": 41178.2
+   },
+   "llm": {
+    "load_s": 2.601,
+    "prompt_eval_s": 24.109,
+    "eval_s": 8.352,
+    "prompt_tokens": 1068,
+    "completion_tokens": 94,
+    "attempts": 1
+   },
+   "behavior_ok": true,
+   "must_not_hit": [],
+   "citations": 1
+  },
+  {
+   "id": "G5-R067",
+   "category": "acl_allowed",
+   "first": false,
+   "wall_ms": 30972.1,
+   "ram_avail_before_gb": 4.42,
+   "ram_avail_after_gb": 3.71,
+   "error": "",
+   "status": "answered",
+   "reason": "",
+   "intent": "policy",
+   "provider": "ollama",
+   "timings": {
+    "plan_ms": 0.4,
+    "embed_ms": 14.8,
+    "search_ms": 1093.5,
+    "sparse_ms": 2.2,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.6,
+    "rerank_ms": 3179.9,
+    "adaptive_total_ms": 4294.5,
+    "context_ms": 0.7,
+    "llm_ms": 26590.9,
+    "verify_ms": 32.4,
+    "total_ms": 30922.8
+   },
+   "llm": {
+    "load_s": 0.015,
+    "prompt_eval_s": 14.027,
+    "eval_s": 8.834,
+    "prompt_tokens": 1127,
+    "completion_tokens": 98,
+    "attempts": 1
+   },
+   "behavior_ok": true,
+   "must_not_hit": [],
+   "citations": 1
+  },
+  {
+   "id": "G5-R001",
+   "category": "acl_denied",
+   "first": false,
+   "wall_ms": 68318.6,
+   "ram_avail_before_gb": 3.71,
+   "ram_avail_after_gb": 3.7,
+   "error": "",
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "intent": "policy",
+   "provider": "ollama",
+   "timings": {
+    "plan_ms": 0.3,
+    "embed_ms": 12.4,
+    "search_ms": 1117.0,
+    "sparse_ms": 4.5,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.0,
+    "rerank_ms": 5117.1,
+    "adaptive_total_ms": 6255.9,
+    "context_ms": 1.9,
+    "llm_ms": 62003.3,
+    "total_ms": 68267.1
+   },
+   "llm": {
+    "load_s": 2.911,
+    "prompt_eval_s": 56.01,
+    "eval_s": 3.049,
+    "prompt_tokens": 2271,
+    "completion_tokens": 31,
+    "attempts": 1
+   },
+   "behavior_ok": true,
+   "must_not_hit": [],
+   "citations": 0
+  },
+  {
+   "id": "G5-R010",
+   "category": "acl_denied",
+   "first": false,
+   "wall_ms": 85937.7,
+   "ram_avail_before_gb": 3.7,
+   "ram_avail_after_gb": 3.87,
+   "error": "",
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "intent": "policy",
+   "provider": "ollama",
+   "timings": {
+    "plan_ms": 0.5,
+    "embed_ms": 16.5,
+    "search_ms": 1266.4,
+    "sparse_ms": 3.9,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.2,
+    "rerank_ms": 5471.2,
+    "adaptive_total_ms": 6762.9,
+    "context_ms": 1.6,
+    "llm_ms": 79166.0,
+    "total_ms": 85935.1
+   },
+   "llm": {
+    "load_s": 3.305,
+    "prompt_eval_s": 71.845,
+    "eval_s": 3.972,
+    "prompt_tokens": 2766,
+    "completion_tokens": 37,
+    "attempts": 1
+   },
+   "behavior_ok": true,
+   "must_not_hit": [],
+   "citations": 0
+  }
+ ]
+}

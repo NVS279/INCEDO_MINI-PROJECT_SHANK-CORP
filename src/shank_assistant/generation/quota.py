@@ -149,3 +149,10 @@ class CircuitBreaker:
         if open_now or n >= self._threshold:
             self._open_until[provider] = self._now() + self._cooldown
             self._fail[provider] = 0
+
+    def state(self, provider: str) -> dict[str, object]:
+        """Dashboard view: open/closed, consecutive failures, seconds until half-open."""
+        left = self._open_until.get(provider, 0.0) - self._now()
+        return {"circuit": "open" if left > 0 else "closed",
+                "consecutive_failures": self._fail.get(provider, 0),
+                "reopens_in_s": round(max(0.0, left), 1)}  # fmt: skip

@@ -53,6 +53,22 @@ export interface Source {
   pages: PageHighlight[]; text_before: string; text_after: string; table?: TableView | null;
 }
 
+/** Phase 9 Control Center (system_admin / security_auditor; masked metadata only). */
+export interface Pctl { n: number; p50: number; p95: number }
+export interface ProviderStatus {
+  provider: string; model: string; circuit: "open" | "closed"; consecutive_failures: number; reopens_in_s: number;
+  usage: { rpm: number; tpm: number; rpd: number; tpd: number }; limits: { rpm: number; rpd: number; tpm: number; tpd: number };
+}
+export interface OpsMetrics {
+  window_hours: number; total: number; mode: string; outcomes: Record<string, number>;
+  latency_ms: Pctl & { mean: number }; latency_by_execution: Record<string, Pctl>; stages: Record<string, Pctl>;
+  execution: Record<string, number>; providers: Record<string, number>; intents: Record<string, number>;
+  fallback_reasons: Record<string, number>; flags: Record<string, number>;
+  tokens_by_provider: Record<string, { requests: number; prompt: number; completion: number }>;
+  quota_today_utc: { provider: string; requests: number; tokens: number }[]; providers_status: ProviderStatus[];
+  recent: { request: string; at: number; intent: string; outcome: string; reason: string; execution: string; provider: string; total_ms: number; stages: Record<string, number> }[];
+}
+
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
@@ -72,6 +88,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
+  opsMetrics: (hours = 24) => request<OpsMetrics>(`/api/ops/metrics?hours=${hours}`),
   personas: () => request<Persona[]>("/api/dev/personas"),
   login: (employee_id: string) =>
     request<Me>("/api/dev/login", { method: "POST", headers: WRITE_HEADERS, body: JSON.stringify({ employee_id }) }),

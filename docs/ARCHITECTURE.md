@@ -103,13 +103,13 @@ unavailable ⇒ fused order, recorded in `degraded`.
 sequenceDiagram
   participant B as Browser (React, same origin)
   participant A as FastAPI (127.0.0.1:8000)
-  participant S as AnswerService (thread, 1 at a time)
+  participant S as AnswerService (thread; P9: concurrent, heavy stages admitted)
   participant H as History (SQLite)
   B->>A: POST /api/conversations/{id}/ask (cookie + X-Shank-Client)
   A->>A: token -> employee -> Directory.resolve (every request); owner check
   A->>H: store user turn; load own earlier questions
   A-->>B: SSE accepted, progress{stage}...
-  A->>S: ask(question, employee, history, progress)
+  A->>S: ask(question, employee, history, progress, cancel)  [ReindexGate.read]
   S-->>A: verified + re-authorized AnswerResult
   A->>H: store shown text + server citations (doc_id, span, quote)
   A->>H: re-read through authorizing path
@@ -118,6 +118,18 @@ sequenceDiagram
   A->>A: owner + can_read; resolver: span -> page boxes / text span
   A-->>B: SourceOut; B->>A: GET page PNG (can_read again)
 ```
+
+## Phase 9: concurrency, admission, cancellation, Control Center (ADR 0028)
+- **Gate vs. lock.** `ReindexGate` (readers-writer): answers are readers, an index swap is the writer.
+  `HeavyModelLock` (thread + file lock, RAM check, bounded wait) is taken per heavy stage: each reranker call
+  (which may unload a warm LLM via `make_room` *inside* the lock) and each local generation. SQL, directory,
+  profile answers, guards and refusals take no heavy lock, so they are not queued behind a generation.
+- **Cancel.** API cancel event → `AnswerService.ask(cancel=)` → `OllamaClient` streams into a server buffer and
+  closes the response on cancel (Ollama aborts); nothing unverified is shown.
+- **Metrics.** `AnswerService.ask` → `MetricsStore.record` (API channel only) → `request_metrics` (masked) →
+  `GET /api/ops/metrics` (system_admin | security_auditor, audited) → `ControlCenter.tsx`. Breaker/quota view from
+  `RoutedLLM.status()` + persisted `provider_usage`.
+- **OCR confidence.** API reindex → `ingestion.ocr_lowconf.refresh` (missing/changed scans) → `AnswerService.reload_ocr`.
 
 ## Phase 6: sign-in, governance and routed generation (ADR 0022, 0023)
 ```mermaid

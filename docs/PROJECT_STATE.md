@@ -1,7 +1,14 @@
 # PROJECT STATE (read first each session; keep ≤ 60 lines)
-**Current phase:** 8 DONE, awaiting the user's Phase 8 gate decision (18:31–≈19:20 IST 18 Dec, ≈0.85 h; report
-`docs/phases/phase-08-report.md`, ADR 0027). Held-out red team 46/46 prevented (simulated), live 13/14, 0 leaks,
-benign FPR 0/40; 612 tests pass. Elapsed total ≈ 15.6 h of 20 h (+1 h). **Do not start Phase 9 without approval.**
+**Current phase:** 9 DONE, awaiting the user's Phase 9 gate decision (19:45–≈21:10 IST 18 Dec, ≈1.4 h; report
+`docs/phases/phase-09-report.md`, ADR 0028). **Do not start Phase 10 without approval.** Elapsed total ≈ 17.0 h.
+P9 measured: local dev p50 38.8 s → 49.2 s (lower free RAM forced model swaps; generation rate unchanged; local target NOT met);
+hosted dev p50 3.8 s (n=8); SQL 0.03 s, and 0.05–0.09 s while a local generation runs (was: waits ≈60 s); cancel aborts within
+one token once tokens flow, ≤ prompt-reading time otherwise (live 25 s). Hosted used: 6 attempts. Control Center live.
+**Phase 8 decision (user):** APPROVED WITH DEFERRALS — simulated held-out 46/46; live 13/14 (92.9 %) < 95 % (wording
+corrected); 0 leaks; benign FPR 0/40; residual: plain-text poisoning (dept review), OCR-confidence trade-off, eval sets share an
+author/attack families. Official P7/P8 numbers unchanged.
+**P9 deferrals:** BACKLOG D9-1…D9-7 (answer cache off, deterministic policy answers, local latency/RAM swaps, atomic quota
+reservation, feedback→fix demo, backup/restore drill, dashboard polish/Playwright).
 **Phase 7 decision (user, 18:30 IST 18 Dec): APPROVED WITH DEFERRALS** — correctness 81.5 % official / 75 % unseen
 < 85 %; citation 88.7–92.5 % < 95 %; refusal 86.7 % < 90 %; judge/human calibration incomplete; OCR digit misreads
 G5-T039/T051; router misroute C7-09. Official 7B numbers unchanged (66/80, 9/12, 0 leaks). See phase-07-report.md.

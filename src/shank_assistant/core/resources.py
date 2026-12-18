@@ -101,12 +101,22 @@ class HeavyModelLock:
         self._poll = poll_s
         self.holder: str | None = None
 
+    def busy(self) -> bool:
+        """True while another heavy job in this process holds the lock (for "queued" progress)."""
+        return self._thread_lock.locked()
+
     @contextmanager
     def admit(
-        self, model_name: str, estimated_ram_gb: float, resident_gb: float = 0.0
+        self,
+        model_name: str,
+        estimated_ram_gb: float,
+        resident_gb: float = 0.0,
+        make_room: Callable[[], object] | None = None,
     ) -> Iterator[None]:
         """Admit one heavy job. `resident_gb`: RAM the model already holds (kept warm), which
-        `available` already excludes, so only `estimated - resident` more is needed + reserve."""
+        `available` already excludes, so only `estimated - resident` more is needed + reserve.
+        `make_room` (P9) runs AFTER the lock is held and before the RAM check, so unloading another
+        model can never race with a job that is still using it."""
         deadline = time.monotonic() + self._timeout
         if not self._thread_lock.acquire(timeout=self._timeout):
             raise ResourceUnavailable(f"heavy-model lock busy (thread) for {model_name}")
@@ -119,6 +129,8 @@ class HeavyModelLock:
                     raise ResourceUnavailable(f"heavy-model lock busy (process) for {model_name}")
                 time.sleep(self._poll)
             try:
+                if make_room is not None:
+                    make_room()
                 need = max(0.0, estimated_ram_gb - resident_gb) + self._reserve
                 have = self._available()
                 if have < need:
@@ -175,3 +187,45 @@ class MemorySampler(threading.Thread):
                 self.peak_ollama_gb = max(self.peak_ollama_gb, ollama_tree_rss_gb())
             self.min_avail_gb = min(self.min_avail_gb, psutil.virtual_memory().available / GB)
             time.sleep(self.interval_s)
+
+
+class ReindexGate:
+    """Readers-writer gate (P9): many answers may run at once (`read()`), but a reindex (`with
+    gate:`) waits for running answers and blocks new ones while the vector store is swapped.
+    Heavy-model exclusivity is NOT this gate's job: `HeavyModelLock` serialises reranking and
+    local generation, so lightweight SQL/directory answers no longer queue behind an LLM call."""
+
+    def __init__(self) -> None:
+        self._cond = threading.Condition()
+        self._readers = 0
+        self._writer = False
+
+    @contextmanager
+    def read(self) -> Iterator[None]:
+        with self._cond:
+            while self._writer:
+                self._cond.wait()
+            self._readers += 1
+        try:
+            yield
+        finally:
+            with self._cond:
+                self._readers -= 1
+                self._cond.notify_all()
+
+    def __enter__(self) -> ReindexGate:
+        with self._cond:
+            while self._writer:
+                self._cond.wait()
+            self._writer = True  # new readers wait from here on
+            while self._readers:
+                self._cond.wait()
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        with self._cond:
+            self._writer = False
+            self._cond.notify_all()
+
+    def active(self) -> int:
+        return self._readers

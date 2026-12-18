@@ -6,7 +6,7 @@ exclusive lock, so out-of-process ingestion must not run while the API is up (BA
 
 from __future__ import annotations
 
-import threading
+import logging
 
 from shank_assistant.api.app import ApiServices, Sessions, create_app
 from shank_assistant.api.dev_sessions import DevSessions
@@ -19,11 +19,16 @@ from shank_assistant.auth.login import LoginService
 from shank_assistant.auth.sessions import LoginThrottle, SessionStore, ThrottleRule
 from shank_assistant.citations.resolver import CitationResolver
 from shank_assistant.core.config import PROJECT_ROOT, Settings, load_settings
+from shank_assistant.core.resources import ReindexGate
 from shank_assistant.indexing.index_build import build_and_activate
 from shank_assistant.ingestion.domain_classifier import DomainClassifier
 from shank_assistant.ingestion.governance import Governance, load_taxonomy
+from shank_assistant.ingestion.ocr_lowconf import refresh as refresh_lowconf
 from shank_assistant.ingestion.pipeline import Ingestor
+from shank_assistant.observability.metrics import MetricsStore
 from shank_assistant.retrieval.dense import DenseRetriever
+
+log = logging.getLogger(__name__)
 
 
 def _close_dense(obj: object, depth: int = 0) -> None:
@@ -53,7 +58,10 @@ def build_services(settings: Settings | None = None) -> ApiServices:
         ThrottleRule(a.max_failures_account, window, lock),
         ThrottleRule(a.max_failures_address, window, lock),
     )
-    gen_lock = threading.Lock()
+    gen_lock = ReindexGate()
+    # P9 observability: API requests are recorded (masked); CLI/eval runs are not
+    metrics = MetricsStore(app.engine)
+    answers.metrics, answers.channel = metrics, "api"
 
     def reindex() -> None:
         # The API process owns the embedded Qdrant store: no answer may run while it is swapped.
@@ -62,6 +70,22 @@ def build_services(settings: Settings | None = None) -> ApiServices:
             build_and_activate(
                 app.catalog, app.embedder, s.qdrant_path, contextual=s.embedding.contextual_prefix
             )
+            refresh_ocr_conf()
+
+    def refresh_ocr_conf() -> None:
+        """P9 gap fix: newly published/replaced scans get low-confidence OCR entries too."""
+        if not s.guardrails.ocr_lowconf or s.ingestion.ocr_engine != "tesseract":
+            return
+        try:
+            stats = refresh_lowconf(app.catalog, PROJECT_ROOT,
+                                    s.data_path / s.guardrails.ocr_lowconf_file,
+                                    s.ingestion.ocr_dpi, lock=answers.lock,
+                                    est_ram_gb=s.ingestion.ocr_est_ram_gb)  # fmt: skip
+            answers.reload_ocr()
+            app.audit.record("system", "ocr_lowconf_refresh", "ok", None, stats)
+        except Exception:  # fail safe: normal quote/number/NLI checks still apply
+            log.exception("ocr low-confidence refresh failed")
+            app.audit.record("system", "ocr_lowconf_refresh", "failed", None, {})
 
     gov = Governance(
         catalog=app.catalog,
@@ -99,6 +123,8 @@ def build_services(settings: Settings | None = None) -> ApiServices:
         governance=gov,
         admin=AdminOps(creds, store, app.audit),
         gen_lock=gen_lock,
+        metrics=metrics,
+        provider_status=getattr(answers.llm, "status", None),
     )
 
 

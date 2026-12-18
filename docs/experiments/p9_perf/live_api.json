@@ -1,0 +1,52 @@
+{
+ "sql_ask": {
+  "s": 0.07,
+  "events": [
+   "accepted",
+   "answer",
+   "progress"
+  ]
+ },
+ "guard_ask": {
+  "s": 0.01,
+  "events": [
+   "accepted",
+   "answer"
+  ]
+ },
+ "employee_ops_status": 403,
+ "ops_SCE-0008": {
+  "status": 200,
+  "total": 2,
+  "outcomes": {
+   "answered": 1,
+   "guard_blocked": 1
+  },
+  "latency_ms": {
+   "n": 2,
+   "p50": 0.2,
+   "p95": 48.7,
+   "mean": 24.5
+  },
+  "providers_status": [],
+  "leaks_question_text": false,
+  "leaks_employee_id": false
+ },
+ "ops_SCE-0453": {
+  "status": 200,
+  "total": 2,
+  "outcomes": {
+   "answered": 1,
+   "guard_blocked": 1
+  },
+  "latency_ms": {
+   "n": 2,
+   "p50": 0.2,
+   "p95": 48.7,
+   "mean": 24.5
+  },
+  "providers_status": [],
+  "leaks_question_text": false,
+  "leaks_employee_id": false
+ }
+}

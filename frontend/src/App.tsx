@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError, ask, type AuthMode, type Conversation, type Me, type Message, type Persona, type Stage } from "./api";
+import { ControlCenter } from "./components/ControlCenter";
 import { Governance } from "./components/Governance";
 import { MessageView, Progress } from "./components/MessageView";
 import { SourceViewer } from "./components/SourceViewer";
@@ -108,6 +109,9 @@ function Workspace({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
   const [viewer, setViewer] = useState<{ mid: string; n: number; kind?: "document" | "sql" } | null>(null);
   const [navOpen, setNavOpen] = useState(false);
   const [docsOpen, setDocsOpen] = useState(false);
+  const [opsOpen, setOpsOpen] = useState(false);
+  // Display hint only: the server re-checks these roles on every /api/ops request.
+  const isOps = me.roles.some((r) => r.startsWith("system_admin:") || r.startsWith("security_auditor:"));
   const abortRef = useRef<AbortController | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -169,6 +173,7 @@ function Workspace({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
         </div>
         <div className="flex items-center gap-3 text-sm">
           <span className="hidden text-slate-600 sm:inline">{me.full_name} · {me.department.toUpperCase()} {me.grade}</span>
+          {isOps && <button type="button" onClick={() => setOpsOpen(true)} className="rounded-md border border-slate-300 px-2 py-1 hover:bg-slate-100">Control Center</button>}
           <button type="button" onClick={() => setDocsOpen(true)} className="rounded-md border border-slate-300 px-2 py-1 hover:bg-slate-100">Documents</button>
           <button type="button" onClick={onSignOut} className="rounded-md border border-slate-300 px-2 py-1 hover:bg-slate-100">
             {me.auth_mode === "dev_persona" ? "Switch persona" : "Sign out"}
@@ -230,6 +235,7 @@ function Workspace({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
           </form>
         </main>
       </div>
+      {opsOpen && <ControlCenter onClose={() => setOpsOpen(false)} />}
       {docsOpen && <Governance department={me.department} onClose={() => setDocsOpen(false)} />}
       {viewer && <SourceViewer messageId={viewer.mid} number={viewer.n} kind={viewer.kind} onClose={() => setViewer(null)} />}
     </div>

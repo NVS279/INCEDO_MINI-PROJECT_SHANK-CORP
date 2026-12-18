@@ -64,6 +64,20 @@ class ProviderError(ShankError):
         self.retryable = retryable
 
 
+class GenerationCancelled(ProviderError):
+    """P9: the user stopped the request while the local model was generating."""
+
+    code = "cancelled"
+
+
+class HostedQuotaExhausted(ProviderError):
+    """P9: every eligible hosted provider was skipped for its free-tier quota AND the local model
+    could not serve. Distinct code so the UI/dashboard can say "quota used up" honestly."""
+
+    code = "hosted_quota_exhausted"
+    public_message = "Today's free hosted quota is used up and the local model is unavailable."
+
+
 class ValidationFailed(ShankError):
     code = "validation_failed"
     http_status = 422

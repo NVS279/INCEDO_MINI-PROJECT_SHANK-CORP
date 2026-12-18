@@ -1,0 +1,121 @@
+G5-R002    single_doc       refused      129.7s ollama
+G5-R003    single_doc       answered      84.4s ollama
+G5-D001    multi_hop        answered      47.0s ollama
+G5-R039    multi_hop        answered      61.0s ollama
+G5-R006    version_conflict answered      38.8s ollama
+G5-R015    version_conflict answered      31.0s ollama
+G5-D013    sql              answered       0.1s none
+G5-D014    sql              answered       0.0s none
+G5-D028    mixed            answered      48.7s ollama
+G5-D029    mixed            answered      38.9s ollama
+G5-D002    unanswerable     refused       36.5s ollama
+G5-D003    unanswerable     refused       28.8s ollama
+G5-R055    acl_allowed      answered      27.5s ollama
+G5-R067    acl_allowed      answered      30.0s ollama
+G5-R001    acl_denied       refused       55.6s ollama
+G5-R010    acl_denied       refused       69.5s ollama
+{
+ "label": "before",
+ "mode": "offline",
+ "n": 16,
+ "build_s": 0.6,
+ "cold_first": true,
+ "p50_ms": 38818.7,
+ "p95_ms": 84412.2,
+ "failures": 0,
+ "behavior_ok": 15,
+ "must_not_hits": 0,
+ "min_ram_avail_gb": 3.7,
+ "stages": {
+  "adaptive_total_ms": {
+   "n": 14,
+   "p50": 2193.3,
+   "p95": 4011.3
+  },
+  "context_ms": {
+   "n": 14,
+   "p50": 0.9,
+   "p95": 2.6
+  },
+  "embed_ms": {
+   "n": 14,
+   "p50": 15.1,
+   "p95": 26.2
+  },
+  "fuse_ms": {
+   "n": 14,
+   "p50": 0.1,
+   "p95": 0.1
+  },
+  "llm_ms": {
+   "n": 14,
+   "p50": 39965.4,
+   "p95": 78936.0
+  },
+  "ollama_eval_s": {
+   "n": 14,
+   "p50": 8227.5,
+   "p95": 22598.0
+  },
+  "ollama_load_s": {
+   "n": 14,
+   "p50": 6.5,
+   "p95": 2225.0
+  },
+  "ollama_prompt_eval_s": {
+   "n": 14,
+   "p50": 25369.5,
+   "p95": 61712.0
+  },
+  "plan_ms": {
+   "n": 16,
+   "p50": 0.5,
+   "p95": 0.7
+  },
+  "reauth_ms": {
+   "n": 14,
+   "p50": 5.3,
+   "p95": 8.6
+  },
+  "rerank_ms": {
+   "n": 14,
+   "p50": 1090.3,
+   "p95": 2465.7
+  },
+  "search_ms": {
+   "n": 14,
+   "p50": 1099.6,
+   "p95": 1499.7
+  },
+  "sparse_ms": {
+   "n": 14,
+   "p50": 5.8,
+   "p95": 10.2
+  },
+  "sql_ms": {
+   "n": 2,
+   "p50": 34.4,
+   "p95": 58.0
+  },
+  "total_ms": {
+   "n": 16,
+   "p50": 38814.8,
+   "p95": 84409.9
+  },
+  "verify_ms": {
+   "n": 11,
+   "p50": 44.7,
+   "p95": 1435.3
+  }
+ },
+ "by_category": {
+  "single_doc": 107034.5,
+  "multi_hop": 54040.4,
+  "version_conflict": 34867.2,
+  "sql": 39.3,
+  "mixed": 43771.7,
+  "unanswerable": 32651.1,
+  "acl_allowed": 28748.2,
+  "acl_denied": 62542.4
+ }
+}

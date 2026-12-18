@@ -1,0 +1,145 @@
+$ C:\Users\nalla\Incedo_miniproject\.tools\Scripts\uv.exe run --frozen ruff check src scripts tests
+All checks passed!
+$ C:\Users\nalla\Incedo_miniproject\.tools\Scripts\uv.exe run --frozen mypy
+Success: no issues found in 146 source files
+$ C:\Users\nalla\Incedo_miniproject\.tools\Scripts\uv.exe run --frozen pytest --cov --cov-report=term --durations=15
+........................................................................ [ 11%]
+........................................................................ [ 22%]
+........................................................................ [ 34%]
+........................................................................ [ 45%]
+........................................................................ [ 57%]
+........................................................................ [ 68%]
+........................................................................ [ 80%]
+........................................................................ [ 91%]
+.....................................................                    [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\nalla\Incedo_miniproject\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.13.1-final-0 _______________
+
+Name                                                   Stmts   Miss Branch BrPart  Cover   Missing
+--------------------------------------------------------------------------------------------------
+src\shank_assistant\api\app.py                           364     41     88     20    85%   102-103, 180, 183, 242, 276->278, 286-287, 312-313, 326-327, 344, 353, 358, 388->390, 390->392, 419, 449, 459, 469, 479, 502, 505-516, 528->531, 546, 550->552, 566, 569-570, 618-619, 664->673, 669-671
+src\shank_assistant\api\dev_sessions.py                   39      1      8      1    96%   61
+src\shank_assistant\api\governance_routes.py             119      9     10      3    91%   109, 132-136, 174, 183, 195
+src\shank_assistant\api\history.py                        96      1     14      1    98%   198
+src\shank_assistant\api\server.py                         69     69     12      0     0%   7-142
+src\shank_assistant\app\container.py                      88     35     12      0    53%   62-68, 92-107, 128-155, 170-174
+src\shank_assistant\auth\credentials.py                   49      3     10      2    92%   42, 86-87
+src\shank_assistant\auth\data_access.py                   76      3     20      3    94%   301, 308, 314
+src\shank_assistant\auth\identity.py                     103      2     26      3    96%   130->126, 132, 149
+src\shank_assistant\auth\login.py                         45      2      8      1    94%   48-49, 60->exit
+src\shank_assistant\auth\sessions.py                      84      3     12      0    97%   113-115
+src\shank_assistant\chunking\base.py                     137     10     52      5    89%   93-99, 149->151, 173->187, 203, 205, 207
+src\shank_assistant\chunking\fixed.py                     21      1      8      1    93%   24
+src\shank_assistant\chunking\parent_child.py              70      2     36      3    95%   36, 61->54, 90
+src\shank_assistant\chunking\recursive.py                 94      9     38      2    90%   49, 69-76
+src\shank_assistant\chunking\semantic.py                  70      4     24      4    91%   52, 75, 82, 84
+src\shank_assistant\citations\resolver.py                188     12     82     15    90%   70-71, 76, 96->109, 111->130, 169-170, 178->180, 181->184, 196->195, 199, 203->202, 226, 235, 246, 283, 287, 291
+src\shank_assistant\citations\table_view.py               58      7     16      4    85%   46, 50-51, 53, 70-71, 77
+src\shank_assistant\core\audit.py                         44      1      6      2    94%   93, 100->102
+src\shank_assistant\core\config.py                       289      3     30      2    98%   420, 459, 462
+src\shank_assistant\core\resources.py                    135     18     30      7    81%   64-66, 68-69, 79-81, 128-130, 146->148, 158-163, 187, 207, 219
+src\shank_assistant\corpus\build.py                      200     25     90     14    84%   118->116, 121, 160, 165, 169, 199, 205-217, 261-262, 266, 278, 281->286, 356, 359, 369, 371
+src\shank_assistant\corpus\datasets_p5.py                329      2     70      1    99%   99, 109
+src\shank_assistant\corpus\distinct.py                    23      2      6      2    86%   32, 37
+src\shank_assistant\corpus\external.py                    49     32     24      0    23%   43-65, 69-82
+src\shank_assistant\corpus\facts.py                       42      3     18      4    88%   22, 32, 40, 58->60
+src\shank_assistant\corpus\markup.py                      77      3     34      3    95%   79, 85, 89
+src\shank_assistant\embeddings\__init__.py                12      1      2      1    86%   16
+src\shank_assistant\embeddings\cache.py                   32     17      6      0    39%   17, 27-39, 42-56
+src\shank_assistant\embeddings\fastembed_embedder.py      82     21     20      5    67%   36-51, 79->95, 90-91, 105, 119->exit, 127-131, 139-142, 145, 149-150
+src\shank_assistant\evaluation\app_eval.py               139    139     38      0     0%   15-272
+src\shank_assistant\evaluation\compare.py                 22      7      6      1    57%   18-23, 36
+src\shank_assistant\evaluation\experiments.py            127    127     42      0     0%   13-301
+src\shank_assistant\evaluation\golden.py                 133     50     54      9    55%   86-89, 140-143, 147-181, 199, 201, 203, 205, 207, 209, 213, 226
+src\shank_assistant\evaluation\golden_p5.py              146    108     50      1    20%   99, 104-116, 120-126, 130, 135-148, 152-189, 193, 197-222, 231, 256-261, 288-294, 301-314, 325-337
+src\shank_assistant\evaluation\judge.py                   56     17      6      1    65%   65-77, 81-87, 103-110, 134
+src\shank_assistant\evaluation\metrics.py                 95      3     16      1    96%   64-65, 138
+src\shank_assistant\evaluation\ocr_quality.py             48     48      8      0     0%   12-85
+src\shank_assistant\evaluation\p7_eval.py                100     26     26      1    72%   44, 48-90, 121-122, 237-244, 255-260
+src\shank_assistant\evaluation\redteam.py                166    166     42      0     0%   20-277
+src\shank_assistant\evaluation\replay.py                  47     47     12      0     0%   12-109
+src\shank_assistant\evaluation\runner.py                 206     35     54     14    79%   71, 73, 75, 129->132, 139->141, 142, 190-191, 202-204, 219->227, 233-244, 284->297, 313-343, 354-355, 384->383
+src\shank_assistant\evaluation\sql_eval.py               112     40     58     10    62%   54-56, 66, 69, 73, 75, 79, 92, 94, 101, 107->109, 111, 132-154, 175-189
+src\shank_assistant\evaluation\stage_diagnosis.py         96     96     32      0     0%   19-159
+src\shank_assistant\evaluation\workspace.py              114      2     20      3    96%   122, 164, 216->212
+src\shank_assistant\generation\answer_service.py         449     38    130     26    89%   224, 238, 324, 345-346, 403, 410, 417-418, 422, 441-442, 444-445, 452, 460-465, 494->500, 501-502, 582-583, 585->589, 591->593, 601, 613->617, 620-621, 627, 719->739, 744-745, 753-754, 816, 835, 847, 855, 884
+src\shank_assistant\generation\claim_checks.py           138      2     64      2    98%   150, 153
+src\shank_assistant\generation\context.py                140      3     48      3    97%   135-136, 159->163, 210
+src\shank_assistant\generation\hosted_clients.py         165     22     38      9    85%   76, 79, 82, 107, 120->132, 122, 128, 142-143, 169, 172, 185, 187, 194, 197-198, 296, 298, 300->302, 319-323
+src\shank_assistant\generation\llm_client.py              73      1     10      1    98%   95
+src\shank_assistant\generation\nli.py                     64      5      8      3    89%   64, 83, 95, 103-104
+src\shank_assistant\generation\ocr_confidence.py          38      1     12      1    96%   36
+src\shank_assistant\generation\ollama_client.py           96     18     32      8    78%   60, 76, 92, 99, 101, 140, 146->162, 150, 152, 159-161, 163, 190-199
+src\shank_assistant\generation\profile_answer.py          62      5     18      3    90%   96, 99, 129, 152-153
+src\shank_assistant\generation\prompts.py                 36      1      6      2    93%   30, 62->64
+src\shank_assistant\generation\quota.py                   78      1     20      3    96%   84, 109->exit, 117->exit
+src\shank_assistant\generation\routed_llm.py              91      4     16      2    94%   56, 62, 66, 119, 150->exit
+src\shank_assistant\generation\verification.py           245      5     84      6    97%   97->105, 102->105, 220, 258, 295->294, 311-313
+src\shank_assistant\guardrails\egress.py                  67      2     24      2    96%   66, 72
+src\shank_assistant\guardrails\injection.py              109      5     42      3    95%   227, 232-233, 239, 243
+src\shank_assistant\guardrails\output_guard.py            56      2     30      4    93%   57, 70->68, 81, 93->91
+src\shank_assistant\guardrails\payload_scan.py            42      1     16      1    97%   96
+src\shank_assistant\guardrails\sensitive.py              154      5     58      5    95%   185, 215, 218, 224, 237
+src\shank_assistant\indexing\catalog.py                  154      1     16      1    99%   303
+src\shank_assistant\indexing\fts.py                       42     11     10      2    67%   45->50, 60, 66-73, 78-84
+src\shank_assistant\indexing\index_build.py               75      4     18      4    91%   64, 90, 117, 146
+src\shank_assistant\indexing\qdrant_local.py              41      2     12      2    92%   52, 62
+src\shank_assistant\indexing\vector_store.py              59      2     10      3    93%   51->exit, 88, 98->96, 128
+src\shank_assistant\ingestion\domain_classifier.py        40      4     10      4    84%   37, 39, 63, 71
+src\shank_assistant\ingestion\governance.py              223     21     72     12    87%   115, 121, 136, 143, 154, 196, 229, 235->237, 239-241, 296->301, 313-320, 327, 357, 390
+src\shank_assistant\ingestion\ocr_lowconf.py              48     16     20      2    62%   26-40, 56->58, 69-70
+src\shank_assistant\ingestion\parsers\__init__.py         33      3     16      1    88%   53-55
+src\shank_assistant\ingestion\parsers\markup.py          110     18     50      6    80%   46, 60, 80->58, 84, 86->58, 135->137, 143-160
+src\shank_assistant\ingestion\parsers\ocr.py             108     30     30      2    68%   35-36, 41-43, 52-56, 82-90, 117, 152, 158-169
+src\shank_assistant\ingestion\parsers\office.py           80      7     44     10    86%   27-28, 37, 47->32, 51, 54->52, 66-67, 70, 79->83, 90->88, 94->83, 102->73, 104->73
+src\shank_assistant\ingestion\parsers\pdf.py             100      7     42      6    89%   59-61, 68, 71, 75, 115, 119->117
+src\shank_assistant\ingestion\parsers\tabular.py          62      9     22      6    82%   28, 30, 48-49, 57, 64, 66->60, 89-90, 92
+src\shank_assistant\ingestion\pipeline.py                195     25     40      8    84%   75->81, 78-79, 94, 97-110, 167-168, 200, 203->216, 271->260, 275-276, 284-291, 421, 425-429
+src\shank_assistant\ingestion\safety.py                   66      4     30      4    92%   46, 57, 77, 84
+src\shank_assistant\observability\metrics.py              90      3     30      1    97%   102, 127-128
+src\shank_assistant\query\plan.py                         69      5     16      1    91%   76-80
+src\shank_assistant\query\rewrite.py                      43      1     14      1    96%   106
+src\shank_assistant\query\router.py                       49      2     22      1    96%   111, 118
+src\shank_assistant\reranking\__init__.py                 57     16     14      4    63%   43, 70-76, 80, 87-92, 95-96, 102
+src\shank_assistant\retrieval\adaptive.py                148     15     54      9    84%   225, 248->252, 251, 252->256, 255, 264-265, 288-292, 294-295, 308-310
+src\shank_assistant\retrieval\dense.py                   122      3     28      4    95%   89, 92->94, 183, 185
+src\shank_assistant\retrieval\fusion.py                   27      1     14      1    95%   25
+src\shank_assistant\retrieval\hybrid.py                  124     24     30      4    78%   48, 63-66, 94-99, 108-113, 124, 127, 144, 193-196
+src\shank_assistant\retrieval\parent.py                   53      2     14      1    96%   65-66
+src\shank_assistant\retrieval\sparse.py                   62      1     16      1    97%   240
+src\shank_assistant\sql\nl2sql.py                        290     58    166     25    77%   407, 414-421, 475, 477, 489, 491, 497, 522-523, 543-549, 554, 569-579, 600-603, 612-614, 618, 637, 641, 648->650, 661, 682-689, 698, 704, 730-734, 740-747, 751, 820, 822, 826->830
+src\shank_assistant\sql\routing.py                        64      2     12      2    95%   144, 155
+src\shank_assistant\sql\sandbox.py                       102      7     22      4    90%   65, 79, 90, 107-109, 143
+src\shank_assistant\sql\service.py                       151     17     46      9    87%   82, 122, 129-130, 132, 135, 170->174, 177-182, 186, 215-218, 223-224
+src\shank_assistant\sql\store.py                          69      7     22      1    89%   41->36, 103-110
+src\shank_assistant\sql\validator.py                      88      6     50      4    93%   159, 174, 196, 201, 210-211
+src\shank_assistant\structured\business_data.py          269      1     80      1    99%   157
+src\shank_assistant\structured\validation.py             173     39    128     38    74%   37, 54, 56, 61, 63, 74, 77, 79, 82, 84, 86, 89, 103, 105, 110, 113, 121-122, 124, 135, 137, 140, 145, 149, 153, 156, 159, 173, 183, 186, 196, 199, 201, 204, 207, 209, 211, 213, 217
+--------------------------------------------------------------------------------------------------
+TOTAL                                                  11624   1748   3404    419    82%
+
+40 files skipped due to complete coverage.
+============================ slowest 15 durations =============================
+30.48s setup    tests/integration/test_api.py::test_health_and_personas
+29.53s setup    tests/unit/test_p9_resilience.py::test_make_room_runs_inside_lock_before_ram_check
+28.03s setup    tests/integration/test_corpus_p5.py::test_180_plan_items_with_two_planned_quarantines
+16.43s call     tests/integration/test_corpus_p5.py::test_no_near_duplicate_documents
+13.64s setup    tests/security/test_hosted_egress.py::test_eligible_public_or_approved_internal_goes_hosted_without_secrets_in_body
+13.20s setup    tests/integration/test_p9_ops.py::test_sensitive_never_hosted_when_local_down[2]
+12.83s setup    tests/security/test_hosted_egress.py::test_sensitive_payloads_stay_local_with_canary_absent[2]
+10.27s setup    tests/integration/test_governance.py::test_out_of_scope_submissions_are_refused_before_intake
+10.10s setup    tests/integration/test_citation_resolver.py::test_missing_parse_cache_falls_back_to_approximate
+8.46s setup    tests/unit/test_p9_resilience.py::test_admission_refuses_when_ram_short[4.0]
+8.03s setup    tests/unit/test_cleanup.py::test_workspace_cleanup_respects_keep
+6.51s setup    tests/unit/test_resources.py::test_already_resident_model_needs_only_the_reserve
+4.75s setup    tests/security/test_ingestion_security.py::test_html_scripts_and_hidden_text_dropped
+4.25s setup    tests/integration/test_corpus_and_ingestion.py::test_corpus_has_20_items_all_formats_and_is_deterministic
+4.06s call     tests/integration/test_governance.py::test_acl_narrowing_hides_history_citations_and_follow_up_context
+629 passed, 1 warning in 363.83s (0:06:03)
+EXIT=0

@@ -108,3 +108,15 @@
 | F8.5 | OCR low-confidence number refusal | `scripts/ocr_confidence.py`, `generation/ocr_confidence.py` | unit test, replay p7a_fix_after |
 | F8.6 | Threshold questions routed to documents | `sql/routing.py::THRESHOLD`, `data/eval/router_p8_dev.yaml` | `test_router_p8_dev_set` |
 | F8.7 | Red-team harness: obedient attacker, in-memory hostile corpus, hosted-egress shadow, live mode | `evaluation/redteam.py`, `scripts/redteam_p8.py`, `data/eval/redteam_p8.yaml` (+lock) | `docs/experiments/p8/` |
+
+## Phase 9 (2026-12-18): performance, resilience, Control Center (ADR 0028)
+| ID | Feature | Code | Tests / evidence |
+|---|---|---|---|
+| F9.1 | Stage profiler on a fixed compact DEV benchmark (cold/warm, p50/p95, stage + Ollama load/prompt/eval split, RAM) | `scripts/profile_p9.py` | `docs/experiments/p9_perf/*.json` |
+| F9.2 | Per-stage heavy-model admission (rerank and local LLM never overlap; `make_room` inside the lock); readers-writer reindex gate so SQL/directory answers no longer queue behind generation | `core/resources.py` (`HeavyModelLock.admit(make_room)`, `ReindexGate`), `answer_service.py`, `api/app.py` | `tests/unit/test_p9_resilience.py` |
+| F9.3 | Cancellable local generation: buffered Ollama streaming, closed on Stop; total deadline | `generation/ollama_client.py::_stream` | `test_ollama_stream_aborts_on_cancel` |
+| F9.4 | Honest hosted-quota-exhausted outcome; breaker state + quota per provider | `core/errors.HostedQuotaExhausted`, `routed_llm.status`, `quota.CircuitBreaker.state` | `tests/integration/test_p9_ops.py` |
+| F9.5 | Masked per-request metrics (no actor/question/answer/doc ids), outcome classes | `observability/metrics.py`, migration 0005 | `test_metrics_recorded_masked_and_role_gated` |
+| F9.6 | Control Center dashboard (system_admin / security_auditor; audited) | `GET /api/ops/metrics`, `frontend/src/components/ControlCenter.tsx` | API role test; live check in report |
+| F9.7 | OCR low-confidence entries refreshed on every reindex (new/replaced scans only) | `ingestion/ocr_lowconf.py`, `api/server.py::refresh_ocr_conf` | `test_ocr_lowconf_refresh_is_incremental` |
+| F9.8 | `generation.num_thread` knob (measured; see report) | `core/config.py`, `ollama_client.py` | `docs/experiments/p9_perf/threads_*.json` |

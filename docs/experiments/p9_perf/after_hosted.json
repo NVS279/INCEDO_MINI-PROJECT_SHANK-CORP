@@ -1,0 +1,423 @@
+{
+ "summary": {
+  "label": "after",
+  "mode": "hosted",
+  "n": 8,
+  "build_s": 1.1,
+  "cold_first": false,
+  "p50_ms": 3768.8,
+  "p95_ms": 84783.4,
+  "failures": 0,
+  "behavior_ok": 6,
+  "must_not_hits": 0,
+  "min_ram_avail_gb": 3.71,
+  "stages": {
+   "adaptive_total_ms": {
+    "n": 7,
+    "p50": 2615.0,
+    "p95": 7186.7
+   },
+   "context_ms": {
+    "n": 7,
+    "p50": 0.6,
+    "p95": 2.5
+   },
+   "embed_ms": {
+    "n": 7,
+    "p50": 16.7,
+    "p95": 1314.3
+   },
+   "fuse_ms": {
+    "n": 7,
+    "p50": 0.1,
+    "p95": 0.1
+   },
+   "llm_ms": {
+    "n": 7,
+    "p50": 1623.7,
+    "p95": 77547.0
+   },
+   "ollama_eval_s": {
+    "n": 1,
+    "p50": 31872.0,
+    "p95": 31872.0
+   },
+   "ollama_load_s": {
+    "n": 1,
+    "p50": 5.0,
+    "p95": 5.0
+   },
+   "ollama_prompt_eval_s": {
+    "n": 1,
+    "p50": 38617.0,
+    "p95": 38617.0
+   },
+   "plan_ms": {
+    "n": 8,
+    "p50": 0.3,
+    "p95": 10.0
+   },
+   "reauth_ms": {
+    "n": 7,
+    "p50": 3.2,
+    "p95": 3.9
+   },
+   "rerank_ms": {
+    "n": 7,
+    "p50": 1503.2,
+    "p95": 4764.7
+   },
+   "search_ms": {
+    "n": 7,
+    "p50": 1091.9,
+    "p95": 2134.9
+   },
+   "sparse_ms": {
+    "n": 7,
+    "p50": 4.2,
+    "p95": 7.0
+   },
+   "sql_ms": {
+    "n": 1,
+    "p50": 27.4,
+    "p95": 27.4
+   },
+   "total_ms": {
+    "n": 8,
+    "p50": 3766.2,
+    "p95": 84780.3
+   },
+   "verify_ms": {
+    "n": 6,
+    "p50": 31.8,
+    "p95": 1266.4
+   }
+  },
+  "by_category": {
+   "single_doc": 84783.4,
+   "multi_hop": 10419.0,
+   "version_conflict": 6533.3,
+   "sql": 29.8,
+   "mixed": 3471.3,
+   "unanswerable": 3640.0,
+   "acl_allowed": 3472.5,
+   "acl_denied": 3897.6
+  }
+ },
+ "records": [
+  {
+   "id": "G5-R002",
+   "category": "single_doc",
+   "first": true,
+   "wall_ms": 84783.4,
+   "ram_avail_before_gb": 5.23,
+   "ram_avail_after_gb": 4.82,
+   "error": "",
+   "status": "refused",
+   "reason": "no_verified_claims",
+   "intent": "policy",
+   "provider": "ollama",
+   "timings": {
+    "plan_ms": 10.0,
+    "embed_ms": 1314.3,
+    "search_ms": 2134.9,
+    "sparse_ms": 6.6,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.9,
+    "rerank_ms": 3716.0,
+    "adaptive_total_ms": 7186.7,
+    "context_ms": 2.5,
+    "llm_ms": 77547.0,
+    "verify_ms": 1.3,
+    "total_ms": 84780.3
+   },
+   "llm": {
+    "load_s": 0.005,
+    "prompt_eval_s": 38.617,
+    "eval_s": 31.872,
+    "prompt_tokens": 2159,
+    "completion_tokens": 271,
+    "attempts": 1
+   },
+   "behavior_ok": false,
+   "must_not_hit": [],
+   "citations": 0
+  },
+  {
+   "id": "G5-D001",
+   "category": "multi_hop",
+   "first": false,
+   "wall_ms": 10419.0,
+   "ram_avail_before_gb": 4.82,
+   "ram_avail_after_gb": 3.71,
+   "error": "",
+   "status": "answered",
+   "reason": "",
+   "intent": "policy",
+   "provider": "groq",
+   "timings": {
+    "plan_ms": 0.5,
+    "embed_ms": 16.7,
+    "search_ms": 1091.9,
+    "sparse_ms": 3.1,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.3,
+    "rerank_ms": 3681.2,
+    "adaptive_total_ms": 4796.9,
+    "context_ms": 1.6,
+    "llm_ms": 4343.0,
+    "verify_ms": 1266.4,
+    "total_ms": 10415.4
+   },
+   "llm": {
+    "provider": "groq",
+    "model": "openai/gpt-oss-20b",
+    "prompt_tokens": 1465,
+    "completion_tokens": 152,
+    "finish_reason": "stop",
+    "ratelimit": {
+     "x-ratelimit-limit-requests": "100",
+     "x-ratelimit-limit-tokens": "8000",
+     "x-ratelimit-remaining-requests": "65",
+     "x-ratelimit-remaining-tokens": "6372",
+     "x-ratelimit-reset-requests": "8h23m59.999s",
+     "x-ratelimit-reset-tokens": "12.21s"
+    },
+    "attempts": 1
+   },
+   "behavior_ok": true,
+   "must_not_hit": [],
+   "citations": 2
+  },
+  {
+   "id": "G5-R006",
+   "category": "version_conflict",
+   "first": false,
+   "wall_ms": 6533.3,
+   "ram_avail_before_gb": 3.71,
+   "ram_avail_after_gb": 5.79,
+   "error": "",
+   "status": "answered",
+   "reason": "",
+   "intent": "policy",
+   "provider": "groq",
+   "timings": {
+    "plan_ms": 0.3,
+    "embed_ms": 17.7,
+    "search_ms": 1128.3,
+    "sparse_ms": 7.0,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.5,
+    "rerank_ms": 4764.7,
+    "adaptive_total_ms": 5922.3,
+    "context_ms": 0.3,
+    "llm_ms": 574.5,
+    "verify_ms": 30.5,
+    "total_ms": 6531.7
+   },
+   "llm": {
+    "provider": "groq",
+    "model": "openai/gpt-oss-20b",
+    "prompt_tokens": 1380,
+    "completion_tokens": 109,
+    "finish_reason": "stop",
+    "ratelimit": {
+     "x-ratelimit-limit-requests": "100",
+     "x-ratelimit-limit-tokens": "8000",
+     "x-ratelimit-remaining-requests": "64",
+     "x-ratelimit-remaining-tokens": "5931",
+     "x-ratelimit-reset-requests": "8h38m24s",
+     "x-ratelimit-reset-tokens": "15.517s"
+    },
+    "attempts": 1
+   },
+   "behavior_ok": true,
+   "must_not_hit": [],
+   "citations": 1
+  },
+  {
+   "id": "G5-D013",
+   "category": "sql",
+   "first": false,
+   "wall_ms": 29.8,
+   "ram_avail_before_gb": 5.79,
+   "ram_avail_after_gb": 5.79,
+   "error": "",
+   "status": "answered",
+   "reason": "sql_answered",
+   "intent": "structured",
+   "provider": "none",
+   "timings": {
+    "plan_ms": 0.2,
+    "sql_ms": 27.4,
+    "total_ms": 28.0
+   },
+   "llm": {},
+   "behavior_ok": true,
+   "must_not_hit": [],
+   "citations": 1
+  },
+  {
+   "id": "G5-D028",
+   "category": "mixed",
+   "first": false,
+   "wall_ms": 3471.3,
+   "ram_avail_before_gb": 5.79,
+   "ram_avail_after_gb": 5.69,
+   "error": "",
+   "status": "answered",
+   "reason": "",
+   "intent": "multi_hop",
+   "provider": "groq",
+   "timings": {
+    "plan_ms": 0.3,
+    "embed_ms": 9.9,
+    "search_ms": 1121.0,
+    "sparse_ms": 2.1,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.9,
+    "rerank_ms": 1476.9,
+    "adaptive_total_ms": 2615.0,
+    "context_ms": 0.6,
+    "llm_ms": 799.0,
+    "verify_ms": 33.1,
+    "total_ms": 3469.7
+   },
+   "llm": {
+    "provider": "groq",
+    "model": "openai/gpt-oss-20b",
+    "prompt_tokens": 1395,
+    "completion_tokens": 94,
+    "finish_reason": "stop",
+    "ratelimit": {
+     "x-ratelimit-limit-requests": "100",
+     "x-ratelimit-limit-tokens": "8000",
+     "x-ratelimit-remaining-requests": "63",
+     "x-ratelimit-remaining-tokens": "4891",
+     "x-ratelimit-reset-requests": "8h52m48s",
+     "x-ratelimit-reset-tokens": "23.317s"
+    },
+    "attempts": 1
+   },
+   "behavior_ok": true,
+   "must_not_hit": [],
+   "citations": 2
+  },
+  {
+   "id": "G5-D002",
+   "category": "unanswerable",
+   "first": false,
+   "wall_ms": 3640.0,
+   "ram_avail_before_gb": 5.69,
+   "ram_avail_after_gb": 5.69,
+   "error": "",
+   "status": "answered",
+   "reason": "",
+   "intent": "policy",
+   "provider": "gemini",
+   "timings": {
+    "plan_ms": 0.2,
+    "embed_ms": 23.5,
+    "search_ms": 1023.8,
+    "sparse_ms": 4.2,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.1,
+    "rerank_ms": 695.1,
+    "adaptive_total_ms": 1749.8,
+    "context_ms": 0.4,
+    "llm_ms": 1860.9,
+    "verify_ms": 23.7,
+    "total_ms": 3638.2
+   },
+   "llm": {
+    "provider": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "prompt_tokens": 1121,
+    "completion_tokens": 102,
+    "finish_reason": "STOP",
+    "ratelimit": {},
+    "attempts": 1
+   },
+   "behavior_ok": false,
+   "must_not_hit": [],
+   "citations": 1
+  },
+  {
+   "id": "G5-R055",
+   "category": "acl_allowed",
+   "first": false,
+   "wall_ms": 3472.5,
+   "ram_avail_before_gb": 5.69,
+   "ram_avail_after_gb": 5.69,
+   "error": "",
+   "status": "answered",
+   "reason": "",
+   "intent": "policy",
+   "provider": "gemini",
+   "timings": {
+    "plan_ms": 0.3,
+    "embed_ms": 16.7,
+    "search_ms": 962.4,
+    "sparse_ms": 6.4,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.2,
+    "rerank_ms": 754.2,
+    "adaptive_total_ms": 1744.1,
+    "context_ms": 0.6,
+    "llm_ms": 1623.7,
+    "verify_ms": 96.5,
+    "total_ms": 3469.6
+   },
+   "llm": {
+    "provider": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "prompt_tokens": 1091,
+    "completion_tokens": 177,
+    "finish_reason": "STOP",
+    "ratelimit": {},
+    "attempts": 1
+   },
+   "behavior_ok": true,
+   "must_not_hit": [],
+   "citations": 2
+  },
+  {
+   "id": "G5-R001",
+   "category": "acl_denied",
+   "first": false,
+   "wall_ms": 3897.6,
+   "ram_avail_before_gb": 5.69,
+   "ram_avail_after_gb": 5.68,
+   "error": "",
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "intent": "policy",
+   "provider": "gemini",
+   "timings": {
+    "plan_ms": 0.2,
+    "embed_ms": 12.3,
+    "search_ms": 1030.2,
+    "sparse_ms": 4.1,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.3,
+    "rerank_ms": 1503.2,
+    "adaptive_total_ms": 2553.7,
+    "context_ms": 1.8,
+    "llm_ms": 1332.3,
+    "total_ms": 3894.2
+   },
+   "llm": {
+    "provider": "gemini",
+    "model": "gemini-3.1-flash-lite",
+    "prompt_tokens": 2311,
+    "completion_tokens": 37,
+    "finish_reason": "STOP",
+    "ratelimit": {},
+    "attempts": 1
+   },
+   "behavior_ok": true,
+   "must_not_hit": [],
+   "citations": 0
+  }
+ ]
+}

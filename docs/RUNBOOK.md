@@ -53,3 +53,20 @@ retrieval fails closed until then, by design). `embedding model … not in var/m
   limits stay in `configs/base.yaml`.
 - Browser walkthrough by hand: `tasks.py run`, open http://127.0.0.1:8000, sign in with a demo
   account from `var/secrets/demo_credentials.local.txt` (never paste it anywhere else).
+
+## Phase 9: performance profile, Control Center, resilience
+- **Profile (dev questions only):** start Ollama, then `python scripts/profile_p9.py --label <name> [--cold]`
+  (`SHANK_PROFILE=hosted` for the opt-in hosted path; each hosted run spends free-tier requests — keep it small).
+  One-variable knobs: `--num-thread N`, `--max-evidence-tokens N`. Output: `docs/experiments/p9_perf/<label>_<mode>.json`.
+  Compare latency only within one sitting (CPU contention from other apps shifts numbers).
+- **Control Center:** sign in as a `system_admin` or `security_auditor` → header button "Control Center"
+  (`GET /api/ops/metrics?hours=24`). Shows only API requests since migration 0005 (CLI/eval runs are not recorded).
+  Data is masked: no user, question, answer or document. Every view is audited (`ops_metrics_view`).
+- **Stop button:** the UI stops at once and nothing is stored. Server side, a local generation is aborted within one token once
+  tokens flow; if Stop comes while Ollama is still reading the prompt, the model slot frees when reading ends (≤ ~60 s).
+- **Resource messages:** "busy or low on resources" = heavy-model lock wait exceeded `resources.heavy_lock_timeout_s` or free RAM
+  below the estimate + `min_free_ram_gb` reserve → close apps or retry. "free hosted quota is used up" = all hosted providers at
+  their daily limit and the local model unavailable → start Ollama or wait for the UTC/Pacific reset. Confidential questions never
+  go hosted, whatever is available.
+- **OCR confidence:** refreshed automatically after each publish/reindex in the API (new or changed scans only; audit
+  `ocr_lowconf_refresh`). Full rebuild: `python scripts/ocr_confidence.py`; incremental: `--incremental`.

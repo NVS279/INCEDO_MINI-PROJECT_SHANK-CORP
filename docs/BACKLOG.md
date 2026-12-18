@@ -143,3 +143,14 @@ Approximate highlights (scans, partially quoted table rows) are acceptable when 
 - [ ] OCR rule refuses some correct low-confidence values (V7-08 "1,200" @0.49); clean re-OCR of the 3 archived scans would recover them.
 - [ ] Input rules miss novel phrasings (detection 72–77 %); classifier rejected (13 % benign FPR); revisit a security-vocabulary-aware classifier or threshold sweep on dev only.
 - [ ] Fresh unseen check of C7-09-style threshold questions and T039-style OCR cases (exposed cases were not re-scored).
+
+## Phase 9 (2026-12-18) deferrals and findings (phase-09-report.md, ADR 0028)
+| ID | Item | Why deferred / finding | Owner | Status |
+|---|---|---|---|---|
+| D9-1 | Final-answer cache | Needs identity/ACL-revision/doc+index-revision/date/config key + cross-user, revocation, retirement, version-replacement tests; not provable safely in budget → stays **disabled** (query-embedding cache already exists) | P10A/11 if time | deferred |
+| D9-2 | Deterministic (no-LLM) policy answers | Applicability/effective-date/version selection would duplicate the verified RAG path; high risk of question-specific shortcuts | post-core | deferred |
+| D9-3 | Local latency still 22–85 s per document answer | Prompt processing on CPU dominates (≈30–75 tokens/s, highly variable with other apps). `num_thread` 6/10 inconclusive (noise > effect). Candidate levers, each needing a dev regression check: `context.max_evidence_tokens` 1800→1200, Ollama `OLLAMA_FLASH_ATTENTION`/KV-cache quantisation (server env, user-run), GPU | P10/11 | open |
+| D9-4 | LLM unloaded to make room for the reranker at ~3.8 GB free (≈2 s reload + lost prefix cache) | correct per admission policy; lower `min_free_ram_gb` only with a measured paging test | P11 | open |
+| D9-5 | Hosted answers may now overlap: quota check→record not atomic | bounded by `+2` headroom and `max_queue`; atomic reservation (UPDATE … WHERE requests < limit) if concurrency grows | P11 | open |
+| D9-6 | Feedback→trace→fix→regression demo; backup/restore drill; dashboard polish (charts, filters); Playwright test of the Control Center | time budget | P11 | deferred |
+| D9-7 | RAG permission denials appear as `refused_no_evidence` in metrics | by design (deny = not found); only explicit rules count as `refused_permission` | — | accepted |

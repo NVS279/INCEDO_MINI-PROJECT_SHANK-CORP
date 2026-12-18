@@ -1,0 +1,39 @@
+{
+ "concurrency": {
+  "sql_during_generation": {
+   "status": "answered",
+   "reason": "sql_answered",
+   "s": 0.086,
+   "doc_still_running": true
+  },
+  "doc": {
+   "status": "answered",
+   "s": 60.17
+  }
+ },
+ "cancel": {
+  "status": "unavailable",
+  "reason": "provider_error",
+  "stages": [
+   [
+    "understanding",
+    0.0
+   ],
+   [
+    "retrieving",
+    0.0
+   ],
+   [
+    "generating",
+    5.77
+   ]
+  ],
+  "returned_after_cancel_s": 25.36,
+  "heavy_lock_free_after": true
+ },
+ "low_ram": {
+  "status": "unavailable",
+  "reason": "resource_unavailable",
+  "answer": "The assistant is busy or low on resources. Please retry shortly."
+ }
+}

@@ -60,9 +60,11 @@ from shank_assistant.citations.resolver import CitationResolver
 from shank_assistant.core.audit import AuditLog
 from shank_assistant.core.config import PROJECT_ROOT, Settings
 from shank_assistant.core.errors import AccessDenied, ConfigError
+from shank_assistant.core.resources import ReindexGate
 from shank_assistant.generation.answer_service import AnswerResult
 from shank_assistant.indexing.catalog import Catalog
 from shank_assistant.ingestion.governance import Governance
+from shank_assistant.observability.metrics import MetricsStore
 from shank_assistant.sql.sandbox import SqlTimeout
 from shank_assistant.sql.service import SqlAnswerService, sql_citation_view
 from shank_assistant.sql.validator import SqlRejected
@@ -88,8 +90,17 @@ class Sessions(Protocol):
     def revoke(self, token: str | None) -> None: ...
 
 
+# Operational roles may see masked metrics; neither confers any document/answer access (spec 01-B).
+OPS_ROLES = ("system_admin", "security_auditor")
+
+
 class AskCancelled(Exception):
-    """Raised from the progress hook when the client went away: stops before the next stage."""
+    """Raised from the progress hook when the client went away: stops before the next stage.
+    `recorded`: the answer service already recorded the request in metrics (P9)."""
+
+    def __init__(self, recorded: bool = False) -> None:
+        super().__init__("cancelled")
+        self.recorded = recorded
 
 
 class Answerer(Protocol):
@@ -101,6 +112,7 @@ class Answerer(Protocol):
         history: tuple[str, ...] | list[str] = (),
         progress: Callable[[str], None] | None = None,
         on_sources: Callable[[tuple[str, ...]], None] | None = None,
+        cancel: threading.Event | None = None,
     ) -> AnswerResult: ...
 
 
@@ -120,8 +132,11 @@ class ApiServices:
     login: LoginService | None = None  # Phase 6 real sign-in (None => only dev personas, tests)
     governance: Governance | None = None  # Phase 6 upload/review/publish
     admin: AdminOps | None = None  # Phase 6 operational admin (no content access)
-    # One answer OR one index swap at a time: publishing rebuilds the embedded Qdrant store.
-    gen_lock: threading.Lock = field(default_factory=threading.Lock)
+    # P9: answers run concurrently (`gen_lock.read()`); an index swap (`with gen_lock:`) waits for
+    # them and blocks new ones. Heavy models are serialised by HeavyModelLock, not here.
+    gen_lock: ReindexGate = field(default_factory=ReindexGate)
+    metrics: MetricsStore | None = None  # P9 dashboard (masked metadata only)
+    provider_status: Callable[[], list[dict[str, Any]]] | None = None  # breaker + quota view
 
 
 def _progress_event(item: str) -> bytes:
@@ -241,7 +256,7 @@ def create_app(svc: ApiServices) -> FastAPI:
         allow_methods=["GET", "POST", "DELETE"],
         allow_headers=["content-type", CLIENT_HEADER],
     )
-    gen_lock = svc.gen_lock  # one answer at a time (one heavy model) / no answer during reindex
+    gen_lock = svc.gen_lock  # no answer during reindex; heavy models admitted per stage
     waiting = {"n": 0}
     waiting_lock = threading.Lock()
 
@@ -449,24 +464,26 @@ def create_app(svc: ApiServices) -> FastAPI:
 
         def work() -> AnswerResult:
             try:
-                with gen_lock:
+                with gen_lock.read():
                     if cancel.is_set():
                         raise AskCancelled
-                    return svc.answers.ask(
+                    res = svc.answers.ask(
                         body.question,
                         user.employee_id,
                         history=history,
                         progress=progress,
                         on_sources=on_sources,
+                        cancel=cancel,  # P9: aborts an in-flight local generation
                     )
+                    if cancel.is_set():  # stopped mid-generation: store/show nothing
+                        raise AskCancelled(recorded=True)
+                    return res
             finally:
                 with waiting_lock:
                     waiting["n"] -= 1
 
         async def stream() -> AsyncIterator[bytes]:
             yield _sse("accepted", {"user_message": _message_out(user_msg).model_dump()})
-            if gen_lock.locked():
-                yield _sse("progress", {"stage": "queued"})
             task = asyncio.ensure_future(run_in_threadpool(work))
             task.add_done_callback(lambda t: t.cancelled() or t.exception())
             try:
@@ -485,12 +502,16 @@ def create_app(svc: ApiServices) -> FastAPI:
                     yield _progress_event(queue.get_nowait())
                 try:
                     res = task.result()
-                except AskCancelled:
+                except AskCancelled as exc:
                     if svc.audit is not None:  # stopped by the user: no answer was stored
                         svc.audit.record(user.employee_id, "ask", "cancelled", None, {})
+                    if svc.metrics is not None and not exc.recorded:
+                        svc.metrics.record_event(user_msg.message_id, "cancelled")
                     return
                 except Exception:  # never leak internals; the service already fails closed
                     log.exception("ask failed")
+                    if svc.metrics is not None:
+                        svc.metrics.record_event(user_msg.message_id, "error")
                     yield _sse("error", {"message": "The assistant is temporarily unavailable."})
                     return
                 payload = {
@@ -512,6 +533,23 @@ def create_app(svc: ApiServices) -> FastAPI:
         return StreamingResponse(
             stream(), media_type="text/event-stream", headers={"X-Accel-Buffering": "no"}
         )
+
+    # -- P9 Control Center: operational metrics (system_admin or security_auditor) ---------------
+    @app.get("/api/ops/metrics")
+    def ops_metrics(
+        hours: float = 24.0, user: UserContext = Depends(current_user)
+    ) -> dict[str, Any]:
+        today = date.today()
+        if not any(user.has_role(r, "global", today) for r in OPS_ROLES):
+            raise HTTPException(403, "Request not permitted.")
+        if svc.metrics is None:
+            raise HTTPException(404, "Not found")
+        out = svc.metrics.summary(max(0.1, min(hours, 24 * 30)))
+        out["providers_status"] = svc.provider_status() if svc.provider_status else []
+        out["mode"] = svc.settings.mode
+        if svc.audit is not None:
+            svc.audit.record(user.employee_id, "ops_metrics_view", "ok", None, {})
+        return out
 
     # -- citations & source viewer ---------------------------------------------------------------
     @app.get("/api/messages/{mid}/citations/{n}", response_model=SourceOut)

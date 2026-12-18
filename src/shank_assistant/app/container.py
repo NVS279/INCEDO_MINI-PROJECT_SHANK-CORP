@@ -101,6 +101,7 @@ def build_answer_service(
         keep_alive=keep_alive if keep_alive is not None else s.generation.keep_alive,
         timeout_s=s.generation.timeout_s,
         think=s.generation.think,
+        num_thread=s.generation.num_thread,
     )
     retriever = build_retriever(app, keep_open=keep_open)
     return AnswerService(

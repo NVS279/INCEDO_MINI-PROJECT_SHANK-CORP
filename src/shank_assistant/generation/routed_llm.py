@@ -17,7 +17,7 @@ from collections.abc import Callable, Sequence
 from typing import Any
 
 from shank_assistant.core.audit import AuditLog
-from shank_assistant.core.errors import ProviderError
+from shank_assistant.core.errors import HostedQuotaExhausted, ProviderError, ResourceUnavailable
 from shank_assistant.core.resources import HeavyModelLock, available_ram_gb
 from shank_assistant.generation.hosted_clients import RateLimited, _Hosted
 from shank_assistant.generation.llm_client import GenerationRequest, GenerationResult
@@ -111,14 +111,40 @@ class RoutedLLM:
         if not self.local_fallback:
             # controlled comparison: never substitute the local model silently
             raise ProviderError("no hosted provider served: " + ",".join(skipped)[:120])
-        # local (offline / sensitive / fallback path): admitted like any heavy model
-        if available_ram_gb() < self._est + self._reserve and self.release_heavy is not None:
-            self.release_heavy()
-        with self._lock.admit(self._local.model, self._est, self._local.resident_gb()):
-            out = self._local.generate(request, cancel=cancel)
+
+        # local (offline / sensitive / fallback path): admitted like any heavy model. Making
+        # room (unloading the reranker) happens INSIDE the lock so it never races a rerank.
+        def make_room() -> None:
+            if available_ram_gb() < self._est + self._reserve and self.release_heavy is not None:
+                self.release_heavy()
+
+        try:
+            with self._lock.admit(
+                self._local.model, self._est, self._local.resident_gb(), make_room=make_room
+            ):
+                out = self._local.generate(request, cancel=cancel)
+        except (ProviderError, ResourceUnavailable) as exc:
+            if (
+                skipped
+                and all(s.endswith(":quota") for s in skipped if ":egress" not in s)
+                and any(s.endswith(":quota") for s in skipped)
+            ):
+                raise HostedQuotaExhausted(f"local unavailable ({exc.code})") from exc
+            raise
         self.last_stats = {**self._local.last_stats, "skipped": skipped}
         self._log("ollama", request, skipped)
         return out.model_copy(update={"fallback_from": tuple(skipped)})
+
+    def status(self) -> list[dict[str, Any]]:
+        """Per hosted provider: breaker state and today's quota use vs limits (no secrets)."""
+        out = []
+        for client, limits in self._hosted:
+            u = self._quota.usage(client.name)
+            out.append({"provider": client.name, "model": getattr(client, "model", ""),
+                        **self._breaker.state(client.name), "usage": u,
+                        "limits": {"rpm": limits.rpm, "rpd": limits.rpd, "tpm": limits.tpm,
+                                   "tpd": limits.tpd}})  # fmt: skip
+        return out
 
     def _log(self, provider: str, request: GenerationRequest, skipped: list[str]) -> None:
         if self._audit is not None:  # provider + classification only; never content

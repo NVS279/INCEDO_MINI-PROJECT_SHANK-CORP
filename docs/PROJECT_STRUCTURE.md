@@ -15,6 +15,7 @@ configs/
 src/shank_assistant/                          the Python package (one sub-package per responsibility)
   core/          config, errors, request IDs, classification, resources (lock + RAM sampler), DB engine,
                  plugin registry, hash-chained audit log (audit.py)
+  observability/ P9 masked request metrics + dashboard summary (`metrics.py`; table `request_metrics`, migration 0005)
   auth/          identity.py (trusted UserContext + principals from master data), access.py (can_read +
                  Qdrant filter), authority.py (submit/approve/publish rules)            [P1]
                  data_access.py: row/field scopes per business dataset (grant, head, team, self) [P5]
@@ -61,7 +62,7 @@ src/shank_assistant/                          the Python package (one sub-packag
   structured/    canonical schemas, master-data + corpus-plan generator, validators; business_data.py (canonical
                  business tables, aligned to the published documents) [P5]
   migrations/    Alembic env + versions (0001 app_meta, 0002 catalog)
-  (later)        attachments/, multimodal/, observability/, api/ — created when their phase starts
+  (later)        attachments/, multimodal/ — created when their phase starts
 frontend/        React 19 + Vite 8 + TS 5.9 + Tailwind 4: src/App.tsx (persona gate, chat), src/api.ts (typed client,
                  SSE), src/components/ (AnswerText, MessageView, SourceViewer, TableCitation [P5]), src/{ui,table}.test.tsx (vitest),
                  e2e/ (Playwright, system Edge) [P4]
@@ -149,3 +150,7 @@ docs/experiments/ committed experiment summaries (no answer text)
 | Equivalent evidence found by inspection | `data/eval/adjudication_p5_posthoc.yaml` (post-hoc only) → `build_golden_p5.py --adjudicated` |
 | Document vs SQL vs mixed routing | `sql/routing.py` (clause rules) + frozen `data/eval/routing_variations_p5.yaml` (never edit; lock) → `tests/integration/test_routing_orchestration.py`, `scripts/eval_app.py` |
 | Where retrieval loses evidence | `scripts/diagnose_retrieval.py --set historical|dev` (`HybridRetriever.trace_stages`) |
+- **P9 performance / ops:** profile with `scripts/profile_p9.py`; live concurrency/cancel/low-RAM check
+  `scripts/resilience_p9.py`; dashboard metrics in `observability/metrics.py` → `api/app.py::ops_metrics` →
+  `frontend/src/components/ControlCenter.tsx`; heavy-model admission in `core/resources.py` (`HeavyModelLock`,
+  `ReindexGate`); OCR-confidence refresh in `ingestion/ocr_lowconf.py`.

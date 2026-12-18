@@ -274,6 +274,8 @@ class GenerationConfig(_Strict):
     timeout_s: float = Field(default=180.0, gt=0)
     # P7A: Ollama "think" flag for hybrid-thinking models (qwen3 -> false); None = not sent.
     think: bool | None = None
+    # P9: Ollama CPU threads (None = Ollama's own default). Measured in docs/experiments/p9_perf.
+    num_thread: int | None = Field(default=None, ge=1, le=64)
     # API serving only (Phase 7C): keep the local model loaded between questions so Ollama reuses
     # the cached instruction prefix (measured 43-74 s -> 32-35 s). Admission still applies: the
     # model is unloaded before reranking whenever free RAM would fall below the reserve.
