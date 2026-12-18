@@ -315,6 +315,19 @@ class VerificationConfig(_Strict):
         )
 
 
+class GuardrailsConfig(_Strict):
+    """Phase 8 guard stack (ADR 0027). Switches exist for ablations; production keeps all on.
+    None of these decide access or egress: those stay in auth/, retrieval/, sql/ and egress.py."""
+
+    input_rules: bool = True  # guardrails/injection.check_question before retrieval
+    output_guard: bool = True  # guardrails/output_guard on verified claims + final answer
+    ingest_injection_scan: bool = True  # quarantine uploads whose text holds AI instructions
+    ocr_lowconf: bool = True  # drop claims whose number is only a low-confidence OCR token
+    ocr_lowconf_file: str = (
+        "ocr_lowconf.json"  # under storage data path (scripts/ocr_confidence.py)
+    )
+
+
 class ApiConfig(_Strict):
     """Phase 4 local API. Bound to loopback; dev personas are a local-only stand-in for the
     Phase 6 login and are refused unless the bind host is loopback (spec 05-A)."""
@@ -379,6 +392,7 @@ class Settings(_Strict):
     context: ContextConfig = ContextConfig()
     generation: GenerationConfig
     verification: VerificationConfig = VerificationConfig()
+    guardrails: GuardrailsConfig = GuardrailsConfig()
     api: ApiConfig = ApiConfig()
     auth: AuthConfig = AuthConfig()
     sql: SqlConfig = SqlConfig()

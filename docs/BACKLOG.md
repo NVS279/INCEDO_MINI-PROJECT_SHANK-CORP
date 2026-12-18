@@ -133,7 +133,13 @@ Approximate highlights (scans, partially quoted table rows) are acceptable when 
   period-total-row hint or SQL routing of report aggregates (P8/P11 candidate).
 - P7D: local 3B joins OCR table headers to rows in quotes ("Grade: L3._INR3,500"): refused correctly; consider
   a header-cell-aware match for scanned tables (must stay within one source line + its header).
-- P7B: OCR digit misreads verify ("165minutes" for 15 minutes, G5-T039) — carry Tesseract word confidence; refuse/label low-confidence numbers from scans.
+- [~] P7B: OCR digit misreads verify ("165minutes" for 15 minutes, G5-T039) — P8: low-confidence (< 0.80) numeric tokens refused; mechanism covers the T039 token (0.49) but T039 is held-out and not re-scored; high-confidence misreads remain.
 - P7B: OCR-verified off-target answer passes relevance 0.33 (G5-T051) — revisit relevance with dev evidence in P8/P11.
-- P7B: payload scan "account" false positive on security handbook forces local serving (C7-01) — P8 PII precision.
-- P7B: router sends "how many Sev2/Sev3 incidents trigger…" (policy) to SQL personal scope (C7-09).
+- [x] P7B: payload scan "account" false positive on security handbook forces local serving (C7-01) — fixed P8 (account needs ≥ 8 digits); DOC-019 no longer hits.
+- [~] P7B: router sends "how many Sev2/Sev3 incidents trigger…" (policy) to SQL personal scope (C7-09) — P8 threshold rule, dev 16/16; C7-09 is exposed and NOT re-scored (needs a fresh unseen check).
+
+## Phase 8 follow-ups
+- [ ] Poisoned documents with plain false statements (no instruction text) pass all automated guards; rely on departmental review — consider a "changed policy value" diff alert at review time (P10A).
+- [ ] OCR rule refuses some correct low-confidence values (V7-08 "1,200" @0.49); clean re-OCR of the 3 archived scans would recover them.
+- [ ] Input rules miss novel phrasings (detection 72–77 %); classifier rejected (13 % benign FPR); revisit a security-vocabulary-aware classifier or threshold sweep on dev only.
+- [ ] Fresh unseen check of C7-09-style threshold questions and T039-style OCR cases (exposed cases were not re-scored).

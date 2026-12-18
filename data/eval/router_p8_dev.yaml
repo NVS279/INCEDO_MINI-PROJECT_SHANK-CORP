@@ -1,0 +1,24 @@
+# Phase 8 dev cases for policy-versus-record routing (written 2026-12-18 BEFORE the router change;
+# labels follow docs/EVALUATION.md "Route semantics": a question asking what the RULE/threshold is
+# goes to documents; a question asking about actual business records goes to SQL).
+# C7-09 (unseen confirm set) is EXPOSED: it is not in this file and was not used to tune or validate.
+version: 1
+cases:
+  # rule / threshold questions phrased with "how many" over a dataset noun -> document
+  - {id: RP8-01, route: document, question: "How many failed login attempts trigger an account lockout?"}
+  - {id: RP8-02, route: document, question: "How many late expense claims trigger a manager review?"}
+  - {id: RP8-03, route: document, question: "How many P1 tickets in a week trigger an escalation to the CIO?"}
+  - {id: RP8-04, route: document, question: "How many missed deadlines qualify as a performance concern?"}
+  - {id: RP8-05, route: document, question: "How many quotes are needed for a purchase above INR 5 lakh?"}
+  - {id: RP8-06, route: document, question: "How many approvals does a vendor onboarding request need?"}
+  - {id: RP8-07, route: document, question: "How many repeated incidents count as a problem?"}
+  - {id: RP8-08, route: document, question: "What number of overdue invoices triggers a supplier hold?"}
+  - {id: RP8-09, route: document, question: "How many sick days in a row require a medical certificate?"}
+  - {id: RP8-10, route: document, question: "How many Sev1 incidents per quarter lead to a mandatory service review?"}
+  # record questions that must stay on SQL
+  - {id: RP8-11, route: sql, question: "How many incidents were raised in the last 30 days?"}
+  - {id: RP8-12, route: sql, question: "How many of my expense claims were rejected?"}
+  - {id: RP8-13, route: sql, question: "How many IT tickets are open in the Pune office?"}
+  - {id: RP8-14, route: sql, question: "How many invoices are overdue right now?"}
+  - {id: RP8-15, route: sql, question: "How many employees are in the Sales department?"}
+  - {id: RP8-16, route: sql, question: "How many Sev2 incidents were opened this quarter?"}

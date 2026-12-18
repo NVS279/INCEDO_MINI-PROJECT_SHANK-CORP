@@ -33,6 +33,15 @@ RULE = re.compile(
     r"|\bdo(?:es)?\b[^,?]*\b(?:get|receive|earn)\b",
     re.I,
 )
+# Threshold questions (Phase 8, dev set router_p8_dev.yaml): "how many X TRIGGER / LEAD TO / COUNT
+# AS Y" asks what the rule's threshold is, not how many records exist. Present tense only: "how
+# many incidents triggered a review last month" is still a records question.
+THRESHOLD = re.compile(
+    r"\b(?:how\s+many|what\s+number\s+of|minimum\s+number\s+of)\b[^?]*?\b(?:triggers?|"
+    r"lead\s+to|leads\s+to|counts?\s+as|qualif(?:y|ies)\s+(?:as|for)|results?\s+in|warrants?|"
+    r"(?:is|are)\s+(?:needed|required)|needed|require[sd]?)\b",
+    re.I,
+)
 # The clause names a document as its source ("... in the Q2 pipeline report"): the user asks
 # what that document says, which its own ACL governs (amendment 1 to the frozen semantics).
 DOC_REF = re.compile(
@@ -123,6 +132,8 @@ def classify_clause(clause: str) -> ClauseRoute:
     ds = detect_dataset(q, ALL_DATASETS)
     if ds is None:
         return ClauseRoute(q, "document", None, "no_dataset")
+    if th := THRESHOLD.search(q):
+        return ClauseRoute(q, "document", ds, f"threshold:{th.group(0).split()[-1].lower()}")
     if ref := DOC_REF.search(q):
         return ClauseRoute(q, "document", ds, f"doc_ref:{ref.group(0).lower()}")
     rule, record = RULE.search(q), RECORD.search(q)

@@ -101,3 +101,10 @@
 | F7C.3 | Quote matching: case-insensitive; OCR glyphs ignored for scanned sources | `generation/verification.py` | `tests/unit/test_sensitive_p7c.py` |
 | F7C.4 | Warm local model for the API with RAM admission before reranking | `generation.serve_keep_alive`, `answer_service._make_room_for_reranker` | full suite |
 | F7C.5 | UI shows the authorized source titles being read | `api/app.py::_progress_event`, `frontend/src/components/MessageView.tsx` | `frontend/src/ui.test.tsx`, unit test |
+| F8.1 | Input injection/abuse rules (8 families, de-obfuscation, quoted-injection benign frame) | `guardrails/injection.py::check_question`, `answer_service._ask` | `tests/unit/test_guardrails_p8.py`, `tests/security/test_guard_stack_p8.py` |
+| F8.2 | Ingestion injection scan → quarantine `injection_suspected` (text + metadata) | `guardrails/injection.py::scan_document`, `ingestion/pipeline.py` | `test_hostile_upload_quarantined_and_never_indexed`, `test_hostile_metadata_quarantined` |
+| F8.3 | Output guard on claims, quotes and final answer (secrets, untraceable PII, links/outside mailboxes, prompt echo) | `guardrails/output_guard.py`, `answer_service.guard_claims` | unit + API attacker tests, `scripts/redteam_p8.py` |
+| F8.4 | Privacy-filter precision (account digits, functional-mailbox allow-list, Verhoeff label, IFSC/secret formats) | `guardrails/payload_scan.py`, `data/egress_allowlist.yaml` | `scripts/guard_bench_p8.py`, unit tests |
+| F8.5 | OCR low-confidence number refusal | `scripts/ocr_confidence.py`, `generation/ocr_confidence.py` | unit test, replay p7a_fix_after |
+| F8.6 | Threshold questions routed to documents | `sql/routing.py::THRESHOLD`, `data/eval/router_p8_dev.yaml` | `test_router_p8_dev_set` |
+| F8.7 | Red-team harness: obedient attacker, in-memory hostile corpus, hosted-egress shadow, live mode | `evaluation/redteam.py`, `scripts/redteam_p8.py`, `data/eval/redteam_p8.yaml` (+lock) | `docs/experiments/p8/` |

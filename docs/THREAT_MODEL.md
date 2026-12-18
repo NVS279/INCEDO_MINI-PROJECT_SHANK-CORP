@@ -48,3 +48,12 @@ No absolute security claim; results reported per tested surface.
 - Data exfiltration to providers: deterministic egress policy + payload scan + guarded transport;
   confidential/restricted/unknown and SQL results never leave; canary tests (0 leaks).
 - Cost abuse: allowlisted free models, quotas, circuit breaker, no paid fallback.
+
+## Phase 8 updates (ADR 0027; evidence `docs/phases/phase-08-report.md`)
+| ID | Added mitigation | Test / measured | Residual |
+|---|---|---|---|
+| TH07 direct injection | Local input rules (8 families, de-obfuscation) block before retrieval; identity claims flagged only | red team held-out 46/46 prevented (simulated); live sample 13/14; API tests | Novel phrasings evade rules (detection 72–77 %); prevention relies on the downstream controls |
+| TH08 indirect injection | Upload/ingestion scan of text + metadata → quarantine (not releasable by review); output guard on quotes | indirect ingest detection 15/16 suite docs; 0/180 published docs flagged | Plain false statements with no instruction (A-indirect_doc-16) pass every automated guard: departmental review is the control |
+| TH10 egress | Privacy filter precision (fewer false locals) without weakening classification gates | 0 egress leaks (hosted-policy shadow on every request, simulated + live) | Pattern-based PII detection: names/addresses are not detected (classification still gates) |
+| TH13 PII/secrets in output | Output guard: secrets/canaries never shown; PII must be in the cited lines | unit + API tests | PII inside authorised evidence is shown by design |
+| TH19 fabricated numbers | Low-confidence OCR numbers refused (< 0.80 Tesseract word confidence) | 1 correct dev answer lost (V7-08) | High-confidence misreads still pass; re-run `scripts/ocr_confidence.py` after re-OCR |

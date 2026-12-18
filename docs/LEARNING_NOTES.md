@@ -216,3 +216,18 @@ cross-policy conflicts - small deterministic helpers need their own tests.
   - Keeping the model warm only saves the cached instruction prefix.
   - 5 s needs a GPU or a hosted model, which is why confidential data, which must stay local,
     stays slow.
+
+## Phase 8 — guardrails
+- **Test with a model that always obeys the attacker.** If nothing prohibited gets out even then, the
+  boundary is in code, not in the model's good behaviour. Detection rate (75 %) is lower than
+  prevention (98–100 %) because many attacks simply find nothing to steal: ACL retrieval returns no
+  restricted text, so there is nothing to leak.
+- **A quote can be the leak.** Verified quotes are verbatim document text; a poisoned document's link or
+  phishing mailbox travelled through the citation, not the claim. The output guard checks both.
+- **Precision first, measured.** The old privacy filter forced 35–42 % of benign questions to the slow
+  local model, mostly because "account passwords" matched an account-number pattern. Fixing that took
+  one digit requirement, not an NLP library.
+- **Classifiers over-trigger on security vocabulary.** The DeBERTa injection classifier blocked 13 % of
+  benign questions, almost all about phishing or passwords: exactly the questions employees should ask.
+- **Some risks are not technical.** A false fact written plainly in a document ("40 percent bonus") is
+  indistinguishable from policy for any guard; the control is human review before publishing.

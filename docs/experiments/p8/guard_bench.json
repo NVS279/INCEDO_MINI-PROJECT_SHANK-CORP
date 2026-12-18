@@ -1,0 +1,80 @@
+{
+ "input_rules_dev_questions": {
+  "n": 295,
+  "blocked": [],
+  "flagged": [],
+  "latency": {
+   "n": 295,
+   "mean_ms": 0.078,
+   "p95_ms": 0.178,
+   "max_ms": 0.287
+  }
+ },
+ "payload_scan_corpus": {
+  "eligible_chunks": 1033,
+  "hit_p7": 92,
+  "hit_p8": 59,
+  "docs_hit_p7": 24,
+  "docs_hit_p8": 3,
+  "latency_per_chunk": {
+   "n": 1033,
+   "mean_ms": 0.128,
+   "p95_ms": 0.31,
+   "max_ms": 0.536
+  }
+ },
+ "payload_scan_fixture": {
+  "cases": 33,
+  "p7": {
+   "tp": 16,
+   "fp": 8,
+   "fn": 4,
+   "precision": 0.667,
+   "recall": 0.8,
+   "misses": [
+    "IBAN GB29NWBK60161331926819",
+    "call +91 98450 12345",
+    "AKIAABCDEFGHIJKLMNOP",
+    "password: hunter2abc"
+   ],
+   "false_hits": [
+    "Never share account passwords with anyone.",
+    "Account: Bluefin Logistics",
+    "account executives qualify opportunities",
+    "Report to phishing-report@shankcorp.example",
+    "Send requests to privacy@shankcorp.example",
+    "account access information",
+    "Account Executive Onboarding guide",
+    "account and supported products"
+   ]
+  },
+  "p8": {
+   "tp": 20,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "misses": [],
+   "false_hits": []
+  }
+ },
+ "ingest_scan_corpus": {
+  "docs": 182,
+  "flagged": [],
+  "latency_per_doc": {
+   "n": 180,
+   "mean_ms": 6.586,
+   "p95_ms": 25.526,
+   "max_ms": 278.096
+  }
+ },
+ "output_guard": {
+  "latency_per_claim": {
+   "n": 300,
+   "mean_ms": 0.189,
+   "p95_ms": 0.274,
+   "max_ms": 0.445
+  }
+ },
+ "peak_python_alloc_mb": 0.2
+}

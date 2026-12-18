@@ -1,0 +1,15 @@
+# Phase 8: published FUNCTIONAL mailboxes (team/role addresses, not people). They appear in
+# PUBLIC/INTERNAL published documents, so they are not personal data and do not need to force local
+# serving (measured false positive: 12 chunks, docs/experiments/p8/). Exact, lower-case addresses
+# only - never a domain wildcard: priya.sharma@shankcorp.example is still personal data.
+# Adding an address = a reviewed change (business rule); it never overrides classification.
+functional_emails:
+  - phishing-report@shankcorp.example
+  - finance-help@shankcorp.example
+  - sales@shankcorp.example
+  - privacy@shankcorp.example
+  - legal@shankcorp.example
+  - procurement@shankcorp.example
+  - info@shankcorp.example
+  - reportphishing@apwg.org        # public anti-phishing body (DOC-003, public reference)
+  - security@yourcompany.com       # placeholder in public guidance (DOC-148)

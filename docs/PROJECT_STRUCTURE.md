@@ -40,7 +40,7 @@ src/shank_assistant/                          the Python package (one sub-packag
                  context.py (dedupe / table trim / token budget / authority + conflict notes) [P3]
                  hosted_clients.py (Groq/Gemini/OpenRouter), quota.py (quota + circuit), routed_llm.py [P6]
                  claim_checks.py (units, entities, claim form, negation, range), nli.py (local ONNX NLI) [P7]
-  guardrails/    egress policy (P0); payload_scan.py (PII/secret/canary scan before egress) [P6]; injection guards (P8)
+  guardrails/    egress policy (P0); payload_scan.py (PII/secret/canary scan before egress) [P6, precision P8]; injection.py (input rules + document scan), output_guard.py [P8]
   evaluation/    golden.py, metrics.py (evidence-level), runner.py [P1]; workspace.py (isolated per-variant
                  index), experiments.py (staged variants, leaderboard), compare.py (paired bootstrap),
                  ocr_quality.py [P2]; golden_p5.py (assemble/freeze 200-case set, families, calibration pack),
@@ -131,6 +131,7 @@ docs/experiments/ committed experiment summaries (no answer text)
 | What counts as verified | `generation/verification.py`, `generation/claim_checks.py`, NLI `configs/base.yaml` `verification` (+ `tests/unit/test_claim_checks_p7.py`, `tests/security/test_answer_security.py`) |
 | Entity families for the claim-question check | `data/verification_entities.yaml` |
 | Answer-level evaluation (P7) | `scripts/eval_p7.py` (run), `scripts/replay_p7.py` (re-verify), `scripts/judge_p7.py` (judge), `scripts/calibration_sheet.py` (human review) |
+| Guard stack (P8, ADR 0027) | `guardrails/injection.py`, `guardrails/output_guard.py`, `generation/ocr_confidence.py`, `data/egress_allowlist.yaml`; red team `scripts/redteam_p8.py` + `evaluation/redteam.py` + `data/eval/redteam_p8.yaml` (tune on dev only) |
 | Sensitive topics / about me (P7C) | `guardrails/sensitive.py` + `data/sensitive_topics.yaml`; `generation/profile_answer.py`; role check `scripts/role_check.py` + `data/eval/roles_p7c.yaml` |
 | Historical-version handling (P7A) | `retrieval/as_of.py` (year range, version refs), `generation/context.py::version_notes`; plan for hosted validation `docs/experiments/p7/PHASE_7B_PLAN.md` |
 | Evaluation questions / metrics | `data/eval/seed_questions_p1.yaml`, `evaluation/metrics.py`; new `configs/experiments/exp_NNN.yaml` |

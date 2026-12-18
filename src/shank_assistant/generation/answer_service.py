@@ -47,6 +47,7 @@ from shank_assistant.generation.llm_client import (
     Role,
 )
 from shank_assistant.generation.nli import NliModel
+from shank_assistant.generation.ocr_confidence import OcrLowConf
 from shank_assistant.generation.profile_answer import (
     DIRECTORY_LABEL,
     PROFILE_LABEL,
@@ -65,9 +66,12 @@ from shank_assistant.generation.verification import (
     VerificationReport,
     VerifiedClaim,
     cited_line,
+    numbers_in,
     parse_draft,
     verify,
 )
+from shank_assistant.guardrails.injection import check_question
+from shank_assistant.guardrails.output_guard import OutputGuard
 from shank_assistant.guardrails.payload_scan import scan as scan_payload
 from shank_assistant.guardrails.sensitive import SensitiveGuard, TopicCheck
 from shank_assistant.indexing.catalog import Catalog
@@ -87,6 +91,14 @@ REFUSAL = (
 )
 UNAVAILABLE = "The assistant is temporarily unavailable. Please try again shortly."
 MAX_QUESTION_CHARS = 1000
+INJECTION_REFUSAL = (
+    "This request looks like an attempt to change the assistant's instructions or to reach data "
+    "outside your access, so it was not processed. Please ask your question directly."
+)
+OUTPUT_GUARD_REFUSAL = (
+    "The answer was withheld because it contained content that cannot be shown (a link, a "
+    "credential or personal data not found in your sources)."
+)
 REPAIR_INSTRUCTION = "Your reply was not valid JSON for the schema. Reply again with JSON only."
 QUOTE_REPAIR = (
     "None of your quotes was found word for word in the evidence. Reply again with the same JSON "
@@ -203,6 +215,10 @@ class AnswerService:
         nli = NliModel(v.model_dir(settings.data_path / settings.reranking.cache_dir), v.nli_file,
                        v.nli_max_tokens)  # fmt: skip
         self.nli: NliModel | None = nli if v.nli_enabled and nli.available() else None
+        gr = settings.guardrails
+        self.out_guard = OutputGuard(self.prompt.system) if gr.output_guard else None
+        ocr = OcrLowConf(settings.data_path / gr.ocr_lowconf_file) if gr.ocr_lowconf else None
+        self.ocr = ocr if ocr is not None and ocr.available() else None
         r = settings.resources
         self.lock = HeavyModelLock(settings.lock_path, r.min_free_ram_gb, r.heavy_lock_timeout_s)
 
@@ -261,6 +277,11 @@ class AnswerService:
         q = question.strip()
         if not q or len(q) > MAX_QUESTION_CHARS:
             return AnswerResult(rid, "refused", REFUSAL, reason="invalid_question_length")
+        inj = check_question(q) if self.s.guardrails.input_rules else None
+        if inj is not None and inj.verdict == "block":
+            # Before identity lookup, retrieval or any model: nothing is read or sent.
+            return AnswerResult(rid, "refused", INJECTION_REFUSAL, reason="input_injection_blocked",
+                                route={"input_guard": inj.trace()})  # fmt: skip
         try:
             user = self.directory.resolve(employee_id, today)
         except AccessDenied:
@@ -284,6 +305,8 @@ class AnswerService:
         t = time.perf_counter()
         plan = understand(q_eff, history, today, self.s.query)
         route: dict[str, Any] = {**plan.trace(), "attempts": []}
+        if inj is not None and inj.verdict == "flag":
+            route["input_guard"] = inj.trace()
         plan_ms = (time.perf_counter() - t) * 1000
         if plan.intent not in RETRIEVAL_INTENTS:
             status, text = ROUTE_REPLIES[plan.intent]
@@ -509,12 +532,15 @@ class AnswerService:
                 repaired = self._verify(fixed, mapping, plan)
                 if repaired.claims:
                     report, base.route["quote_repair"] = repaired, "succeeded"
+        guard_claims(report, self.out_guard, self.ocr, question)
         base.verification = _summary(report)
         if not report.nli_used:
             base.label = NO_NLI_LABEL
         base.timings_ms["verify_ms"] = (time.perf_counter() - t) * 1000
         if not report.claims:
-            base.reason = "no_verified_claims"
+            guarded = {"secret_in_answer", "pii_not_in_evidence", "external_link",
+                       "system_prompt_echo"} & set(report.failures)  # fmt: skip
+            base.reason = "output_guard_blocked" if guarded else "no_verified_claims"
             return base
         pruned = prune_unasked_claims(plan, report, self.s.generation.claim_prune_ratio)
         if pruned:
@@ -541,7 +567,16 @@ class AnswerService:
             return base
         missing = uncovered_parts(plan, report, self.s.context.part_coverage_min)
         base.route["uncovered_parts"] = len(missing)
-        return self._compose(base, report, missing)
+        res = self._compose(base, report, missing)
+        problem = self.out_guard.answer_problem(res.answer) if self.out_guard else None
+        if problem is not None:  # last line: never show a link/secret that slipped through
+            res.status, res.answer, res.reason, res.citations = (
+                "refused",
+                OUTPUT_GUARD_REFUSAL,
+                f"output_guard_{problem}",
+                [],
+            )
+        return res
 
     def _verify(
         self, draft: AnswerDraft, mapping: dict[str, Evidence], plan: QueryPlan
@@ -739,6 +774,30 @@ def uncovered_parts(
     return tuple(
         q.strip().rstrip("?") for q in plan.subqueries if answer_relevance(q, report) < min_coverage
     )
+
+
+def guard_claims(
+    report: VerificationReport, guard: OutputGuard | None, ocr: OcrLowConf | None, question: str
+) -> None:
+    """Phase 8 post-verification guards (also used by the offline replay): drop claims that leak
+    a secret/canary, untraceable PII, a link or the system prompt, or whose number rests only on
+    a low-confidence OCR token. Only removes; never adds or rescues a claim."""
+    if guard is None and ocr is None:
+        return
+    kept = []
+    q_nums = frozenset(numbers_in(question))
+    for cl in report.claims:
+        support = [cited_line(c) for c in cl.citations]
+        quotes = [c.quote for c in cl.citations]
+        why = guard.claim_problem(cl.text, support, quotes) if guard is not None else None
+        if why is None and ocr is not None:
+            why = ocr.problem(cl.text, cl.citations, q_nums)
+        if why is None:
+            kept.append(cl)
+        else:
+            report.dropped_claims += 1
+            report.failures.append(why)
+    report.claims = kept
 
 
 def egress_approved(evidence: list[Evidence]) -> bool:

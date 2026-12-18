@@ -31,6 +31,7 @@ from shank_assistant.core.config import PROJECT_ROOT, Settings
 from shank_assistant.core.errors import AccessDenied
 from shank_assistant.core.resources import HeavyModelLock
 from shank_assistant.embeddings.base import Embedder
+from shank_assistant.guardrails.injection import scan_document
 from shank_assistant.indexing.catalog import Catalog, ChunkRecord, DocumentRecord
 from shank_assistant.ingestion import safety
 from shank_assistant.ingestion.models import Block, ParsedDocument, QuarantineError
@@ -199,6 +200,16 @@ class Ingestor:
                 raise QuarantineError("low_ocr_confidence", str(parsed.ocr_mean_confidence))
             if Classification.parse(meta["classification"]) == Classification.UNKNOWN:
                 raise QuarantineError("unknown_classification")
+            if self.settings.guardrails.ingest_injection_scan:
+                # Indirect prompt injection (Phase 8, ADR 0027): text or metadata addressed to an
+                # AI model is quarantined ONCE here - never indexed, never shown to a model. Not
+                # releasable through review (governance releases domain mismatches only).
+                meta_text = "\n".join(
+                    v for k, v in meta.items() if k != "file" and isinstance(v, str)
+                )
+                hits = scan_document(meta_text + "\n" + parsed.text)
+                if hits:
+                    raise QuarantineError("injection_suspected", ",".join(hits)[:200])
         except QuarantineError as q:
             return self._quarantine(uploader, meta, q, t0, check.sha256, check.size_bytes)
         finally:

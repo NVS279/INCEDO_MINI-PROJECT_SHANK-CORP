@@ -65,6 +65,11 @@ ignore = ["S101"]  # assert is fine in tests
 extend-immutable-calls = ["fastapi.Depends"]  # FastAPI dependency-injection idiom
 
 [tool.ruff.lint.per-file-ignores]
+# Phase 8: homoglyph / full-width / multilingual attack strings are the test data itself.
+"src/shank_assistant/guardrails/injection.py" = ["RUF001"]
+"tests/unit/test_guardrails_p8.py" = ["RUF001"]
+"scripts/build_redteam_p8.py" = ["RUF001", "E501", "RUF005"]  # hand-authored case table
+"scripts/{redteam,guard_bench,classifier_bench}_p8.py" = ["E501"]  # report-table literals
 "tests/**" = ["S105", "S106", "S108", "S311", "S603"]
 "src/shank_assistant/structured/master_data.py" = ["S311"]  # seeded synthetic data, not crypto
 "src/shank_assistant/corpus/**" = ["S311"]  # seeded synthetic corpus generation, not crypto

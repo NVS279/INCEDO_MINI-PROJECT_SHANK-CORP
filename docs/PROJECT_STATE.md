@@ -1,10 +1,11 @@
 # PROJECT STATE (read first each session; keep ≤ 60 lines)
-**Current phase:** 7B validated, awaiting Phase 7 gate decision (2026-12-18, user-approved plan after live test). Phase 7 = NOT APPROVED;
-7A + 7C done: sensitive-topic guard + "about me" (ADR 0026; role test 11/30 -> 31/31), case/OCR
-tolerant quote matching (version fixtures 14/15), warm local model + hybrid fast path (local
-32-35 s, hosted 3.9-5.3 s). **Next: Phase 7B** (`docs/experiments/p7/PHASE_7B_PLAN.md`) after the
-user reviews `data/eval/confirm_p7b.yaml`. Final Phase 7 approval pending 7B. No Phase 8.
-**Last approved gate (by the user):** Phase 6 (approved with deferrals, P7 instruction); Phase 5 (accepted with deferrals, 2026-12-17); Phase 4 · **Last commit:** `git log -1` (local only; never pushed)
+**Current phase:** 8 DONE, awaiting the user's Phase 8 gate decision (18:31–≈19:20 IST 18 Dec, ≈0.85 h; report
+`docs/phases/phase-08-report.md`, ADR 0027). Held-out red team 46/46 prevented (simulated), live 13/14, 0 leaks,
+benign FPR 0/40; 612 tests pass. Elapsed total ≈ 15.6 h of 20 h (+1 h). **Do not start Phase 9 without approval.**
+**Phase 7 decision (user, 18:30 IST 18 Dec): APPROVED WITH DEFERRALS** — correctness 81.5 % official / 75 % unseen
+< 85 %; citation 88.7–92.5 % < 95 %; refusal 86.7 % < 90 %; judge/human calibration incomplete; OCR digit misreads
+G5-T039/T051; router misroute C7-09. Official 7B numbers unchanged (66/80, 9/12, 0 leaks). See phase-07-report.md.
+**Last approved gate (by the user):** Phase 7 (with deferrals); Phase 6 (approved with deferrals, P7 instruction); Phase 5 (accepted with deferrals, 2026-12-17); Phase 4 · **Last commit:** `git log -1` (local only; never pushed)
 **Execution rules:** V4.1 amendment (ADR 0018). Standing rule: report component-, integration- AND
 live-application-level verification separately in every phase.
 **Budget used:** P5 4.3 h + corrective ≈0.65 h; P6 ≈0.8 h + closing ≈0.75 h (commit/`date` times).
@@ -17,6 +18,8 @@ P7 used Groq 69 req/98,992 tok, Gemini 49, OpenRouter 12 (UTC day 2026-12-17). K
 **Never:** click/override 360 Total Security prompts; push; paid resources.
 
 ## Active configuration (production, `configs/base.yaml`)
+- P8 guard stack (ADR 0027): `guardrails.*` all on — input rules, upload scan quarantine, output guard, OCR low-confidence
+  numbers (`var/ocr_lowconf.json` from `scripts/ocr_confidence.py`; re-run after any re-OCR). Classifier rejected (13 % FPR).
 - Profile `offline` (default); `hosted` profile = opt-in, gate passed (P6); providers allowlisted with quotas.
 - Answer model `qwen2.5:3b-instruct` (research licence; P7 bakeoff), prompt `answer_v3` (P7), num_ctx 4096,
   `est_ram_gb` 3.6, `min_answer_relevance` 0.2 (ADR 0017).

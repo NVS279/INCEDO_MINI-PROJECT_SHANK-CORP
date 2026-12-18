@@ -511,3 +511,16 @@ score:**
   precision work.
 - **Router sends policy "how many incidents trigger…" questions to SQL** (C7-09): P8/P11.
 - **Unseen 9/12 (n=12, wide uncertainty)** remains below the 85 % target.
+
+## Phase 7 gate decision (user, 2026-12-18 18:30 IST)
+**APPROVED WITH DEFERRALS** ("APPROVED, begin Phase 8 with Phase 7 deferrals explicitly recorded").
+Official 7B numbers stay as measured (held-out 66/80, unseen 9/12, 0 access/egress leaks); post-hoc
+results (68/80 replay) are reported separately and never replace them. Deferred (owners):
+| Deferral | Measured | Owner |
+|---|---|---|
+| Answer correctness < 85 % | 81.5 % official held-out; 75 % unseen (n = 12) | P8 (router, OCR) / P11 |
+| Citation accuracy < 95 % | 88.7 % (gold view) – 92.5 % (support view) | P11 |
+| Refusal accuracy < 90 % | 86.7 % (13/15) | P8 (OCR) / P11 |
+| Judge + human calibration incomplete | judge 3 cases; 18 calibration cases not reviewed | user / P11 |
+| OCR digit misreads verify | G5-T039 ("165minutes"), G5-T051 | P8 bounded OCR-confidence fix |
+| Router misroute policy → personal SQL | C7-09 (exposed: not tuned or validated on) | P8 (dev router set only) |
