@@ -419,7 +419,7 @@ and retrieval p95 is above 2 s (Phase 9). Dev gains do **not** establish hybrid 
 - **Open:** local 3B quote fidelity on OCR tables, and the Silver row-selection error.
 
 ---
-# Phase 7B: validation of 7A + 7C + 7D (2026-12-18, 16:15–17:35 IST; zero spend)
+# Phase 7B: validation of 7A + 7C + 7D (2026-12-18, 16:15–17:05 IST; zero spend)
 **Run A:** frozen code `d2d7ee0`, hybrid production routing, the same command shape as the Phase 7
 held-out run.
 - `p7b_confirm2`: 12 **unseen** cases, labels human-reviewed by the user.
