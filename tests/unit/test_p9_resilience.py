@@ -200,3 +200,34 @@ def test_ocr_lowconf_refresh_is_incremental(tmp_path: Path, monkeypatch: Any) ->
     assert ocr_lowconf.refresh(cat, tmp_path, dest, 200)["updated"] == 0  # unchanged: no re-OCR
     doc.sha256 = "c"  # replaced version
     assert ocr_lowconf.refresh(cat, tmp_path, dest, 200)["updated"] == 1 and len(calls) == 2
+
+
+def test_ollama_stalled_stream_is_bounded() -> None:
+    def chunks() -> Any:
+        yield (json.dumps({"message": {"content": "x"}}) + "\n").encode()
+        time.sleep(0.3)  # stalls between tokens past the total deadline
+        yield (json.dumps({"message": {"content": "y"}}) + "\n").encode()
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, content=chunks())
+
+    req = _req().model_copy(update={"deadline_s": 0.2})
+    with pytest.raises(ProviderError, match="timeout"):
+        _ollama(handler).generate(req, cancel=threading.Event())
+
+
+def test_ollama_unreachable_is_a_provider_error() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("refused")
+
+    with pytest.raises(ProviderError, match="unreachable"):
+        _ollama(handler).generate(_req(), cancel=threading.Event())
+
+
+def test_heavy_lock_released_after_failure_and_next_request_admitted(tmp_path: Path) -> None:
+    lock = HeavyModelLock(tmp_path / "l", 0.1, 1, available_ram_gb=lambda: 8.0)
+    with pytest.raises(ProviderError), lock.admit("llm", 0.1):
+        raise ProviderError("cancelled")
+    assert not lock.busy()
+    with lock.admit("llm", 0.1):  # the next request is not blocked
+        assert lock.busy()

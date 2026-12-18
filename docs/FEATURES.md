@@ -119,4 +119,5 @@
 | F9.5 | Masked per-request metrics (no actor/question/answer/doc ids), outcome classes | `observability/metrics.py`, migration 0005 | `test_metrics_recorded_masked_and_role_gated` |
 | F9.6 | Control Center dashboard (system_admin / security_auditor; audited) | `GET /api/ops/metrics`, `frontend/src/components/ControlCenter.tsx` | API role test; live check in report |
 | F9.7 | OCR low-confidence entries refreshed on every reindex (new/replaced scans only) | `ingestion/ocr_lowconf.py`, `api/server.py::refresh_ocr_conf` | `test_ocr_lowconf_refresh_is_incremental` |
+| F9.9 | Atomic hosted-quota reservation + reconciliation (concurrency-safe) | `generation/quota.py::reserve/settle`, `routed_llm.py` | `tests/unit/test_p9_quota_atomic.py`, `test_concurrent_routed_calls_respect_quota` |
 | F9.8 | `generation.num_thread` knob (measured; see report) | `core/config.py`, `ollama_client.py` | `docs/experiments/p9_perf/threads_*.json` |

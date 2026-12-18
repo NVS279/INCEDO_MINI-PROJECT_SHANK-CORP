@@ -5,13 +5,13 @@ Success: no issues found in 146 source files
 $ C:\Users\nalla\Incedo_miniproject\.tools\Scripts\uv.exe run --frozen pytest --cov --cov-report=term --durations=15
 ........................................................................ [ 11%]
 ........................................................................ [ 22%]
-........................................................................ [ 34%]
+........................................................................ [ 33%]
 ........................................................................ [ 45%]
-........................................................................ [ 57%]
-........................................................................ [ 68%]
-........................................................................ [ 80%]
-........................................................................ [ 91%]
-.....................................................                    [100%]
+........................................................................ [ 56%]
+........................................................................ [ 67%]
+........................................................................ [ 78%]
+........................................................................ [ 90%]
+..............................................................           [100%]
 ============================== warnings summary ===============================
 .venv\Lib\site-packages\fastapi\testclient.py:1
   C:\Users\nalla\Incedo_miniproject\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
@@ -75,11 +75,11 @@ src\shank_assistant\generation\hosted_clients.py         165     22     38      
 src\shank_assistant\generation\llm_client.py              73      1     10      1    98%   95
 src\shank_assistant\generation\nli.py                     64      5      8      3    89%   64, 83, 95, 103-104
 src\shank_assistant\generation\ocr_confidence.py          38      1     12      1    96%   36
-src\shank_assistant\generation\ollama_client.py           96     18     32      8    78%   60, 76, 92, 99, 101, 140, 146->162, 150, 152, 159-161, 163, 190-199
+src\shank_assistant\generation\ollama_client.py           96     16     32      7    80%   60, 76, 92, 99, 140, 146->162, 152, 159-161, 163, 190-199
 src\shank_assistant\generation\profile_answer.py          62      5     18      3    90%   96, 99, 129, 152-153
 src\shank_assistant\generation\prompts.py                 36      1      6      2    93%   30, 62->64
-src\shank_assistant\generation\quota.py                   78      1     20      3    96%   84, 109->exit, 117->exit
-src\shank_assistant\generation\routed_llm.py              91      4     16      2    94%   56, 62, 66, 119, 150->exit
+src\shank_assistant\generation\quota.py                  101      0     22      1    99%   162->exit
+src\shank_assistant\generation\routed_llm.py              94      7     16      2    92%   56, 62, 66, 105-108, 123, 154->exit
 src\shank_assistant\generation\verification.py           245      5     84      6    97%   97->105, 102->105, 220, 258, 295->294, 311-313
 src\shank_assistant\guardrails\egress.py                  67      2     24      2    96%   66, 72
 src\shank_assistant\guardrails\injection.py              109      5     42      3    95%   227, 232-233, 239, 243
@@ -122,24 +122,24 @@ src\shank_assistant\sql\validator.py                      88      6     50      
 src\shank_assistant\structured\business_data.py          269      1     80      1    99%   157
 src\shank_assistant\structured\validation.py             173     39    128     38    74%   37, 54, 56, 61, 63, 74, 77, 79, 82, 84, 86, 89, 103, 105, 110, 113, 121-122, 124, 135, 137, 140, 145, 149, 153, 156, 159, 173, 183, 186, 196, 199, 201, 204, 207, 209, 211, 213, 217
 --------------------------------------------------------------------------------------------------
-TOTAL                                                  11624   1748   3404    419    82%
+TOTAL                                                  11650   1748   3406    416    83%
 
 40 files skipped due to complete coverage.
 ============================ slowest 15 durations =============================
-30.48s setup    tests/integration/test_api.py::test_health_and_personas
-29.53s setup    tests/unit/test_p9_resilience.py::test_make_room_runs_inside_lock_before_ram_check
-28.03s setup    tests/integration/test_corpus_p5.py::test_180_plan_items_with_two_planned_quarantines
-16.43s call     tests/integration/test_corpus_p5.py::test_no_near_duplicate_documents
-13.64s setup    tests/security/test_hosted_egress.py::test_eligible_public_or_approved_internal_goes_hosted_without_secrets_in_body
-13.20s setup    tests/integration/test_p9_ops.py::test_sensitive_never_hosted_when_local_down[2]
-12.83s setup    tests/security/test_hosted_egress.py::test_sensitive_payloads_stay_local_with_canary_absent[2]
-10.27s setup    tests/integration/test_governance.py::test_out_of_scope_submissions_are_refused_before_intake
-10.10s setup    tests/integration/test_citation_resolver.py::test_missing_parse_cache_falls_back_to_approximate
-8.46s setup    tests/unit/test_p9_resilience.py::test_admission_refuses_when_ram_short[4.0]
-8.03s setup    tests/unit/test_cleanup.py::test_workspace_cleanup_respects_keep
-6.51s setup    tests/unit/test_resources.py::test_already_resident_model_needs_only_the_reserve
-4.75s setup    tests/security/test_ingestion_security.py::test_html_scripts_and_hidden_text_dropped
-4.25s setup    tests/integration/test_corpus_and_ingestion.py::test_corpus_has_20_items_all_formats_and_is_deterministic
-4.06s call     tests/integration/test_governance.py::test_acl_narrowing_hides_history_citations_and_follow_up_context
-629 passed, 1 warning in 363.83s (0:06:03)
+32.09s setup    tests/security/test_hosted_egress.py::test_sensitive_payloads_stay_local_with_canary_absent[2]
+31.87s setup    tests/security/test_ingestion_security.py::test_unsafe_files_quarantined_by_safety_checks[fake.pdf-<lambda>-magic_mismatch]
+31.80s setup    tests/integration/test_p9_ops.py::test_sensitive_never_hosted_when_local_down[2]
+31.57s setup    tests/unit/test_p9_resilience.py::test_admission_wait_is_bounded
+27.40s setup    tests/integration/test_api.py::test_health_and_personas
+26.55s setup    tests/integration/test_corpus_p5.py::test_180_plan_items_with_two_planned_quarantines
+23.11s setup    tests/integration/test_runner_checkpoint.py::test_records_checkpointed_then_resumed_without_reasking
+19.81s setup    tests/integration/test_p9_ops.py::test_sensitive_never_hosted_when_local_down[4]
+15.21s setup    tests/security/test_ingestion_security.py::test_unsafe_files_quarantined_by_safety_checks[empty.md-<lambda>-empty_file]
+14.79s call     tests/integration/test_corpus_p5.py::test_no_near_duplicate_documents
+13.35s setup    tests/security/test_hosted_egress.py::test_offline_mode_sends_nothing
+13.33s setup    tests/security/test_hosted_egress.py::test_payload_scan_blocks_pii_secrets_and_canaries[call 9876543210]
+11.32s setup    tests/integration/test_governance.py::test_out_of_scope_submissions_are_refused_before_intake
+10.94s setup    tests/unit/test_phase2_components.py::test_parse_cache_round_trip_and_key_isolation
+9.58s setup    tests/unit/test_resources.py::test_snapshot_reports_plausible_values
+638 passed, 1 warning in 519.62s (0:08:39)
 EXIT=0

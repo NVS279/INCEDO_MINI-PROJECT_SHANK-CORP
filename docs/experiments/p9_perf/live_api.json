@@ -17,16 +17,16 @@
  "employee_ops_status": 403,
  "ops_SCE-0008": {
   "status": 200,
-  "total": 2,
+  "total": 4,
   "outcomes": {
-   "answered": 1,
-   "guard_blocked": 1
+   "answered": 2,
+   "guard_blocked": 2
   },
   "latency_ms": {
-   "n": 2,
-   "p50": 0.2,
-   "p95": 48.7,
-   "mean": 24.5
+   "n": 4,
+   "p50": 48.7,
+   "p95": 54.0,
+   "mean": 25.8
   },
   "providers_status": [],
   "leaks_question_text": false,
@@ -34,16 +34,16 @@
  },
  "ops_SCE-0453": {
   "status": 200,
-  "total": 2,
+  "total": 4,
   "outcomes": {
-   "answered": 1,
-   "guard_blocked": 1
+   "answered": 2,
+   "guard_blocked": 2
   },
   "latency_ms": {
-   "n": 2,
-   "p50": 0.2,
-   "p95": 48.7,
-   "mean": 24.5
+   "n": 4,
+   "p50": 48.7,
+   "p95": 54.0,
+   "mean": 25.8
   },
   "providers_status": [],
   "leaks_question_text": false,

@@ -84,26 +84,30 @@ class RoutedLLM:
             if not self._breaker.allow(client.name):
                 skipped.append(f"{client.name}:circuit_open")
                 continue
-            try:
-                self._quota.check(client.name, limits, est)
+            try:  # P9 closing pass: atomic reservation (call + one retry, estimated tokens)
+                res = self._quota.reserve(client.name, limits, est)
             except QuotaExceeded:
                 skipped.append(f"{client.name}:quota")
                 continue
             try:
                 out = client.generate(request, cancel=cancel)
             except RateLimited:  # rejected: requests count, tokens were not consumed
-                self._quota.record(client.name, 0, limits, getattr(client, "attempts", 1))
+                self._quota.settle(res, getattr(client, "attempts", 1), 0, limits)
                 self._breaker.failure(client.name, open_now=True)
                 skipped.append(f"{client.name}:rate_limited")
                 continue
             except ProviderError as exc:  # message carries status only, never a key
-                # a failed call may still have consumed tokens: charge the estimate (conservative)
-                self._quota.record(client.name, est, limits, getattr(client, "attempts", 1))
+                # failed/cancelled: tokens may have been consumed -> keep the estimate
+                self._quota.settle(res, getattr(client, "attempts", 1), None, limits)
                 self._breaker.failure(client.name)
                 skipped.append(f"{client.name}:error" + (f"({exc})"[:24] if str(exc) else ""))
                 continue
+            except BaseException:
+                # unexpected failure: keep the whole reservation (conservative), then re-raise
+                self._quota.settle(res, res.requests, None, limits)
+                raise
             used = (out.usage.prompt_tokens or 0) + (out.usage.completion_tokens or 0)
-            self._quota.record(client.name, used or est, limits, getattr(client, "attempts", 1))
+            self._quota.settle(res, getattr(client, "attempts", 1), used or None, limits)
             self._breaker.success(client.name)
             self.last_stats = {**client.last_stats, "skipped": skipped}
             self._log(out.provider, request, skipped)

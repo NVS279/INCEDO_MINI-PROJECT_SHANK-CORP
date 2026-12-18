@@ -2,7 +2,8 @@
 
 Counts are persisted (`provider_usage`, per minute and per UTC day) so limits survive restarts.
 Limits come from config and are set BELOW the providers' documented free limits. A request is
-refused BEFORE it is sent if it would exceed any limit (estimated tokens included); the caller
+refused BEFORE it is sent if it would exceed any limit (estimated tokens included; P9: atomic
+`reserve` then `settle` to actual use); the caller
 then falls back to another eligible free provider or to local Ollama. At >= 80 % of a daily
 limit a warning is audited once per provider per day.
 
@@ -45,6 +46,18 @@ class QuotaExceeded(Exception):
     pass
 
 
+@dataclass(frozen=True)
+class Reservation:
+    """Requests/tokens already counted for one hosted call (P9 closing pass). Settled later
+    against actual usage in the SAME minute/day buckets it was taken from."""
+
+    provider: str
+    minute: str
+    day: str
+    requests: int
+    tokens: int
+
+
 class QuotaTracker:
     def __init__(
         self, engine: Engine, audit: AuditLog | None = None, clock: Callable[[], float] = time.time
@@ -73,55 +86,87 @@ class QuotaTracker:
                 out["rpd"], out["tpd"] = req, tok
         return out
 
-    def check(self, provider: str, limits: Limits, est_tokens: int) -> None:
-        u = self.usage(provider)
-        # +2: a call may be retried once, and both attempts count against the provider quota
-        if u["rpm"] + 2 > limits.rpm or u["rpd"] + 2 > limits.rpd:
-            raise QuotaExceeded(f"{provider}: request quota reached")
-        if limits.tpm and u["tpm"] + est_tokens > limits.tpm:
-            raise QuotaExceeded(f"{provider}: per-minute token quota reached")
-        if limits.tpd and u["tpd"] + est_tokens > limits.tpd:
-            raise QuotaExceeded(f"{provider}: daily token quota reached")
+    # One lock for every tracker in this process; SQLite's write lock serialises processes.
+    _reserve_lock = threading.Lock()
 
-    def record(
-        self, provider: str, tokens: int, limits: Limits | None = None, requests: int = 1
-    ) -> None:
+    def reserve(
+        self, provider: str, limits: Limits, est_tokens: int, max_requests: int = 2
+    ) -> Reservation:
+        """Atomically count `max_requests` (a call plus its one bounded retry) and the estimated
+        tokens BEFORE sending, or raise QuotaExceeded. Increment-then-verify inside one write
+        transaction: a concurrent reserver (thread or process) blocks on the write lock, so
+        simultaneous requests can never both pass the last unit of budget."""
         minute, day = self._periods()
-        with self._lock, self._e.begin() as c:
+        est = max(0, est_tokens)
+        with self._reserve_lock, self._e.begin() as c:
+            totals = {}
             for period in (minute, day):
-                row = c.execute(
-                    sa.select(_U.c.requests, _U.c.tokens).where(
-                        (_U.c.provider == provider) & (_U.c.period == period)
-                    )
-                ).first()
-                req, tok = (row[0], row[1]) if row else (0, 0)
-                c.execute(
-                    sa.delete(_U).where((_U.c.provider == provider) & (_U.c.period == period))
-                )
-                c.execute(
-                    sa.insert(_U).values(
-                        provider=provider,
-                        period=period,
-                        requests=req + max(1, requests),
-                        tokens=tok + max(0, tokens),
-                    )
-                )
-        if limits is not None:
-            u = self.usage(provider)
-            # +1: one request is always held back for a retry, so warn against usable capacity
-            hot = u["rpd"] + 1 >= WARN_AT * limits.rpd or (
-                limits.tpd and u["tpd"] >= WARN_AT * limits.tpd
+                totals[period] = self._bump(c, provider, period, max_requests, est)
+            (rpm, tpm), (rpd, tpd) = totals[minute], totals[day]
+            over = (
+                rpm > limits.rpm
+                or rpd > limits.rpd
+                or (limits.tpm and tpm > limits.tpm)
+                or (limits.tpd and tpd > limits.tpd)
             )
-            if hot and (provider, day) not in self._warned:
-                self._warned.add((provider, day))
-                if self._audit is not None:
-                    self._audit.record(
-                        "system",
-                        "provider_quota_warning",
-                        ">=80%",
-                        provider,
-                        {"rpd": u["rpd"], "tpd": u["tpd"]},
-                    )
+            if over:
+                c.rollback()  # nothing reserved
+                raise QuotaExceeded(f"{provider}: quota reached")
+        return Reservation(provider, minute, day, max_requests, est)
+
+    def settle(
+        self, r: Reservation, requests: int, tokens: int | None, limits: Limits | None = None
+    ) -> None:
+        """Replace the reservation by what was actually used. `tokens=None` (unknown: failed or
+        cancelled call) keeps the full estimate — conservative. Requests are never below 1."""
+        d_req = max(1, requests) - r.requests
+        d_tok = (r.tokens if tokens is None else max(0, tokens)) - r.tokens
+        if d_req or d_tok:
+            with self._reserve_lock, self._e.begin() as c:
+                for period in (r.minute, r.day):
+                    self._bump(c, r.provider, period, d_req, d_tok)
+        if limits is not None:
+            self._warn(r.provider, limits, r.day)
+
+    @staticmethod
+    def _bump(
+        c: sa.Connection, provider: str, period: str, d_req: int, d_tok: int
+    ) -> tuple[int, int]:
+        row = c.execute(
+            sa.select(_U.c.requests, _U.c.tokens).where(
+                (_U.c.provider == provider) & (_U.c.period == period)
+            )
+        ).first()
+        req, tok = (int(row[0]), int(row[1])) if row else (0, 0)
+        req, tok = max(0, req + d_req), max(0, tok + d_tok)
+        if row:
+            c.execute(
+                sa.update(_U)
+                .where((_U.c.provider == provider) & (_U.c.period == period))
+                .values(requests=req, tokens=tok)
+            )
+        else:
+            c.execute(
+                sa.insert(_U).values(provider=provider, period=period, requests=req, tokens=tok)
+            )
+        return req, tok
+
+    def _warn(self, provider: str, limits: Limits, day: str) -> None:
+        u = self.usage(provider)
+        # +1: one request is always held back for a retry, so warn against usable capacity
+        hot = u["rpd"] + 1 >= WARN_AT * limits.rpd or (
+            limits.tpd and u["tpd"] >= WARN_AT * limits.tpd
+        )
+        if hot and (provider, day) not in self._warned:
+            self._warned.add((provider, day))
+            if self._audit is not None:
+                self._audit.record(
+                    "system",
+                    "provider_quota_warning",
+                    ">=80%",
+                    provider,
+                    {"rpd": u["rpd"], "tpd": u["tpd"]},
+                )
 
 
 class CircuitBreaker:

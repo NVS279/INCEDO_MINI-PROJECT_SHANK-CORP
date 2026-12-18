@@ -41,11 +41,16 @@ token generation (~10 tokens/s). Guards, auth, context and SQL are negligible. R
 \* the one confidential-class question stays local by policy (84.8 s). Hosted-served answers: 3.5, 3.5, 3.6, 3.9, 6.5 s,
 multi-hop 10.4 s → general ≤ 5 s met for 4/5 on this tiny sample, complex ≤ 10 s borderline (10.4 s). No cached results exist.
 
-**The local "after" run is slower, and it is not a code regression.** Token generation is unchanged (p50 8.6 vs 8.2 s), so
+**The local "after" run is slower: p50 38.8 → 49.2 s, p95 84.4 → 96.1 s.** Memory pressure and repeated model loading are
+the likely cause, but this benchmark does **not conclusively rule out a code regression** (no same-sitting old-vs-new A/B; the
+database schema moved to 0005). Token generation is unchanged (p50 8.6 vs 8.2 s), so
 the streaming path costs nothing. Free RAM was 0.3 GB lower: below 3.8 GB (reranker 1.8 + reserve 2.0) the admission rules
 *require* unloading the warm LLM before each rerank and the reranker before each generation. That caused LLM reloads on 11/14
 questions (4/14 before), lost the prompt prefix cache, raised rerank p50 1.1 → 4.5 s and included one 63 s load (paging). The
 safeguard was kept (not weakened to look faster). **Local latency target (meaningful improvement over 32–70 s): not met.**
+Hosted latency is satisfactory for most measured general questions, but n is small. **The measured achievement is
+concurrency: SQL answered in 0.05–0.09 s while a local generation was running (previously queued ≈60 s).** Adaptive
+reranker residency under memory pressure is a possible future improvement, not implemented.
 `num_thread` 6 / 10 vs default on 3 questions: prompt processing for the same 1,438-token prompt took 23 / 34 / 22 s → noise
 dominates; default kept (failed experiment, `threads_*.json`).
 
@@ -100,3 +105,26 @@ Local latency unchanged-to-worse under memory pressure (D9-3/D9-4); cancel durin
 answer cache and deterministic answers deferred; no browser (Playwright) test of the dashboard; backup/restore drill and the
 feedback→fix demo not done (D9-6); hosted overlapping requests rely on quota headroom (D9-5). Samples are small (n = 16 / 8);
 p95 on 8–16 samples is indicative only.
+
+## 11. Closing pass (21:23 → 21:47 IST, ≈24 min)
+**Final check (after the closing pass):** ruff + mypy --strict clean; **638 passed** (P8 baseline 612; first P9 run 629),
+coverage **83 %** (P8 83 %; first P9 run 82 %). Frontend vitest **19 passed**. No test removed or weakened. 0 access/egress
+leaks observed (security suites incl. `test_hosted_egress.py` all pass). Dead `QuotaTracker.check/record` removed (replaced by
+`reserve/settle`).
+**Defects fixed:** (1) non-atomic quota check→record (ADR 0028 consequence) → atomic `reserve`/`settle`; (2) Control Center
+had no tests for empty/error states → vitest added (behaviour was already correct). No other functional defect found.
+**Quota tests:** 20 threads at rpd = 5 → exactly 2 reservations, 4 requests recorded; 16 threads at tpd = 1,000 (300 each) →
+3 pass, 900 recorded; reconciliation releases unused estimate; failed/cancelled keep the estimate; 429 counts requests only;
+8 concurrent routed calls with mock transports never exceed either provider's budget. No hosted call made.
+**Cancellation/recovery tests:** stalled stream bounded by the total deadline; Ollama unreachable → provider error; heavy lock
+released after a failure/cancel and the next request admitted; low RAM refused (live, §5). Cancel during Ollama prompt
+reading remains a documented limitation (live 25 s).
+**Browser walkthrough (built-in browser, local API, offline mode):** sessions created from the synthetic demo accounts by a
+local script (passwords never entered in the browser, shown or logged); each session logged out afterwards (token revoked:
+`/api/ops/metrics` → 401 after logout). system_admin: Control Center button shown; dashboard displayed the real recorded
+activity (4 requests: 2 answered, 2 guard-blocked; p50/p95, stage latency, guard events, 7 anonymised trace rows; "offline —
+no external calls" for providers). Dialog text contained no question text, employee id, document id or prompt text.
+Employee: no button; direct `GET /api/ops/metrics` → 403 (24 h and 7 d). security_auditor: 200 via the live API script.
+Empty state ("–", "None recorded.") and 403 error state verified by vitest (19 passed).
+**Gate recommendation:** approve Phase 9 **with deferrals** — local latency target unmet (and regression not conclusively
+excluded), cancel-during-prompt limitation, coverage −1 pt; security/correctness preserved, 0 leaks observed.

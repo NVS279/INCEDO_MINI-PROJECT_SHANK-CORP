@@ -1,9 +1,12 @@
 # PROJECT STATE (read first each session; keep ≤ 60 lines)
-**Current phase:** 9 DONE, awaiting the user's Phase 9 gate decision (19:45–≈21:10 IST 18 Dec, ≈1.4 h; report
-`docs/phases/phase-09-report.md`, ADR 0028). **Do not start Phase 10 without approval.** Elapsed total ≈ 17.0 h.
-P9 measured: local dev p50 38.8 s → 49.2 s (lower free RAM forced model swaps; generation rate unchanged; local target NOT met);
-hosted dev p50 3.8 s (n=8); SQL 0.03 s, and 0.05–0.09 s while a local generation runs (was: waits ≈60 s); cancel aborts within
-one token once tokens flow, ≤ prompt-reading time otherwise (live 25 s). Hosted used: 6 attempts. Control Center live.
+**Current phase:** 9 DONE incl. closing pass (19:45–21:10 + 21:23–21:47 IST 18 Dec, ≈1.8 h total), awaiting the user's
+Phase 9 gate decision (report `docs/phases/phase-09-report.md` §1–11, ADR 0028). **Next order (user, 18 Dec): Phase 11A
+(frontend/branding/UX, timeboxed) → 11B (final evaluation, delivery) → Phase 10 optional → final regression. Nothing starts
+without approval.** Elapsed total ≈ 17.4 h.
+P9 measured: local dev p50 38.8→49.2 s, p95 84.4→96.1 s (memory pressure/model reloads likely; regression not conclusively
+excluded; local target NOT met); hosted dev p50 3.8 s (n=8); SQL during a local generation 0.05–0.09 s (was ≈60 s queue).
+Closing pass: atomic quota reserve/settle; dashboard browser walkthrough (admin OK, employee 403, no leaks); cancel/stall/lock
+tests. Final check: 638 passed, coverage 83 %, ruff/mypy clean; vitest 19 passed. Hosted used in P9: 6 attempts (closing pass: 0).
 **Phase 8 decision (user):** APPROVED WITH DEFERRALS — simulated held-out 46/46; live 13/14 (92.9 %) < 95 % (wording
 corrected); 0 leaks; benign FPR 0/40; residual: plain-text poisoning (dept review), OCR-confidence trade-off, eval sets share an
 author/attack families. Official P7/P8 numbers unchanged.

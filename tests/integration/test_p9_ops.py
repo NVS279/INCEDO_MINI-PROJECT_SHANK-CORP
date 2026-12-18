@@ -107,3 +107,25 @@ def test_rate_limited_provider_is_not_called_again(rig: Any, offline_settings: S
     assert len(g.requests) == first  # circuit opened on 429: second question skips groq
     assert routed.status()[0]["circuit"] == "open"
     assert routed.last_stats["skipped"][0] == "groq:circuit_open"
+
+
+def test_concurrent_routed_calls_respect_quota(rig: Any, offline_settings: Settings) -> None:  # noqa: F811
+    import threading
+
+    # rpd=5 and each reservation holds a call + its retry: the rest fall back to local
+    routed, g, _o, local = rig(hosted_settings(offline_settings), limits=Limits(rpm=50, rpd=5))
+    gate = threading.Barrier(8, timeout=10)
+
+    def one() -> None:
+        gate.wait()
+        routed.generate(req(Classification.PUBLIC))
+
+    ts = [threading.Thread(target=one) for _ in range(8)]
+    for t in ts:
+        t.start()
+    for t in ts:
+        t.join(10)
+    st = {p["provider"]: p["usage"]["rpd"] for p in routed.status()}
+    # the invariant: recorded usage never passes the configured budget, whatever the timing
+    assert st["groq"] <= 5 and st["openrouter"] <= 5
+    assert len(g.requests) == st["groq"] and len(g.requests) + len(_o.requests) + local.calls == 8

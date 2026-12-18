@@ -54,7 +54,11 @@ generation. Pressing Stop could not interrupt an in-flight Ollama call (it was a
 - *External monitoring (Phoenix, Prometheus)* — new dependencies; SQLite + React is enough here.
 
 ## Consequences
-- Hosted answers can now overlap one another (quota check→record is not atomic; the `+2` headroom in
-  `QuotaTracker.check` and `max_queue` bound the overshoot; documented limitation).
+- Hosted answers can now overlap one another. **Closing pass:** quota is now an atomic reservation
+  (`QuotaTracker.reserve`: increment-then-verify in one SQLite write transaction under a process lock, holding a
+  call + its one retry and the estimated tokens) settled against actual usage (`settle`): success → real tokens;
+  429 → requests only; failed/cancelled/unknown → the full estimate is kept. Concurrent callers block on the
+  write lock, so simultaneous requests, retries and fallbacks cannot pass a configured limit (tests with 8–20
+  threads at the limit).
 - A RAG permission denial is still reported as `refused_no_evidence` (deny looks like not-found).
 - Tests: `tests/unit/test_p9_resilience.py`, `tests/integration/test_p9_ops.py`.

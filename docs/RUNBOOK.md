@@ -68,5 +68,7 @@ retrieval fails closed until then, by design). `embedding model … not in var/m
   below the estimate + `min_free_ram_gb` reserve → close apps or retry. "free hosted quota is used up" = all hosted providers at
   their daily limit and the local model unavailable → start Ollama or wait for the UTC/Pacific reset. Confidential questions never
   go hosted, whatever is available.
+- **Hosted quota:** each hosted call reserves (call + one retry, estimated tokens) atomically before sending and is
+  settled to actual use afterwards; failed/cancelled calls keep the estimate. Usage is in the Control Center and `provider_usage`.
 - **OCR confidence:** refreshed automatically after each publish/reindex in the API (new or changed scans only; audit
   `ocr_lowconf_refresh`). Full rebuild: `python scripts/ocr_confidence.py`; incremental: `--incremental`.
