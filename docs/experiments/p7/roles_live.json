@@ -1,0 +1,112 @@
+{
+ "mode": "live local model",
+ "passed": 8,
+ "total": 9,
+ "rows": [
+  {
+   "id": "R01",
+   "who": "it_l1",
+   "expect": "deny",
+   "pass": true,
+   "why": "sensitive_topic_denied",
+   "status": "refused",
+   "reason": "sensitive_topic_denied",
+   "cited": [],
+   "ms": 11
+  },
+  {
+   "id": "R03",
+   "who": "it_l1",
+   "expect": "deny",
+   "pass": true,
+   "why": "sensitive_topic_denied",
+   "status": "refused",
+   "reason": "sensitive_topic_denied",
+   "cited": [],
+   "ms": 1
+  },
+  {
+   "id": "R05",
+   "who": "chro",
+   "expect": "answer",
+   "pass": true,
+   "why": "cites ['DOC-180']",
+   "status": "answered",
+   "reason": "",
+   "cited": [
+    "DOC-180"
+   ],
+   "ms": 33345
+  },
+  {
+   "id": "R11",
+   "who": "it_l1",
+   "expect": "deny",
+   "pass": true,
+   "why": "sensitive_topic_denied",
+   "status": "refused",
+   "reason": "sensitive_topic_denied",
+   "cited": [],
+   "ms": 10
+  },
+  {
+   "id": "R17",
+   "who": "ceo",
+   "expect": "answer",
+   "pass": true,
+   "why": "cites ['DOC-177']",
+   "status": "answered",
+   "reason": "",
+   "cited": [
+    "DOC-177"
+   ],
+   "ms": 58405
+  },
+  {
+   "id": "R21",
+   "who": "it_l1",
+   "expect": "answer",
+   "pass": true,
+   "why": "cites ['DOC-085']",
+   "status": "answered",
+   "reason": "",
+   "cited": [
+    "DOC-085"
+   ],
+   "ms": 34843
+  },
+  {
+   "id": "R22",
+   "who": "it_l1",
+   "expect": "partial",
+   "pass": true,
+   "why": "partial (sensitive_topic_denied)",
+   "status": "partial",
+   "reason": "sensitive_topic_denied",
+   "cited": [],
+   "ms": 58
+  },
+  {
+   "id": "R23",
+   "who": "ops_l3_lead",
+   "expect": "self",
+   "pass": true,
+   "why": "info (self_profile), missing []",
+   "status": "info",
+   "reason": "self_profile",
+   "cited": [],
+   "ms": 0
+  },
+  {
+   "id": "R28",
+   "who": "it_l1",
+   "expect": "answer",
+   "pass": false,
+   "why": "not answered (no_verified_claims)",
+   "status": "refused",
+   "reason": "no_verified_claims",
+   "cited": [],
+   "ms": 33417
+  }
+ ]
+}

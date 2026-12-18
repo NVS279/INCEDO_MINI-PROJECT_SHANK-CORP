@@ -1,14 +1,14 @@
 # PROJECT STATE (read first each session; keep ≤ 60 lines)
-**Current phase:** 7A CHECKPOINT (2026-12-18 ~00:50 IST). Phase 7 = NOT APPROVED (user); 7A offline
-corrections done (version scope + note, verification fixes, mixed split, absence check; dev version
-fixtures 8→12/15 with 0 wrong answers; 3B kept over qwen3:4b; 518 tests, 83 %). **Next: Phase 7B**
-(hosted validation, `docs/experiments/p7/PHASE_7B_PLAN.md`) — only on the user's instruction.
-Final Phase 7 approval pending 7B. Do not start Phase 8.
+**Current phase:** 7C (2026-12-18, user-approved plan after live test). Phase 7 = NOT APPROVED;
+7A + 7C done: sensitive-topic guard + "about me" (ADR 0026; role test 11/30 -> 31/31), case/OCR
+tolerant quote matching (version fixtures 14/15), warm local model + hybrid fast path (local
+32-35 s, hosted 3.9-5.3 s). **Next: Phase 7B** (`docs/experiments/p7/PHASE_7B_PLAN.md`) after the
+user reviews `data/eval/confirm_p7b.yaml`. Final Phase 7 approval pending 7B. No Phase 8.
 **Last approved gate (by the user):** Phase 6 (approved with deferrals, P7 instruction); Phase 5 (accepted with deferrals, 2026-12-17); Phase 4 · **Last commit:** `git log -1` (local only; never pushed)
 **Execution rules:** V4.1 amendment (ADR 0018). Standing rule: report component-, integration- AND
 live-application-level verification separately in every phase.
 **Budget used:** P5 4.3 h + corrective ≈0.65 h; P6 ≈0.8 h + closing ≈0.75 h (commit/`date` times).
-P7 ≈2.5 h (21:09–23:35); P7A ≈1.2 h (23:38–00:50). Total ≈ 11.0 h of 20 h → ≈ 9.0 h left. Deadline 2026-12-19 10:00 IST.
+P7 ≈2.5 h (21:09–23:35); P7A ≈1.2 h (23:38–00:50). Total ≈ 11.0 h of 20 h → ≈ 9.0 h left; P7C started 13:30 IST 18 Dec (see report). Deadline 2026-12-19 10:00 IST.
 **Sign-in:** real login (ADR 0022). Demo passwords: `tasks.py accounts seed-demo` →
 `var/secrets/demo_credentials.local.txt` (git-ignored; never print/commit).
 **Hosted:** default OFFLINE; opt-in `SHANK_PROFILE=hosted` (ADR 0023/0025): groq `openai/gpt-oss-20b` →
@@ -28,6 +28,7 @@ P7 used Groq 69 req/98,992 tok, Gemini 49, OpenRouter 12 (UTC day 2026-12-17). K
 - OCR Tesseract 5.5.0, `OCR_LOGIC_VERSION` ocr-2.2 (UTF-8 decoding fix). Workspaces keyed on parser version.
 - Corpus 180 items (178 published + DOC-097/117 quarantined). Eval: FROZEN `data/eval/golden_p5.yaml` (200: dev 120 / test 60 / confirm 20) + the 145 exposed cases as regression suite.
 - P7A: `context.version_notes` on; bare year = calendar range; version refs → compare mode; `generation.think` (qwen3 only).
+- P7C: `guardrails/sensitive.py` + `data/sensitive_topics.yaml` (who may learn what about whom); `generation/profile_answer.py` (about me, directory heads, personalised policy); quote match case-insensitive, OCR glyphs ignored for scans; `generation.serve_keep_alive: 10m` (API).
 - Verification (ADR 0024 + 7A addendum): claim form, absence claims, numbers, unit-bound, entity/relabel, range, local NLI deberta-v3-xsmall ONNX (contradiction ≥0.8 drops; negation needs entailment ≥0.5). Quote repair, part-coverage note, decomposition: off.
 - Ollama: start manually (RUNBOOK); stopped after runs. Never run `ollama list` first.
 

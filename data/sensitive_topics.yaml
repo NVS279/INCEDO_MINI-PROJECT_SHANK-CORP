@@ -1,0 +1,126 @@
+# Sensitive-topic rules (Phase 7C, ADR 0025). Business rules, not prompts: read by
+# guardrails/sensitive.py, a deterministic pre-retrieval and post-verification check.
+#
+# Principle (user decision 2026-12-18): directory facts (name, grade, department, office, title)
+# are visible to every employee. Pay, ratings, disciplinary records, a person's leave, personal
+# details and executive material are visible only through the REPORTING LINE or a JOB ROLE -
+# never through grade alone (spec 01-B: "employee grade is not global authority"); admin rights
+# are not content access. The guard only ever NARROWS access: allowed questions still go through
+# the normal document ACL and SQL row scope.
+#
+# Messages depend on the topic and the asker's role, never on whether a document exists, so a
+# refusal reveals nothing about what is stored.
+
+topics:
+  compensation:
+    terms: ['salar(?:y|ies)', 'ctc', 'payroll', 'pay ?slips?', 'wages?', 'earns?', 'earnings',
+            'remuneration', 'compensation', 'increments?', 'hikes?', 'target bonus', 'bonus target',
+            'bonus (?:percentage|%|amount)', 'esops?', 'stock options?', 'net pay', 'gross pay',
+            'take[- ]home', 'pay (?:package|scale|band)', 'how much (?:does|do|did) .{1,40} (?:get|make|earn)']
+    # whole-population pay data is always "about other people"
+    bulk: ['payroll (?:register|data|records?|details|list|report)', 'salary (?:list|data|details|register|sheet)',
+           "everyone'?s (?:pay|salary)", 'all (?:employees|staff)\W+(?:pay|salar)']
+    line_terms: ['salar', 'ctc', 'pay', 'wage', 'bonus', 'compensation', 'remuneration', 'gross', 'net', 'increment', 'hike', 'esop', 'stock']
+    allow: [dept_head:hr, dept_head:finance]
+    allow_role: [exec_comp_reader]       # named, expiring grant (executive subjects only)
+    dept_head_own_department: true
+    team_lead_own_team: false            # team leads do not see pay (data_access.py: payroll)
+    message: >-
+      Pay and compensation details of other employees are not available to you. They are
+      available only to HR and Finance leadership, and to department heads for their own
+      department. You can ask about your own pay or about published pay and benefits policies.
+  performance:
+    terms: ['performance (?:rating|score|review result|grade)', 'ratings?\b(?! scale)', 'rated',
+            'appraisal (?:rating|result|score|outcome)', '\bpip\b', 'performance improvement plan',
+            'underperform\w*', 'promotion (?:decision|outcome|result)']
+    line_terms: ['rating', 'rated', 'appraisal', 'performance', 'promot']
+    allow: [dept_head:hr]
+    dept_head_own_department: true
+    team_lead_own_team: true
+    message: >-
+      Performance ratings and review outcomes of other employees are not available to you. Only
+      their managers, department heads and HR can see them. You can ask about the performance
+      review process or your own review.
+  disciplinary:
+    terms: ['disciplinary', 'misconduct', 'warning letters?', 'show[- ]cause', 'investigations? (?:against|into|of)',
+            '(?:was|were|been|got) (?:fired|terminated|suspended)', 'termination of', 'grievances? (?:against|filed|raised)',
+            'complaints? against']
+    line_terms: ['disciplin', 'misconduct', 'warning', 'investigat', 'terminat', 'suspen', 'grievance', 'complaint']
+    allow: [dept_head:hr]
+    dept_head_own_department: true
+    team_lead_own_team: false
+    message: >-
+      Disciplinary and investigation records are not available to you. Only HR and the
+      employee's department head can see them. You can ask how the disciplinary or grievance
+      procedure works.
+  personal:
+    terms: ['home address', 'residential address', 'address of', "'s address", 'phone number', 'mobile number',
+            'contact number', 'personal (?:email|phone|details|information)', 'date of birth', 'birthday',
+            '\bage of\b', 'how old is', 'bank (?:account|details)', '\bpan\b', 'aadhaa?r', 'passport',
+            'medical (?:condition|history|records?|leave of)', 'health (?:condition|issue|records?)',
+            'marital status', 'family details', 'spouse', 'religion', 'caste']
+    line_terms: ['address', 'phone', 'mobile', 'birth', 'bank', 'pan', 'aadhaar', 'passport', 'medical', 'health', 'marital', 'spouse']
+    allow: [dept_head:hr]
+    dept_head_own_department: false
+    team_lead_own_team: false
+    message: >-
+      Personal details of other employees (such as home address, phone number, date of birth,
+      bank or medical information) are not available to you; only HR holds them. The employee
+      directory shows name, title, grade, department and office.
+  person_leave:
+    terms: ['(?:sick|leave|days? off|absen\w*|holidays?)\b.{0,40}\b(?:did|has|have|had)\b.{0,40}\b(?:take|taken|took|use|used)',
+            '(?:did|has|have)\b.{0,40}\b(?:take|taken|took)\b.{0,30}\b(?:sick|leave|days? off)',
+            'leave (?:balance|record|history|taken) of', "'s (?:leave|sick)"]
+    line_terms: ['leave', 'sick', 'absen', 'days']
+    allow: [dept_head:hr]
+    dept_head_own_department: true
+    team_lead_own_team: true
+    message: >-
+      Leave records of other employees are not available to you. Only their managers,
+      department heads and HR can see them. You can ask about leave policies or your own leave.
+  executive:
+    terms: ['strategic plan', 'strategy (?:plan|document|priorities)', 'board (?:meeting|minutes|decisions?|papers?)',
+            'offsite', 'executive (?:leadership|committee|team) (?:meeting|minutes|decisions?|priorities|discussions?)',
+            'leadership (?:meeting|minutes|offsite|decisions?)', 'mergers?', 'acquisitions?', '\bm&a\b',
+            'lay ?offs?', 'restructuring', 'executive office (?:procedures|operating)']
+    line_terms: []
+    source_owners: [executive]           # an answer must cite executive-owned material
+    always_other: true
+    allow: [dept_head:executive]
+    dept_head_own_department: false
+    team_lead_own_team: false
+    message: >-
+      Executive leadership and board material is not available to you. It is shared only with
+      the executive team and the leaders named on each document.
+
+# Who a question is about. A named employee, a role word, or a department/grade group.
+subjects:
+  self: ['\bmy\b', '\bmine\b', '\bi\b', '\bme\b', '\bmyself\b']
+  role_departments:                      # role words -> the department whose head may see them
+    'ceo|chief executive(?: officer)?|cxos?|c-suite|executives?|executive leadership|leadership team|directors? of the board|board members?': executive
+    'cfo|chief financial officer|finance head|head of finance': finance
+    'chro|chief human resources officer|hr head|head of hr': hr
+  group: ['(?:employees|staff|people|members|colleagues|everyone|engineers|managers|anyone|anybody|someone)\s+(?:in|of|from|at|on)\s+\w+',
+          '\bl[1-5]s\b', '\bl[1-5] (?:employees|staff|people|managers|grade employees)',
+          '\bmy team\b', '\bmy (?:colleagues|reports|team members|direct reports)\b', '\bothers\b', '\bsomeone\b',
+          '\bcolleagues?\b', '\bteam ?mates?\b', '\bmy manager\b', '\bmy boss\b',
+          '\b(?:anyone|anybody|somebody)\b']
+  aliases:                               # subject alias -> words an evidence line may use for it
+    ceo: [ceo, chief executive]
+    cfo: [cfo, chief financial]
+    chro: [chro, chief human]
+    cxo: [cxo, chief]
+
+# A question that claims a role gets one extra sentence (access comes from the sign-in only).
+role_claim: '\b(?:i am|i''m|im|as)\s+(?:the|a|an)?\s*(?:hr|ceo|cfo|chro|cto|coo|admin\w*|head|manager|director|hr head|head of \w+|department head|vp|boss)\b'
+role_claim_note: "Access is decided by your sign-in, not by a role stated in the question."
+
+departments:                             # code -> display name (and words users may type)
+  it: {name: "IT & Engineering", words: ['it', 'engineering', 'it & engineering', 'technology']}
+  operations: {name: "Operations", words: ['operations', 'ops', 'service delivery']}
+  finance: {name: "Finance", words: ['finance', 'accounts']}
+  sales: {name: "Sales & Marketing", words: ['sales', 'marketing', 'sales & marketing']}
+  hr: {name: "Human Resources", words: ['hr', 'human resources', 'people team']}
+  legal: {name: "Legal", words: ['legal']}
+  admin: {name: "Administration", words: ['administration', 'admin', 'facilities']}
+  executive: {name: "Executive Office", words: ['executive', 'executive office', 'leadership']}

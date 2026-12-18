@@ -98,7 +98,7 @@ export function MessageView({ message, onCite }: {
   );
 }
 
-export function Progress({ stage }: { stage: Stage | null }) {
+export function Progress({ stage, sources = [] }: { stage: Stage | null; sources?: string[] }) {
   const idx = stage ? STAGES.findIndex((s) => s.id === stage) : -1;
   return (
     <div className="max-w-[92%] rounded-2xl border border-dashed border-slate-300 bg-white p-4" role="status" aria-live="polite">
@@ -112,6 +112,11 @@ export function Progress({ stage }: { stage: Stage | null }) {
             </li>
           ))}
         </ol>
+      )}
+      {sources.length > 0 && (
+        <p className="mt-2 text-xs text-slate-600">
+          Reading documents you can access: {sources.join(" · ")}
+        </p>
       )}
       <p className="mt-2 text-xs text-slate-500">The answer appears only after every claim is checked.</p>
     </div>

@@ -100,6 +100,7 @@ class Answerer(Protocol):
         today: date | None = None,
         history: tuple[str, ...] | list[str] = (),
         progress: Callable[[str], None] | None = None,
+        on_sources: Callable[[tuple[str, ...]], None] | None = None,
     ) -> AnswerResult: ...
 
 
@@ -121,6 +122,13 @@ class ApiServices:
     admin: AdminOps | None = None  # Phase 6 operational admin (no content access)
     # One answer OR one index swap at a time: publishing rebuilds the embedded Qdrant store.
     gen_lock: threading.Lock = field(default_factory=threading.Lock)
+
+
+def _progress_event(item: str) -> bytes:
+    """Stage names, or the authorized source titles being read ("sources" + NUL-joined)."""
+    if item.startswith("sources\x00"):
+        return _sse("progress", {"stage": "generating", "sources": item.split("\x00")[1:]})
+    return _sse("progress", {"stage": item})
 
 
 def _sse(event: str, data: dict[str, Any]) -> bytes:
@@ -436,13 +444,20 @@ def create_app(svc: ApiServices) -> FastAPI:
                 raise AskCancelled
             loop.call_soon_threadsafe(queue.put_nowait, stage)
 
+        def on_sources(titles: tuple[str, ...]) -> None:
+            loop.call_soon_threadsafe(queue.put_nowait, "sources\x00" + "\x00".join(titles[:5]))
+
         def work() -> AnswerResult:
             try:
                 with gen_lock:
                     if cancel.is_set():
                         raise AskCancelled
                     return svc.answers.ask(
-                        body.question, user.employee_id, history=history, progress=progress
+                        body.question,
+                        user.employee_id,
+                        history=history,
+                        progress=progress,
+                        on_sources=on_sources,
                     )
             finally:
                 with waiting_lock:
@@ -461,13 +476,13 @@ def create_app(svc: ApiServices) -> FastAPI:
                         {task, getter}, return_when=asyncio.FIRST_COMPLETED
                     )
                     if getter in done:
-                        yield _sse("progress", {"stage": getter.result()})
+                        yield _progress_event(getter.result())
                     else:
                         getter.cancel()
                     if task in done:
                         break
                 while not queue.empty():
-                    yield _sse("progress", {"stage": queue.get_nowait()})
+                    yield _progress_event(queue.get_nowait())
                 try:
                     res = task.result()
                 except AskCancelled:

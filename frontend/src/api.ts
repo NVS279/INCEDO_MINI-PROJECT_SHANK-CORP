@@ -107,7 +107,7 @@ export const api = {
 
 export type AskEvent =
   | { event: "accepted"; data: { user_message: Message } }
-  | { event: "progress"; data: { stage: Stage } }
+  | { event: "progress"; data: { stage: Stage; sources?: string[] } }
   | { event: "answer"; data: { message: Message } }
   | { event: "error"; data: { message: string } };
 

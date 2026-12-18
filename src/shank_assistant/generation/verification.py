@@ -163,21 +163,46 @@ class VerificationReport:
 # Tesseract noise glyphs that carry no meaning in this corpus ("L1° INR 2,000"); ignored on BOTH
 # sides of a match, like whitespace. Digits, letters and real punctuation are never folded.
 _OCR_NOISE = frozenset("°¦")
+# Scanned (OCR) sources only (Phase 7C): stray separator glyphs Tesseract inserts ("L1-L2 hire |
+# :", "L4. 1,500") are ignored on both sides. Letters and digits must still match in order, and a
+# period between two digits (a decimal point) is never ignored.
+_OCR_SOFT = frozenset(":|~_`'\u00b4")
 
 
-def _squash(s: str) -> tuple[str, list[int]]:
+def _squash(s: str, ocr: bool = False) -> tuple[str, list[int]]:
     """`s` without whitespace (quote marks/dashes ASCII-folded, 1:1) + map back to `s` offsets.
 
     Matching ignores whitespace only, so a quote still matches when the model joins OCR lines
     or table cells differently ("(INRper day)L1INR2,000" vs "(INRper day)\\nL1INR2,000"). Every
-    other character, including case, digits and punctuation, must match exactly.
+    other character (digits and punctuation) must match exactly; case is folded (Phase 7C).
     """
     folded = s.translate(ASCII_PUNCT)
     keep = [i for i, ch in enumerate(folded) if not ch.isspace() and ch not in _OCR_NOISE]
-    return "".join(folded[i] for i in keep), keep
+    if ocr:
+        keep = [i for i in keep if not _ocr_soft(folded, i)]
+    # Phase 7C: letter case is ignored too ("Monthly Fee" for "Monthly fee"); every word, digit
+    # and punctuation mark must still match, and the citation shows the source's own text.
+    return "".join(_lower1(folded[i]) for i in keep), keep
 
 
-def locate_quote(quote: str, chunk_text: str) -> tuple[int, int] | None:
+def _ocr_soft(s: str, i: int) -> bool:
+    ch = s[i]
+    if ch in _OCR_SOFT:
+        return True
+    if ch == ".":
+        decimal = 0 < i < len(s) - 1 and s[i - 1].isdigit() and s[i + 1].isdigit()
+        return not decimal
+    return False
+
+
+def _lower1(ch: str) -> str:
+    """Lower-case one character, keeping the 1:1 offset map (the few Unicode letters that
+    lower-case to two characters, e.g. U+0130, stay as they are)."""
+    low = ch.lower()
+    return low if len(low) == 1 else ch
+
+
+def locate_quote(quote: str, chunk_text: str, ocr: bool = False) -> tuple[int, int] | None:
     """(start, end) of the quoted source text inside `chunk_text`, or None.
 
     An ellipsis ("..." or U+2026) in the quote marks omitted text: leading/trailing ones are
@@ -187,14 +212,14 @@ def locate_quote(quote: str, chunk_text: str) -> tuple[int, int] | None:
     q = unicodedata.normalize("NFKC", quote)  # NFKC turns U+2026 into "..."
     if len(q.strip()) > MAX_QUOTE_CHARS:
         return None
-    parts = [_squash(p.strip(" \"'"))[0] for p in q.split("...")]
+    parts = [_squash(p.strip(" \"'"), ocr)[0] for p in q.split("...")]
     parts = [p for p in parts if p]
     if not parts or sum(len(p) for p in parts) < 3:
         return None
-    hay, back = _squash(chunk_text)
+    hay, back = _squash(chunk_text, ocr)
     found = _find_parts(hay, parts, 0, len(hay))
     if found is None and "|" in q:
-        found = _find_row_cells(q, chunk_text, hay, back)
+        found = _find_row_cells(q, chunk_text, hay, back, ocr)
     if found is None:
         return None
     first, last = found
@@ -215,11 +240,13 @@ def _find_parts(hay: str, parts: list[str], lo: int, hi: int) -> tuple[int, int]
     return first, pos
 
 
-def _find_row_cells(q: str, text: str, hay: str, back: list[int]) -> tuple[int, int] | None:
+def _find_row_cells(
+    q: str, text: str, hay: str, back: list[int], ocr: bool = False
+) -> tuple[int, int] | None:
     """A table-row quote that skipped cells ("Office: PNQ | Annual leave: 18" for a row that
     also has a "Governing policy" cell): every quoted cell must occur, in order, inside ONE
     source line, so cells of different rows can never be stitched into one quote."""
-    cells = [_squash(c.strip(" \"'"))[0] for c in re.split(r"\||\.\.\.", q)]
+    cells = [_squash(c.strip(" \"'"), ocr)[0] for c in re.split(r"\||\.\.\.", q)]
     cells = [c for c in cells if any(ch.isalnum() for ch in c)]
     if len(cells) < 2 or len(cells[0]) < 3:
         return None
@@ -241,6 +268,11 @@ def _source_lines(text: str, start: int, end: int) -> str:
     line_start = text.rfind("\n", 0, start) + 1
     nl = text.find("\n", end)
     return text[line_start : len(text) if nl < 0 else nl]
+
+
+def is_ocr(ev: Evidence) -> bool:
+    """A scanned source read by OCR (format "scan" or an OCR step in the parser chain)."""
+    return ev.doc.format == "scan" or "ocr:" in (ev.doc.parser_version or "")
 
 
 def cited_line(vc: VerifiedCitation) -> str:
@@ -305,7 +337,7 @@ def verify(
             if ev is None:
                 rep.failures.append("unknown_evidence_id")
                 continue
-            span = locate_quote(c.quote, ev.chunk.text)
+            span = locate_quote(c.quote, ev.chunk.text, is_ocr(ev))
             if span is None:
                 rep.failures.append("quote_not_found")
                 continue

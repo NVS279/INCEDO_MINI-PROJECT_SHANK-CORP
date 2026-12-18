@@ -379,3 +379,19 @@ def test_no_usable_evidence_after_assembly_refuses_without_model_call(
     res = _svc(ingested, llm).ask("What is the domestic per diem for L3?", "SCE-0057", TODAY)
     assert res.status == "refused" and res.reason == "no_usable_evidence"
     assert llm.prompts == [] and res.citations == []
+
+
+def test_sensitive_question_about_someone_else_is_refused_before_retrieval(ingested: Any) -> None:
+    """Phase 7C (ADR 0025): an L1 asking the CEO's salary gets the role-aware refusal, and the
+    model is never called, so no nearest fact (a contract limit) can be offered instead."""
+    llm = FakeLLM(_quote_first_row)
+    res = _svc(ingested, llm).ask("What is the salary of the CEO?", "SCE-0057", TODAY)
+    assert res.status == "refused" and res.reason == "sensitive_topic_denied"
+    assert "not available to you" in res.answer and not res.citations and not llm.prompts
+
+
+def test_about_me_answer_comes_from_own_profile_only(ingested: Any) -> None:
+    llm = FakeLLM(_quote_first_row)
+    res = _svc(ingested, llm).ask("What department do I work in?", "SCE-0157", TODAY)
+    assert res.status == "info" and res.reason == "self_profile"
+    assert "Operations" in res.answer and not llm.prompts

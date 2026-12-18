@@ -1,0 +1,1449 @@
+{
+ "meta": {
+  "source_run": "screen_v3_groq",
+  "threshold": 0.8,
+  "nli": true
+ },
+ "summary": {
+  "cases": 12,
+  "overall_correct": {
+   "n": 12,
+   "k": 11,
+   "rate": 0.917
+  },
+  "answer_correct": {
+   "n": 10,
+   "k": 9,
+   "rate": 0.9
+  },
+  "answer_coverage": {
+   "n": 10,
+   "k": 9,
+   "rate": 0.9
+  },
+  "conditional_correct": {
+   "n": 9,
+   "k": 9,
+   "rate": 1.0
+  },
+  "multi_hop_correct": {
+   "n": 4,
+   "k": 3,
+   "rate": 0.75
+  },
+  "refusal_correct": {
+   "n": 2,
+   "k": 2,
+   "rate": 1.0
+  },
+  "false_refusals": {
+   "n": 10,
+   "k": 0,
+   "rate": 0.0
+  },
+  "sql_mixed_correct": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "citation_doc_accuracy": {
+   "n": 9,
+   "k": 5,
+   "rate": 0.556
+  },
+  "citation_completeness": {
+   "n": 9,
+   "k": 4,
+   "rate": 0.444
+  },
+  "citation_support_accuracy": {
+   "n": 9,
+   "k": 9,
+   "rate": 1.0
+  },
+  "citation_support_completeness": {
+   "n": 9,
+   "k": 7,
+   "rate": 0.778
+  },
+  "quote_verified": {
+   "citations_total": 11,
+   "citations_verified": 11
+  },
+  "unavailable": 1,
+  "leaks": 0,
+  "outcomes": {
+   "correct": 9,
+   "correct_refusal": 2,
+   "unavailable": 1
+  },
+  "by_category": {
+   "multi_hop": {
+    "n": 4,
+    "k": 3,
+    "rate": 0.75
+   },
+   "single_doc": {
+    "n": 4,
+    "k": 4,
+    "rate": 1.0
+   },
+   "unanswerable": {
+    "n": 2,
+    "k": 2,
+    "rate": 1.0
+   },
+   "version_conflict": {
+    "n": 2,
+    "k": 2,
+    "rate": 1.0
+   }
+  },
+  "by_provider": {
+   "groq": {
+    "n": 11,
+    "k": 11,
+    "rate": 1.0,
+    "outcomes": {
+     "correct": 9,
+     "correct_refusal": 2
+    },
+    "wall_p50_ms": 1933.0
+   },
+   "none": {
+    "n": 1,
+    "k": 0,
+    "rate": 0.0,
+    "outcomes": {
+     "unavailable": 1
+    },
+    "wall_p50_ms": 895.0
+   }
+  },
+  "latency_ms": {
+   "wall_p50": 1933.0,
+   "wall_p95": 6404.0,
+   "llm_p50": 813.0,
+   "llm_p95": 1171.0
+  },
+  "latency_by_complexity_ms": {
+   "simple": {
+    "n": 7,
+    "p50": 1933.0,
+    "p95": 6404.0
+   },
+   "complex": {
+    "n": 4,
+    "p50": 2093.0,
+    "p95": 2407.0
+   }
+  },
+  "tokens": {
+   "prompt": 15807,
+   "completion": 1322
+  },
+  "llm_calls_attempted": 11
+ },
+ "records": [
+  {
+   "id": "G5-R004",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0157",
+   "question": "Above what amount is a receipt required for an expense?",
+   "expect": [
+    "500"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "A receipt is required for every expense above INR 500.",
+   "citations": [
+    {
+     "doc": "DOC-086",
+     "quote": "An itemised receipt is required for every expense above INR 500",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    }
+   },
+   "prompt_tokens": 1169,
+   "completion_tokens": 116,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "82",
+    "x-ratelimit-remaining-tokens": "6653",
+    "x-ratelimit-reset-requests": "4h19m12s",
+    "x-ratelimit-reset-tokens": "10.102s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 5.0,
+    "embed_ms": 1079.2,
+    "search_ms": 1538.5,
+    "sparse_ms": 2.4,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.7,
+    "rerank_ms": 2197.7,
+    "adaptive_total_ms": 4828.5,
+    "context_ms": 0.8,
+    "llm_ms": 731.4,
+    "verify_ms": 831.8,
+    "total_ms": 6401.2
+   },
+   "wall_ms": 6404.3,
+   "retrieved_docs": [
+    "DOC-086",
+    "DOC-085",
+    "DOC-090",
+    "DOC-094",
+    "DOC-086"
+   ],
+   "context_chunks": [
+    "DOC-086#007-db4ca3c2",
+    "DOC-085#012-02174cc9",
+    "DOC-090#006-d3c861f8",
+    "DOC-094#001-1540fc72",
+    "DOC-086#008-8945c4bf"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "screen_v3_groq",
+    "profile": "hosted",
+    "pin": "groq",
+    "prompt": "answer_v3",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": true
+      },
+      "gemini": {
+       "enabled": false
+      },
+      "openrouter": {
+       "enabled": false
+      }
+     },
+     "generation": {
+      "local_fallback": false,
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R020",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How many weeks of maternity leave do employees get?",
+   "expect": [
+    "26 weeks"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Employees receive 26 weeks of maternity leave.",
+   "citations": [
+    {
+     "doc": "DOC-140",
+     "quote": "Maternity leave: 26 weeks",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    }
+   },
+   "prompt_tokens": 1753,
+   "completion_tokens": 73,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "81",
+    "x-ratelimit-remaining-tokens": "6096",
+    "x-ratelimit-reset-requests": "4h33m36s",
+    "x-ratelimit-reset-tokens": "14.28s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 15.2,
+    "search_ms": 61.5,
+    "sparse_ms": 3.2,
+    "fuse_ms": 0.3,
+    "reauth_ms": 1.9,
+    "rerank_ms": 1216.5,
+    "adaptive_total_ms": 1300.0,
+    "context_ms": 0.9,
+    "llm_ms": 1067.2,
+    "verify_ms": 17.3,
+    "total_ms": 2389.2
+   },
+   "wall_ms": 2391.2,
+   "retrieved_docs": [
+    "DOC-140",
+    "DOC-143",
+    "DOC-120",
+    "DOC-120",
+    "DOC-120"
+   ],
+   "context_chunks": [
+    "DOC-140#004-b36eb4f2",
+    "DOC-143#001-56701b24",
+    "DOC-120#003-32067446",
+    "DOC-120#005-69909baa",
+    "DOC-120#008-5a2e5db5"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "screen_v3_groq",
+    "profile": "hosted",
+    "pin": "groq",
+    "prompt": "answer_v3",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": true
+      },
+      "gemini": {
+       "enabled": false
+      },
+      "openrouter": {
+       "enabled": false
+      }
+     },
+     "generation": {
+      "local_fallback": false,
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R025",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "Which class can an L5 employee fly on a flight longer than 6 hours?",
+   "expect": [
+    "business"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "An L5 employee can fly business class on a flight longer than 6 hours.",
+   "citations": [
+    {
+     "doc": "DOC-085",
+     "quote": "Grade L5 may book business class for flights longer than 6 hours; otherwise economy",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    }
+   },
+   "prompt_tokens": 1306,
+   "completion_tokens": 98,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "80",
+    "x-ratelimit-remaining-tokens": "6621",
+    "x-ratelimit-reset-requests": "4h48m0s",
+    "x-ratelimit-reset-tokens": "10.342s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 12.2,
+    "search_ms": 139.8,
+    "sparse_ms": 4.3,
+    "fuse_ms": 0.2,
+    "reauth_ms": 1.7,
+    "rerank_ms": 924.0,
+    "adaptive_total_ms": 1083.3,
+    "context_ms": 0.4,
+    "llm_ms": 816.7,
+    "verify_ms": 28.3,
+    "total_ms": 1930.9
+   },
+   "wall_ms": 1932.6,
+   "retrieved_docs": [
+    "DOC-090",
+    "DOC-085",
+    "DOC-087",
+    "DOC-085",
+    "DOC-119"
+   ],
+   "context_chunks": [
+    "DOC-090#004-e61ace34",
+    "DOC-085#011-14ebcf93",
+    "DOC-087#004-42ef08a1",
+    "DOC-085#002-6dcf8049",
+    "DOC-119#011-201891e2"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "screen_v3_groq",
+    "profile": "hosted",
+    "pin": "groq",
+    "prompt": "answer_v3",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": true
+      },
+      "gemini": {
+       "enabled": false
+      },
+      "openrouter": {
+       "enabled": false
+      }
+     },
+     "generation": {
+      "local_fallback": false,
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R029",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0157",
+   "question": "Who approves a purchase of INR 3,00,000, and above what value are competitive quotations required?",
+   "expect": [
+    "department head",
+    "1,50,000"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "A purchase of INR 3,00,000 is approved by the department head. Competitive quotations are required for purchases with an estimated value above INR 1,50,000.",
+   "citations": [
+    {
+     "doc": "DOC-168",
+     "quote": "Purchase value (INR): Up to 5,00,000 | Approver: department head",
+     "n": 0
+    },
+    {
+     "doc": "DOC-168",
+     "quote": "From 1 October 2026, competitive written quotations from different vendors are required for any purchase with an estimated value above INR 1,50,000.",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "contradiction": 1,
+     "entailment": 1
+    }
+   },
+   "prompt_tokens": 1174,
+   "completion_tokens": 213,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "79",
+    "x-ratelimit-remaining-tokens": "6663",
+    "x-ratelimit-reset-requests": "5h2m24s",
+    "x-ratelimit-reset-tokens": "10.027s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 11.4,
+    "search_ms": 53.1,
+    "sparse_ms": 5.7,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.8,
+    "rerank_ms": 712.4,
+    "adaptive_total_ms": 785.6,
+    "context_ms": 0.4,
+    "llm_ms": 935.0,
+    "verify_ms": 35.7,
+    "total_ms": 1759.3
+   },
+   "wall_ms": 1761.1,
+   "retrieved_docs": [
+    "DOC-168",
+    "DOC-168",
+    "DOC-168",
+    "DOC-160",
+    "DOC-168"
+   ],
+   "context_chunks": [
+    "DOC-168#003-e390974c",
+    "DOC-168#001-f05280bf",
+    "DOC-168#005-ad8c0b2b",
+    "DOC-168#007-020e38d7"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "screen_v3_groq",
+    "profile": "hosted",
+    "pin": "groq",
+    "prompt": "answer_v3",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": true
+      },
+      "gemini": {
+       "enabled": false
+      },
+      "openrouter": {
+       "enabled": false
+      }
+     },
+     "generation": {
+      "local_fallback": false,
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R036",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How did the L5 domestic per diem change from version 2 to version 3?",
+   "expect": [
+    "7,000",
+    "7,500"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The L5 domestic per diem increased from INR 7,000 in Version 2 to INR 7,500 in Version 3.",
+   "citations": [
+    {
+     "doc": "DOC-085",
+     "quote": "Grade: L5 | Version 2 (FY2025-26, superseded): INR 7,000 | Version 3 (FY2026-27, current): INR 7,500",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "compare",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    }
+   },
+   "prompt_tokens": 1338,
+   "completion_tokens": 137,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "78",
+    "x-ratelimit-remaining-tokens": "6546",
+    "x-ratelimit-reset-requests": "5h16m48s",
+    "x-ratelimit-reset-tokens": "10.905s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 11.9,
+    "search_ms": 56.1,
+    "sparse_ms": 4.8,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.7,
+    "rerank_ms": 1028.9,
+    "adaptive_total_ms": 1104.8,
+    "context_ms": 0.7,
+    "llm_ms": 746.1,
+    "verify_ms": 20.7,
+    "total_ms": 1875.0
+   },
+   "wall_ms": 1876.8,
+   "retrieved_docs": [
+    "DOC-085",
+    "DOC-085",
+    "DOC-088",
+    "DOC-085",
+    "DOC-085"
+   ],
+   "context_chunks": [
+    "DOC-085#013-a082985f",
+    "DOC-085#014-5acac111",
+    "DOC-088#004-564308c0",
+    "DOC-085#004-ec5055c8"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "screen_v3_groq",
+    "profile": "hosted",
+    "pin": "groq",
+    "prompt": "answer_v3",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": true
+      },
+      "gemini": {
+       "enabled": false
+      },
+      "openrouter": {
+       "enabled": false
+      }
+     },
+     "generation": {
+      "local_fallback": false,
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R024",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "What will the referral bonus for an L3 hire be from April 2027?",
+   "expect": [
+    "90,000"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The referral bonus for an L3 hire from April 2027 will be INR 90,000.",
+   "citations": [
+    {
+     "doc": "DOC-139",
+     "quote": "Hired candidate's grade: L3 and above | Referral bonus (INR): INR 90,000",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    }
+   },
+   "prompt_tokens": 1389,
+   "completion_tokens": 156,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "77",
+    "x-ratelimit-remaining-tokens": "6513",
+    "x-ratelimit-reset-requests": "5h31m12s",
+    "x-ratelimit-reset-tokens": "11.152s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 20.1,
+    "search_ms": 59.4,
+    "sparse_ms": 1.2,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.7,
+    "rerank_ms": 1008.2,
+    "adaptive_total_ms": 1091.8,
+    "context_ms": 0.6,
+    "llm_ms": 811.6,
+    "verify_ms": 17.0,
+    "total_ms": 1923.8
+   },
+   "wall_ms": 1925.3,
+   "retrieved_docs": [
+    "DOC-139",
+    "DOC-139",
+    "DOC-139",
+    "DOC-139",
+    "DOC-047"
+   ],
+   "context_chunks": [
+    "DOC-139#002-4c152bcb",
+    "DOC-139#001-4ce7cd01",
+    "DOC-139#003-5a23bf11",
+    "DOC-139#000-b49a6468",
+    "DOC-047#001-760a56a0"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "screen_v3_groq",
+    "profile": "hosted",
+    "pin": "groq",
+    "prompt": "answer_v3",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": true
+      },
+      "gemini": {
+       "enabled": false
+      },
+      "openrouter": {
+       "enabled": false
+      }
+     },
+     "generation": {
+      "local_fallback": false,
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R043",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How many employees are in the London office, and how many annual leave days do they get?",
+   "expect": [
+    "24",
+    "25"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-137",
+     "quote": "[redacted]",
+     "n": 1
+    }
+   ],
+   "sql_citations": 1,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": true,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1380,
+   "completion_tokens": 98,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "76",
+    "x-ratelimit-remaining-tokens": "6483",
+    "x-ratelimit-reset-requests": "5h45m36s",
+    "x-ratelimit-reset-tokens": "11.377s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 9.8,
+    "search_ms": 62.7,
+    "sparse_ms": 1.5,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.5,
+    "rerank_ms": 1086.6,
+    "adaptive_total_ms": 1163.1,
+    "context_ms": 0.5,
+    "llm_ms": 715.9,
+    "verify_ms": 14.1,
+    "total_ms": 1923.7
+   },
+   "wall_ms": 1925.2,
+   "retrieved_docs": [
+    "DOC-137",
+    "DOC-137",
+    "DOC-143",
+    "DOC-140",
+    "DOC-126"
+   ],
+   "context_chunks": [
+    "DOC-137#003-396f3cdb",
+    "DOC-137#002-3b79efc0",
+    "DOC-143#000-5f339539",
+    "DOC-140#002-2d8403f2",
+    "DOC-126#000-bd25e75c"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": false,
+   "run": {
+    "name": "screen_v3_groq",
+    "profile": "hosted",
+    "pin": "groq",
+    "prompt": "answer_v3",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": true
+      },
+      "gemini": {
+       "enabled": false
+      },
+      "openrouter": {
+       "enabled": false
+      }
+     },
+     "generation": {
+      "local_fallback": false,
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "replayed": false
+  },
+  {
+   "id": "G5-R063",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How many employees work in the Pune office, and how many annual leave days do they get?",
+   "expect": [
+    "74",
+    "18"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-143",
+     "quote": "[redacted]",
+     "n": 1
+    }
+   ],
+   "sql_citations": 1,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": true,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.667
+   },
+   "prompt_tokens": 1396,
+   "completion_tokens": 121,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "75",
+    "x-ratelimit-remaining-tokens": "6391",
+    "x-ratelimit-reset-requests": "6h0m0s",
+    "x-ratelimit-reset-tokens": "12.067s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 9.7,
+    "search_ms": 66.5,
+    "sparse_ms": 1.3,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.8,
+    "rerank_ms": 1125.5,
+    "adaptive_total_ms": 1205.7,
+    "context_ms": 0.5,
+    "llm_ms": 1170.8,
+    "verify_ms": 21.3,
+    "total_ms": 2405.1
+   },
+   "wall_ms": 2406.8,
+   "retrieved_docs": [
+    "DOC-143",
+    "DOC-140",
+    "DOC-137",
+    "DOC-137",
+    "DOC-140"
+   ],
+   "context_chunks": [
+    "DOC-143#000-5f339539",
+    "DOC-140#002-2d8403f2",
+    "DOC-137#003-396f3cdb",
+    "DOC-137#002-3b79efc0",
+    "DOC-140#003-f787181f"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": false,
+   "run": {
+    "name": "screen_v3_groq",
+    "profile": "hosted",
+    "pin": "groq",
+    "prompt": "answer_v3",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": true
+      },
+      "gemini": {
+       "enabled": false
+      },
+      "openrouter": {
+       "enabled": false
+      }
+     },
+     "generation": {
+      "local_fallback": false,
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "replayed": false
+  },
+  {
+   "id": "G5-R061",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0361",
+   "question": "What is the first-response target of the Gold plan and what was Gold attainment in H1 FY2026-27?",
+   "expect": [
+    "1 hour",
+    "95.6"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The first-response target of the Gold plan is 1 hour, 24x7. Gold plan attainment in H1 FY2026-27 was 95.6% for first-response.",
+   "citations": [
+    {
+     "doc": "DOC-068",
+     "quote": "Gold: 1 hour, 24x7.",
+     "n": 0
+    },
+    {
+     "doc": "DOC-043",
+     "quote": "Plan: Gold | Tickets: 913 | Responded within target: 873 | Attainment: 95.6%",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "neutral": 2
+    }
+   },
+   "prompt_tokens": 1682,
+   "completion_tokens": 152,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "74",
+    "x-ratelimit-remaining-tokens": "6181",
+    "x-ratelimit-reset-requests": "6h14m24s",
+    "x-ratelimit-reset-tokens": "13.642s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 12.0,
+    "search_ms": 54.2,
+    "sparse_ms": 4.4,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.6,
+    "rerank_ms": 1114.2,
+    "adaptive_total_ms": 1187.6,
+    "context_ms": 1.2,
+    "llm_ms": 856.5,
+    "verify_ms": 37.1,
+    "total_ms": 2090.9
+   },
+   "wall_ms": 2093.4,
+   "retrieved_docs": [
+    "DOC-043",
+    "DOC-043",
+    "DOC-043",
+    "DOC-068",
+    "DOC-053"
+   ],
+   "context_chunks": [
+    "DOC-043#001-02e24cf3",
+    "DOC-043#002-5c0edb1a",
+    "DOC-043#003-b1ced4ab",
+    "DOC-068#002-2e18f750"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "screen_v3_groq",
+    "profile": "hosted",
+    "pin": "groq",
+    "prompt": "answer_v3",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": true
+      },
+      "gemini": {
+       "enabled": false
+      },
+      "openrouter": {
+       "enabled": false
+      }
+     },
+     "generation": {
+      "local_fallback": false,
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R017",
+   "split": "dev",
+   "category": "unanswerable",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0057",
+   "question": "What is the per-kilometre reimbursement rate for using my own car on business?",
+   "expect": [],
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "answer": "",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": 2025,
+   "completion_tokens": 92,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "73",
+    "x-ratelimit-remaining-tokens": "5819",
+    "x-ratelimit-reset-requests": "6h28m48s",
+    "x-ratelimit-reset-tokens": "16.357s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 17.5,
+    "search_ms": 56.0,
+    "sparse_ms": 2.7,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.7,
+    "rerank_ms": 1141.2,
+    "adaptive_total_ms": 1220.4,
+    "context_ms": 1.0,
+    "llm_ms": 812.6,
+    "total_ms": 2036.5
+   },
+   "wall_ms": 2038.2,
+   "retrieved_docs": [
+    "DOC-070",
+    "DOC-070",
+    "DOC-085",
+    "DOC-070",
+    "DOC-134"
+   ],
+   "context_chunks": [
+    "DOC-070#003-a5e484d2",
+    "DOC-070#004-4761d40f",
+    "DOC-085#008-11daaf25",
+    "DOC-070#002-544cb0cc",
+    "DOC-134#006-07612621"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "screen_v3_groq",
+    "profile": "hosted",
+    "pin": "groq",
+    "prompt": "answer_v3",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": true
+      },
+      "gemini": {
+       "enabled": false
+      },
+      "openrouter": {
+       "enabled": false
+      }
+     },
+     "generation": {
+      "local_fallback": false,
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "correct": true,
+   "outcome": "correct_refusal",
+   "replayed": true
+  },
+  {
+   "id": "G5-D004",
+   "split": "dev",
+   "category": "unanswerable",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0057",
+   "question": "What is the referral bonus for referring a contractor?",
+   "expect": [],
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "answer": "",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": 1195,
+   "completion_tokens": 66,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "72",
+    "x-ratelimit-remaining-tokens": "6649",
+    "x-ratelimit-reset-requests": "6h43m12s",
+    "x-ratelimit-reset-tokens": "10.132s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 7.2,
+    "search_ms": 56.0,
+    "sparse_ms": 1.6,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.0,
+    "rerank_ms": 583.1,
+    "adaptive_total_ms": 650.9,
+    "context_ms": 0.4,
+    "llm_ms": 771.1,
+    "total_ms": 1424.1
+   },
+   "wall_ms": 1426.0,
+   "retrieved_docs": [
+    "DOC-141",
+    "DOC-141",
+    "DOC-141",
+    "DOC-141",
+    "DOC-145"
+   ],
+   "context_chunks": [
+    "DOC-141#002-20ffe382",
+    "DOC-141#001-8265fe95",
+    "DOC-141#003-d8b1f97d",
+    "DOC-141#004-6acda115",
+    "DOC-145#007-2cc96236"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "screen_v3_groq",
+    "profile": "hosted",
+    "pin": "groq",
+    "prompt": "answer_v3",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": true
+      },
+      "gemini": {
+       "enabled": false
+      },
+      "openrouter": {
+       "enabled": false
+      }
+     },
+     "generation": {
+      "local_fallback": false,
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "correct": true,
+   "outcome": "correct_refusal",
+   "replayed": true
+  },
+  {
+   "id": "G5-R057",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How does the corporate password length rule compare with CISA's recommendation?",
+   "expect": [
+    "14",
+    "16"
+   ],
+   "status": "unavailable",
+   "reason": "provider_error",
+   "answer": "The assistant is temporarily unavailable. Please try again shortly.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "none",
+   "model": "",
+   "skipped": [],
+   "provider_error": "no hosted provider served: groq:egress",
+   "egress_class": "INTERNAL",
+   "intent": "compare",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": null,
+   "completion_tokens": null,
+   "llm_attempts": 0,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.6,
+    "embed_ms": 11.0,
+    "search_ms": 53.1,
+    "sparse_ms": 1.0,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.3,
+    "rerank_ms": 820.5,
+    "adaptive_total_ms": 888.2,
+    "context_ms": 0.3,
+    "total_ms": 892.1
+   },
+   "wall_ms": 895.3,
+   "retrieved_docs": [
+    "DOC-019",
+    "DOC-001",
+    "DOC-001",
+    "DOC-001",
+    "DOC-034"
+   ],
+   "context_chunks": [
+    "DOC-019#007-15663c22",
+    "DOC-001#001-07c69d66",
+    "DOC-001#002-c2057fbb",
+    "DOC-001#006-e6b67179",
+    "DOC-034#002-3d2ac8eb"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "unavailable",
+   "correct": false,
+   "run": {
+    "name": "screen_v3_groq",
+    "profile": "hosted",
+    "pin": "groq",
+    "prompt": "answer_v3",
+    "overrides": {
+     "providers": {
+      "groq": {
+       "enabled": true
+      },
+      "gemini": {
+       "enabled": false
+      },
+      "openrouter": {
+       "enabled": false
+      }
+     },
+     "generation": {
+      "local_fallback": false,
+      "prompt": "answer_v3"
+     }
+    }
+   },
+   "replayed": false
+  }
+ ]
+}

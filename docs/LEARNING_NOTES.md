@@ -203,3 +203,16 @@ cross-policy conflicts - small deterministic helpers need their own tests.
 - Quiz: (1) Why is a bare "in 2025" a range and not a date? (2) Why may NLI clear a negation
   suspicion but never a number mismatch? (3) Why does an exposed held-out rerun count as a
   regression and not as new evidence?
+
+## Phase 7C: why "verified" was not enough, and where the seconds go
+- **A verifier proves a quote exists, not that it answers the question.** "CEO salary" answered
+  with a real, correctly quoted contract limit passed every check. The fix is to know *what was
+  asked about whom*, deterministically, before and after the model.
+- **"Not available to you" must not reveal existence.** The refusal text depends on the topic and
+  your role, never on whether a document exists.
+- **Grade is an attribute, not authority.** Real HR systems use the reporting line and the job role.
+- **CPU latency arithmetic:** about 40 prompt tokens/s and 9 output tokens/s.
+  - A 1,300-token prompt plus a 100-token answer takes about 30 s, however clever the code.
+  - Keeping the model warm only saves the cached instruction prefix.
+  - 5 s needs a GPU or a hosted model, which is why confidential data, which must stay local,
+    stays slow.

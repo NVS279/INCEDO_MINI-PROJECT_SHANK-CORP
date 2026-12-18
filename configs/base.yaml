@@ -139,6 +139,7 @@ generation:
   num_ctx: 4096
   max_tokens: 512
   keep_alive: "0"                   # unload after each CLI answer; batch eval passes a longer value
+  serve_keep_alive: "10m"           # P7C: API keeps the model warm (prefix cache); RAM admission unloads it before reranking if short
   est_ram_gb: 3.6  # measured peak 3.53-3.58 GB Ollama-tree RSS at ~2.4k prompt tokens (exp_001)
   timeout_s: 180
 

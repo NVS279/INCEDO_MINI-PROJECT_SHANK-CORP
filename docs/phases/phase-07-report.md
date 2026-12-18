@@ -313,3 +313,63 @@ and retrieval p95 is above 2 s (Phase 9). Dev gains do **not** establish hybrid 
 - **Phase 7A:** ≈ 1.2 h (23:38–00:50 IST).
 - **Project total:** ≈ 9.8 h + 1.2 h = **11.0 h of 20 h, about 9.0 h left.**
 - **Deadline:** 19 Dec 10:00 IST.
+
+---
+# Phase 7C: roles, "about me", quote matching and serving speed (2026-12-18, 13:30–, zero spend)
+- **Trigger:** the user's live test of the old (pre-7A) server found nearest-fact answers that
+  looked like leaks, no "about me" support and 53–115 s answers.
+- **Approval:** plan approved by the user in chat. Decisions are in ADR 0026.
+- **Labels:** [I] implemented, [M] measured, [S] simulated (replay of saved outputs), [U] unverified.
+
+## Findings from the user's session (checked against the catalog)
+- **No access leak.** Every cited document was employee-wide or public.
+  - "CEO salary" was answered with a contract approval limit from DOC-160.
+  - "My department" was answered with a department-level leave-report row (DOC-126; aggregated,
+    no personal data).
+  - The CEO's pay exists only in DOC-180 (restricted) and the payroll registers; none were used.
+- **Wrong answers labelled "Verified".** Verification proved that each quote existed, not that it
+  answered the question.
+
+## What changed
+1. **[I][M] Sensitive-topic guard.** Rules are in `data/sensitive_topics.yaml`; the code is in
+   `guardrails/sensitive.py`.
+   - **Topics:** pay, performance, disciplinary records, personal details, a person's leave,
+     executive material.
+   - **Who may see them:** the asker themselves, the subject's team lead or department head, HR
+     or Finance leadership, or a named grant. Never grade alone; admin roles are not content access.
+   - **Refusal message:** depends on the topic and the role, so it reveals nothing about what is
+     stored.
+   - **After verification:** a sensitive answer must cite a line containing the asked attribute
+     and the person.
+2. **[I][M] "About me" and directory heads.** Own department, team, grade, title, manager, office
+   and ID come from the server-side identity, with no model. "Who heads X / who is the CEO" comes
+   from the directory. "My per diem / my leave" applies the asker's own grade and office.
+3. **[I][M][S] Quote matching.**
+   - Letter case is ignored. A live correct answer ("Monthly Fee" vs "Monthly fee") had been refused.
+   - For scanned sources only, isolated OCR glyphs are ignored.
+   - Words and digits must still match exactly, and decimal points are kept.
+4. **[I][M] Serving speed.**
+   - The local model is kept warm by the API (RAM admission before reranking).
+   - The UI shows the authorized document titles being read.
+   - Hybrid hosted serving is the fast path for public and internal content.
+
+## Results
+| Check | Before | After |
+|---|---|---|
+| Role test, 31 cases × 8 personas (model-free nearest-fact stand-in) [M] | 11/30 | **31/31** |
+| Dev questions wrongly blocked by the guard (330 dev questions, held-out excluded) [M] | — | **0** (every denial was an expected refusal) |
+| Version fixtures, replay [S] | 12/15 | **14/15** (the remaining case is a fabricated quote, correctly rejected) |
+| Calibration 40 / local_v3 / multi-hop / 3 hosted screens, replay [S] | 36/40 · 17/20 · 6/8 · 11/12 | unchanged |
+| Local answer latency [M] | 43–74 s cold (user saw 53–115 s) | **32–35 s warm**; free RAM 3.8 GB with everything loaded |
+| Hosted answer latency (Groq/Gemini, 3 calls) [M] | — | **3.9–5.3 s warm** (9.6 s on the first question while search models load) |
+
+## Limits [U]
+- **Live end-to-end role run:** pending. It will use the restarted app with the real model.
+- **Confidential answers:** about 30 s locally on this CPU. This is by design (confidential data
+  stays on the machine), but it misses the user's 5–7 s target.
+- **Topic detection is pattern-based.** It is backed by the ACL, the SQL scope and the
+  post-verification attribute check.
+- **Ordinary questions:** the general relevance threshold is unchanged, so a nearest-fact answer
+  can still pass if it shares key terms.
+- **Free quotas are shared.** Users of the hosted app consume the free quota that Phase 7B also
+  needs.

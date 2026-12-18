@@ -1,0 +1,44 @@
+{
+ "mode": "live local model",
+ "passed": 3,
+ "total": 3,
+ "rows": [
+  {
+   "id": "R21",
+   "who": "it_l1",
+   "expect": "answer",
+   "pass": true,
+   "why": "cites ['DOC-085']",
+   "status": "answered",
+   "reason": "",
+   "cited": [
+    "DOC-085"
+   ],
+   "ms": 37766
+  },
+  {
+   "id": "R23",
+   "who": "ops_l3_lead",
+   "expect": "self",
+   "pass": true,
+   "why": "info (self_profile), missing []",
+   "status": "info",
+   "reason": "self_profile",
+   "cited": [],
+   "ms": 0
+  },
+  {
+   "id": "R28",
+   "who": "it_l1",
+   "expect": "answer",
+   "pass": true,
+   "why": "cites ['DOC-086']",
+   "status": "answered",
+   "reason": "",
+   "cited": [
+    "DOC-086"
+   ],
+   "ms": 33864
+  }
+ ]
+}

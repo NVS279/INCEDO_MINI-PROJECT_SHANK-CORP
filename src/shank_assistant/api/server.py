@@ -41,7 +41,7 @@ def _close_dense(obj: object, depth: int = 0) -> None:
 def build_services(settings: Settings | None = None) -> ApiServices:
     app = open_app(settings or load_settings())
     s = app.settings
-    answers = build_answer_service(app, keep_open=True)
+    answers = build_answer_service(app, keep_alive=s.generation.serve_keep_alive, keep_open=True)
     # The ingestor is used only for its parse cache key (parser + OCR engine identity).
     ing = Ingestor(s, app.catalog, app.audit, app.directory, root=PROJECT_ROOT)
     a = s.auth

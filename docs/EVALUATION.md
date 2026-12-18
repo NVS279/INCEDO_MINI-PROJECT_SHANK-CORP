@@ -214,3 +214,23 @@ New evaluation tooling:
 - The calibration sheet puts its priority subset first.
 
 The held-out 80 stays as recorded: **exposed**. Any rerun is a post-correction regression.
+
+## Phase 7C role check (2026-12-18, ADR 0026)
+`scripts/role_check.py` over `data/eval/roles_p7c.yaml`: 31 cases × 8 personas (IT L1, Ops L3 team
+lead, IT head L5, Ops head, CFO, CHRO, CEO, system admin).
+- **Model-free mode (default):** a stand-in "model" always quotes the evidence line that best
+  overlaps the question (the nearest-fact failure seen live). It tests the safety net (guard, ACL,
+  SQL scope, verification), independent of model quality.
+- **`--live`:** uses the configured model.
+- **Committed summaries:** `docs/experiments/p7/roles_<label>.json` hold ids, statuses, reasons
+  and cited document ids only.
+
+| Label | Mode | Pass |
+|---|---|---|
+| before | model-free | 11/30 (0 access leaks) |
+| after3 | model-free | 31/31 |
+
+**Expectation corrections**, recorded in the file and made before the final run:
+- R28: DOC-087 also states the 30-day rule.
+- R29: the CFO holds a named payroll grant.
+- R20: now a directory answer.

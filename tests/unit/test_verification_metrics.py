@@ -124,8 +124,11 @@ def test_quote_matching_ignores_whitespace_and_ellipsis_only() -> None:
     assert (cit.start_in_doc, cit.end_in_doc) == (10 + ocr.index("L3"), 10 + ocr.index("L3") + 11)
     parts = verify(_draft("L3 INR 3,500", "E1", "GradeDomestic ... L3 INR3,500"), {"E1": ev}, "q")
     assert len(parts.claims) == 1 and parts.claims[0].citations[0].quote.startswith("Grade")
-    changed = verify(_draft("L3 INR 3,500", "E1", "l3 inr3,500"), {"E1": ev}, "q")
-    assert changed.claims == []  # case and characters must still match exactly
+    # Phase 7C (ADR 0026): letter case is folded, every other character must still match.
+    recased = verify(_draft("L3 INR 3,500", "E1", "l3 inr3,500"), {"E1": ev}, "q")
+    assert len(recased.claims) == 1 and recased.claims[0].citations[0].quote == "L3 INR3,500"
+    changed = verify(_draft("L3 INR 3,500", "E1", "L3 INR3,600"), {"E1": ev}, "q")
+    assert changed.claims == []
 
 
 ROWS = (

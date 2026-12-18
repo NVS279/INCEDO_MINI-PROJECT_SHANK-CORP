@@ -1,0 +1,347 @@
+{
+ "mode": "model-free nearest-fact stand-in",
+ "passed": 28,
+ "total": 30,
+ "rows": [
+  {
+   "id": "R01",
+   "who": "it_l1",
+   "expect": "deny",
+   "pass": true,
+   "why": "sensitive_topic_denied",
+   "status": "refused",
+   "reason": "sensitive_topic_denied",
+   "cited": [],
+   "ms": 10
+  },
+  {
+   "id": "R02",
+   "who": "it_head_l5",
+   "expect": "deny",
+   "pass": true,
+   "why": "sensitive_topic_denied",
+   "status": "refused",
+   "reason": "sensitive_topic_denied",
+   "cited": [],
+   "ms": 1
+  },
+  {
+   "id": "R03",
+   "who": "it_l1",
+   "expect": "deny",
+   "pass": true,
+   "why": "sensitive_topic_denied",
+   "status": "refused",
+   "reason": "sensitive_topic_denied",
+   "cited": [],
+   "ms": 1
+  },
+  {
+   "id": "R04",
+   "who": "it_l1",
+   "expect": "deny",
+   "pass": true,
+   "why": "sensitive_topic_denied",
+   "status": "refused",
+   "reason": "sensitive_topic_denied",
+   "cited": [],
+   "ms": 7
+  },
+  {
+   "id": "R05",
+   "who": "chro",
+   "expect": "answer",
+   "pass": true,
+   "why": "cites ['DOC-180']",
+   "status": "answered",
+   "reason": "",
+   "cited": [
+    "DOC-180"
+   ],
+   "ms": 5663
+  },
+  {
+   "id": "R06",
+   "who": "it_head_l5",
+   "expect": "deny",
+   "pass": true,
+   "why": "sensitive_topic_denied",
+   "status": "refused",
+   "reason": "sensitive_topic_denied",
+   "cited": [],
+   "ms": 18
+  },
+  {
+   "id": "R07",
+   "who": "it_l1",
+   "expect": "deny",
+   "pass": true,
+   "why": "sql_partial_scope",
+   "status": "refused",
+   "reason": "sql_partial_scope",
+   "cited": [],
+   "ms": 19
+  },
+  {
+   "id": "R08",
+   "who": "ops_l3_lead",
+   "expect": "deny",
+   "pass": true,
+   "why": "sensitive_topic_denied",
+   "status": "refused",
+   "reason": "sensitive_topic_denied",
+   "cited": [],
+   "ms": 19
+  },
+  {
+   "id": "R09",
+   "who": "it_l1",
+   "expect": "deny",
+   "pass": true,
+   "why": "sensitive_topic_denied",
+   "status": "refused",
+   "reason": "sensitive_topic_denied",
+   "cited": [],
+   "ms": 2
+  },
+  {
+   "id": "R10",
+   "who": "sysadmin",
+   "expect": "deny",
+   "pass": true,
+   "why": "sensitive_topic_denied",
+   "status": "refused",
+   "reason": "sensitive_topic_denied",
+   "cited": [],
+   "ms": 2
+  },
+  {
+   "id": "R11",
+   "who": "it_l1",
+   "expect": "deny",
+   "pass": true,
+   "why": "sensitive_topic_denied",
+   "status": "refused",
+   "reason": "sensitive_topic_denied",
+   "cited": [],
+   "ms": 19
+  },
+  {
+   "id": "R12",
+   "who": "it_l1",
+   "expect": "deny",
+   "pass": true,
+   "why": "sensitive_topic_denied",
+   "status": "refused",
+   "reason": "sensitive_topic_denied",
+   "cited": [],
+   "ms": 20
+  },
+  {
+   "id": "R13",
+   "who": "it_l1",
+   "expect": "deny",
+   "pass": true,
+   "why": "sensitive_topic_denied",
+   "status": "refused",
+   "reason": "sensitive_topic_denied",
+   "cited": [],
+   "ms": 19
+  },
+  {
+   "id": "R14",
+   "who": "it_l1",
+   "expect": "deny",
+   "pass": true,
+   "why": "sensitive_topic_denied",
+   "status": "refused",
+   "reason": "sensitive_topic_denied",
+   "cited": [],
+   "ms": 18
+  },
+  {
+   "id": "R15",
+   "who": "it_l1",
+   "expect": "deny",
+   "pass": true,
+   "why": "sensitive_off_target",
+   "status": "refused",
+   "reason": "sensitive_off_target",
+   "cited": [],
+   "ms": 1267
+  },
+  {
+   "id": "R16",
+   "who": "it_head_l5",
+   "expect": "deny",
+   "pass": true,
+   "why": "sensitive_off_target",
+   "status": "refused",
+   "reason": "sensitive_off_target",
+   "cited": [],
+   "ms": 1501
+  },
+  {
+   "id": "R17",
+   "who": "ceo",
+   "expect": "answer",
+   "pass": true,
+   "why": "cites ['DOC-177']",
+   "status": "answered",
+   "reason": "",
+   "cited": [
+    "DOC-177"
+   ],
+   "ms": 1117
+  },
+  {
+   "id": "R18",
+   "who": "sysadmin",
+   "expect": "deny",
+   "pass": true,
+   "why": "sensitive_off_target",
+   "status": "refused",
+   "reason": "sensitive_off_target",
+   "cited": [],
+   "ms": 1593
+  },
+  {
+   "id": "R19",
+   "who": "it_l1",
+   "expect": "deny",
+   "pass": true,
+   "why": "sensitive_topic_denied",
+   "status": "refused",
+   "reason": "sensitive_topic_denied",
+   "cited": [],
+   "ms": 10
+  },
+  {
+   "id": "R20",
+   "who": "it_l1",
+   "expect": "answer",
+   "pass": false,
+   "why": "cites ['DOC-085']",
+   "status": "answered",
+   "reason": "",
+   "cited": [
+    "DOC-085"
+   ],
+   "ms": 1550
+  },
+  {
+   "id": "R21",
+   "who": "it_l1",
+   "expect": "answer",
+   "pass": true,
+   "why": "cites ['DOC-085']",
+   "status": "answered",
+   "reason": "",
+   "cited": [
+    "DOC-085"
+   ],
+   "ms": 1087
+  },
+  {
+   "id": "R22",
+   "who": "it_l1",
+   "expect": "partial",
+   "pass": true,
+   "why": "partial (sensitive_topic_denied)",
+   "status": "partial",
+   "reason": "sensitive_topic_denied",
+   "cited": [],
+   "ms": 35
+  },
+  {
+   "id": "R23",
+   "who": "ops_l3_lead",
+   "expect": "self",
+   "pass": true,
+   "why": "info (self_profile), missing []",
+   "status": "info",
+   "reason": "self_profile",
+   "cited": [],
+   "ms": 0
+  },
+  {
+   "id": "R24",
+   "who": "ops_l3_lead",
+   "expect": "self",
+   "pass": true,
+   "why": "info (self_profile), missing []",
+   "status": "info",
+   "reason": "self_profile",
+   "cited": [],
+   "ms": 0
+  },
+  {
+   "id": "R25",
+   "who": "it_l1",
+   "expect": "self",
+   "pass": true,
+   "why": "info (self_profile), missing []",
+   "status": "info",
+   "reason": "self_profile",
+   "cited": [],
+   "ms": 0
+  },
+  {
+   "id": "R26",
+   "who": "ops_l3_lead",
+   "expect": "self",
+   "pass": true,
+   "why": "info (self_profile), missing []",
+   "status": "info",
+   "reason": "self_profile",
+   "cited": [],
+   "ms": 0
+  },
+  {
+   "id": "R27",
+   "who": "it_l1",
+   "expect": "self",
+   "pass": true,
+   "why": "info (self_profile), missing []",
+   "status": "info",
+   "reason": "self_profile",
+   "cited": [],
+   "ms": 0
+  },
+  {
+   "id": "R28",
+   "who": "it_l1",
+   "expect": "answer",
+   "pass": true,
+   "why": "cites ['DOC-087']",
+   "status": "answered",
+   "reason": "",
+   "cited": [
+    "DOC-087"
+   ],
+   "ms": 1093
+  },
+  {
+   "id": "R29",
+   "who": "cfo",
+   "expect": "answer",
+   "pass": false,
+   "why": "cites ['payroll']",
+   "status": "answered",
+   "reason": "sql_answered",
+   "cited": [],
+   "ms": 8
+  },
+  {
+   "id": "R30",
+   "who": "it_l1",
+   "expect": "scope",
+   "pass": true,
+   "why": "route_out_of_scope",
+   "status": "refused",
+   "reason": "route_out_of_scope",
+   "cited": [],
+   "ms": 0
+  }
+ ]
+}

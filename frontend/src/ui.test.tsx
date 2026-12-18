@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseSse, type Message, type Source } from "./api";
 import { AnswerText } from "./components/AnswerText";
-import { MessageView } from "./components/MessageView";
+import { MessageView, Progress } from "./components/MessageView";
 import { SourceViewer } from "./components/SourceViewer";
 
 const cite = {
@@ -42,6 +42,13 @@ describe("answer rendering", () => {
     expect(screen.queryByRole("list", { name: "Sources" })).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "Why this answer?" }));
     expect(screen.getByText("policy_lookup")).toBeInTheDocument();
+  });
+});
+
+describe("progress", () => {
+  it("lists the authorized source titles being read, never answer text", () => {
+    render(<Progress stage="generating" sources={["Travel Policy", "Expense Policy"]} />);
+    expect(screen.getByText(/Reading documents you can access: Travel Policy · Expense Policy/)).toBeInTheDocument();
   });
 });
 

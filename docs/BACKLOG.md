@@ -120,3 +120,12 @@ Approximate highlights (scans, partially quoted table rows) are acceptable when 
 - [ ] P7A: mixed-question clause split now accepts "…, and at what …"; held-out mixed 2/4 needs the P7B post-correction rerun (T059 looks like a scorer false negative: "outside of an office network").
 - [ ] P7A: held-out RAM sampler missed `llama-server.exe` (Ollama runner) — fixed; held-out model RSS not recorded (min available 3.2 GB stands).
 - [ ] P7A: eval scorer labels a `must_not` hit as "leak" even when the persona may read the document (V7-15 before-fix was a wrong answer, not an authorization leak) → split outcome "forbidden_value" vs "leak" (P8 eval hygiene).
+
+## Phase 7C (2026-12-18) follow-ups (phase-07-report.md, ADR 0026)
+- Live end-to-end role run with the real model and the restarted app (pending at time of writing).
+- Confidential answers ~30 s locally: GPU serving or a faster local runtime is the real fix (P9/P10).
+- General answer-relevance threshold (0.2) unchanged for non-sensitive questions: recalibrate on dev
+  in P8 with the stronger "asked attribute" rule if nearest-fact answers persist.
+- Sensitive-topic phrasings: extend `data/sensitive_topics.yaml` from live logs; add a "who reports
+  to X" directory lookup.
+- Hosted serving shares the free quota with Phase 7B; run 7B before heavy demo use.

@@ -131,6 +131,7 @@ docs/experiments/ committed experiment summaries (no answer text)
 | What counts as verified | `generation/verification.py`, `generation/claim_checks.py`, NLI `configs/base.yaml` `verification` (+ `tests/unit/test_claim_checks_p7.py`, `tests/security/test_answer_security.py`) |
 | Entity families for the claim-question check | `data/verification_entities.yaml` |
 | Answer-level evaluation (P7) | `scripts/eval_p7.py` (run), `scripts/replay_p7.py` (re-verify), `scripts/judge_p7.py` (judge), `scripts/calibration_sheet.py` (human review) |
+| Sensitive topics / about me (P7C) | `guardrails/sensitive.py` + `data/sensitive_topics.yaml`; `generation/profile_answer.py`; role check `scripts/role_check.py` + `data/eval/roles_p7c.yaml` |
 | Historical-version handling (P7A) | `retrieval/as_of.py` (year range, version refs), `generation/context.py::version_notes`; plan for hosted validation `docs/experiments/p7/PHASE_7B_PLAN.md` |
 | Evaluation questions / metrics | `data/eval/seed_questions_p1.yaml`, `evaluation/metrics.py`; new `configs/experiments/exp_NNN.yaml` |
 | API endpoint / contract | `api/app.py` + `api/schemas.py` + mirror type in `frontend/src/api.ts` (+ `tests/integration/test_api.py`, `tests/security/test_api_security.py`) |

@@ -101,6 +101,7 @@ function Workspace({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
   const [active, setActive] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [stage, setStage] = useState<Stage | null>(null);
+  const [sources, setSources] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [question, setQuestion] = useState("");
@@ -124,7 +125,7 @@ function Workspace({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
   const submit = async (text: string) => {
     const q = text.trim();
     if (!q || busy) return;
-    setBusy(true); setError(null); setStage("understanding"); setQuestion("");
+    setBusy(true); setError(null); setStage("understanding"); setSources([]); setQuestion("");
     const ctrl = new AbortController();
     abortRef.current = ctrl;
     try {
@@ -132,7 +133,7 @@ function Workspace({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
       if (!active) setActive(cid);
       await ask(cid, q, (e) => {
         if (e.event === "accepted") setMessages((m) => [...m, e.data.user_message]);
-        else if (e.event === "progress") setStage(e.data.stage);
+        else if (e.event === "progress") { setStage(e.data.stage); if (e.data.sources) setSources(e.data.sources); }
         else if (e.event === "answer") setMessages((m) => [...m, e.data.message]);
         else if (e.event === "error") setError(e.data.message);
       }, ctrl.signal);
@@ -208,7 +209,7 @@ function Workspace({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
               </div>
             )}
             {messages.map((m) => <MessageView key={m.message_id} message={m} onCite={(mid, n, kind) => setViewer({ mid, n, kind })} />)}
-            {busy && <Progress stage={stage} />}
+            {busy && <Progress stage={stage} sources={sources} />}
             {error && <p role="alert" className="max-w-[92%] rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
             <div ref={endRef} />
           </div>

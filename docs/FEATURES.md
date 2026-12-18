@@ -92,3 +92,12 @@
 | F7A.5 | Non-thinking switch for hybrid-thinking local models | `generation/ollama_client.py`, `generation.think` | `tests/security/test_answer_security.py` |
 | F7A.6 | Eval tooling: `--dataset`, `--retry-unavailable`, resumable judge, priority calibration sheet, RAM sampler counts `llama-server` | `scripts/eval_p7.py`, `judge_p7.py`, `replay_p7.py`, `calibration_sheet.py`, `ram_sampler.py` | — |
 | F7A.7 | Frozen datasets: dev version fixtures and an unseen confirmation set (pending review) | `data/eval/version_fixtures_p7a.yaml`, `data/eval/confirm_p7b.yaml` | validated: every gold snippet exists in its source |
+
+## Phase 7C (2026-12-18): roles, about me, speed (ADR 0026)
+| ID | Feature | Code | Tests |
+|---|---|---|---|
+| F7C.1 | Sensitive-topic guard (reporting line/job role, never grade; topic-only refusal text) | `guardrails/sensitive.py`, `data/sensitive_topics.yaml` | `tests/unit/test_sensitive_p7c.py`, `tests/security/test_answer_security.py`, `scripts/role_check.py` |
+| F7C.2 | "About me", directory heads, personalised policy questions | `generation/profile_answer.py`, `auth/identity.py` | same |
+| F7C.3 | Quote matching: case-insensitive; OCR glyphs ignored for scanned sources | `generation/verification.py` | `tests/unit/test_sensitive_p7c.py` |
+| F7C.4 | Warm local model for the API with RAM admission before reranking | `generation.serve_keep_alive`, `answer_service._make_room_for_reranker` | full suite |
+| F7C.5 | UI shows the authorized source titles being read | `api/app.py::_progress_event`, `frontend/src/components/MessageView.tsx` | `frontend/src/ui.test.tsx`, unit test |

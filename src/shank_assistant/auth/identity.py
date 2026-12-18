@@ -61,7 +61,9 @@ class UserContext:
 
 
 @dataclass(frozen=True)
-class _Employee:
+class Person:
+    """Directory facts visible to every employee (never compensation)."""
+
     employee_id: str
     full_name: str
     department: str
@@ -71,6 +73,10 @@ class _Employee:
     office: str
     region: str
     status: str
+    title: str = ""
+
+
+_Employee = Person
 
 
 class Directory:
@@ -92,6 +98,7 @@ class Directory:
                     r["office"],
                     r["region"],
                     r["status"],
+                    r.get("title", ""),
                 )
         with open(generated_dir / "teams.csv", encoding="utf-8", newline="") as fh:
             for r in csv.DictReader(fh):
@@ -105,6 +112,24 @@ class Directory:
 
     def employee_ids(self) -> list[str]:
         return sorted(self._emps)
+
+    def people(self) -> list[Person]:
+        """Active employees' directory facts (name, title, grade, department, office, team)."""
+        return [e for e in self._emps.values() if e.status == "active"]
+
+    def person(self, employee_id: str) -> Person | None:
+        return self._emps.get(employee_id.strip().upper())
+
+    def department_head(self, department: str, today: date | None = None) -> Person | None:
+        """The designated head of a department (role grant), a directory fact."""
+        day = today or date.today()
+        for emp_id, grants in self._roles.items():
+            if any(g.role == "department_head" and g.scope == department and g.active(day)
+                   for g in grants):  # fmt: skip
+                e = self._emps.get(emp_id)
+                if e is not None and e.status == "active":
+                    return e
+        return None
 
     def teams_of_department(self, dept: str) -> list[str]:
         return sorted(t for t, (d, _) in self._teams.items() if d == dept)

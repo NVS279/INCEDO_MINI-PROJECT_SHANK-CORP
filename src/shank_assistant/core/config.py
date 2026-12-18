@@ -274,6 +274,10 @@ class GenerationConfig(_Strict):
     timeout_s: float = Field(default=180.0, gt=0)
     # P7A: Ollama "think" flag for hybrid-thinking models (qwen3 -> false); None = not sent.
     think: bool | None = None
+    # API serving only (Phase 7C): keep the local model loaded between questions so Ollama reuses
+    # the cached instruction prefix (measured 43-74 s -> 32-35 s). Admission still applies: the
+    # model is unloaded before reranking whenever free RAM would fall below the reserve.
+    serve_keep_alive: str = "0"
     # Answer-relevance check (P1-044): share of the question's key terms that the verified
     # claims + their source lines + cited titles must mention. 0 disables; calibrated in exp_015.
     min_answer_relevance: float = Field(default=0.0, ge=0.0, le=1.0)

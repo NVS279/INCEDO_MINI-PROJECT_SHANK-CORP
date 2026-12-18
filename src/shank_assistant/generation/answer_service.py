@@ -47,6 +47,15 @@ from shank_assistant.generation.llm_client import (
     Role,
 )
 from shank_assistant.generation.nli import NliModel
+from shank_assistant.generation.profile_answer import (
+    DIRECTORY_LABEL,
+    PROFILE_LABEL,
+    answer_head,
+    answer_profile,
+    head_lookup,
+    personalise,
+    profile_fields,
+)
 from shank_assistant.generation.prompts import load_prompt, render_evidence, render_user
 from shank_assistant.generation.verification import (
     ANSWER_SCHEMA,
@@ -59,6 +68,7 @@ from shank_assistant.generation.verification import (
     verify,
 )
 from shank_assistant.guardrails.payload_scan import scan as scan_payload
+from shank_assistant.guardrails.sensitive import SensitiveGuard, TopicCheck
 from shank_assistant.indexing.catalog import Catalog
 from shank_assistant.query.plan import QueryPlan, understand
 from shank_assistant.query.router import RETRIEVAL_INTENTS
@@ -112,6 +122,9 @@ MAX_HISTORY_CHARS = 1000
 # Progress hook (API SSE): called with a stage name between pipeline steps. It carries no content,
 # only the stage, so the UI never shows unverified text. It may raise to cancel cooperatively.
 Progress = Callable[[str], None]
+# Phase 7C: titles of the AUTHORIZED documents about to be read, shown while a slow local answer
+# is generated. Titles only (never text, never unverified claims), already ACL-filtered.
+SourcesHook = Callable[[tuple[str, ...]], None]
 
 
 def _no_progress(_: str) -> None:
@@ -183,6 +196,7 @@ class AnswerService:
             retriever = HybridRetriever(retriever, None, settings.retrieval, None, audit)
         self.retriever, self.llm, self.audit = retriever, llm, audit
         self.adaptive = AdaptiveRetriever(retriever, settings.adaptive)
+        self.guard = SensitiveGuard(directory)  # who may learn what about whom (ADR 0025)
         self.prompt = load_prompt(settings.generation.prompt)
         v = settings.verification
         nli = NliModel(v.model_dir(settings.data_path / settings.reranking.cache_dir), v.nli_file,
@@ -198,6 +212,7 @@ class AnswerService:
         today: date | None = None,
         history: tuple[str, ...] | list[str] = (),
         progress: Progress | None = None,
+        on_sources: SourcesHook | None = None,
     ) -> AnswerResult:
         """`history`: the SAME user's earlier questions in this conversation (oldest first). The
         caller must pass only that user's own turns; answers are never re-injected."""
@@ -205,7 +220,13 @@ class AnswerService:
             t0 = time.perf_counter()
             hist = tuple(h.strip()[:MAX_HISTORY_CHARS] for h in history if h and h.strip())
             res = self._ask(
-                rid, question, employee_id, today or date.today(), hist, progress or _no_progress
+                rid,
+                question,
+                employee_id,
+                today or date.today(),
+                hist,
+                progress or _no_progress,
+                on_sources,
             )
             res.timings_ms["total_ms"] = (time.perf_counter() - t0) * 1000
             self.audit.record(
@@ -234,6 +255,7 @@ class AnswerService:
         today: date,
         history: tuple[str, ...],
         progress: Progress,
+        on_sources: SourcesHook | None = None,
     ) -> AnswerResult:
         q = question.strip()
         if not q or len(q) > MAX_QUESTION_CHARS:
@@ -242,9 +264,24 @@ class AnswerService:
             user = self.directory.resolve(employee_id, today)
         except AccessDenied:
             return AnswerResult(rid, "refused", REFUSAL, reason="unknown_identity")
+        # "About me": the asker's own directory facts, from the server-side identity only.
+        me = self.directory.person(user.employee_id)
+        fields = profile_fields(q) if me is not None and not history else []
+        if me is not None and fields:
+            dept = self.guard.department_name(me.department)
+            return AnswerResult(rid, "info", answer_profile(fields, me, self.directory, dept),
+                                label=PROFILE_LABEL, reason="self_profile",
+                                route={"intent": "profile", "fields": fields})  # fmt: skip
+        head_dept = head_lookup(q, self.guard.dept_words) if not history else None
+        head = self.directory.department_head(head_dept, today) if head_dept else None
+        if head is not None and head_dept is not None:
+            text = answer_head(head, self.guard.department_name(head_dept))
+            return AnswerResult(rid, "info", text, label=DIRECTORY_LABEL, reason="directory_head",
+                                route={"intent": "directory", "department": head_dept})  # fmt: skip
+        q_eff, personal_note = personalise(q, me) if me is not None else (q, "")
         progress("understanding")
         t = time.perf_counter()
-        plan = understand(q, history, today, self.s.query)
+        plan = understand(q_eff, history, today, self.s.query)
         route: dict[str, Any] = {**plan.trace(), "attempts": []}
         plan_ms = (time.perf_counter() - t) * 1000
         if plan.intent not in RETRIEVAL_INTENTS:
@@ -290,7 +327,18 @@ class AnswerService:
                         understand(doc_part, (), today, self.s.query), scope=plan.scope
                     )
                     route["document_query"] = doc_part
+        # Sensitive-topic guard on the document-side question (the SQL part has its own scope).
+        check = self.guard.check(doc_part)
+        route["sensitive"] = check.trace()
+        if personal_note:
+            route["personalised"] = personal_note
+        denied = self.guard.decide(check, user)
+        if denied is not None:
+            stop = AnswerResult(rid, "refused", denied, reason="sensitive_topic_denied",
+                                route=route, timings_ms={"plan_ms": plan_ms})  # fmt: skip
+            return _merge_sql(stop, sql_part, doc_part) if sql_part is not None else stop
         progress("retrieving")
+        self._make_room_for_reranker(route)
         try:
             ad = self.adaptive.run(doc_plan, user, today, self.s.retrieval.top_k)
         except ResourceUnavailable:
@@ -320,8 +368,25 @@ class AnswerService:
         if self.s.adaptive.abstain_without_llm and not ad.sufficiency.sufficient:
             base.reason = "insufficient_evidence"  # calibrated abstention: no model call
             return _merge_sql(base, sql_part, doc_part) if sql_part is not None else base
-        res = self._generate(base, doc_plan, ad.evidence, ad.scope, user.employee_id, progress)
+        if on_sources is not None:
+            on_sources(tuple(dict.fromkeys(e.doc.title for e in ad.evidence)))
+        res = self._generate(
+            base, doc_plan, ad.evidence, ad.scope, user.employee_id, progress, check
+        )
+        if personal_note and res.status in ("answered", "partial"):
+            res.answer = f"{res.answer}\n\n{personal_note}"
         return _merge_sql(res, sql_part, doc_part) if sql_part is not None else res
+
+    def _make_room_for_reranker(self, route: dict[str, Any]) -> None:
+        """A warm local LLM (serve_keep_alive) stays loaded only while measured free RAM still
+        covers the reranker plus the reserve; otherwise it is unloaded first (one heavy model at
+        a time in RAM terms, spec 03-B)."""
+        rr = getattr(self.retriever, "reranker", None)
+        est = float(getattr(rr, "entry", {}).get("est_ram_gb", 0.0)) if rr is not None else 0.0
+        short = est > 0 and available_ram_gb() < est + self.s.resources.min_free_ram_gb
+        if short and self.llm.resident_gb() > 0:
+            self.llm.unload()
+            route["llm_unloaded_for_rerank"] = True
 
     def _generate(
         self,
@@ -331,6 +396,7 @@ class AnswerService:
         scope: TemporalScope,
         employee_id: str,
         progress: Progress = _no_progress,
+        check: TopicCheck | None = None,
     ) -> AnswerResult:
         question = plan.standalone
         t = time.perf_counter()
@@ -456,6 +522,14 @@ class AnswerService:
             return base
         # Release-time re-authorization (TOCTOU guard): documents may have changed meanwhile.
         user = self.directory.resolve(employee_id)
+        if check is not None and check.topic:
+            cited_src = [(cited_line(c), c.evidence.doc.title, c.evidence.doc.owner)
+                         for cl in report.claims for c in cl.citations]  # fmt: skip
+            ok, msg = self.guard.answer_ok(check, cited_src, user)
+            if not ok:  # quote-verified, but not the asked attribute/person (nearest fact)
+                base.reason = "sensitive_off_target"
+                base.answer = msg or REFUSAL
+                return base
         cited = {c.evidence.doc.doc_id for cl in report.claims for c in cl.citations}
         docs = self.catalog.get_documents(cited)
         if set(docs) != cited or not all(can_read(user, d) for d in docs.values()):
@@ -638,6 +712,8 @@ def _merge_sql(res: AnswerResult, part: SqlAnswer, doc_part: str) -> AnswerResul
             f'Not answered right now: "{asked}" (the assistant is temporarily unavailable; '
             "please try again shortly)."
         )
+    elif not doc_ok and res.reason in ("sensitive_topic_denied", "sensitive_off_target"):
+        notes.append(f'Not answered: "{asked}". {res.answer}')
     elif not doc_ok:
         notes.append(f'Not answered: no verified document evidence was found for "{asked}".')
     res.answer = "\n\n".join([p for p in (data, body) if p] + notes)
