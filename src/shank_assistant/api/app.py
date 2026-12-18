@@ -54,7 +54,7 @@ from shank_assistant.api.schemas import (
     TableView,
     WhyOut,
 )
-from shank_assistant.attachments.service import AttachmentService
+from shank_assistant.attachments.service import AttachmentContext, AttachmentService
 from shank_assistant.auth.access import can_read
 from shank_assistant.auth.identity import Directory, UserContext
 from shank_assistant.auth.login import LOCKED, LoginFailed, LoginService
@@ -116,6 +116,7 @@ class Answerer(Protocol):
         progress: Callable[[str], None] | None = None,
         on_sources: Callable[[tuple[str, ...]], None] | None = None,
         cancel: threading.Event | None = None,
+        attachments: AttachmentContext | None = None,  # P10: only passed when the chat has some
     ) -> AnswerResult: ...
 
 

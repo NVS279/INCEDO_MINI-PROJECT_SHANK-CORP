@@ -1,6 +1,6 @@
 # Phase 10 report: secure personal attachments + OCR (reduced scope)
 
-Branch `p10-multimodal` (not merged; `master` = 11B baseline `45b0670`, untouched). Scope approved by the
+Branch `p10-multimodal`, **approved with minor deferrals and merged into `master`** (19 Dec; 11B baseline `45b0670` stays recoverable). Scope approved by the
 user on 18–19 Dec: attachments + image OCR only. Voice, text-to-speech and vision models were **dropped**.
 ADR 0030. Elapsed: 23:56 → ~00:50 IST (≈ 55 min, within the 60 min target). Hosted API calls: **0**.
 
@@ -99,3 +99,18 @@ and a thread that has timed out still running in the background.
 Mandatory features work end to end with verified citations and no observed leaks. The remaining live
 item is an attachment-free local answer under adequate free RAM. Merge to `master` awaits the user's
 approval.
+
+## Final security confirmation and merge (19 Dec, after approval)
+`tests/security/test_hosted_egress.py::test_attachment_text_never_sent_hosted_combined_followup_or_fallback`:
+real `RoutedLLM` with mock hosted transports (no network, no quota), hosted profile with internal egress approved.
+It covers attachment-only, combined (attachment chunks forced in, threshold 0), follow-up with history, and
+hosted failure (HTTP 500) → fallback chain. Every prompt that carried attachment text was CONFIDENTIAL and
+served locally. The attachment marker and its figures never appear in any hosted request body. A control
+question without attachments did go hosted, so the test is not vacuous. The code audit agrees: history
+carries only the user's own questions, query rewriting, SQL and guards make no model calls, and the
+quote-repair retry keeps the request classification. Hosted egress suite: 24/24 passed. One typing gap was
+fixed: the API `Answerer` protocol now declares `attachments`. Defects found: none.
+
+Unchanged, still open: attachment-free local document answer not live-verified (RAM); retention purge runs
+only at API start; a timed-out processing thread keeps running to completion; voice, TTS and vision
+deferred; P7/11B accuracy, citation, refusal and faithfulness limitations (FINAL_EVALUATION.md) still apply.

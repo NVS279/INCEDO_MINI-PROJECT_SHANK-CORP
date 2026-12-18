@@ -1,8 +1,10 @@
 # PROJECT STATE (read first each session; keep ≤ 60 lines)
-**Current phase:** 10 (reduced: attachments + OCR) IMPLEMENTED on branch `p10-multimodal` (23:56→~00:50 IST 19 Dec, ≈55 min);
-**awaiting the user's gate decision; NOT merged** (`master` = 11B baseline). Report `docs/phases/phase-10-report.md`, ADR 0030. check 661 passed, cov 83 %,
-vitest 29; replay 0/115 diffs vs 11B (held-out 68/80 replay unchanged); live Edge: attachment answers verified (18/14/16 s local), cross-user 404,
-withdraw on delete; attachment-free local doc answer = "Low memory" at 6.1 GB free (environmental, re-verify before demo). Hosted calls 0. Voice/TTS/vision dropped.
+**Current phase:** 10 (reduced: attachments + OCR) **APPROVED WITH MINOR DEFERRALS (user, 19 Dec)** and merged into `master` (branch
+`p10-multimodal` kept; recoverable 11B baseline `45b0670`). Report `docs/phases/phase-10-report.md`, ADR 0030. check 662 passed, cov 83 %,
+vitest 29; replay 0/115 diffs vs 11B (held-out 68/80 replay unchanged); hosted-egress confirmation test (attachment-only/combined/follow-up/
+fallback) passes, 0 hosted calls. Live Edge: attachment answers verified (18/14/16 s local), cross-user 404, withdraw on delete.
+P10 open: attachment-free LOCAL document answer not live-verified ("Low memory" at 6.1 GB free); 24 h retention purge runs only at API start;
+a timed-out processing thread runs to completion in the background; voice, TTS and vision models deferred (BACKLOG D10-1…D10-8).
 **Phase 11B (official, unchanged):** final QA/eval/delivery 22:45→23:30 IST 18 Dec (`docs/phases/phase-11b-report.md`); APPROVED by the user (18 Dec).
 11B: protocol frozen first (`e2cf15b`); no answer-pipeline
 change; unseen `confirm_p11b` 11/12 (L), `confirm_p7b` 12/12 (L), held-out 68/80 (replay); Edge walkthrough 4/4 incl. local CHRO
@@ -78,8 +80,21 @@ Experiment: `scripts/run_experiment.py CONFIG --mode retrieval|full [--variant V
 7. `tasks.py check` ≈ 2.5 min (377 tests, coverage 84 %).
 8. 360 Total Security blocks assistant PowerShell → use Bash/Python.
 
-## Next (Phase 10 gate pending)
-User decides: approve P10 and merge `p10-multimodal` into master (or keep master as the submission). Before demo: close apps, re-ask an attachment-free local question.
+## Finalisation checklist (19 Dec, before 10:00 IST) — not started
+Still open from evaluation: correctness/citation/refusal below targets (P7 deferrals), faithfulness + judge calibration unmeasured (D11B-2).
+1. Verify actual hosted provider quota availability and reset conditions (reset 05:30 IST).
+2. Complete independent faithfulness evaluation and judge calibration where feasible.
+3. Reconcile final evaluation sample counts and partial-correctness reporting.
+4. Verify ordinary local document answering with sufficient available RAM (P10 open item).
+5. Perform user-requested minor frontend refinements.
+6. Make only essential, validated improvements without compromising existing metrics.
+7. Run final security, regression and production-build checks.
+8. Verify README, RUNBOOK, DEMO_GUIDE and FINAL_EVALUATION.
+9. Audit repository contents and Git history for secrets, sensitive runtime data, licensing and large files.
+10. Prepare and rehearse the video demonstration, reserving sufficient hosted API quota.
+11. Record the demonstration.
+12. Push to GitHub only after explicit user approval.
+13. Complete submission before 10:00 AM IST on 19 December.
 
 ## Earlier next (11B approved)
 Demo per `docs/DEMO_GUIDE.md` (fresh quota after 05:30 IST). Optional after the gate: BACKLOG D11B-*, D11A-5/6 UI polish, Phase 10 (postponed).
