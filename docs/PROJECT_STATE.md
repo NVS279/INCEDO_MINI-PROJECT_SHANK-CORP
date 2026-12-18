@@ -1,6 +1,10 @@
 # PROJECT STATE (read first each session; keep ≤ 60 lines)
-**Current phase:** 11B DONE (final QA/eval/delivery, 22:45→23:30 IST 18 Dec; `docs/phases/phase-11b-report.md`),
-**Phase 11B APPROVED by the user (18 Dec). Core project complete. Phase 10 NOT started (postponed).** 11B: protocol frozen first (`e2cf15b`); no answer-pipeline
+**Current phase:** 10 (reduced: attachments + OCR) IMPLEMENTED on branch `p10-multimodal` (23:56→~00:50 IST 19 Dec, ≈55 min);
+**awaiting the user's gate decision; NOT merged** (`master` = 11B baseline). Report `docs/phases/phase-10-report.md`, ADR 0030. check 661 passed, cov 83 %,
+vitest 29; replay 0/115 diffs vs 11B (held-out 68/80 replay unchanged); live Edge: attachment answers verified (18/14/16 s local), cross-user 404,
+withdraw on delete; attachment-free local doc answer = "Low memory" at 6.1 GB free (environmental, re-verify before demo). Hosted calls 0. Voice/TTS/vision dropped.
+**Phase 11B (official, unchanged):** final QA/eval/delivery 22:45→23:30 IST 18 Dec (`docs/phases/phase-11b-report.md`); APPROVED by the user (18 Dec).
+11B: protocol frozen first (`e2cf15b`); no answer-pipeline
 change; unseen `confirm_p11b` 11/12 (L), `confirm_p7b` 12/12 (L), held-out 68/80 (replay); Edge walkthrough 4/4 incl. local CHRO
 answer 45.8 s and upload→independent approval→publish; hosted p50 3.4 s (n=27), local p50 30.8 s (n=5); check 638 passed, cov 83 %,
 vitest 25; 0 leaks. Final summary `docs/FINAL_EVALUATION.md`; demo `docs/DEMO_GUIDE.md`. Quota left 18 Dec UTC: Gemini 11, Groq ≈0;
@@ -74,5 +78,8 @@ Experiment: `scripts/run_experiment.py CONFIG --mode retrieval|full [--variant V
 7. `tasks.py check` ≈ 2.5 min (377 tests, coverage 84 %).
 8. 360 Total Security blocks assistant PowerShell → use Bash/Python.
 
-## Next (11B approved)
+## Next (Phase 10 gate pending)
+User decides: approve P10 and merge `p10-multimodal` into master (or keep master as the submission). Before demo: close apps, re-ask an attachment-free local question.
+
+## Earlier next (11B approved)
 Demo per `docs/DEMO_GUIDE.md` (fresh quota after 05:30 IST). Optional after the gate: BACKLOG D11B-*, D11A-5/6 UI polish, Phase 10 (postponed).

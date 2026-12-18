@@ -49,5 +49,5 @@ Time left before the deadline was about 1.5 h; usage was about 87% of the weekly
 ## Consequences
 Attachment answers use the local 3B model (Phase 11B local p50 30.8 s). Attachment-free requests
 gain one in-memory flag check in the answer service and, with the flag on, one indexed SQLite
-lookup per ask (measured in `docs/experiments/p10_attachments.json`). Turning the flag off removes
+lookup per ask (measured in `docs/experiments/p10/p10_attachments.json`). Turning the flag off removes
 the routes, the UI button and all attachment code paths.

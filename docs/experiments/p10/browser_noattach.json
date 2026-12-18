@@ -1,0 +1,21 @@
+{
+  "policy": {
+    "outcome": "Low memory",
+    "ms": 3014,
+    "citations": 0
+  },
+  "no_model_routes": [
+    {
+      "question": "How many employees are in the Bengaluru office?",
+      "ms": 1265,
+      "text_len": 444,
+      "sql_or_dir_answer": true
+    },
+    {
+      "question": "Who is the head of the Finance department?",
+      "ms": 1005,
+      "text_len": 327,
+      "sql_or_dir_answer": true
+    }
+  ]
+}

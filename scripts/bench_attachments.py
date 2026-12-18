@@ -1,6 +1,6 @@
 """Phase 10 attachment processing benchmark (no LLM): validate + parse/OCR + chunk + embed.
 
-Usage: python scripts/bench_attachments.py [--out docs/experiments/p10_attachments.json]
+Usage: python scripts/bench_attachments.py [--out docs/experiments/p10/p10_attachments.json]
 Uses representative corpus files (text PDF, scanned PDF, DOCX, XLSX, CSV) and one generated
 PNG receipt, the real query embedder (bge-small) and Tesseract, a throw-away attachment store and
 a synthetic owner. Records per-file processing ms, chunks, OCR confidence and process RSS
@@ -59,7 +59,7 @@ def _scanned_pdf(root: Path) -> str | None:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default="docs/experiments/p10_attachments.json")
+    ap.add_argument("--out", default="docs/experiments/p10/p10_attachments.json")
     args = ap.parse_args()
     app = open_app()
     proc = psutil.Process()
@@ -87,9 +87,10 @@ def main() -> int:
         for i, (name, data) in enumerate(inputs):
             t = time.perf_counter()
             r = svc.upload(user, f"bench{i}", Path(name).name, data)
+            ms = round((time.perf_counter() - t) * 1000, 1)
             rows.append({"file": name, "bytes": len(data), "status": r.status, "reason": r.reason,
-                         "ms": round((time.perf_counter() - t) * 1000, 1), "chunks": r.chunks,
-                         "pages": r.page_count, "ocr": r.ocr_used, "ocr_conf": r.ocr_conf})  # fmt: skip
+                         "ms": ms, "chunks": r.chunks, "pages": r.page_count, "ocr": r.ocr_used,
+                         "ocr_conf": r.ocr_conf})  # fmt: skip
             t = time.perf_counter()
             again = svc.upload(user, f"bench{i}", Path(name).name, data)
             rows[-1]["reuse_ms"] = round((time.perf_counter() - t) * 1000, 2)
@@ -113,11 +114,13 @@ def main() -> int:
         "date": time.strftime("%Y-%m-%d %H:%M"),
     }  # fmt: skip
     Path(args.out).write_text(json.dumps(out, indent=2), encoding="utf-8")
-    for r in rows:
-        print(f"{r['file']:<34} {r['status']:<8} {r['ms']:>8} ms  chunks {r['chunks']:>3}  "
-              f"ocr {r['ocr_conf']}  reuse {r['reuse_ms']} ms")  # fmt: skip
-    print(f"retrieval {retr_ms} ms; attachment-free lookup {free_ctx_ms} ms/ask; "
-          f"RSS {out['rss_before_mb']} -> peak {out['rss_peak_mb']} MB")
+    for row in rows:
+        print(f"{row['file']:<34} {row['status']:<8} {row['ms']:>8} ms  chunks {row['chunks']:>3}  "
+              f"ocr {row['ocr_conf']}  reuse {row['reuse_ms']} ms")  # fmt: skip
+    print(
+        f"retrieval {retr_ms} ms; attachment-free lookup {free_ctx_ms} ms/ask; "
+        f"RSS {out['rss_before_mb']} -> peak {out['rss_peak_mb']} MB"
+    )
     app.close()
     return 0
 

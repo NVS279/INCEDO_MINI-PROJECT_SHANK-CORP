@@ -1,0 +1,16 @@
+{
+  "provenance": "frontend/e2e/p10_attachments.spec.ts, system Edge, offline profile (local qwen2.5:3b via Ollama), 2026-12-19 ~00:40 IST; second (passing) run. Copied verbatim from the run's test-results/p10/live.json, which Playwright removed when the next spec ran.",
+  "results": [
+    {"scenario": "00-attach-button-visible", "ok": true},
+    {"scenario": "01-upload-txt", "ms": 179},
+    {"scenario": "02-attachment-answer", "question": "What is the taxi reimbursement limit in the attached note?", "outcome": "Verified answer", "ms": 18414, "citations": 1, "leak": false},
+    {"scenario": "02b-citation-viewer", "attachment_source_shown": true},
+    {"scenario": "03-follow-up", "question": "Who makes the hotel bookings according to this file?", "outcome": "Verified answer", "ms": 13751, "citations": 2, "leak": false},
+    {"scenario": "04-cross-user-list", "status": 404, "isolated": true},
+    {"scenario": "05-upload-png-ocr", "ms": 420, "thumbnail": true},
+    {"scenario": "06-ocr-answer", "question": "What was the total paid on this receipt?", "outcome": "Verified answer", "ms": 16299, "citations": 1, "leak": false},
+    {"scenario": "07-remove-withdraws", "statuses": ["withdrawn"]},
+    {"scenario": "08-no-attachment-policy", "question": "What is the domestic per diem for an L3 employee?", "outcome": "Low memory", "ms": 5231, "citations": 0, "leak": false}
+  ],
+  "first_run_note": "First run (same spec) failed only at a too-broad test locator after removal; its answers were also Verified (28.6 s / 13.7 s / 16.9 s), cross-user 404."
+}
