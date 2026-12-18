@@ -139,6 +139,10 @@ ROUTE_REPLIES: dict[str, tuple[str, str]] = {
         "I can't read attached files yet. Ask about documents already in the knowledge base.",
     ),
 }
+NO_ATTACHMENT = (
+    "There is no readable attachment in this conversation. Attach a file with the paperclip "
+    "button, or ask about documents in the knowledge base."
+)
 MAX_HISTORY_CHARS = 1000
 # Progress hook (API SSE): called with a stage name between pipeline steps. It carries no content,
 # only the stage, so the UI never shows unverified text. It may raise to cancel cooperatively.
@@ -364,8 +368,13 @@ class AnswerService:
         if inj is not None and inj.verdict == "flag":
             route["input_guard"] = inj.trace()
         plan_ms = (time.perf_counter() - t) * 1000
+        if attachments is not None and (plan.intent == "attachment" or _refers_to_attachment(q)):
+            # P10: only when THIS chat has ready attachments; otherwise the honest route reply.
+            return self._ask_attachment(rid, plan, route, plan_ms, user, attachments, progress)
         if plan.intent not in RETRIEVAL_INTENTS:
             status, text = ROUTE_REPLIES[plan.intent]
+            if plan.intent == "attachment" and self.s.attachments.enabled:
+                text = NO_ATTACHMENT  # feature on, but no readable attachment in this chat
             return AnswerResult(
                 rid,
                 status,
@@ -374,8 +383,6 @@ class AnswerService:
                 route=route,
                 timings_ms={"plan_ms": plan_ms},
             )
-        if attachments is not None and _refers_to_attachment(q):
-            return self._ask_attachment(rid, plan, route, plan_ms, user, attachments, progress)
         # Clause-level document / SQL / mixed routing (sql/routing.py, docs/EVALUATION.md).
         sql_part: SqlAnswer | None = None
         doc_plan, doc_part = plan, plan.standalone
