@@ -1,8 +1,8 @@
 # PROJECT STATE (read first each session; keep ≤ 60 lines)
-**Current phase:** 9 DONE incl. closing pass (19:45–21:10 + 21:23–21:47 IST 18 Dec, ≈1.8 h total), **APPROVED WITH DEFERRALS
-by the user (18 Dec)** (report `docs/phases/phase-09-report.md` §1–11, ADR 0028). **Next order (user, 18 Dec): Phase 11A
-(frontend/branding/UX, timeboxed) → 11B (final evaluation, delivery) → Phase 10 optional → final regression. Nothing starts
-without approval.** Elapsed total ≈ 17.4 h.
+**Current phase:** 11A DONE (frontend/branding/UX, 21:57→22:20 IST; ADR 0029, `docs/phases/phase-11a-report.md`),
+**awaiting the user's gate decision. Next (only after approval): 11B (final evaluation, delivery) → Phase 10 optional → final
+regression.** 11A: frontend only (no RAG/auth/eval change); vitest 25 passed; live Playwright walkthrough 3/3; both real-model
+smoke questions ended "Low memory" (admission) → D11A-1. Phase 9: approved with deferrals (18 Dec). Elapsed total ≈ 17.8 h.
 P9 measured: local dev p50 38.8→49.2 s, p95 84.4→96.1 s (memory pressure/model reloads likely; regression not conclusively
 excluded; local target NOT met); hosted dev p50 3.8 s (n=8); SQL during a local generation 0.05–0.09 s (was ≈60 s queue).
 Closing pass: atomic quota reserve/settle; dashboard browser walkthrough (admin OK, employee 403, no leaks); cancel/stall/lock

@@ -156,3 +156,8 @@ Approximate highlights (scans, partially quoted table rows) are acceptable when 
 | D9-9 | Local p50/p95 rose 38.8→49.2 s / 84.4→96.1 s; memory pressure likely, code regression not conclusively excluded; adaptive reranker residency = future idea | same-sitting A/B needed | P11B | open |
 | D9-6 | Feedback→trace→fix→regression demo; backup/restore drill; dashboard polish (charts, filters); Playwright test of the Control Center | time budget | P11 | deferred |
 | D9-7 | RAG permission denials appear as `refused_no_evidence` in metrics | by design (deny = not found); only explicit rules count as `refused_permission` | — | accepted |
+| D11A-1 | No live verified document answer in 11A: both smoke questions refused by memory admission (`resource_unavailable`, ≈4.7 GB free with Edge open) | close other apps / run before 11B eval | P11B | open |
+| D11A-2 | Citation viewer is a modal drawer (backdrop) rather than a docked panel beside the chat | timebox | — | deferred |
+| D11A-3 | Tertiary text `#71717A` on `#09090B` is 4.1:1 (< 4.5:1) — used only for hints/metadata | tune token if required | P11B | open |
+| D11A-4 | Brand reveal checked in Edge (Chromium) only; Claude desktop browser pane drops the session cookie after login (walkthrough used Playwright) | test Firefox/other GPUs if needed | — | deferred |
+

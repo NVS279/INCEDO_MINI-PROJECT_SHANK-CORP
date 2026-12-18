@@ -121,3 +121,16 @@
 | F9.7 | OCR low-confidence entries refreshed on every reindex (new/replaced scans only) | `ingestion/ocr_lowconf.py`, `api/server.py::refresh_ocr_conf` | `test_ocr_lowconf_refresh_is_incremental` |
 | F9.9 | Atomic hosted-quota reservation + reconciliation (concurrency-safe) | `generation/quota.py::reserve/settle`, `routed_llm.py` | `tests/unit/test_p9_quota_atomic.py`, `test_concurrent_routed_calls_respect_quota` |
 | F9.8 | `generation.num_thread` knob (measured; see report) | `core/config.py`, `ollama_client.py` | `docs/experiments/p9_perf/threads_*.json` |
+
+## Phase 11A (2026-12-18): premium frontend, branding, UX (ADR 0029)
+| ID | Feature | Code | Tests / evidence |
+|---|---|---|---|
+| F11A.1 | Dark design system (tokens, primitives, focus ring, reduced motion), local fonts only | `frontend/src/index.css` | build; screenshots via `e2e/ux_walkthrough.spec.ts` |
+| F11A.2 | SHANK CORP 3D titanium-ring reveal, lazily loaded three.js, measured O alignment, disposed after ≈2.2 s; replays only on New conversation; static fallback | `components/BrandReveal.tsx` | `src/ux.test.tsx` (fallback); live: overlay appears/removed, replay, no replay on history |
+| F11A.3 | Centred home (wordmark, personal greeting, composer, safe suggestions) → conversation layout | `App.tsx::Workspace` | live walkthrough |
+| F11A.4 | Composer: auto-grow, Enter/Shift+Enter, Stop, no fake media buttons, Phase 10 slot | `components/Composer.tsx` | `src/ux.test.tsx`; live Stop |
+| F11A.5 | Outcome chips from `why.reason` (insufficient evidence, not permitted, safeguards, could not verify, quota, low memory, unavailable, timeout); copy answer | `components/MessageView.tsx` | `src/ux.test.tsx`; live "Low memory" |
+| F11A.6 | Text-only structured answer layout (headings, lists, pipe tables) — still no HTML/links | `components/AnswerText.tsx` | `src/ux.test.tsx`, `src/ui.test.tsx` |
+| F11A.7 | Collapsible sidebar (rail), mobile drawer, profile, role-gated Control Center link (display hint) | `App.tsx` | live walkthrough (employee vs ops) |
+| F11A.8 | Restyled citation drawer, table citations, governance drawer (status chips), Control Center | `SourceViewer.tsx`, `TableCitation.tsx`, `Governance.tsx`, `ControlCenter.tsx` | existing vitest + live walkthrough |
+

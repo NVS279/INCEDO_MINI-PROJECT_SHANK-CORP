@@ -63,9 +63,10 @@ src/shank_assistant/                          the Python package (one sub-packag
                  business tables, aligned to the published documents) [P5]
   migrations/    Alembic env + versions (0001 app_meta, 0002 catalog)
   (later)        attachments/, multimodal/ — created when their phase starts
-frontend/        React 19 + Vite 8 + TS 5.9 + Tailwind 4: src/App.tsx (persona gate, chat), src/api.ts (typed client,
-                 SSE), src/components/ (AnswerText, MessageView, SourceViewer, TableCitation [P5]), src/{ui,table}.test.tsx (vitest),
-                 e2e/ (Playwright, system Edge) [P4]
+frontend/        React 19 + Vite 8 + TS 5.9 + Tailwind 4 + three (lazy): src/App.tsx (login, shell/sidebar, home, chat),
+                 src/index.css (design tokens, ADR 0029), src/api.ts (typed client, SSE), src/components/ (BrandReveal,
+                 Composer, AnswerText, MessageView, SourceViewer, TableCitation, Governance, ControlCenter),
+                 src/*.test.tsx (vitest), e2e/ (Playwright, system Edge; ux_walkthrough.spec.ts = P11A live walkthrough)
 data/
   facts.yaml, glossary.yaml, authority.yaml, policy_registry.yaml   business rules + authority (source of truth)
   company_bible.md, intentional_traps.md                              narrative + designed difficulty

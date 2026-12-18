@@ -165,3 +165,14 @@ mixed with prose; the embedder refuses inputs above its token limit instead of t
 chunker/embedder/prefix setting is part of the index revision, so an index is never reused across
 configurations and embedding spaces are never mixed. Experiments run in isolated workspaces
 (ADR 0011); production is read-only to them.
+
+## UI architecture (Phase 11A, ADR 0029)
+- One React tree: `App` → `LoginForm` | `PersonaGate` | `Workspace` (sidebar + main). Main shows the **welcome**
+  layout (`BrandReveal` + greeting + `Composer` + suggestions) while the conversation is empty, otherwise the
+  message list + bottom `Composer`. Overlays: `SourceViewer` (citation drawer), `Governance`, `ControlCenter`.
+- State lives in `Workspace` (conversation, messages, SSE stage, `revealKey`). `revealKey` changes only on
+  *New conversation*, which is the only thing that replays the reveal.
+- `BrandReveal` lazily imports three.js, draws into a temporary `position:fixed; pointer-events:none` canvas aligned
+  to the measured O, and disposes everything after ≈2.2 s. No WebGL / reduced motion → static wordmark.
+- Security invariants unchanged: answers arrive only as verified SSE `answer` events; answer text is rendered as text
+  nodes only; every source/table is fetched from a re-authorising endpoint on open; role-based navigation is a hint.
