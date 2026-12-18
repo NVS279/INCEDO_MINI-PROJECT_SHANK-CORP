@@ -1,4 +1,4 @@
-# Phase 11B report — final QA, evaluation, reliability and delivery (18 Dec 2026, 22:45–23:30 IST)
+# Phase 11B report — final QA, evaluation, reliability and delivery (18 Dec 2026, 22:45–23:30 IST) — APPROVED by the user, 18 Dec 2026
 
 **Elapsed ≈ 0.75 h** (target 2 h). Project total ≈ 18.6 h. Stopped at the 11B gate; Phase 10 not started.
 Legend: **L** live (real models, real app) · **R** replay (saved answers, current verifier, no model calls) ·

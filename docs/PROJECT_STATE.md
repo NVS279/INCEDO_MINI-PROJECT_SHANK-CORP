@@ -1,6 +1,6 @@
 # PROJECT STATE (read first each session; keep ≤ 60 lines)
 **Current phase:** 11B DONE (final QA/eval/delivery, 22:45→23:30 IST 18 Dec; `docs/phases/phase-11b-report.md`),
-**awaiting the user's 11B gate decision. Phase 10 NOT started (postponed).** 11B: protocol frozen first (`e2cf15b`); no answer-pipeline
+**Phase 11B APPROVED by the user (18 Dec). Core project complete. Phase 10 NOT started (postponed).** 11B: protocol frozen first (`e2cf15b`); no answer-pipeline
 change; unseen `confirm_p11b` 11/12 (L), `confirm_p7b` 12/12 (L), held-out 68/80 (replay); Edge walkthrough 4/4 incl. local CHRO
 answer 45.8 s and upload→independent approval→publish; hosted p50 3.4 s (n=27), local p50 30.8 s (n=5); check 638 passed, cov 83 %,
 vitest 25; 0 leaks. Final summary `docs/FINAL_EVALUATION.md`; demo `docs/DEMO_GUIDE.md`. Quota left 18 Dec UTC: Gemini 11, Groq ≈0;
@@ -13,7 +13,7 @@ reservation, feedback→fix demo, backup/restore drill, dashboard polish/Playwri
 **Phase 7 decision (user, 18:30 IST 18 Dec): APPROVED WITH DEFERRALS** — correctness 81.5 % official / 75 % unseen
 < 85 %; citation 88.7–92.5 % < 95 %; refusal 86.7 % < 90 %; judge/human calibration incomplete; OCR digit misreads
 G5-T039/T051; router misroute C7-09. Official 7B numbers unchanged (66/80, 9/12, 0 leaks). See phase-07-report.md.
-**Last approved gate (by the user):** Phase 7 (with deferrals); Phase 6 (approved with deferrals, P7 instruction); Phase 5 (accepted with deferrals, 2026-12-17); Phase 4 · **Last commit:** `git log -1` (local only; never pushed)
+**Last approved gate (by the user):** Phase 11B (18 Dec); 11A (with deferrals); Phase 9 (with deferrals); Phase 7 (with deferrals); Phase 6 (approved with deferrals, P7 instruction); Phase 5 (accepted with deferrals, 2026-12-17); Phase 4 · **Last commit:** `git log -1` (local only; never pushed)
 **Execution rules:** V4.1 amendment (ADR 0018). Standing rule: report component-, integration- AND
 live-application-level verification separately in every phase.
 **Budget used:** P5 4.3 h + corrective ≈0.65 h; P6 ≈0.8 h + closing ≈0.75 h (commit/`date` times).
@@ -74,5 +74,5 @@ Experiment: `scripts/run_experiment.py CONFIG --mode retrieval|full [--variant V
 7. `tasks.py check` ≈ 2.5 min (377 tests, coverage 84 %).
 8. 360 Total Security blocks assistant PowerShell → use Bash/Python.
 
-## Next — only after the user's 11B gate decision
+## Next (11B approved)
 Demo per `docs/DEMO_GUIDE.md` (fresh quota after 05:30 IST). Optional after the gate: BACKLOG D11B-*, D11A-5/6 UI polish, Phase 10 (postponed).
