@@ -160,4 +160,6 @@ Approximate highlights (scans, partially quoted table rows) are acceptable when 
 | D11A-2 | Citation viewer is a modal drawer (backdrop) rather than a docked panel beside the chat | timebox | — | deferred |
 | D11A-3 | Tertiary text `#71717A` on `#09090B` is 4.1:1 (< 4.5:1) — used only for hints/metadata | tune token if required | P11B | open |
 | D11A-4 | Brand reveal checked in Edge (Chromium) only; Claude desktop browser pane drops the session cookie after login (walkthrough used Playwright) | test Firefox/other GPUs if needed | — | deferred |
+| D11A-5 | UI quick wins (post-review): softer composer focus glow (titanium idle, cyan on typing); metallic ring avatar for assistant; move outcome hint below the answer; no Copy on system notes (stopped/cancelled); semantic colours for Control Center outcome bars; lift tertiary text to ≥4.5:1 (closes D11A-3) | deprioritised for 11B (deadline) | after 11B, if time | deferred |
+| D11A-6 | UI improvements: history grouped Today/Earlier; conversation title header; docked citation panel on wide screens (closes D11A-2); static ring mark on login | deprioritised for 11B (deadline) | after 11B, if time | deferred |
 
