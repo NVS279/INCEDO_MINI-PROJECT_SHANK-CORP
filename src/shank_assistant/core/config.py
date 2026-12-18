@@ -330,6 +330,27 @@ class GuardrailsConfig(_Strict):
     )
 
 
+class AttachmentsConfig(_Strict):
+    """Phase 10 personal conversation attachments (ADR 0030). Off by default: when disabled, the
+    API exposes no attachment routes and the answer path is byte-for-byte the pre-P10 path."""
+
+    enabled: bool = False
+    allowed_extensions: tuple[str, ...] = (
+        ".pdf", ".docx", ".xlsx", ".csv", ".md", ".txt", ".png", ".jpg", ".jpeg",
+    )  # fmt: skip
+    max_file_mb: float = Field(default=10.0, gt=0, le=50)
+    max_pages: int = Field(default=30, gt=0, le=300)
+    max_per_conversation: int = Field(default=5, ge=1, le=20)
+    max_text_chars: int = Field(default=200_000, ge=1000)
+    max_image_pixels: int = Field(default=25_000_000, ge=10_000)
+    process_timeout_s: float = Field(default=120.0, gt=0)
+    top_k: int = Field(default=4, ge=1, le=10)
+    # Combined questions (no explicit reference to "the attachment"): attachment chunks join the
+    # company evidence only above this cosine (bge-small); explicit references use attachments only.
+    combined_min_similarity: float = Field(default=0.62, ge=0, le=1)
+    retention_hours: float = Field(default=24.0, gt=0)
+
+
 class ApiConfig(_Strict):
     """Phase 4 local API. Bound to loopback; dev personas are a local-only stand-in for the
     Phase 6 login and are refused unless the bind host is loopback (spec 05-A)."""
@@ -398,6 +419,7 @@ class Settings(_Strict):
     api: ApiConfig = ApiConfig()
     auth: AuthConfig = AuthConfig()
     sql: SqlConfig = SqlConfig()
+    attachments: AttachmentsConfig = AttachmentsConfig()
 
     @model_validator(mode="after")
     def _hosted_mode_gate(self) -> Settings:

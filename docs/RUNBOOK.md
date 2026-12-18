@@ -89,6 +89,12 @@ Safe order:
 Hosted free quota resets at 05:30 IST (UTC midnight); configured daily caps: Groq 80 requests / 100k tokens, Gemini 50 / 200k.
 Usage so far: Control Center, or table `provider_usage` in `var/shank.db`.
 
+## Phase 10: attachments (branch `p10-multimodal`, ADR 0030)
+- Switch: `attachments.enabled` in `configs/base.yaml` (off → no routes, no paperclip, pre-P10 path). Store `var/attachments.sqlite`
+  (delete the file to wipe all attachments; 24 h retention purge runs at API start).
+- Attachment answers are always local (CONFIDENTIAL): keep ≈5.6 GB free as for any local answer. Benchmark: `python scripts/bench_attachments.py`.
+- Live check: `P10_RECEIPT=<png> npx --prefix frontend playwright test e2e/p10_attachments.spec.ts --project=desktop` (from `frontend/`).
+
 ## Troubleshooting (final)
 | Symptom | Cause | Fix |
 |---|---|---|

@@ -179,3 +179,12 @@ sql:
   max_sql_chars: 2000
   llm_fallback: false               # templates first; LLM NL->SQL is opt-in (same validator + sandbox)
   display_rows: 25
+
+attachments:                      # Phase 10 (ADR 0030): personal per-conversation attachments, local-only
+  enabled: true                   # off => no routes, no UI button, pre-P10 answer path
+  max_file_mb: 10
+  max_pages: 30
+  max_per_conversation: 5
+  top_k: 4
+  combined_min_similarity: 0.62   # by inspection (BACKLOG D10-7)
+  retention_hours: 24

@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
 
 /** Question composer (Phase 11A). Auto-growing textarea, Enter to send, Shift+Enter for a newline,
- * Stop while an answer is being prepared. Only working controls are shown: there is no microphone,
- * image or attachment button until Phase 10 adds those workflows — `extraActions` is the slot they
- * will plug into without redesigning the composer. */
+ * Stop while an answer is being prepared. Only working controls are shown. Phase 10 plugs the attach button into
+ * `extraActions` (components/Attachments.tsx) when the server enables attachments; there is no
+ * microphone (voice deferred). */
 export function Composer({ value, onChange, onSubmit, onStop, busy, size = "large", extraActions, autoFocus }: {
   value: string; onChange: (v: string) => void; onSubmit: () => void; onStop: () => void; busy: boolean;
   size?: "large" | "compact"; extraActions?: React.ReactNode; autoFocus?: boolean;

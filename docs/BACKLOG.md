@@ -175,3 +175,15 @@ Approximate highlights (scans, partially quoted table rows) are acceptable when 
 | D11B-4 | nDCG not implemented in the retrieval evaluator | open |
 | D11B-5 | Test upload `UPL-D1EC9B11E2` (synthetic "Shift handover checklist P11B") left published | retire if unwanted |
 | D11B-6 | Fresh-clone install on a second machine not executed | open |
+
+## Phase 10 (2026-12-19) deferrals (phase-10-report.md, ADR 0030)
+| ID | Item | Status |
+|---|---|---|
+| D10-1 | Voice input (local STT): no local Whisper installed; download + RAM approval needed | deferred |
+| D10-2 | Text-to-speech | deferred |
+| D10-3 | Vision model (diagrams/scenes); OCR text only today | deferred (RAM) |
+| D10-4 | Image-region highlight in the citation viewer (bbox is stored; viewer shows text) | open |
+| D10-5 | Attachment answers use the local 3B model only (CONFIDENTIAL) → ~30 s; no hosted path by design | accepted |
+| D10-6 | "Request to add to knowledge base" from an attachment (route through department upload/approval) | open — use the existing Documents upload |
+| D10-7 | Combined-question similarity threshold 0.62 set by inspection, not tuned on an eval set | open |
+| D10-8 | A processing thread that exceeds the timeout keeps running to completion (bounded by page limit + Tesseract 120 s/page); the slot stays busy meanwhile | accepted |

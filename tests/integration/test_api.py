@@ -19,8 +19,9 @@ def svc(ingested: Any, corpus_root: Any) -> Any:
 
 def test_health_and_personas(svc: Any) -> None:
     c = client_for(svc)
+    # P10 extended the contract with the attachments flag (no attachment service here => False)
     assert c.get("/api/health").json() == {"status": "ok", "index_ready": True,
-                                           "generator": "local"}  # fmt: skip
+                                           "generator": "local", "attachments": False}  # fmt: skip
     ids = [p["employee_id"] for p in c.get("/api/dev/personas").json()]
     assert ids and set(ids) <= set(svc.settings.api.dev_personas)
     assert c.get("/api/me").status_code == 401  # no session yet

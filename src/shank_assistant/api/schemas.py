@@ -179,3 +179,4 @@ class Health(BaseModel):
     status: Literal["ok"] = "ok"
     index_ready: bool
     generator: Literal["local"] = "local"
+    attachments: bool = False  # P10 feature flag (the UI shows the attach button only if true)

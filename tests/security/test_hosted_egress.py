@@ -545,3 +545,79 @@ def test_empty_content_is_a_provider_error(offline_settings: Settings) -> None:
     )
     with pytest.raises(ProviderError, match="empty content"):
         c.generate(req(Classification.PUBLIC))
+
+
+# ---- Phase 10: attachment content never reaches a hosted provider ------------------------------
+def test_attachment_text_never_sent_hosted_combined_followup_or_fallback(
+    rig: Any, ingested: Any, corpus_root: Any, tmp_path: Any
+) -> None:
+    """Hosted profile with internal egress approved, so company evidence CAN go hosted (control).
+    Attachment-only, combined (attachment chunks forced in), follow-up (history) and hosted-failure
+    fallback must never put attachment text into a hosted request: CONFIDENTIAL => local only."""
+    from tests.api_helpers import QuoteFirstLineLLM, make_services
+
+    from shank_assistant.attachments.service import AttachmentService
+    from shank_assistant.attachments.store import AttachmentStore
+
+    marker = "ZQXW4412"  # unique token present only in the attachment
+
+    class QuoteHandler(Capture):
+        def __call__(self, request: httpx.Request) -> httpx.Response:
+            self.requests.append(request)
+            if self.status != 200:
+                return httpx.Response(self.status, headers={"retry-after": "0"})
+            msgs = json.loads(request.content)["messages"]
+            text = (
+                QuoteFirstLineLLM()
+                .generate(
+                    GenerationRequest(
+                        messages=tuple(
+                            ChatMessage(role=Role(m["role"]), content=m["content"]) for m in msgs
+                        )
+                    )
+                )
+                .text
+            )
+            return httpx.Response(200, json={"choices": [
+                {"message": {"content": text}, "finish_reason": "stop"}]})  # fmt: skip
+
+    base = hosted_settings(ingested.settings)
+    settings = base.model_copy(update={"attachments": base.attachments.model_copy(
+        update={"enabled": True, "combined_min_similarity": 0.0})})  # fmt: skip
+    for groq_status in (200, 500):  # 500 => hosted failure -> fallback chain
+        groq, orr = QuoteHandler(groq_status), QuoteHandler()
+        routed, _, _, local = rig(settings, groq=groq, orr=orr, limits=Limits(rpm=100, rpd=100))
+        svc = make_services(ingested, corpus_root, llm=routed)
+        svc.answers.s = settings  # type: ignore[attr-defined]
+        atts = AttachmentService(settings, AttachmentStore(tmp_path / f"a{groq_status}.sqlite"),
+                                 ingested.embedder, ingested.audit)  # fmt: skip
+        user = ingested.directory.resolve("SCE-0057")
+        note = (
+            f"The domestic per diem for the offsite team is 2100 rupees, code {marker}.\n\n"
+            f"Offsite per diem claims quote reference {marker} on the form.\n"
+        ).encode()
+        assert atts.upload(user, "c1", "perdiem_note.txt", note).status == "ready"
+        ctx = atts.context("SCE-0057", "c1")
+        q_doc = "What is the domestic per diem for an L3 employee?"
+        control = svc.answers.ask(q_doc, "SCE-0057")  # no attachments: company evidence only
+        cases = [
+            ("attachment_only", "What does the attached note say about the per diem?", ()),
+            ("combined", q_doc, ()),
+            ("follow_up", "And what about for L4 employees?", (q_doc,)),
+        ]
+        with_att = 0
+        for name, q, hist in cases:
+            local_before = local.calls
+            res = svc.answers.ask(q, "SCE-0057", history=hist, attachments=ctx)
+            shown = res.route.get("context", {}).get("chunks", [])
+            if any(str(c).startswith("ATT-") for c in shown):  # attachment text reached a prompt
+                assert res.route["egress"]["classification"] in ("CONFIDENTIAL", "RESTRICTED"), name
+                assert local.calls > local_before, name  # served locally
+                with_att += 1
+        assert with_att >= 2, with_att  # attachment-only AND a combined/follow-up prompt carried it
+        hosted = groq.bytes() + orr.bytes()
+        assert marker.encode() not in hosted, groq_status
+        assert b"2100 rupees" not in hosted
+        # control: the hosted path is live in this rig (the test is not vacuous)
+        assert control.route.get("egress"), control.reason
+        assert (control.route.get("provider") or {}).get("name") in ("groq", "openrouter")

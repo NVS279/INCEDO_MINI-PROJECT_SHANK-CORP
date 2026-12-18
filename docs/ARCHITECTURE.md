@@ -166,6 +166,20 @@ chunker/embedder/prefix setting is part of the index revision, so an index is ne
 configurations and embedding spaces are never mixed. Experiments run in isolated workspaces
 (ADR 0011); production is read-only to them.
 
+## Phase 10: personal attachments (ADR 0030, flag `attachments.enabled`)
+```
+POST /api/conversations/{cid}/attachments  (session + CSRF header + owns(cid))
+  -> extract.validate (allowlist, size, magic) -> private temp dir -> safety.check_file (corpus checks)
+  -> ingestion parser | Tesseract image OCR (heavy-model lock) -> normalize -> limits -> injection scan
+  -> production chunker -> query embedder (uncached) -> var/attachments.sqlite (owner, cid)   [raw file discarded]
+POST /ask  -> atts.context(owner, cid) (None => pre-P10 path, unchanged)
+  -> "this file"/intent attachment: AttachmentContext.evidence (cosine top-4) only
+  -> otherwise: normal routing + retrieval, attachment chunks appended (cos >= 0.62)
+  -> _generate (CONFIDENTIAL => local model) -> verify -> guards -> release re-auth (catalog + attachment store)
+```
+Attachments never enter the company catalog, index, FTS or embedding cache; deleting an attachment or
+its conversation withdraws answers citing it (history re-authorization).
+
 ## UI architecture (Phase 11A, ADR 0029)
 - One React tree: `App` → `LoginForm` | `PersonaGate` | `Workspace` (sidebar + main). Main shows the **welcome**
   layout (`BrandReveal` + greeting + `Composer` + suggestions) while the conversation is empty, otherwise the

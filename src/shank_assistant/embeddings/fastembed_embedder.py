@@ -141,6 +141,10 @@ class FastEmbedEmbedder:
             found.update(new)
         return [found[t] for t in inputs]
 
+    def embed_documents_uncached(self, texts: Sequence[str]) -> list[list[float]]:
+        """P10 attachments: never written to the shared embedding cache (deletion is real)."""
+        return self._embed([self._dp + t for t in texts])
+
     def embed_query(self, text: str) -> list[float]:
         return self._embed([self._qp + text])[0]
 

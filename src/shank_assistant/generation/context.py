@@ -55,6 +55,7 @@ AUTHORITY_RANK = {
     "internal_procedure": 3,
     "internal_record": 2,
     "external_reference": 0,
+    "user_attachment": 0,  # P10: a personal upload never outranks company documents
 }
 
 
@@ -74,6 +75,8 @@ def authority_rank(e: Evidence) -> int:
 
 
 def authority_label(e: Evidence) -> str:
+    if e.doc.authority == "user_attachment":
+        return "user-provided attachment (not SHANK CORP policy)"
     r = authority_rank(e)
     return {
         4: "binding company policy",

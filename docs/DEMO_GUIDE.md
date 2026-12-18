@@ -26,3 +26,9 @@ then `SHANK_PROFILE=hosted python scripts/tasks.py run`). The free hosted quota 
 Tips: use **New conversation** between unrelated questions (follow-ups are rewritten using the previous turn).
 If a local answer shows **Low memory**, close an app and ask again; the safeguard is intentional.
 When the free hosted quota is used up, eligible questions fall back to the local model (slower); **Provider quota reached** appears only if the local model is unavailable too.
+
+## Optional: Phase 10 attachments (only if `p10-multimodal` is merged / checked out)
+1. New conversation → paperclip (or drag a file) → a `.txt`/PDF note; the chip turns "Ready".
+2. Ask "What is … in the attached note?" → verified answer citing the file (local model, ~15–30 s); open the citation.
+3. Attach a receipt PNG → "What was the total paid on this receipt?" (OCR text, not visual understanding).
+4. Remove the chip → the cited answer is withdrawn. Voice is not implemented (deferred).
