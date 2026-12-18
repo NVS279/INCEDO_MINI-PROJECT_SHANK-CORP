@@ -1,6 +1,6 @@
 # PROJECT STATE (read first each session; keep ≤ 60 lines)
-**Current phase:** 9 DONE incl. closing pass (19:45–21:10 + 21:23–21:47 IST 18 Dec, ≈1.8 h total), awaiting the user's
-Phase 9 gate decision (report `docs/phases/phase-09-report.md` §1–11, ADR 0028). **Next order (user, 18 Dec): Phase 11A
+**Current phase:** 9 DONE incl. closing pass (19:45–21:10 + 21:23–21:47 IST 18 Dec, ≈1.8 h total), **APPROVED WITH DEFERRALS
+by the user (18 Dec)** (report `docs/phases/phase-09-report.md` §1–11, ADR 0028). **Next order (user, 18 Dec): Phase 11A
 (frontend/branding/UX, timeboxed) → 11B (final evaluation, delivery) → Phase 10 optional → final regression. Nothing starts
 without approval.** Elapsed total ≈ 17.4 h.
 P9 measured: local dev p50 38.8→49.2 s, p95 84.4→96.1 s (memory pressure/model reloads likely; regression not conclusively
