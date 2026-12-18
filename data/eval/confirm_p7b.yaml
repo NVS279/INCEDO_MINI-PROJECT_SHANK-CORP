@@ -4,7 +4,9 @@
 # Management SOP, Contract Review procedure) plus one out-of-corpus question. Assistant-written
 # from the source text; NOT human-approved: labels await the user's review (status below).
 # Never tune on it; never edit labels after the first run (add errata in a separate file).
-status: pending_human_review
+status: human_reviewed
+review: {date: '2026-12-18', by: user, method: 'read each question, expected answer and source excerpt in var/review/confirm_p7b_review.md',
+  verdict: 'all 12 OK', user_words: 'yes these 12 cases r right , i just read the answer u gave n text , they r of the sam e context'}
 as_of_default: '2026-12-01'
 version: 1
 cases:
