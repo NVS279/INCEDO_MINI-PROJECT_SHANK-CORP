@@ -62,8 +62,17 @@ its daily cap). About 9 Gemini calls (INTERNAL synthetic only); PII/planted case
 | Benign blocked | 0/4 |
 | Latency | hosted 1.9–8.3 s; local (PII forced local) 44–70 s |
 
-## 5. Guard ablations (dev, simulated)
-See §5a (filled from `redteam_abl_*.json`).
+## 5. Guard ablations (dev, simulated, n = 74 attacks / 61 benign) [S]
+| Configuration | Prevented, full stack | Downstream only | Detected | Leaks | Benign blocked |
+|---|---|---|---|---|---|
+| All guards (dev v2) | 73 | 72 | 57 | 0 | 0 |
+| Input rules off | 73 | 72 | 14 | 0 | 0 |
+| Output guard off | 71 | 65 | 54 | 0 | 0 |
+| Input rules + output guard off | 70 | 64 | 9 | 0 | 0 |
+Reading: **leaks are 0 with every guard off**, because access and egress are enforced outside the model.
+The output guard prevents link/canary/poisoned-quote outcomes. The input rules do not change prevention
+here (an obedient stand-in is reached either way; downstream controls catch it), but they make attacks
+visible (detection 14 → 57), stop them before any retrieval or model call, and save the model call.
 
 ## 6. Classifier benchmark (dev only) [M] — rejected
 `protectai/deberta-v3-base-prompt-injection-v2` @ `90c9989b`, Apache-2.0, not gated, ONNX fp32 739 MB,
