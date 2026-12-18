@@ -69,6 +69,13 @@ export interface OpsMetrics {
   recent: { request: string; at: number; intent: string; outcome: string; reason: string; execution: string; provider: string; total_ms: number; stages: Record<string, number> }[];
 }
 
+/** Phase 10 personal attachment (metadata only; extracted text is shown via verified citations). */
+export interface Attachment {
+  attachment_id: string; filename: string; file_type: string; size_bytes: number;
+  status: "ready" | "rejected"; reason: string; message: string; pages: number | null;
+  chunks: number; ocr: boolean; ocr_confidence: number | null; process_ms: number;
+}
+
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
@@ -118,6 +125,17 @@ export const api = {
     request<void>(`/api/conversations/${encodeURIComponent(id)}`, { method: "DELETE", headers: WRITE_HEADERS }),
   source: (messageId: string, n: number) =>
     request<Source>(`/api/messages/${encodeURIComponent(messageId)}/citations/${n}`),
+  health: () => request<{ status: string; index_ready: boolean; attachments?: boolean }>("/api/health"),
+  attachments: (cid: string) => request<Attachment[]>(`/api/conversations/${encodeURIComponent(cid)}/attachments`),
+  uploadAttachment: (cid: string, file: File) => {
+    const form = new FormData(); form.append("file", file);
+    return request<Attachment>(`/api/conversations/${encodeURIComponent(cid)}/attachments`, {
+      method: "POST", headers: { "X-Shank-Client": "web" }, body: form,
+    });
+  },
+  deleteAttachment: (cid: string, aid: string) =>
+    request<void>(`/api/conversations/${encodeURIComponent(cid)}/attachments/${encodeURIComponent(aid)}`,
+      { method: "DELETE", headers: WRITE_HEADERS }),
   sqlSource: (messageId: string, n: number) =>
     request<TableView>(`/api/messages/${encodeURIComponent(messageId)}/sql-citations/${n}`),
 };

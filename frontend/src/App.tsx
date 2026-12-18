@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError, ask, type AuthMode, type Conversation, type Me, type Message, type Persona, type Stage } from "./api";
 import { BrandReveal } from "./components/BrandReveal";
 import { Composer } from "./components/Composer";
+import { AttachableComposer } from "./components/Attachments";
 import { ControlCenter } from "./components/ControlCenter";
 import { Governance } from "./components/Governance";
 import { MessageView, Progress } from "./components/MessageView";
@@ -153,6 +154,20 @@ function Workspace({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
   const endRef = useRef<HTMLDivElement>(null);
 
   const refresh = useCallback(() => api.conversations().then(setConvs).catch(() => setConvs([])), []);
+  // Phase 10: the attach button appears only when the server has attachments enabled.
+  const [attachOn, setAttachOn] = useState(false);
+  useEffect(() => { api.health().then((h) => setAttachOn(!!h.attachments)).catch(() => setAttachOn(false)); }, []);
+  const ensureConversation = async () => {
+    const cid = (await api.newConversation()).conversation_id;
+    setActive(cid); refresh();
+    return cid;
+  };
+  const composer = (size: "large" | "compact") => attachOn
+    ? <AttachableComposer conversationId={active} ensureConversation={ensureConversation} value={question}
+        onChange={setQuestion} onSubmit={() => submit(question)} onStop={() => abortRef.current?.abort()}
+        busy={busy} size={size} autoFocus />
+    : <Composer value={question} onChange={setQuestion} onSubmit={() => submit(question)}
+        onStop={() => abortRef.current?.abort()} busy={busy} size={size} autoFocus />;
   useEffect(() => { refresh(); }, [refresh]);
   useEffect(() => { endRef.current?.scrollIntoView?.({ block: "end", behavior: "smooth" }); }, [messages, stage]);
 
@@ -292,8 +307,7 @@ function Workspace({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
                   How can I help you today, {firstName}?
                 </h1>
                 <div className="anim-fade-up mt-8 [animation-delay:.4s]">
-                  <Composer value={question} onChange={setQuestion} onSubmit={() => submit(question)}
-                    onStop={() => abortRef.current?.abort()} busy={busy} autoFocus />
+                  {composer("large")}
                 </div>
                 {error && <p role="alert" className="mt-4 rounded-xl border border-bad/30 bg-bad/[0.06] p-3 text-sm text-bad">{error}</p>}
                 <ul className="anim-fade-up mt-5 flex flex-wrap justify-center gap-2 [animation-delay:.55s]" aria-label="Example questions">
@@ -320,8 +334,7 @@ function Workspace({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
                 </div>
               </div>
               <div className="anim-fade-up mx-auto w-full max-w-[780px] px-4 pb-4 sm:px-6">
-                <Composer value={question} onChange={setQuestion} onSubmit={() => submit(question)}
-                  onStop={() => abortRef.current?.abort()} busy={busy} size="compact" autoFocus />
+                {composer("compact")}
                 <p className="mt-2 text-center text-[11px] text-fg-subtle">Answers appear only after every claim is verified against its source.</p>
               </div>
             </>
