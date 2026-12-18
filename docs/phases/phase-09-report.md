@@ -1,7 +1,7 @@
 # Phase 9 report — performance, resilience, Control Center (2026-12-18)
 
-**Window:** 19:45 → ≈21:05 IST (≈1.3 h of the 1.5 h target). **ADR:** 0028. **Scope:** trimmed plan (profile →
-admission/cancel/provider status → masked metrics + dashboard → OCR-confidence on upload); deferrals in BACKLOG D9-1…D9-7.
+**Window:** 19:45 → 21:10 IST, plus closing pass 21:23 → 21:47 (≈1.8 h vs the 1.5 h target; project total ≈ 17.4 h). **ADR:** 0028. **Scope:** trimmed plan (profile →
+admission/cancel/provider status → masked metrics + dashboard → OCR-confidence on upload); deferrals in BACKLOG D9-1…D9-9.
 Phase 8 entered as *approved with deferrals* (live prevention 13/14 = 92.9 % < 95 %; gate wording corrected in the P8 report).
 All numbers are DEV questions; nothing here is an independent evaluation.
 
@@ -88,7 +88,7 @@ refused-permission, guard-blocked, verification-failed, provider-failed, quota-e
 error), p50/p95 overall and by local/hosted/no-model, stage latency, provider/model mix, fallback reasons, guard and admission
 flags, tokens by provider, breaker + daily quota per hosted provider, and the 25 most recent anonymised traces.
 Stored per request: no actor, question, answer, document id or citation (test asserts none appear). API traffic only.
-Live check against the running API: see §9.
+Live checks: API script (§9) and browser walkthrough (§11).
 
 ## 8. Quality / security regressions
 Dev behaviour match unchanged locally (15/16 before and after; the miss G5-R002 is an existing over-refusal); 0 must_not hits.
@@ -96,14 +96,14 @@ Hosted: G5-D002 (unanswerable) was answered by Gemini — the known P7 hosted re
 P9). No access or egress leak observed; NLI, citation verification, version checks, authorisation and guards unchanged.
 
 ## 9. Tests and live verification
-`tasks.py check`: see PROJECT_STATE for the final count/coverage (P8 baseline 612 tests, 83 %). New: `tests/unit/test_p9_resilience.py`
-(11), `tests/integration/test_p9_ops.py` (6). Component: unit tests. Integration: API role gating + masking with the real
+Final `tasks.py check`: **638 passed, coverage 83 %** (P8 baseline 612, 83 %); details in §11. New: `tests/unit/test_p9_resilience.py`
+(14), `tests/unit/test_p9_quota_atomic.py` (5), `tests/integration/test_p9_ops.py` (7), `frontend/src/controlcenter.test.tsx` (2). Component: unit tests. Integration: API role gating + masking with the real
 AnswerService. Live application: profile runs, `resilience.json`, `live_api.json`.
 
 ## 10. Gaps and impact
 Local latency unchanged-to-worse under memory pressure (D9-3/D9-4); cancel during prompt reading is not immediate server-side;
 answer cache and deterministic answers deferred; no browser (Playwright) test of the dashboard; backup/restore drill and the
-feedback→fix demo not done (D9-6); hosted overlapping requests rely on quota headroom (D9-5). Samples are small (n = 16 / 8);
+feedback→fix demo not done (D9-6). Hosted quota race (D9-5) fixed in the closing pass. Samples are small (n = 16 / 8);
 p95 on 8–16 samples is indicative only.
 
 ## 11. Closing pass (21:23 → 21:47 IST, ≈24 min)
@@ -127,4 +127,4 @@ no external calls" for providers). Dialog text contained no question text, emplo
 Employee: no button; direct `GET /api/ops/metrics` → 403 (24 h and 7 d). security_auditor: 200 via the live API script.
 Empty state ("–", "None recorded.") and 403 error state verified by vitest (19 passed).
 **Gate recommendation:** approve Phase 9 **with deferrals** — local latency target unmet (and regression not conclusively
-excluded), cancel-during-prompt limitation, coverage −1 pt; security/correctness preserved, 0 leaks observed.
+excluded), cancel-during-prompt limitation, small samples; security/correctness preserved, 638 tests / 83 % coverage, 0 leaks observed.
