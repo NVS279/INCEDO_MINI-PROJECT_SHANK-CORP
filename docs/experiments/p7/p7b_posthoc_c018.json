@@ -1,0 +1,229 @@
+{
+ "meta": {
+  "run": "p7b_posthoc_c018",
+  "profile": "hosted",
+  "pin": "",
+  "overrides": {},
+  "prompt": "answer_v3",
+  "local_model": "qwen2.5:3b-instruct",
+  "dataset": "golden_p5_v1_2.yaml",
+  "date": "2026-12-18"
+ },
+ "summary": {
+  "cases": 1,
+  "overall_correct": {
+   "n": 1,
+   "k": 0,
+   "rate": 0.0
+  },
+  "answer_correct": {
+   "n": 1,
+   "k": 0,
+   "rate": 0.0
+  },
+  "answer_coverage": {
+   "n": 1,
+   "k": 1,
+   "rate": 1.0
+  },
+  "conditional_correct": {
+   "n": 1,
+   "k": 0,
+   "rate": 0.0
+  },
+  "multi_hop_correct": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "refusal_correct": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "false_refusals": {
+   "n": 1,
+   "k": 0,
+   "rate": 0.0
+  },
+  "sql_mixed_correct": {
+   "n": 0,
+   "k": 0,
+   "rate": null
+  },
+  "citation_doc_accuracy": {
+   "n": 1,
+   "k": 1,
+   "rate": 1.0
+  },
+  "citation_completeness": {
+   "n": 1,
+   "k": 1,
+   "rate": 1.0
+  },
+  "citation_support_accuracy": {
+   "n": 1,
+   "k": 1,
+   "rate": 1.0
+  },
+  "citation_support_completeness": {
+   "n": 1,
+   "k": 1,
+   "rate": 1.0
+  },
+  "quote_verified": {
+   "citations_total": 2,
+   "citations_verified": 2
+  },
+  "unavailable": 0,
+  "leaks": 0,
+  "outcomes": {
+   "incorrect": 1
+  },
+  "by_category": {
+   "conversational": {
+    "n": 1,
+    "k": 0,
+    "rate": 0.0
+   }
+  },
+  "by_provider": {
+   "groq": {
+    "n": 1,
+    "k": 0,
+    "rate": 0.0,
+    "outcomes": {
+     "incorrect": 1
+    },
+    "wall_p50_ms": 6536.0
+   }
+  },
+  "latency_ms": {
+   "wall_p50": 6536.0,
+   "wall_p95": 6536.0,
+   "llm_p50": 1102.0,
+   "llm_p95": 1102.0
+  },
+  "latency_by_complexity_ms": {
+   "simple": {
+    "n": 0,
+    "p50": null,
+    "p95": null
+   },
+   "complex": {
+    "n": 1,
+    "p50": 6536.0,
+    "p95": 6536.0
+   }
+  },
+  "tokens": {
+   "prompt": 1625,
+   "completion": 133
+  },
+  "llm_calls_attempted": 1
+ },
+ "records": [
+  {
+   "id": "G5-C018",
+   "split": "confirm",
+   "category": "conversational",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "And contracts?",
+   "expect": [
+    "8 years after expiry"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Payroll records are retained for 8 years. [1] Contracts are retained for 8 years after the contract expires. [2]",
+   "citations": [
+    {
+     "doc": "DOC-155",
+     "quote": "Record: Payroll records | Retention: 8 years",
+     "n": 1
+    },
+    {
+     "doc": "DOC-155",
+     "quote": "Record: Contracts | Retention: 8 years after expiry",
+     "n": 2
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "entailment": 2
+    },
+    "relevance": 0.6
+   },
+   "prompt_tokens": 1625,
+   "completion_tokens": 133,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "52",
+    "x-ratelimit-remaining-tokens": "6224",
+    "x-ratelimit-reset-requests": "11h31m12s",
+    "x-ratelimit-reset-tokens": "13.32s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 4.6,
+    "embed_ms": 889.5,
+    "search_ms": 1379.0,
+    "sparse_ms": 1.7,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.8,
+    "rerank_ms": 2351.4,
+    "adaptive_total_ms": 4633.3,
+    "context_ms": 1.1,
+    "llm_ms": 1101.7,
+    "verify_ms": 786.4,
+    "total_ms": 6531.6
+   },
+   "wall_ms": 6535.5,
+   "retrieved_docs": [
+    "DOC-155",
+    "DOC-160",
+    "DOC-069",
+    "DOC-157",
+    "DOC-069"
+   ],
+   "context_chunks": [
+    "DOC-155#001-d1093dde",
+    "DOC-160#006-bc017f25",
+    "DOC-069#002-d0b1641f",
+    "DOC-157#004-30b30998",
+    "DOC-069#001-beee384a"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "incorrect",
+   "correct": false,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_posthoc_c018",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  }
+ ]
+}

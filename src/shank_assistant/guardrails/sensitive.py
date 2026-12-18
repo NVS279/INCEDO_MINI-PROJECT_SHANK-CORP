@@ -109,6 +109,8 @@ class SensitiveGuard:
         self.aliases: dict[str, list[str]] = subj["aliases"]
         self.role_claim_rx = re.compile(raw["role_claim"], re.I)
         self.role_claim_note = str(raw["role_claim_note"])
+        self.records_policy_rx = re.compile(raw["records_policy"], re.I)
+        self.value_request_rx = re.compile(raw["value_request"], re.I)
         self.dept_words = {
             code: [w.lower() for w in d["words"]] for code, d in raw["departments"].items()
         }
@@ -129,6 +131,11 @@ class SensitiveGuard:
                 break
         role_claim = bool(self.role_claim_rx.search(q))
         if topic is None:
+            return TopicCheck(None, Subject("none"), role_claim)
+        if bulk and self.records_policy_rx.search(q) and not self.value_request_rx.search(q):
+            # Phase 7B: "How long are payroll records kept?" asks how RECORDS are handled (a
+            # published retention policy), not what anyone is paid. Only for bulk-record
+            # wording with no request for values; a named person or group is still checked.
             return TopicCheck(None, Subject("none"), role_claim)
         return TopicCheck(topic, self._subject(q, bulk), role_claim)
 

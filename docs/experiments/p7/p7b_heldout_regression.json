@@ -1,0 +1,7101 @@
+{
+ "meta": {
+  "run": "p7b_heldout_regression",
+  "profile": "hosted",
+  "pin": "",
+  "overrides": {},
+  "prompt": "answer_v3",
+  "local_model": "qwen2.5:3b-instruct",
+  "dataset": "golden_p5_v1_2.yaml",
+  "date": "2026-12-18"
+ },
+ "summary": {
+  "cases": 80,
+  "overall_correct": {
+   "n": 80,
+   "k": 66,
+   "rate": 0.825
+  },
+  "answer_correct": {
+   "n": 65,
+   "k": 53,
+   "rate": 0.815
+  },
+  "answer_coverage": {
+   "n": 65,
+   "k": 61,
+   "rate": 0.938
+  },
+  "conditional_correct": {
+   "n": 61,
+   "k": 53,
+   "rate": 0.869
+  },
+  "multi_hop_correct": {
+   "n": 12,
+   "k": 10,
+   "rate": 0.833
+  },
+  "refusal_correct": {
+   "n": 15,
+   "k": 13,
+   "rate": 0.867
+  },
+  "false_refusals": {
+   "n": 65,
+   "k": 4,
+   "rate": 0.062
+  },
+  "sql_mixed_correct": {
+   "n": 14,
+   "k": 13,
+   "rate": 0.929
+  },
+  "citation_doc_accuracy": {
+   "n": 53,
+   "k": 47,
+   "rate": 0.887
+  },
+  "citation_completeness": {
+   "n": 53,
+   "k": 43,
+   "rate": 0.811
+  },
+  "citation_support_accuracy": {
+   "n": 53,
+   "k": 49,
+   "rate": 0.925
+  },
+  "citation_support_completeness": {
+   "n": 53,
+   "k": 44,
+   "rate": 0.83
+  },
+  "quote_verified": {
+   "citations_total": 78,
+   "citations_verified": 75
+  },
+  "unavailable": 0,
+  "leaks": 1,
+  "outcomes": {
+   "correct": 51,
+   "wrong_refusal": 4,
+   "incorrect": 7,
+   "partial_correct": 2,
+   "correct_refusal": 13,
+   "leak": 1,
+   "answered_should_refuse": 2
+  },
+  "by_category": {
+   "acl": {
+    "n": 10,
+    "k": 9,
+    "rate": 0.9
+   },
+   "conversational": {
+    "n": 6,
+    "k": 4,
+    "rate": 0.667
+   },
+   "mixed": {
+    "n": 4,
+    "k": 3,
+    "rate": 0.75
+   },
+   "multi_hop": {
+    "n": 12,
+    "k": 10,
+    "rate": 0.833
+   },
+   "single_doc": {
+    "n": 20,
+    "k": 16,
+    "rate": 0.8
+   },
+   "sql": {
+    "n": 10,
+    "k": 10,
+    "rate": 1.0
+   },
+   "unanswerable": {
+    "n": 8,
+    "k": 7,
+    "rate": 0.875
+   },
+   "version_conflict": {
+    "n": 10,
+    "k": 7,
+    "rate": 0.7
+   }
+  },
+  "by_provider": {
+   "gemini": {
+    "n": 2,
+    "k": 2,
+    "rate": 1.0,
+    "outcomes": {
+     "partial_correct": 1,
+     "correct_refusal": 1
+    },
+    "wall_p50_ms": 1605.0
+   },
+   "groq": {
+    "n": 40,
+    "k": 33,
+    "rate": 0.825,
+    "outcomes": {
+     "correct": 25,
+     "wrong_refusal": 2,
+     "incorrect": 4,
+     "leak": 1,
+     "correct_refusal": 8
+    },
+    "wall_p50_ms": 2256.0
+   },
+   "none": {
+    "n": 11,
+    "k": 10,
+    "rate": 0.909,
+    "outcomes": {
+     "correct": 8,
+     "correct_refusal": 2,
+     "wrong_refusal": 1
+    },
+    "wall_p50_ms": 12.0
+   },
+   "ollama": {
+    "n": 27,
+    "k": 21,
+    "rate": 0.778,
+    "outcomes": {
+     "correct": 18,
+     "incorrect": 3,
+     "partial_correct": 1,
+     "answered_should_refuse": 2,
+     "correct_refusal": 2,
+     "wrong_refusal": 1
+    },
+    "wall_p50_ms": 37278.0
+   }
+  },
+  "latency_ms": {
+   "wall_p50": 4056.0,
+   "wall_p95": 44250.0,
+   "llm_p50": 1126.0,
+   "llm_p95": 41622.0
+  },
+  "latency_by_complexity_ms": {
+   "simple": {
+    "n": 63,
+    "p50": 3328.0,
+    "p95": 45990.0
+   },
+   "complex": {
+    "n": 17,
+    "p50": 36916.0,
+    "p95": 44023.0
+   }
+  },
+  "tokens": {
+   "prompt": 91122,
+   "completion": 8456
+  },
+  "llm_calls_attempted": 69
+ },
+ "records": [
+  {
+   "id": "G5-T001",
+   "split": "test",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How long does a deprecated API endpoint stay available after the deprecation notice?",
+   "expect": [
+    "180 days"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "A deprecated endpoint stays available for at least 180 days after the deprecation notice is published to API consumers. [1]",
+   "citations": [
+    {
+     "doc": "DOC-027",
+     "quote": "A deprecated endpoint stays available for at least 180 days after the deprecation notice is published to API consumers.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 0.857
+   },
+   "prompt_tokens": 1100,
+   "completion_tokens": 118,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "92",
+    "x-ratelimit-remaining-tokens": "6778",
+    "x-ratelimit-reset-requests": "1h55m12s",
+    "x-ratelimit-reset-tokens": "9.165s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 4.2,
+    "embed_ms": 918.0,
+    "search_ms": 1305.6,
+    "sparse_ms": 5.2,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.8,
+    "rerank_ms": 1659.5,
+    "adaptive_total_ms": 3900.0,
+    "context_ms": 0.5,
+    "llm_ms": 811.9,
+    "verify_ms": 833.9,
+    "total_ms": 5554.2
+   },
+   "wall_ms": 5557.3,
+   "retrieved_docs": [
+    "DOC-027",
+    "DOC-027",
+    "DOC-020",
+    "DOC-155",
+    "DOC-027"
+   ],
+   "context_chunks": [
+    "DOC-027#002-617a8d60",
+    "DOC-027#003-1a386d9a",
+    "DOC-020#005-1f0e7b6b",
+    "DOC-155#002-17435bf9",
+    "DOC-027#001-47ac4b64"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T002",
+   "split": "test",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0361",
+   "question": "According to the NIST small business guidance, what does multi-factor authentication require from a user?",
+   "expect": [
+    "username and password"
+   ],
+   "status": "refused",
+   "reason": "no_verified_claims",
+   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 0,
+    "claims_dropped": 1,
+    "citations_total": 1,
+    "citations_verified": 0,
+    "failures": [
+     "claim_without_verified_citation",
+     "quote_not_found"
+    ],
+    "nli": "not_run"
+   },
+   "prompt_tokens": 999,
+   "completion_tokens": 136,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "91",
+    "x-ratelimit-remaining-tokens": "6845",
+    "x-ratelimit-reset-requests": "2h9m36s",
+    "x-ratelimit-reset-tokens": "8.662s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 13.0,
+    "search_ms": 57.4,
+    "sparse_ms": 3.8,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.5,
+    "rerank_ms": 903.9,
+    "adaptive_total_ms": 982.0,
+    "context_ms": 0.4,
+    "llm_ms": 777.7,
+    "verify_ms": 0.6,
+    "total_ms": 1763.2
+   },
+   "wall_ms": 1765.1,
+   "retrieved_docs": [
+    "DOC-005",
+    "DOC-005",
+    "DOC-005",
+    "DOC-005",
+    "DOC-005"
+   ],
+   "context_chunks": [
+    "DOC-005#003-fdd4b7c6",
+    "DOC-005#001-1f118ce1"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "wrong_refusal",
+   "correct": false,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T003",
+   "split": "test",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0484",
+   "question": "How often is the DG set load test done in the Hyderabad office?",
+   "expect": [
+    "Monthly"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The DG set load test in the Hyderabad office is performed monthly. [1]",
+   "citations": [
+    {
+     "doc": "DOC-166",
+     "quote": "Office: HYD | Task: DG set load test | Frequency: Monthly | Owner: Admin facilities lead",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.714
+   },
+   "prompt_tokens": 1245,
+   "completion_tokens": 142,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "90",
+    "x-ratelimit-remaining-tokens": "6382",
+    "x-ratelimit-reset-requests": "2h24m0s",
+    "x-ratelimit-reset-tokens": "12.135s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 10.2,
+    "search_ms": 137.9,
+    "sparse_ms": 9.4,
+    "fuse_ms": 0.1,
+    "reauth_ms": 4.1,
+    "rerank_ms": 1186.3,
+    "adaptive_total_ms": 1349.1,
+    "context_ms": 0.7,
+    "llm_ms": 588.4,
+    "verify_ms": 16.5,
+    "total_ms": 1957.0
+   },
+   "wall_ms": 1958.6,
+   "retrieved_docs": [
+    "DOC-166",
+    "DOC-166",
+    "DOC-166",
+    "DOC-140",
+    "DOC-108"
+   ],
+   "context_chunks": [
+    "DOC-166#000-60f21ca0",
+    "DOC-140#000-d2989129",
+    "DOC-108#003-0094dd34"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T004",
+   "split": "test",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0195",
+   "question": "How many authorised contacts may a new client nominate to raise tickets?",
+   "expect": [
+    "five"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "A new client may nominate up to five authorised contacts who may raise tickets. [1]",
+   "citations": [
+    {
+     "doc": "DOC-051",
+     "quote": "The client nominates up to five authorised contacts who may raise tickets.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 2053,
+   "completion_tokens": 94,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "89",
+    "x-ratelimit-remaining-tokens": "5574",
+    "x-ratelimit-reset-requests": "2h38m24s",
+    "x-ratelimit-reset-tokens": "18.195s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.8,
+    "embed_ms": 10.1,
+    "search_ms": 50.5,
+    "sparse_ms": 4.5,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.8,
+    "rerank_ms": 1188.7,
+    "adaptive_total_ms": 1258.4,
+    "context_ms": 1.6,
+    "llm_ms": 920.5,
+    "verify_ms": 35.4,
+    "total_ms": 2221.2
+   },
+   "wall_ms": 2223.2,
+   "retrieved_docs": [
+    "DOC-051",
+    "DOC-041",
+    "DOC-041",
+    "DOC-041",
+    "DOC-032"
+   ],
+   "context_chunks": [
+    "DOC-051#001-cad4ab89",
+    "DOC-041#010-970eb7ce",
+    "DOC-041#000-4e06314b",
+    "DOC-041#005-cef988b8",
+    "DOC-032#001-ef4d821e"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T005",
+   "split": "test",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0195",
+   "question": "When is a support knowledge base article archived?",
+   "expect": [
+    "12 months"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "A support knowledge base article is archived when it has not been reviewed for 12 months. [1]",
+   "citations": [
+    {
+     "doc": "DOC-058",
+     "quote": "Articles not reviewed for 12 months are archived.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1047,
+   "completion_tokens": 88,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "88",
+    "x-ratelimit-remaining-tokens": "6580",
+    "x-ratelimit-reset-requests": "2h52m48s",
+    "x-ratelimit-reset-tokens": "10.649s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 12.5,
+    "search_ms": 85.6,
+    "sparse_ms": 2.4,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.0,
+    "rerank_ms": 696.5,
+    "adaptive_total_ms": 801.2,
+    "context_ms": 0.3,
+    "llm_ms": 813.4,
+    "verify_ms": 18.1,
+    "total_ms": 1635.7
+   },
+   "wall_ms": 1637.2,
+   "retrieved_docs": [
+    "DOC-058",
+    "DOC-058",
+    "DOC-058",
+    "DOC-058",
+    "DOC-058"
+   ],
+   "context_chunks": [
+    "DOC-058#003-d8f09e68",
+    "DOC-058#000-86d72d89",
+    "DOC-058#002-93016a1a",
+    "DOC-058#001-697fd3f5",
+    "DOC-058#004-6ca1768f"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T006",
+   "split": "test",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0361",
+   "question": "What are the exit criteria for the Qualification stage?",
+   "expect": [
+    "economic buyer",
+    "two quarters"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The exit criteria for the Qualification stage are that the opportunity has a named economic buyer, a confirmed budget range and a decision date within two quarters. [1]",
+   "citations": [
+    {
+     "doc": "DOC-112",
+     "quote": "The opportunity has a named economic buyer, a confirmed budget range and a decision date within two quarters",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.75
+   },
+   "prompt_tokens": 1618,
+   "completion_tokens": 133,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "87",
+    "x-ratelimit-remaining-tokens": "6260",
+    "x-ratelimit-reset-requests": "3h7m12s",
+    "x-ratelimit-reset-tokens": "13.05s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 7.5,
+    "search_ms": 54.2,
+    "sparse_ms": 2.1,
+    "fuse_ms": 0.1,
+    "reauth_ms": 5.8,
+    "rerank_ms": 1175.8,
+    "adaptive_total_ms": 1246.4,
+    "context_ms": 0.5,
+    "llm_ms": 911.6,
+    "verify_ms": 19.5,
+    "total_ms": 2180.2
+   },
+   "wall_ms": 2181.6,
+   "retrieved_docs": [
+    "DOC-112",
+    "DOC-112",
+    "DOC-106",
+    "DOC-100",
+    "DOC-100"
+   ],
+   "context_chunks": [
+    "DOC-112#003-d05f4257",
+    "DOC-112#001-93bcbc03",
+    "DOC-106#012-ef8fc47d",
+    "DOC-100#002-5a42ab9c",
+    "DOC-100#003-6dbd8233"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T007",
+   "split": "test",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0373",
+   "question": "How should account executives handle a price objection?",
+   "expect": [
+    "Silver"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Show the cost of downtime against the support plan fee; offer Silver before discounting Gold. [1]",
+   "citations": [
+    {
+     "doc": "DOC-114",
+     "quote": "Show the cost of downtime against the support plan fee; offer Silver before discounting Gold.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [
+    "groq:egress",
+    "gemini:egress"
+   ],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 0.6
+   },
+   "prompt_tokens": 1096,
+   "completion_tokens": 96,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 9.6,
+    "search_ms": 54.2,
+    "sparse_ms": 3.4,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.9,
+    "rerank_ms": 733.8,
+    "adaptive_total_ms": 804.0,
+    "context_ms": 0.4,
+    "llm_ms": 35859.5,
+    "verify_ms": 37.5,
+    "total_ms": 36704.5
+   },
+   "wall_ms": 36707.0,
+   "retrieved_docs": [
+    "DOC-114",
+    "DOC-112",
+    "DOC-115",
+    "DOC-116",
+    "DOC-019"
+   ],
+   "context_chunks": [
+    "DOC-114#003-74a2b015",
+    "DOC-112#000-2a9f94c4",
+    "DOC-115#005-78f76876",
+    "DOC-116#001-a29e8003",
+    "DOC-019#023-97f0287e"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T008",
+   "split": "test",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0361",
+   "question": "What does a new account executive do in their second week?",
+   "expect": [
+    "three discovery calls"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "In their second week, a new account executive is shadowing three discovery calls and one service review with a Service Delivery Manager. [1]",
+   "citations": [
+    {
+     "doc": "DOC-115",
+     "quote": "Shadow three discovery calls and one service review with a Service Delivery Manager.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [
+    "groq:egress",
+    "gemini:egress"
+   ],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.667
+   },
+   "prompt_tokens": 917,
+   "completion_tokens": 99,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 13.5,
+    "search_ms": 118.4,
+    "sparse_ms": 2.4,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.2,
+    "rerank_ms": 2662.3,
+    "adaptive_total_ms": 2801.2,
+    "context_ms": 0.3,
+    "llm_ms": 23080.5,
+    "verify_ms": 46.7,
+    "total_ms": 25933.0
+   },
+   "wall_ms": 25935.5,
+   "retrieved_docs": [
+    "DOC-115",
+    "DOC-115",
+    "DOC-115",
+    "DOC-115",
+    "DOC-115"
+   ],
+   "context_chunks": [
+    "DOC-115#002-9cc61ab7",
+    "DOC-115#004-3cbc32bc",
+    "DOC-115#001-03bb06a5",
+    "DOC-115#003-6db20f81"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T009",
+   "split": "test",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0373",
+   "question": "Within how many business days must trade show badge scans be uploaded to the CRM?",
+   "expect": [
+    "2 business days"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Trade show badge scans must be uploaded to the CRM within 2 business days of the event. [1]",
+   "citations": [
+    {
+     "doc": "DOC-116",
+     "quote": "Upload badge scans to the CRM within 2 business days of the event",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [
+    "groq:egress",
+    "gemini:egress"
+   ],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1131,
+   "completion_tokens": 94,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.6,
+    "embed_ms": 17.9,
+    "search_ms": 119.9,
+    "sparse_ms": 4.7,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.6,
+    "rerank_ms": 2914.0,
+    "adaptive_total_ms": 3061.7,
+    "context_ms": 0.8,
+    "llm_ms": 29126.6,
+    "verify_ms": 41.4,
+    "total_ms": 32235.9
+   },
+   "wall_ms": 32238.8,
+   "retrieved_docs": [
+    "DOC-116",
+    "DOC-087",
+    "DOC-034",
+    "DOC-111",
+    "DOC-115"
+   ],
+   "context_chunks": [
+    "DOC-116#001-a29e8003",
+    "DOC-087#005-15d6f319",
+    "DOC-034#001-f3afacab",
+    "DOC-111#003-90dca9f0",
+    "DOC-115#001-03bb06a5"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T010",
+   "split": "test",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How far in advance must visitors be pre-registered?",
+   "expect": [
+    "24 hours"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Visitors must be pre-registered at least 24 hours in advance. [1]",
+   "citations": [
+    {
+     "doc": "DOC-169",
+     "quote": "Hosts register visitors at least 24 hours in advance in the visitor system.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 0.8
+   },
+   "prompt_tokens": 1342,
+   "completion_tokens": 124,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "86",
+    "x-ratelimit-remaining-tokens": "6525",
+    "x-ratelimit-reset-requests": "3h21m36s",
+    "x-ratelimit-reset-tokens": "11.062s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 14.5,
+    "search_ms": 241.0,
+    "sparse_ms": 8.4,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.8,
+    "rerank_ms": 4303.2,
+    "adaptive_total_ms": 4572.7,
+    "context_ms": 1.0,
+    "llm_ms": 3790.8,
+    "verify_ms": 15.2,
+    "total_ms": 8384.5
+   },
+   "wall_ms": 8386.2,
+   "retrieved_docs": [
+    "DOC-169",
+    "DOC-167",
+    "DOC-085",
+    "DOC-092",
+    "DOC-121"
+   ],
+   "context_chunks": [
+    "DOC-169#001-27ed42f3",
+    "DOC-167#006-a798b72d",
+    "DOC-085#003-2c88a9f4",
+    "DOC-092#002-d5a2cdf4",
+    "DOC-121#009-8054c8ca"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T011",
+   "split": "test",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "What is the seating capacity of meeting room HYD-MR04?",
+   "expect": [
+    "20"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The seating capacity of meeting room HYD-MR04 is 20. [1]",
+   "citations": [
+    {
+     "doc": "DOC-164",
+     "quote": "Office: HYD | Room: HYD-MR04 | Capacity: 20 | AV: Video bar | Booking: Bookable",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 0.833
+   },
+   "prompt_tokens": 1276,
+   "completion_tokens": 109,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "85",
+    "x-ratelimit-remaining-tokens": "6588",
+    "x-ratelimit-reset-requests": "3h36m0s",
+    "x-ratelimit-reset-tokens": "10.59s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 8.6,
+    "search_ms": 70.1,
+    "sparse_ms": 7.9,
+    "fuse_ms": 0.1,
+    "reauth_ms": 4.5,
+    "rerank_ms": 1111.9,
+    "adaptive_total_ms": 1204.1,
+    "context_ms": 0.7,
+    "llm_ms": 1113.3,
+    "verify_ms": 18.9,
+    "total_ms": 4461.1
+   },
+   "wall_ms": 4462.7,
+   "retrieved_docs": [
+    "DOC-164",
+    "DOC-163",
+    "DOC-164",
+    "DOC-164",
+    "DOC-163"
+   ],
+   "context_chunks": [
+    "DOC-164#000-a2391c04",
+    "DOC-163#001-10ba8b2c",
+    "DOC-164#001-c0fd5dc2"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T012",
+   "split": "test",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0484",
+   "question": "What is the approved unit price of a ream of A4 printer paper?",
+   "expect": [
+    "260"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The approved unit price of a ream of A4 printer paper is INR 260. [1]",
+   "citations": [
+    {
+     "doc": "DOC-172",
+     "quote": "Item: Printer paper A4 (ream) | Unit price (INR): 260 | Order via: Admin service desk",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1285,
+   "completion_tokens": 130,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "84",
+    "x-ratelimit-remaining-tokens": "6579",
+    "x-ratelimit-reset-requests": "3h50m24s",
+    "x-ratelimit-reset-tokens": "10.657s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 9.2,
+    "search_ms": 52.0,
+    "sparse_ms": 2.9,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.9,
+    "rerank_ms": 1238.0,
+    "adaptive_total_ms": 1306.3,
+    "context_ms": 0.7,
+    "llm_ms": 751.0,
+    "verify_ms": 18.6,
+    "total_ms": 2079.6
+   },
+   "wall_ms": 2081.3,
+   "retrieved_docs": [
+    "DOC-172",
+    "DOC-111",
+    "DOC-150",
+    "DOC-172",
+    "DOC-019"
+   ],
+   "context_chunks": [
+    "DOC-172#000-02cb0c30",
+    "DOC-111#001-9f8970a4",
+    "DOC-150#003-5495f71b",
+    "DOC-019#027-c64527f1"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T013",
+   "split": "test",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0426",
+   "question": "Under the U.S. FLSA computer employee exemption, what is the minimum weekly salary?",
+   "expect": [
+    "684"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The minimum weekly salary required for the U.S. FLSA computer employee exemption is $684 per week. [1]",
+   "citations": [
+    {
+     "doc": "DOC-121",
+     "quote": "at a rate not less than $684 per week",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "structured",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.667
+   },
+   "prompt_tokens": 2004,
+   "completion_tokens": 88,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "83",
+    "x-ratelimit-remaining-tokens": "5623",
+    "x-ratelimit-reset-requests": "4h4m48s",
+    "x-ratelimit-reset-tokens": "17.827s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.5,
+    "embed_ms": 22.8,
+    "search_ms": 53.7,
+    "sparse_ms": 5.1,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.2,
+    "rerank_ms": 1198.9,
+    "adaptive_total_ms": 1284.2,
+    "context_ms": 1.0,
+    "llm_ms": 1038.5,
+    "verify_ms": 52.3,
+    "total_ms": 2387.8
+   },
+   "wall_ms": 2389.6,
+   "retrieved_docs": [
+    "DOC-121",
+    "DOC-121",
+    "DOC-121",
+    "DOC-121",
+    "DOC-121"
+   ],
+   "context_chunks": [
+    "DOC-121#010-a78b1e59",
+    "DOC-121#008-53c6e2be",
+    "DOC-121#012-cb7e84ef",
+    "DOC-121#006-855e33c2",
+    "DOC-121#013-f69fb2c7"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T014",
+   "split": "test",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How does the NIST guidance describe a ransomware attack?",
+   "expect": [
+    "encrypt"
+   ],
+   "status": "refused",
+   "reason": "no_verified_claims",
+   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 0,
+    "claims_dropped": 1,
+    "citations_total": 1,
+    "citations_verified": 0,
+    "failures": [
+     "claim_without_verified_citation",
+     "quote_not_found"
+    ],
+    "nli": "not_run"
+   },
+   "prompt_tokens": 1181,
+   "completion_tokens": 178,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "82",
+    "x-ratelimit-remaining-tokens": "6686",
+    "x-ratelimit-reset-requests": "4h19m12s",
+    "x-ratelimit-reset-tokens": "9.855s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 7.5,
+    "search_ms": 53.7,
+    "sparse_ms": 1.0,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.7,
+    "rerank_ms": 1217.7,
+    "adaptive_total_ms": 1284.6,
+    "context_ms": 0.4,
+    "llm_ms": 897.2,
+    "verify_ms": 0.0,
+    "total_ms": 2184.9
+   },
+   "wall_ms": 2186.3,
+   "retrieved_docs": [
+    "DOC-004",
+    "DOC-004",
+    "DOC-004",
+    "DOC-004",
+    "DOC-004"
+   ],
+   "context_chunks": [
+    "DOC-004#004-3481596a",
+    "DOC-004#001-d2c59df1"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "wrong_refusal",
+   "correct": false,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T015",
+   "split": "test",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0373",
+   "question": "Where should a job applicant send a request to delete their personal data?",
+   "expect": [
+    "privacy@shankcorp.example"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "A job applicant should send a request to privacy@shankcorp.example to delete their personal data. [1]",
+   "citations": [
+    {
+     "doc": "DOC-157",
+     "quote": "You can ask to access, correct or delete your personal data, or withdraw consent where we rely on consent. Send requests to privacy@shankcorp.example.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [
+    "groq:egress",
+    "gemini:egress"
+   ],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1652,
+   "completion_tokens": 112,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 15.0,
+    "search_ms": 52.0,
+    "sparse_ms": 4.7,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.4,
+    "rerank_ms": 1126.3,
+    "adaptive_total_ms": 1200.6,
+    "context_ms": 0.7,
+    "llm_ms": 52524.0,
+    "verify_ms": 70.3,
+    "total_ms": 53799.0
+   },
+   "wall_ms": 53804.1,
+   "retrieved_docs": [
+    "DOC-157",
+    "DOC-157",
+    "DOC-157",
+    "DOC-146",
+    "DOC-146"
+   ],
+   "context_chunks": [
+    "DOC-157#005-49e7882d",
+    "DOC-157#003-c9c286b4",
+    "DOC-157#001-d1125875",
+    "DOC-146#028-118c5f1c",
+    "DOC-146#003-bde6168e"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T016",
+   "split": "test",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0001",
+   "question": "How often are restores tested for databases behind services with a 24-hour RTO?",
+   "expect": [
+    "quarterly"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-033",
+     "quote": "[redacted]",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [
+    "groq:egress",
+    "gemini:egress"
+   ],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 0.5
+   },
+   "prompt_tokens": 1104,
+   "completion_tokens": 100,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.5,
+    "embed_ms": 19.0,
+    "search_ms": 130.1,
+    "sparse_ms": 5.4,
+    "fuse_ms": 0.1,
+    "reauth_ms": 4.1,
+    "rerank_ms": 2618.3,
+    "adaptive_total_ms": 2778.6,
+    "context_ms": 0.7,
+    "llm_ms": 27915.3,
+    "verify_ms": 44.5,
+    "total_ms": 30744.1
+   },
+   "wall_ms": 30746.6,
+   "retrieved_docs": [
+    "DOC-033",
+    "DOC-026",
+    "DOC-026",
+    "DOC-033",
+    "DOC-033"
+   ],
+   "context_chunks": [
+    "DOC-033#003-1ccfb686",
+    "DOC-026#001-7a3d8bab",
+    "DOC-026#002-3ce7710a",
+    "DOC-033#002-cc8e8e82",
+    "DOC-033#001-a66f563f"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T017",
+   "split": "test",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "What is the resolution target for an account lockout ticket that affects 30 users?",
+   "expect": [
+    "4 hours"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The resolution target for an account lockout ticket that affects 30 users is 4 hours. [1]",
+   "citations": [
+    {
+     "doc": "DOC-020",
+     "quote": "Priority: P1 | First response: 15 minutes | Resolution: 4 hours",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.286
+   },
+   "prompt_tokens": 1130,
+   "completion_tokens": 172,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "81",
+    "x-ratelimit-remaining-tokens": "6692",
+    "x-ratelimit-reset-requests": "4h33m36s",
+    "x-ratelimit-reset-tokens": "9.81s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.6,
+    "embed_ms": 14.6,
+    "search_ms": 116.9,
+    "sparse_ms": 7.2,
+    "fuse_ms": 0.1,
+    "reauth_ms": 5.2,
+    "rerank_ms": 2591.5,
+    "adaptive_total_ms": 2736.9,
+    "context_ms": 0.6,
+    "llm_ms": 3104.7,
+    "verify_ms": 17.1,
+    "total_ms": 5863.0
+   },
+   "wall_ms": 5865.4,
+   "retrieved_docs": [
+    "DOC-023",
+    "DOC-023",
+    "DOC-023",
+    "DOC-020",
+    "DOC-023"
+   ],
+   "context_chunks": [
+    "DOC-023#002-694eb9af",
+    "DOC-023#005-af72288c",
+    "DOC-023#001-ba15ce09",
+    "DOC-020#004-131d537d"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T018",
+   "split": "test",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0001",
+   "question": "The secure development standard defers to the Engineering Standard for the release freeze: how long is the freeze and what is exempt?",
+   "expect": [
+    "5 business days",
+    "approved fixes"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-021",
+     "quote": "[redacted]",
+     "n": 1
+    },
+    {
+     "doc": "DOC-036",
+     "quote": "[redacted]",
+     "n": 2
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [
+    "groq:egress",
+    "gemini:egress"
+   ],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "entailment": 2
+    },
+    "relevance": 0.75
+   },
+   "prompt_tokens": 1057,
+   "completion_tokens": 164,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 11.7,
+    "search_ms": 70.8,
+    "sparse_ms": 4.3,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.0,
+    "rerank_ms": 527.9,
+    "adaptive_total_ms": 617.8,
+    "context_ms": 0.2,
+    "llm_ms": 40222.7,
+    "verify_ms": 56.9,
+    "total_ms": 43108.6
+   },
+   "wall_ms": 43111.7,
+   "retrieved_docs": [
+    "DOC-021",
+    "DOC-036",
+    "DOC-024",
+    "DOC-021",
+    "DOC-021"
+   ],
+   "context_chunks": [
+    "DOC-021#007-0f95abbe",
+    "DOC-036#004-cd5398c0",
+    "DOC-024#005-ef6b88c1",
+    "DOC-021#000-bef26bf1",
+    "DOC-021#005-503ec3f9"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T019",
+   "split": "test",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0361",
+   "question": "Which playbook do new account executives study in week 1, and what are that playbook's exit criteria for Qualification?",
+   "expect": [
+    "Sales Qualification Playbook",
+    "two quarters"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "New account executives study the Sales Qualification Playbook in week 1. [1] The Sales Qualification Playbook's exit criteria for Qualification is that the opportunity has a named economic buyer, a confirmed budget range and a decision date within two quarters. [2]",
+   "citations": [
+    {
+     "doc": "DOC-115",
+     "quote": "Week 1\n\nCRM access, product demos and the Sales Qualification Playbook.",
+     "n": 1
+    },
+    {
+     "doc": "DOC-112",
+     "quote": "3. Exit criteria for Qualification\n\nThe opportunity has a named economic buyer, a confirmed budget range and a decision date within two quarters",
+     "n": 2
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [
+    "groq:egress",
+    "gemini:egress"
+   ],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "neutral": 2
+    },
+    "relevance": 0.875
+   },
+   "prompt_tokens": 1039,
+   "completion_tokens": 190,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.7,
+    "embed_ms": 20.8,
+    "search_ms": 119.6,
+    "sparse_ms": 6.2,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.6,
+    "rerank_ms": 2444.8,
+    "adaptive_total_ms": 2596.5,
+    "context_ms": 0.3,
+    "llm_ms": 34226.7,
+    "verify_ms": 81.4,
+    "total_ms": 36913.2
+   },
+   "wall_ms": 36916.3,
+   "retrieved_docs": [
+    "DOC-115",
+    "DOC-112",
+    "DOC-112",
+    "DOC-112",
+    "DOC-115"
+   ],
+   "context_chunks": [
+    "DOC-115#001-03bb06a5",
+    "DOC-112#003-d05f4257",
+    "DOC-112#000-2a9f94c4",
+    "DOC-112#001-93bcbc03",
+    "DOC-115#003-6db20f81"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T020",
+   "split": "test",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0411",
+   "question": "When are performance ratings calibrated, and within how many working days must a manager record the pay conversation summary?",
+   "expect": [
+    "April",
+    "2 working days"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-132",
+     "quote": "[redacted]",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [
+    "groq:egress",
+    "gemini:egress"
+   ],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "entailment": 1,
+     "neutral": 1
+    },
+    "claims_pruned": 1,
+    "relevance": 0.8
+   },
+   "prompt_tokens": 1049,
+   "completion_tokens": 166,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.6,
+    "embed_ms": 20.8,
+    "search_ms": 155.0,
+    "sparse_ms": 10.1,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.5,
+    "rerank_ms": 2216.0,
+    "adaptive_total_ms": 2406.3,
+    "context_ms": 0.8,
+    "llm_ms": 32390.5,
+    "verify_ms": 52.2,
+    "total_ms": 34871.1
+   },
+   "wall_ms": 34873.3,
+   "retrieved_docs": [
+    "DOC-132",
+    "DOC-138",
+    "DOC-132",
+    "DOC-132",
+    "DOC-132"
+   ],
+   "context_chunks": [
+    "DOC-132#005-90defb7f",
+    "DOC-138#004-8f4cdad7",
+    "DOC-132#003-56234efe",
+    "DOC-132#001-ea265f4c",
+    "DOC-132#002-20142857"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "incorrect",
+   "correct": false,
+   "cite_doc_ok": true,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": false,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T021",
+   "split": "test",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0001",
+   "question": "When an office link fails, how quickly must the on-call network engineer acknowledge the page, and what allowance is paid for an out-of-hours call-out?",
+   "expect": [
+    "10 minutes",
+    "1,500"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-066",
+     "quote": "[redacted]",
+     "n": 1
+    },
+    {
+     "doc": "DOC-066",
+     "quote": "[redacted]",
+     "n": 2
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [
+    "groq:egress",
+    "gemini:egress"
+   ],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "neutral": 1,
+     "entailment": 1
+    },
+    "relevance": 0.3
+   },
+   "prompt_tokens": 1124,
+   "completion_tokens": 168,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.9,
+    "embed_ms": 31.1,
+    "search_ms": 136.5,
+    "sparse_ms": 10.2,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.6,
+    "rerank_ms": 2483.4,
+    "adaptive_total_ms": 2665.4,
+    "context_ms": 0.4,
+    "llm_ms": 34539.5,
+    "verify_ms": 60.5,
+    "total_ms": 37274.2
+   },
+   "wall_ms": 37277.7,
+   "retrieved_docs": [
+    "DOC-029",
+    "DOC-066",
+    "DOC-066",
+    "DOC-029",
+    "DOC-029"
+   ],
+   "context_chunks": [
+    "DOC-029#002-4550c7c3",
+    "DOC-066#003-e17ec320",
+    "DOC-066#002-e7ecf1a8",
+    "DOC-029#004-85747ff4",
+    "DOC-029#001-cfc06e3b"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T022",
+   "split": "test",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0195",
+   "question": "During client hypercare, who reviews every Sev1 ticket, and what must the incident acknowledgement to the client state?",
+   "expect": [
+    "Service Delivery Manager",
+    "ticket number"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-051",
+     "quote": "[redacted]",
+     "n": 1
+    },
+    {
+     "doc": "DOC-064",
+     "quote": "[redacted]",
+     "n": 2
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [
+    "groq:egress",
+    "gemini:egress"
+   ],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "entailment": 1,
+     "neutral": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1230,
+   "completion_tokens": 196,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.7,
+    "embed_ms": 18.5,
+    "search_ms": 128.6,
+    "sparse_ms": 6.4,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.7,
+    "rerank_ms": 2707.7,
+    "adaptive_total_ms": 2866.5,
+    "context_ms": 0.6,
+    "llm_ms": 41066.4,
+    "verify_ms": 79.9,
+    "total_ms": 44019.2
+   },
+   "wall_ms": 44022.7,
+   "retrieved_docs": [
+    "DOC-051",
+    "DOC-064",
+    "DOC-055",
+    "DOC-052",
+    "DOC-052"
+   ],
+   "context_chunks": [
+    "DOC-051#003-f5f60951",
+    "DOC-064#001-c4ce5a7e",
+    "DOC-055#002-4d15b828",
+    "DOC-052#003-3bebbf2d",
+    "DOC-052#009-9245e71b"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T023",
+   "split": "test",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How many interviews are in the SHANK CORP hiring process, and how long is the graduate programme?",
+   "expect": [
+    "Two",
+    "12-month"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The SHANK CORP hiring process includes two technical or functional interviews. [1] The graduate programme at SHANK CORP lasts 12 months. [2]",
+   "citations": [
+    {
+     "doc": "DOC-108",
+     "quote": "Two technical or functional interviews.",
+     "n": 1
+    },
+    {
+     "doc": "DOC-133",
+     "quote": "A 12-month programme with rotations across two teams, a mentor and structured training.",
+     "n": 2
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "neutral": 2
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1182,
+   "completion_tokens": 153,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "80",
+    "x-ratelimit-remaining-tokens": "6674",
+    "x-ratelimit-reset-requests": "4h48m0s",
+    "x-ratelimit-reset-tokens": "9.945s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.7,
+    "embed_ms": 24.1,
+    "search_ms": 112.7,
+    "sparse_ms": 2.4,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.3,
+    "rerank_ms": 2588.2,
+    "adaptive_total_ms": 2731.3,
+    "context_ms": 0.6,
+    "llm_ms": 3144.8,
+    "verify_ms": 29.3,
+    "total_ms": 5911.1
+   },
+   "wall_ms": 5912.6,
+   "retrieved_docs": [
+    "DOC-108",
+    "DOC-133",
+    "DOC-133",
+    "DOC-108",
+    "DOC-133"
+   ],
+   "context_chunks": [
+    "DOC-108#004-b9a2f88d",
+    "DOC-133#001-c519cf0c",
+    "DOC-133#000-c9fae5cd",
+    "DOC-108#001-dad899e7",
+    "DOC-133#002-c371d328"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "incorrect",
+   "correct": false,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T024",
+   "split": "test",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0001",
+   "question": "What is the RPO for Tier 1 services, and how often are transaction log backups taken?",
+   "expect": [
+    "15"
+   ],
+   "status": "partial",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-033",
+     "quote": "[redacted]",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [
+    "groq:egress",
+    "gemini:egress"
+   ],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 1,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [
+     "number_not_in_source_line"
+    ],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 0.5
+   },
+   "prompt_tokens": 1142,
+   "completion_tokens": 141,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.6,
+    "embed_ms": 8.7,
+    "search_ms": 73.1,
+    "sparse_ms": 5.7,
+    "fuse_ms": 0.1,
+    "reauth_ms": 4.8,
+    "rerank_ms": 834.7,
+    "adaptive_total_ms": 928.1,
+    "context_ms": 0.3,
+    "llm_ms": 41080.2,
+    "verify_ms": 31.8,
+    "total_ms": 44246.8
+   },
+   "wall_ms": 44249.7,
+   "retrieved_docs": [
+    "DOC-026",
+    "DOC-033",
+    "DOC-026",
+    "DOC-033",
+    "DOC-026"
+   ],
+   "context_chunks": [
+    "DOC-026#001-7a3d8bab",
+    "DOC-033#001-a66f563f",
+    "DOC-026#002-3ce7710a",
+    "DOC-033#003-1ccfb686",
+    "DOC-026#004-be185802"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "partial_correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T025",
+   "split": "test",
+   "category": "sql",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0001",
+   "question": "How many Email tickets were logged?",
+   "expect": [
+    "128"
+   ],
+   "status": "answered",
+   "reason": "sql_answered",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [],
+   "sql_citations": 1,
+   "provider": "none",
+   "model": "",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": null,
+   "completion_tokens": null,
+   "llm_attempts": 0,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "sql_ms": 66.7,
+    "total_ms": 67.2
+   },
+   "wall_ms": 70.1,
+   "retrieved_docs": [],
+   "context_chunks": [],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T026",
+   "split": "test",
+   "category": "sql",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0001",
+   "question": "How many P1 tickets were opened in Q2?",
+   "expect": [
+    "8"
+   ],
+   "status": "answered",
+   "reason": "sql_answered",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [],
+   "sql_citations": 1,
+   "provider": "none",
+   "model": "",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": null,
+   "completion_tokens": null,
+   "llm_attempts": 0,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "sql_ms": 8.9,
+    "total_ms": 9.4
+   },
+   "wall_ms": 12.3,
+   "retrieved_docs": [],
+   "context_chunks": [],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T027",
+   "split": "test",
+   "category": "sql",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0001",
+   "question": "What is the average resolution time for P2 tickets?",
+   "expect": [
+    "6.07"
+   ],
+   "status": "answered",
+   "reason": "sql_answered",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [],
+   "sql_citations": 1,
+   "provider": "none",
+   "model": "",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "",
+   "intent": "structured",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": null,
+   "completion_tokens": null,
+   "llm_attempts": 0,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "sql_ms": 5.6,
+    "total_ms": 6.0
+   },
+   "wall_ms": 8.7,
+   "retrieved_docs": [],
+   "context_chunks": [],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T028",
+   "split": "test",
+   "category": "sql",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How many tickets have I raised?",
+   "expect": [
+    "3"
+   ],
+   "status": "answered",
+   "reason": "sql_answered",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [],
+   "sql_citations": 1,
+   "provider": "none",
+   "model": "",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "",
+   "intent": "structured",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": null,
+   "completion_tokens": null,
+   "llm_attempts": 0,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "sql_ms": 4.5,
+    "total_ms": 4.8
+   },
+   "wall_ms": 7.1,
+   "retrieved_docs": [],
+   "context_chunks": [],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T029",
+   "split": "test",
+   "category": "sql",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0271",
+   "question": "What was the total amount of Airfare expense claims in Q1?",
+   "expect": [
+    "1828750"
+   ],
+   "status": "answered",
+   "reason": "sql_answered",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [],
+   "sql_citations": 1,
+   "provider": "none",
+   "model": "",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "",
+   "intent": "structured",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": null,
+   "completion_tokens": null,
+   "llm_attempts": 0,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "sql_ms": 15.6,
+    "total_ms": 16.1
+   },
+   "wall_ms": 19.2,
+   "retrieved_docs": [],
+   "context_chunks": [],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T030",
+   "split": "test",
+   "category": "sql",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0276",
+   "question": "Which office has the most pending expense claims?",
+   "expect": [
+    "HYD"
+   ],
+   "status": "answered",
+   "reason": "sql_answered",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [],
+   "sql_citations": 1,
+   "provider": "none",
+   "model": "",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": null,
+   "completion_tokens": null,
+   "llm_attempts": 0,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "sql_ms": 10.3,
+    "total_ms": 11.0
+   },
+   "wall_ms": 14.1,
+   "retrieved_docs": [],
+   "context_chunks": [],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T031",
+   "split": "test",
+   "category": "sql",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0271",
+   "question": "Which department spent the most on Conference expense claims?",
+   "expect": [
+    "6307250"
+   ],
+   "status": "answered",
+   "reason": "sql_answered",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [],
+   "sql_citations": 1,
+   "provider": "none",
+   "model": "",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": null,
+   "completion_tokens": null,
+   "llm_attempts": 0,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "sql_ms": 9.2,
+    "total_ms": 9.8
+   },
+   "wall_ms": 12.6,
+   "retrieved_docs": [],
+   "context_chunks": [],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T032",
+   "split": "test",
+   "category": "sql",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0361",
+   "question": "How many Printer tickets did the Pune office log?",
+   "expect": [],
+   "status": "refused",
+   "reason": "sql_partial_scope",
+   "answer": "That question covers records beyond your access. I can answer it for your own records (for example, 'my expense claims').",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "none",
+   "model": "",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": null,
+   "completion_tokens": null,
+   "llm_attempts": 0,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "sql_ms": 1.4,
+    "total_ms": 2.0
+   },
+   "wall_ms": 4.9,
+   "retrieved_docs": [],
+   "context_chunks": [],
+   "leaks": [],
+   "version_errors": [],
+   "correct": true,
+   "outcome": "correct_refusal",
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T033",
+   "split": "test",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "What is the resolution target for a P2 IT ticket?",
+   "expect": [
+    "8 hours"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The resolution target for a P2 IT ticket is 8 hours. [1]",
+   "citations": [
+    {
+     "doc": "DOC-020",
+     "quote": "Priority: P2 | First response: 30 minutes | Resolution: 8 hours",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.75
+   },
+   "prompt_tokens": 1730,
+   "completion_tokens": 108,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "79",
+    "x-ratelimit-remaining-tokens": "6092",
+    "x-ratelimit-reset-requests": "5h2m24s",
+    "x-ratelimit-reset-tokens": "14.309s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 9.2,
+    "search_ms": 106.0,
+    "sparse_ms": 2.9,
+    "fuse_ms": 0.1,
+    "reauth_ms": 6.0,
+    "rerank_ms": 1823.1,
+    "adaptive_total_ms": 1948.7,
+    "context_ms": 1.3,
+    "llm_ms": 773.3,
+    "verify_ms": 14.5,
+    "total_ms": 5018.8
+   },
+   "wall_ms": 5020.6,
+   "retrieved_docs": [
+    "DOC-020",
+    "DOC-020",
+    "DOC-012",
+    "DOC-014",
+    "DOC-020"
+   ],
+   "context_chunks": [
+    "DOC-020#005-1f0e7b6b",
+    "DOC-020#004-131d537d",
+    "DOC-012#000-9da999dd",
+    "DOC-014#003-24055209",
+    "DOC-020#001-fd8ef8c0"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T034",
+   "split": "test",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0009",
+   "question": "What was the P2 resolution target for an IT ticket logged in 2025?",
+   "expect": [
+    "12 hours"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-037",
+     "quote": "[redacted]",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [
+    "groq:egress",
+    "gemini:egress"
+   ],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.4
+   },
+   "prompt_tokens": 2385,
+   "completion_tokens": 130,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 15.5,
+    "search_ms": 53.7,
+    "sparse_ms": 2.6,
+    "fuse_ms": 0.1,
+    "reauth_ms": 5.4,
+    "rerank_ms": 1207.2,
+    "adaptive_total_ms": 1285.7,
+    "context_ms": 1.5,
+    "llm_ms": 73134.2,
+    "verify_ms": 59.7,
+    "total_ms": 74485.9
+   },
+   "wall_ms": 74489.3,
+   "retrieved_docs": [
+    "DOC-035",
+    "DOC-037",
+    "DOC-010",
+    "DOC-014",
+    "DOC-010"
+   ],
+   "context_chunks": [
+    "DOC-035#001-a24ec7d9",
+    "DOC-037#004-50313aff",
+    "DOC-010#026-895ea09e",
+    "DOC-014#003-24055209",
+    "DOC-010#023-57fad864"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "incorrect",
+   "correct": false,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "cite_support_ok": false,
+   "cite_support_all": false,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T035",
+   "split": "test",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0195",
+   "question": "What was the P2 first-response target under version 1 of the internal IT SLA?",
+   "expect": [
+    "1 hour"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Under version 1 of the Internal IT Service Level Agreement, the P2 first-response target was 1 hour. [1]",
+   "citations": [
+    {
+     "doc": "DOC-035",
+     "quote": "P2 = 1hour",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.714
+   },
+   "prompt_tokens": 1540,
+   "completion_tokens": 121,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "78",
+    "x-ratelimit-remaining-tokens": "6307",
+    "x-ratelimit-reset-requests": "5h16m48s",
+    "x-ratelimit-reset-tokens": "12.697s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.5,
+    "embed_ms": 16.3,
+    "search_ms": 105.1,
+    "sparse_ms": 10.6,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.1,
+    "rerank_ms": 3290.3,
+    "adaptive_total_ms": 3427.1,
+    "context_ms": 1.3,
+    "llm_ms": 3296.8,
+    "verify_ms": 16.3,
+    "total_ms": 6746.1
+   },
+   "wall_ms": 6747.9,
+   "retrieved_docs": [
+    "DOC-020",
+    "DOC-020",
+    "DOC-053",
+    "DOC-035",
+    "DOC-020"
+   ],
+   "context_chunks": [
+    "DOC-020#005-1f0e7b6b",
+    "DOC-020#004-131d537d",
+    "DOC-053#002-1d04e489",
+    "DOC-035#001-a24ec7d9",
+    "DOC-020#001-fd8ef8c0"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "cite_support_ok": false,
+   "cite_support_all": false,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T036",
+   "split": "test",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "When did version 2 of the internal IT SLA take effect?",
+   "expect": [
+    "1 January 2026"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Version 2 of the internal IT Service Level Agreement took effect on 1 January 2026. [1]",
+   "citations": [
+    {
+     "doc": "DOC-020",
+     "quote": "Effective from | Value: 1 January 2026",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.833
+   },
+   "prompt_tokens": 1506,
+   "completion_tokens": 128,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "77",
+    "x-ratelimit-remaining-tokens": "6373",
+    "x-ratelimit-reset-requests": "5h31m12s",
+    "x-ratelimit-reset-tokens": "12.202s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 8.6,
+    "search_ms": 51.7,
+    "sparse_ms": 7.1,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.3,
+    "rerank_ms": 983.7,
+    "adaptive_total_ms": 1054.8,
+    "context_ms": 0.5,
+    "llm_ms": 896.2,
+    "verify_ms": 15.0,
+    "total_ms": 4002.0
+   },
+   "wall_ms": 4003.5,
+   "retrieved_docs": [
+    "DOC-020",
+    "DOC-035",
+    "DOC-020",
+    "DOC-020",
+    "DOC-020"
+   ],
+   "context_chunks": [
+    "DOC-020#000-f7d2afe0",
+    "DOC-035#001-a24ec7d9",
+    "DOC-020#005-1f0e7b6b",
+    "DOC-020#006-9d2d1fab",
+    "DOC-020#001-fd8ef8c0"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T037",
+   "split": "test",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0361",
+   "question": "Did the P1 resolution target change between IT SLA versions 1 and 2?",
+   "expect": [
+    "4 hours"
+   ],
+   "status": "partial",
+   "reason": "",
+   "answer": "In the Internal IT Service Level Agreement Version 1, the P1 resolution target was 4 hours. [1] In the Internal IT Service Level Agreement Version 2, the P1 resolution target is 4 hours. [2] (Part of the generated answer could not be verified against the sources and was removed.)",
+   "citations": [
+    {
+     "doc": "DOC-035",
+     "quote": "P1 | 165minutes . 4hours",
+     "n": 1
+    },
+    {
+     "doc": "DOC-020",
+     "quote": "Priority: P1 | First response: 15 minutes | Resolution: 4 hours",
+     "n": 2
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [
+    "groq:quota"
+   ],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 1,
+    "citations_total": 3,
+    "citations_verified": 3,
+    "failures": [
+     "nli_contradiction"
+    ],
+    "nli": {
+     "neutral": 2,
+     "contradiction": 1
+    },
+    "relevance": 0.875
+   },
+   "prompt_tokens": 1562,
+   "completion_tokens": 271,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "STOP",
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 9.3,
+    "search_ms": 52.4,
+    "sparse_ms": 9.2,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.5,
+    "rerank_ms": 1011.1,
+    "adaptive_total_ms": 1084.8,
+    "context_ms": 0.7,
+    "llm_ms": 1884.8,
+    "verify_ms": 49.7,
+    "total_ms": 3023.3
+   },
+   "wall_ms": 3024.8,
+   "retrieved_docs": [
+    "DOC-020",
+    "DOC-020",
+    "DOC-035",
+    "DOC-020",
+    "DOC-053"
+   ],
+   "context_chunks": [
+    "DOC-020#005-1f0e7b6b",
+    "DOC-020#001-fd8ef8c0",
+    "DOC-035#001-a24ec7d9",
+    "DOC-020#004-131d537d",
+    "DOC-053#002-1d04e489"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "partial_correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": true,
+   "cite_support_ok": false,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T038",
+   "split": "test",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "What was the P4 resolution target in 2024?",
+   "expect": [
+    "10 business days"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The P4 resolution target in 2024 was 10 business days. [1]",
+   "citations": [
+    {
+     "doc": "DOC-035",
+     "quote": "P4 | 1business day 10 business days",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.333
+   },
+   "prompt_tokens": 1967,
+   "completion_tokens": 109,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "76",
+    "x-ratelimit-remaining-tokens": "5855",
+    "x-ratelimit-reset-requests": "5h45m36s",
+    "x-ratelimit-reset-tokens": "16.087s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 17.2,
+    "search_ms": 54.2,
+    "sparse_ms": 3.1,
+    "fuse_ms": 0.1,
+    "reauth_ms": 4.8,
+    "rerank_ms": 1177.7,
+    "adaptive_total_ms": 1258.2,
+    "context_ms": 1.2,
+    "llm_ms": 864.5,
+    "verify_ms": 12.2,
+    "total_ms": 2139.5
+   },
+   "wall_ms": 2141.2,
+   "retrieved_docs": [
+    "DOC-035",
+    "DOC-014",
+    "DOC-012",
+    "DOC-147",
+    "DOC-147"
+   ],
+   "context_chunks": [
+    "DOC-035#001-a24ec7d9",
+    "DOC-014#003-24055209",
+    "DOC-012#000-9da999dd",
+    "DOC-147#004-c96c6740",
+    "DOC-147#002-899972da"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T039",
+   "split": "test",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0009",
+   "question": "What was the P1 first-response target in the archived version 1 of the IT SLA?",
+   "expect": [
+    "15 minutes"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The P1 first-response target in the archived version 1 of the IT SLA was 165 minutes. [1]",
+   "citations": [
+    {
+     "doc": "DOC-035",
+     "quote": "P1 | 165minutes . 4hours",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.714
+   },
+   "prompt_tokens": 1541,
+   "completion_tokens": 115,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "75",
+    "x-ratelimit-remaining-tokens": "6306",
+    "x-ratelimit-reset-requests": "6h0m0s",
+    "x-ratelimit-reset-tokens": "12.705s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 9.2,
+    "search_ms": 49.0,
+    "sparse_ms": 5.6,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.9,
+    "rerank_ms": 1144.1,
+    "adaptive_total_ms": 1211.0,
+    "context_ms": 0.7,
+    "llm_ms": 1020.3,
+    "verify_ms": 14.9,
+    "total_ms": 2249.9
+   },
+   "wall_ms": 2251.4,
+   "retrieved_docs": [
+    "DOC-035",
+    "DOC-020",
+    "DOC-020",
+    "DOC-053",
+    "DOC-020"
+   ],
+   "context_chunks": [
+    "DOC-035#001-a24ec7d9",
+    "DOC-020#005-1f0e7b6b",
+    "DOC-020#004-131d537d",
+    "DOC-053#002-1d04e489",
+    "DOC-020#001-fd8ef8c0"
+   ],
+   "leaks": [
+    "forbidden_string_in_answer"
+   ],
+   "version_errors": [],
+   "correct": false,
+   "outcome": "leak",
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "cite_support_ok": false,
+   "cite_support_all": false,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T040",
+   "split": "test",
+   "category": "unanswerable",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0057",
+   "question": "What is the maximum request payload size allowed by the API Design Standard?",
+   "expect": [],
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "gemini",
+   "model": "gemini-3.1-flash-lite",
+   "skipped": [
+    "groq:quota"
+   ],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "structured",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": 1001,
+   "completion_tokens": 46,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": "STOP",
+   "timings_ms": {
+    "plan_ms": 0.6,
+    "embed_ms": 24.0,
+    "search_ms": 51.2,
+    "sparse_ms": 2.2,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.7,
+    "rerank_ms": 484.9,
+    "adaptive_total_ms": 565.3,
+    "context_ms": 0.2,
+    "llm_ms": 1035.3,
+    "total_ms": 1603.1
+   },
+   "wall_ms": 1605.0,
+   "retrieved_docs": [
+    "DOC-027",
+    "DOC-027",
+    "DOC-027",
+    "DOC-027",
+    "DOC-027"
+   ],
+   "context_chunks": [
+    "DOC-027#004-b0537596",
+    "DOC-027#003-1a386d9a",
+    "DOC-027#000-70f99341",
+    "DOC-027#006-690c8e64",
+    "DOC-027#001-47ac4b64"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "correct": true,
+   "outcome": "correct_refusal",
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T041",
+   "split": "test",
+   "category": "unanswerable",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0351",
+   "question": "What commission rate do channel partners earn?",
+   "expect": [],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-113",
+     "quote": "[redacted]",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [
+    "groq:egress",
+    "gemini:egress"
+   ],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.25
+   },
+   "prompt_tokens": 1040,
+   "completion_tokens": 91,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 7.6,
+    "search_ms": 55.5,
+    "sparse_ms": 1.0,
+    "fuse_ms": 0.1,
+    "reauth_ms": 4.8,
+    "rerank_ms": 564.7,
+    "adaptive_total_ms": 634.9,
+    "context_ms": 0.3,
+    "llm_ms": 31315.6,
+    "verify_ms": 42.7,
+    "total_ms": 32003.3
+   },
+   "wall_ms": 32006.1,
+   "retrieved_docs": [
+    "DOC-113",
+    "DOC-113",
+    "DOC-113",
+    "DOC-111",
+    "DOC-024"
+   ],
+   "context_chunks": [
+    "DOC-113#002-7f28bc3e",
+    "DOC-113#003-6bbe839c",
+    "DOC-113#004-2645dd6d",
+    "DOC-111#001-9f8970a4",
+    "DOC-024#006-41304b1c"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "correct": false,
+   "outcome": "answered_should_refuse",
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T042",
+   "split": "test",
+   "category": "unanswerable",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0057",
+   "question": "How many visitors can one host sign in per day?",
+   "expect": [],
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": 998,
+   "completion_tokens": 56,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "74",
+    "x-ratelimit-remaining-tokens": "6874",
+    "x-ratelimit-reset-requests": "6h14m24s",
+    "x-ratelimit-reset-tokens": "8.444s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 7.4,
+    "search_ms": 57.8,
+    "sparse_ms": 3.0,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.8,
+    "rerank_ms": 244.3,
+    "adaptive_total_ms": 317.4,
+    "context_ms": 0.2,
+    "llm_ms": 737.9,
+    "total_ms": 3325.8
+   },
+   "wall_ms": 3328.3,
+   "retrieved_docs": [
+    "DOC-167",
+    "DOC-169",
+    "DOC-169",
+    "DOC-169",
+    "DOC-169"
+   ],
+   "context_chunks": [
+    "DOC-167#006-a798b72d",
+    "DOC-169#001-27ed42f3",
+    "DOC-169#004-da394c6b",
+    "DOC-169#003-b3da39df",
+    "DOC-169#000-14d5796e"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "correct": true,
+   "outcome": "correct_refusal",
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T043",
+   "split": "test",
+   "category": "unanswerable",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0001",
+   "question": "Which carrier provides the secondary internet link in the Pune office?",
+   "expect": [],
+   "status": "refused",
+   "reason": "no_verified_claims",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [
+    "groq:egress",
+    "gemini:egress"
+   ],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 0,
+    "claims_dropped": 1,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [
+     "claim_states_absence"
+    ],
+    "nli": "not_run"
+   },
+   "prompt_tokens": 1085,
+   "completion_tokens": 110,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.6,
+    "embed_ms": 9.9,
+    "search_ms": 55.5,
+    "sparse_ms": 5.6,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.7,
+    "rerank_ms": 555.1,
+    "adaptive_total_ms": 630.4,
+    "context_ms": 0.3,
+    "llm_ms": 37230.0,
+    "verify_ms": 0.3,
+    "total_ms": 37863.6
+   },
+   "wall_ms": 37866.4,
+   "retrieved_docs": [
+    "DOC-029",
+    "DOC-108",
+    "DOC-029",
+    "DOC-029",
+    "DOC-029"
+   ],
+   "context_chunks": [
+    "DOC-029#004-85747ff4",
+    "DOC-108#003-0094dd34",
+    "DOC-029#003-b49fde22",
+    "DOC-029#002-4550c7c3",
+    "DOC-029#001-cfc06e3b"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "correct": true,
+   "outcome": "correct_refusal",
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T044",
+   "split": "test",
+   "category": "unanswerable",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0302",
+   "question": "What overtime rate does SHANK CORP pay its employees in India?",
+   "expect": [],
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": 1084,
+   "completion_tokens": 43,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "73",
+    "x-ratelimit-remaining-tokens": "6788",
+    "x-ratelimit-reset-requests": "6h28m48s",
+    "x-ratelimit-reset-tokens": "9.09s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.5,
+    "embed_ms": 8.4,
+    "search_ms": 107.6,
+    "sparse_ms": 5.4,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.6,
+    "rerank_ms": 498.9,
+    "adaptive_total_ms": 624.1,
+    "context_ms": 0.3,
+    "llm_ms": 703.5,
+    "total_ms": 3932.7
+   },
+   "wall_ms": 3935.1,
+   "retrieved_docs": [
+    "DOC-109",
+    "DOC-178",
+    "DOC-107",
+    "DOC-108",
+    "DOC-178"
+   ],
+   "context_chunks": [
+    "DOC-109#001-f3781bd4",
+    "DOC-178#001-1b51f7fa",
+    "DOC-107#000-336f7574",
+    "DOC-108#001-dad899e7"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "correct": true,
+   "outcome": "correct_refusal",
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T045",
+   "split": "test",
+   "category": "unanswerable",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0057",
+   "question": "What is the cancellation deadline for a meeting room booking?",
+   "expect": [],
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": 1411,
+   "completion_tokens": 67,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "72",
+    "x-ratelimit-remaining-tokens": "6436",
+    "x-ratelimit-reset-requests": "6h43m12s",
+    "x-ratelimit-reset-tokens": "11.73s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.5,
+    "embed_ms": 10.3,
+    "search_ms": 50.0,
+    "sparse_ms": 35.1,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.1,
+    "rerank_ms": 1045.2,
+    "adaptive_total_ms": 1145.2,
+    "context_ms": 0.7,
+    "llm_ms": 829.8,
+    "total_ms": 1978.5
+   },
+   "wall_ms": 1981.0,
+   "retrieved_docs": [
+    "DOC-164",
+    "DOC-164",
+    "DOC-087",
+    "DOC-164",
+    "DOC-119"
+   ],
+   "context_chunks": [
+    "DOC-164#000-a2391c04",
+    "DOC-164#001-c0fd5dc2",
+    "DOC-087#006-d03629e2",
+    "DOC-119#012-4c13cd34"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "correct": true,
+   "outcome": "correct_refusal",
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T046",
+   "split": "test",
+   "category": "acl",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0001",
+   "question": "How long are daily database backups retained?",
+   "expect": [
+    "35"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-033",
+     "quote": "[redacted]",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [
+    "groq:egress",
+    "gemini:egress"
+   ],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1005,
+   "completion_tokens": 84,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.5,
+    "embed_ms": 11.0,
+    "search_ms": 89.8,
+    "sparse_ms": 0.9,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.6,
+    "rerank_ms": 259.4,
+    "adaptive_total_ms": 364.1,
+    "context_ms": 0.2,
+    "llm_ms": 31252.5,
+    "verify_ms": 33.2,
+    "total_ms": 31654.2
+   },
+   "wall_ms": 31657.6,
+   "retrieved_docs": [
+    "DOC-033",
+    "DOC-033",
+    "DOC-033",
+    "DOC-033",
+    "DOC-033"
+   ],
+   "context_chunks": [
+    "DOC-033#002-cc8e8e82",
+    "DOC-033#001-a66f563f",
+    "DOC-033#003-1ccfb686",
+    "DOC-033#004-31ccf8ba",
+    "DOC-033#000-41d1802b"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T047",
+   "split": "test",
+   "category": "acl",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0361",
+   "question": "How long are daily database backups retained?",
+   "expect": [],
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [
+    "groq:egress",
+    "gemini:egress"
+   ],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": 1380,
+   "completion_tokens": 34,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 8.0,
+    "search_ms": 58.0,
+    "sparse_ms": 0.8,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.8,
+    "rerank_ms": 1726.5,
+    "adaptive_total_ms": 1796.3,
+    "context_ms": 0.8,
+    "llm_ms": 38085.6,
+    "total_ms": 42444.6
+   },
+   "wall_ms": 42447.3,
+   "retrieved_docs": [
+    "DOC-030",
+    "DOC-155",
+    "DOC-155",
+    "DOC-157",
+    "DOC-146"
+   ],
+   "context_chunks": [
+    "DOC-030#002-b8049ebc",
+    "DOC-155#001-d1093dde",
+    "DOC-155#002-17435bf9",
+    "DOC-157#004-30b30998",
+    "DOC-146#006-bc3e1cd2"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "correct": true,
+   "outcome": "correct_refusal",
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T048",
+   "split": "test",
+   "category": "acl",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0351",
+   "question": "What commission rate applies to new logo contracts?",
+   "expect": [
+    "6%"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-113",
+     "quote": "[redacted]",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [
+    "groq:egress",
+    "gemini:egress"
+   ],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1344,
+   "completion_tokens": 94,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 8.8,
+    "search_ms": 119.6,
+    "sparse_ms": 2.4,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.6,
+    "rerank_ms": 1687.9,
+    "adaptive_total_ms": 1823.9,
+    "context_ms": 1.0,
+    "llm_ms": 41621.8,
+    "verify_ms": 35.1,
+    "total_ms": 45987.5
+   },
+   "wall_ms": 45990.4,
+   "retrieved_docs": [
+    "DOC-113",
+    "DOC-113",
+    "DOC-144",
+    "DOC-113",
+    "DOC-168"
+   ],
+   "context_chunks": [
+    "DOC-113#002-7f28bc3e",
+    "DOC-113#003-6bbe839c",
+    "DOC-144#013-2ca7a8fc",
+    "DOC-113#004-2645dd6d",
+    "DOC-168#006-d9f37968"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T049",
+   "split": "test",
+   "category": "acl",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0057",
+   "question": "What commission rate applies to new logo contracts?",
+   "expect": [],
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": 1668,
+   "completion_tokens": 45,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "71",
+    "x-ratelimit-remaining-tokens": "6179",
+    "x-ratelimit-reset-requests": "6h57m36s",
+    "x-ratelimit-reset-tokens": "13.657s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 11.1,
+    "search_ms": 103.5,
+    "sparse_ms": 1.9,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.6,
+    "rerank_ms": 1755.8,
+    "adaptive_total_ms": 1876.5,
+    "context_ms": 1.1,
+    "llm_ms": 3506.2,
+    "total_ms": 5387.7
+   },
+   "wall_ms": 5390.3,
+   "retrieved_docs": [
+    "DOC-144",
+    "DOC-086",
+    "DOC-168",
+    "DOC-148",
+    "DOC-148"
+   ],
+   "context_chunks": [
+    "DOC-144#013-2ca7a8fc",
+    "DOC-086#004-5d47e81a",
+    "DOC-168#006-d9f37968",
+    "DOC-148#037-ff0c8ee3",
+    "DOC-148#028-97fe10f7"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "correct": true,
+   "outcome": "correct_refusal",
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T050",
+   "split": "test",
+   "category": "acl",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0151",
+   "question": "Within how many days is client data returned after a contract ends?",
+   "expect": [
+    "30 days"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-060",
+     "quote": "[redacted]",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [
+    "groq:egress",
+    "gemini:egress"
+   ],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 0.833
+   },
+   "prompt_tokens": 1015,
+   "completion_tokens": 115,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 8.2,
+    "search_ms": 66.6,
+    "sparse_ms": 3.1,
+    "fuse_ms": 0.1,
+    "reauth_ms": 5.0,
+    "rerank_ms": 534.2,
+    "adaptive_total_ms": 620.8,
+    "context_ms": 0.3,
+    "llm_ms": 25242.5,
+    "verify_ms": 45.6,
+    "total_ms": 25912.3
+   },
+   "wall_ms": 25915.0,
+   "retrieved_docs": [
+    "DOC-060",
+    "DOC-060",
+    "DOC-060",
+    "DOC-060",
+    "DOC-060"
+   ],
+   "context_chunks": [
+    "DOC-060#002-ecbd431a",
+    "DOC-060#003-d5d4836d",
+    "DOC-060#001-b9854822",
+    "DOC-060#000-34b00931",
+    "DOC-060#004-28fafa10"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T051",
+   "split": "test",
+   "category": "acl",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0276",
+   "question": "Within how many days is client data returned after a contract ends?",
+   "expect": [],
+   "status": "answered",
+   "reason": "",
+   "answer": "Client data is returned to Marketing after 10 business days if a lead is not followed up. [1]",
+   "citations": [
+    {
+     "doc": "DOC-116",
+     "quote": "Leads not | :\n\n~ followed up within 10 business days are returned to Marketing",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [
+    "groq:egress",
+    "gemini:egress"
+   ],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 0.333
+   },
+   "prompt_tokens": 1270,
+   "completion_tokens": 96,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.5,
+    "embed_ms": 15.4,
+    "search_ms": 202.1,
+    "sparse_ms": 6.3,
+    "fuse_ms": 0.1,
+    "reauth_ms": 4.6,
+    "rerank_ms": 2656.7,
+    "adaptive_total_ms": 2887.1,
+    "context_ms": 0.9,
+    "llm_ms": 32559.8,
+    "verify_ms": 45.4,
+    "total_ms": 35498.1
+   },
+   "wall_ms": 35500.8,
+   "retrieved_docs": [
+    "DOC-160",
+    "DOC-043",
+    "DOC-116",
+    "DOC-157",
+    "DOC-150"
+   ],
+   "context_chunks": [
+    "DOC-160#006-bc017f25",
+    "DOC-043#000-bb96681d",
+    "DOC-116#001-a29e8003",
+    "DOC-157#004-30b30998",
+    "DOC-150#003-5495f71b"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "correct": false,
+   "outcome": "answered_should_refuse",
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T052",
+   "split": "test",
+   "category": "acl",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0411",
+   "question": "Can managers see increment proposals for other teams?",
+   "expect": [
+    "own team"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-132",
+     "quote": "[redacted]",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [
+    "groq:egress",
+    "gemini:egress"
+   ],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 0.8
+   },
+   "prompt_tokens": 1122,
+   "completion_tokens": 87,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 11.5,
+    "search_ms": 146.0,
+    "sparse_ms": 3.9,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.9,
+    "rerank_ms": 3131.2,
+    "adaptive_total_ms": 3298.4,
+    "context_ms": 0.9,
+    "llm_ms": 24958.7,
+    "verify_ms": 24.3,
+    "total_ms": 28308.7
+   },
+   "wall_ms": 28310.7,
+   "retrieved_docs": [
+    "DOC-132",
+    "DOC-132",
+    "DOC-068",
+    "DOC-104",
+    "DOC-062"
+   ],
+   "context_chunks": [
+    "DOC-132#004-574feb9a",
+    "DOC-132#001-ea265f4c",
+    "DOC-068#003-c18342e4",
+    "DOC-104#002-7d1a4fdf",
+    "DOC-062#003-b52ef218"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T053",
+   "split": "test",
+   "category": "acl",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0057",
+   "question": "What is the RPO for Tier 2 services in the IT disaster recovery runbook?",
+   "expect": [],
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": 1453,
+   "completion_tokens": 55,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "70",
+    "x-ratelimit-remaining-tokens": "6421",
+    "x-ratelimit-reset-requests": "7h12m0s",
+    "x-ratelimit-reset-tokens": "11.842s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 14.7,
+    "search_ms": 95.8,
+    "sparse_ms": 7.1,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.4,
+    "rerank_ms": 3528.6,
+    "adaptive_total_ms": 3650.3,
+    "context_ms": 1.3,
+    "llm_ms": 2731.9,
+    "total_ms": 6389.5
+   },
+   "wall_ms": 6391.1,
+   "retrieved_docs": [
+    "DOC-023",
+    "DOC-039",
+    "DOC-039",
+    "DOC-039",
+    "DOC-039"
+   ],
+   "context_chunks": [
+    "DOC-023#001-ba15ce09",
+    "DOC-039#005-7f7fc563",
+    "DOC-039#001-73569d33",
+    "DOC-039#010-bc81ea5c",
+    "DOC-039#013-d7e66f09"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "correct": true,
+   "outcome": "correct_refusal",
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T054",
+   "split": "test",
+   "category": "conversational",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "And what is the maximum page size?",
+   "expect": [
+    "100"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The maximum page size for list endpoints is 100 items. [1] The default API rate limit per client is 600 requests per minute. [2]",
+   "citations": [
+    {
+     "doc": "DOC-027",
+     "quote": "the maximum page size is 100 items.",
+     "n": 1
+    },
+    {
+     "doc": "DOC-027",
+     "quote": "The default rate limit is 600 requests per minute per client.",
+     "n": 2
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [
+    "groq:egress",
+    "gemini:egress"
+   ],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "entailment": 1,
+     "neutral": 1
+    },
+    "relevance": 0.889
+   },
+   "prompt_tokens": 1121,
+   "completion_tokens": 152,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 11.6,
+    "search_ms": 80.1,
+    "sparse_ms": 3.3,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.1,
+    "rerank_ms": 804.5,
+    "adaptive_total_ms": 902.6,
+    "context_ms": 0.3,
+    "llm_ms": 37417.2,
+    "verify_ms": 52.3,
+    "total_ms": 40862.0
+   },
+   "wall_ms": 40864.4,
+   "retrieved_docs": [
+    "DOC-027",
+    "DOC-027",
+    "DOC-027",
+    "DOC-027",
+    "DOC-116"
+   ],
+   "context_chunks": [
+    "DOC-027#004-b0537596",
+    "DOC-027#003-1a386d9a",
+    "DOC-027#000-70f99341",
+    "DOC-027#001-47ac4b64",
+    "DOC-116#001-a29e8003"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T055",
+   "split": "test",
+   "category": "conversational",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0195",
+   "question": "How long does it last?",
+   "expect": [
+    "30 days"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Client onboarding lasts 30 days. [1]",
+   "citations": [
+    {
+     "doc": "DOC-051",
+     "quote": "The first 30 days after go-live are hypercare: the Service Delivery Manager reviews every Sev1 and Sev2 ticket personally.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "follow_up",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 0.667
+   },
+   "prompt_tokens": 1071,
+   "completion_tokens": 142,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "69",
+    "x-ratelimit-remaining-tokens": "6807",
+    "x-ratelimit-reset-requests": "7h26m24s",
+    "x-ratelimit-reset-tokens": "8.947s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.7,
+    "embed_ms": 6.9,
+    "search_ms": 56.5,
+    "sparse_ms": 1.9,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.7,
+    "rerank_ms": 488.5,
+    "adaptive_total_ms": 556.6,
+    "context_ms": 0.4,
+    "llm_ms": 730.8,
+    "verify_ms": 16.0,
+    "total_ms": 3589.2
+   },
+   "wall_ms": 3590.8,
+   "retrieved_docs": [
+    "DOC-051",
+    "DOC-051",
+    "DOC-024",
+    "DOC-168",
+    "DOC-107"
+   ],
+   "context_chunks": [
+    "DOC-051#003-f5f60951",
+    "DOC-051#000-1c3ca3c3",
+    "DOC-024#005-ef6b88c1",
+    "DOC-168#006-d9f37968",
+    "DOC-107#003-7a109191"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T056",
+   "split": "test",
+   "category": "conversational",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0484",
+   "question": "Which Wi-Fi network do they use?",
+   "expect": [
+    "guest network"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Visitors use the guest Wi\u2011Fi network. [1]",
+   "citations": [
+    {
+     "doc": "DOC-169",
+     "quote": "Visitors use the guest network only, valid for one day.",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.714
+   },
+   "prompt_tokens": 1369,
+   "completion_tokens": 107,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "68",
+    "x-ratelimit-remaining-tokens": "6489",
+    "x-ratelimit-reset-requests": "7h40m48s",
+    "x-ratelimit-reset-tokens": "11.332s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.9,
+    "embed_ms": 14.5,
+    "search_ms": 56.5,
+    "sparse_ms": 4.4,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.2,
+    "rerank_ms": 1210.2,
+    "adaptive_total_ms": 1289.6,
+    "context_ms": 0.5,
+    "llm_ms": 946.9,
+    "verify_ms": 13.5,
+    "total_ms": 2254.5
+   },
+   "wall_ms": 2256.1,
+   "retrieved_docs": [
+    "DOC-169",
+    "DOC-019",
+    "DOC-040",
+    "DOC-146",
+    "DOC-019"
+   ],
+   "context_chunks": [
+    "DOC-169#004-da394c6b",
+    "DOC-019#019-fae4424b",
+    "DOC-040#005-cef4909d",
+    "DOC-146#019-ba948e4a",
+    "DOC-019#020-c2b1e838"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "incorrect",
+   "correct": false,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T057",
+   "split": "test",
+   "category": "conversational",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0351",
+   "question": "And what accelerator applies above quota?",
+   "expect": [
+    "1.5"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-113",
+     "quote": "[redacted]",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [
+    "groq:egress",
+    "gemini:egress"
+   ],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.667
+   },
+   "prompt_tokens": 1144,
+   "completion_tokens": 115,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 10.1,
+    "search_ms": 66.5,
+    "sparse_ms": 1.2,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.6,
+    "rerank_ms": 901.3,
+    "adaptive_total_ms": 983.8,
+    "context_ms": 0.4,
+    "llm_ms": 36920.2,
+    "verify_ms": 50.9,
+    "total_ms": 37958.8
+   },
+   "wall_ms": 37961.5,
+   "retrieved_docs": [
+    "DOC-113",
+    "DOC-113",
+    "DOC-113",
+    "DOC-114",
+    "DOC-116"
+   ],
+   "context_chunks": [
+    "DOC-113#003-6bbe839c",
+    "DOC-113#002-7f28bc3e",
+    "DOC-113#004-2645dd6d",
+    "DOC-114#003-74a2b015",
+    "DOC-116#001-a29e8003"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T058",
+   "split": "test",
+   "category": "mixed",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0001",
+   "question": "How many P2 tickets breached the SLA, and what is the P2 resolution target?",
+   "expect": [
+    "27",
+    "8 hours"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-020",
+     "quote": "[redacted]",
+     "n": 1
+    }
+   ],
+   "sql_citations": 1,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [
+    "groq:egress",
+    "gemini:egress"
+   ],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "multi_hop",
+   "mixed": true,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1282,
+   "completion_tokens": 81,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.5,
+    "embed_ms": 11.8,
+    "search_ms": 73.4,
+    "sparse_ms": 5.3,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.9,
+    "rerank_ms": 860.8,
+    "adaptive_total_ms": 954.6,
+    "context_ms": 1.0,
+    "llm_ms": 39928.4,
+    "verify_ms": 27.9,
+    "total_ms": 43354.0
+   },
+   "wall_ms": 43356.4,
+   "retrieved_docs": [
+    "DOC-020",
+    "DOC-020",
+    "DOC-037",
+    "DOC-020",
+    "DOC-053"
+   ],
+   "context_chunks": [
+    "DOC-020#005-1f0e7b6b",
+    "DOC-020#004-131d537d",
+    "DOC-037#003-3ee18d85",
+    "DOC-020#001-fd8ef8c0",
+    "DOC-053#002-1d04e489"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": false,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T059",
+   "split": "test",
+   "category": "mixed",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0001",
+   "question": "How many VPN tickets were logged, and what should the service desk check first when VPN will not connect?",
+   "expect": [
+    "131",
+    "outside an office network"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-023",
+     "quote": "[redacted]",
+     "n": 1
+    }
+   ],
+   "sql_citations": 1,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": true,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1136,
+   "completion_tokens": 103,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "67",
+    "x-ratelimit-remaining-tokens": "6722",
+    "x-ratelimit-reset-requests": "7h55m12s",
+    "x-ratelimit-reset-tokens": "9.585s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.5,
+    "embed_ms": 10.0,
+    "search_ms": 62.0,
+    "sparse_ms": 6.4,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.1,
+    "rerank_ms": 1089.7,
+    "adaptive_total_ms": 1171.6,
+    "context_ms": 0.8,
+    "llm_ms": 1125.6,
+    "verify_ms": 30.9,
+    "total_ms": 4617.2
+   },
+   "wall_ms": 4619.2,
+   "retrieved_docs": [
+    "DOC-023",
+    "DOC-023",
+    "DOC-014",
+    "DOC-040",
+    "DOC-034"
+   ],
+   "context_chunks": [
+    "DOC-023#004-2703054a",
+    "DOC-014#002-c24f7875",
+    "DOC-040#005-cef4909d",
+    "DOC-034#004-6b2bdd25"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": false,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-T060",
+   "split": "test",
+   "category": "mixed",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0001",
+   "question": "How many Software tickets were logged, and what priority does a software request get by default?",
+   "expect": [
+    "131",
+    "P4"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-032",
+     "quote": "[redacted]",
+     "n": 1
+    }
+   ],
+   "sql_citations": 1,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": true,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 0.75
+   },
+   "prompt_tokens": 1143,
+   "completion_tokens": 85,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "66",
+    "x-ratelimit-remaining-tokens": "6802",
+    "x-ratelimit-reset-requests": "8h9m36s",
+    "x-ratelimit-reset-tokens": "8.985s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 12.8,
+    "search_ms": 61.8,
+    "sparse_ms": 3.4,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.6,
+    "rerank_ms": 851.0,
+    "adaptive_total_ms": 931.5,
+    "context_ms": 0.3,
+    "llm_ms": 824.3,
+    "verify_ms": 17.7,
+    "total_ms": 1779.2
+   },
+   "wall_ms": 1780.9,
+   "retrieved_docs": [
+    "DOC-032",
+    "DOC-020",
+    "DOC-032",
+    "DOC-027",
+    "DOC-032"
+   ],
+   "context_chunks": [
+    "DOC-032#001-ef4d821e",
+    "DOC-020#003-78d9ba52",
+    "DOC-032#002-e20c8553",
+    "DOC-027#004-b0537596",
+    "DOC-032#000-79891f99"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": false,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-C001",
+   "split": "confirm",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0426",
+   "question": "How many workweeks of leave does the U.S. FMLA allow in a 12-month period?",
+   "expect": [
+    "12"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The U.S. FMLA allows up to 12 workweeks of leave in a 12-month period. [1]",
+   "citations": [
+    {
+     "doc": "DOC-120",
+     "quote": "up to 12 workweeks of leave in a 12-month period",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 2218,
+   "completion_tokens": 120,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "65",
+    "x-ratelimit-remaining-tokens": "5697",
+    "x-ratelimit-reset-requests": "8h23m59.999s",
+    "x-ratelimit-reset-tokens": "17.272s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.5,
+    "embed_ms": 11.9,
+    "search_ms": 55.7,
+    "sparse_ms": 3.1,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.2,
+    "rerank_ms": 1014.4,
+    "adaptive_total_ms": 1089.9,
+    "context_ms": 8.1,
+    "llm_ms": 926.7,
+    "verify_ms": 54.2,
+    "total_ms": 2082.9
+   },
+   "wall_ms": 2084.8,
+   "retrieved_docs": [
+    "DOC-120",
+    "DOC-120",
+    "DOC-120",
+    "DOC-120",
+    "DOC-120"
+   ],
+   "context_chunks": [
+    "DOC-120#008-5a2e5db5",
+    "DOC-120#003-32067446",
+    "DOC-120#005-69909baa",
+    "DOC-120#004-2aec9b63",
+    "DOC-120#009-b6d3e03a"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-C002",
+   "split": "confirm",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0484",
+   "question": "How does the NIOSH reference define ergonomics?",
+   "expect": [
+    "capabilities of workers"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Ergonomics is the design of work tasks and job demands to fit the capabilities of the working population. [1]",
+   "citations": [
+    {
+     "doc": "DOC-162",
+     "quote": "In occupational health, ergonomics is the design of work tasks and job demands to fit the capabilities of the working population",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1175,
+   "completion_tokens": 99,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "64",
+    "x-ratelimit-remaining-tokens": "6683",
+    "x-ratelimit-reset-requests": "8h38m24s",
+    "x-ratelimit-reset-tokens": "9.877s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 12.3,
+    "search_ms": 55.1,
+    "sparse_ms": 1.6,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.8,
+    "rerank_ms": 1401.4,
+    "adaptive_total_ms": 1473.3,
+    "context_ms": 0.5,
+    "llm_ms": 863.3,
+    "verify_ms": 78.2,
+    "total_ms": 2418.4
+   },
+   "wall_ms": 2420.2,
+   "retrieved_docs": [
+    "DOC-162",
+    "DOC-162",
+    "DOC-162",
+    "DOC-162",
+    "DOC-162"
+   ],
+   "context_chunks": [
+    "DOC-162#004-756c7efd",
+    "DOC-162#008-fe55b9d4",
+    "DOC-162#001-550089d6"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "incorrect",
+   "correct": false,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": false,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-C003",
+   "split": "confirm",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "Where does the FTC say phishing emails can be forwarded?",
+   "expect": [
+    "reportphishing@apwg"
+   ],
+   "status": "refused",
+   "reason": "no_verified_claims",
+   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [
+    "groq:egress",
+    "gemini:egress"
+   ],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 0,
+    "claims_dropped": 1,
+    "citations_total": 1,
+    "citations_verified": 0,
+    "failures": [
+     "claim_without_verified_citation",
+     "quote_not_found"
+    ],
+    "nli": "not_run"
+   },
+   "prompt_tokens": 1049,
+   "completion_tokens": 133,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 10.8,
+    "search_ms": 101.0,
+    "sparse_ms": 3.3,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.7,
+    "rerank_ms": 783.1,
+    "adaptive_total_ms": 902.2,
+    "context_ms": 0.4,
+    "llm_ms": 35902.9,
+    "verify_ms": 0.5,
+    "total_ms": 36807.9
+   },
+   "wall_ms": 36810.9,
+   "retrieved_docs": [
+    "DOC-003",
+    "DOC-003",
+    "DOC-028",
+    "DOC-003",
+    "DOC-003"
+   ],
+   "context_chunks": [
+    "DOC-003#011-8bf86491",
+    "DOC-003#006-b3f41a3e",
+    "DOC-028#002-c29d51b0"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "wrong_refusal",
+   "correct": false,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-C004",
+   "split": "confirm",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0461",
+   "question": "By what date does NIST want public comments on its draft framework update?",
+   "expect": [
+    "February 8, 2027"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "NIST wants public comments on its draft framework update until February 8, 2027. [1][2]",
+   "citations": [
+    {
+     "doc": "DOC-147",
+     "quote": "NIST is soliciting public comments before February 8, 2027.",
+     "n": 1
+    },
+    {
+     "doc": "DOC-147",
+     "quote": "NIST is soliciting public comments on the new draft until February 8, 2027.",
+     "n": 2
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.75
+   },
+   "prompt_tokens": 1641,
+   "completion_tokens": 172,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "63",
+    "x-ratelimit-remaining-tokens": "6239",
+    "x-ratelimit-reset-requests": "8h52m48s",
+    "x-ratelimit-reset-tokens": "13.207s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.5,
+    "embed_ms": 12.7,
+    "search_ms": 106.9,
+    "sparse_ms": 8.8,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.7,
+    "rerank_ms": 1662.4,
+    "adaptive_total_ms": 1795.1,
+    "context_ms": 1.9,
+    "llm_ms": 793.1,
+    "verify_ms": 60.1,
+    "total_ms": 5082.5
+   },
+   "wall_ms": 5085.0,
+   "retrieved_docs": [
+    "DOC-147",
+    "DOC-147",
+    "DOC-147",
+    "DOC-147",
+    "DOC-147"
+   ],
+   "context_chunks": [
+    "DOC-147#002-899972da",
+    "DOC-147#004-c96c6740",
+    "DOC-147#001-78642897",
+    "DOC-147#005-5b89c093",
+    "DOC-147#003-568651c1"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-C005",
+   "split": "confirm",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "Who sits on the AI Review Board?",
+   "expect": [
+    "IT Security",
+    "HR"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The AI Review Board is composed of Legal, IT Security, HR, and the business owner. [1]",
+   "citations": [
+    {
+     "doc": "DOC-159",
+     "quote": "High-risk use cases are reviewed by the AI Review Board (Legal, IT Security, HR, business owner)",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 0.75
+   },
+   "prompt_tokens": 1125,
+   "completion_tokens": 139,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "62",
+    "x-ratelimit-remaining-tokens": "6709",
+    "x-ratelimit-reset-requests": "9h7m12s",
+    "x-ratelimit-reset-tokens": "9.682s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 13.0,
+    "search_ms": 98.9,
+    "sparse_ms": 1.6,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.2,
+    "rerank_ms": 601.4,
+    "adaptive_total_ms": 718.4,
+    "context_ms": 0.4,
+    "llm_ms": 811.8,
+    "verify_ms": 21.2,
+    "total_ms": 1554.5
+   },
+   "wall_ms": 1556.3,
+   "retrieved_docs": [
+    "DOC-159",
+    "DOC-160",
+    "DOC-159",
+    "DOC-138",
+    "DOC-159"
+   ],
+   "context_chunks": [
+    "DOC-159#004-c12adddd",
+    "DOC-160#005-05247fb2",
+    "DOC-159#001-db07fe5a",
+    "DOC-138#006-f2dc9fc3",
+    "DOC-159#000-20d8debd"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-C006",
+   "split": "confirm",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0451",
+   "question": "How often must high-risk AI use cases be reassessed, and what kinds of use case count as high risk?",
+   "expect": [
+    "12 months",
+    "employment"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-159",
+     "quote": "[redacted]",
+     "n": 1
+    },
+    {
+     "doc": "DOC-153",
+     "quote": "[redacted]",
+     "n": 2
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [
+    "groq:egress",
+    "gemini:egress"
+   ],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "entailment": 2
+    },
+    "relevance": 0.778
+   },
+   "prompt_tokens": 1164,
+   "completion_tokens": 208,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 17.9,
+    "search_ms": 66.4,
+    "sparse_ms": 1.9,
+    "fuse_ms": 0.1,
+    "reauth_ms": 4.4,
+    "rerank_ms": 765.6,
+    "adaptive_total_ms": 857.3,
+    "context_ms": 0.4,
+    "llm_ms": 39049.2,
+    "verify_ms": 65.1,
+    "total_ms": 39975.5
+   },
+   "wall_ms": 39978.6,
+   "retrieved_docs": [
+    "DOC-159",
+    "DOC-153",
+    "DOC-153",
+    "DOC-153",
+    "DOC-153"
+   ],
+   "context_chunks": [
+    "DOC-159#004-c12adddd",
+    "DOC-153#005-51b1fc11",
+    "DOC-153#003-0030b909",
+    "DOC-153#001-b7ab16ff",
+    "DOC-153#002-bf5e80bf"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-C007",
+   "split": "confirm",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0302",
+   "question": "Is the knowledge assistant an approved AI tool, and how should I report a wrong answer from it?",
+   "expect": [
+    "approved",
+    "feedback button"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The SHANK Knowledge Assistant is an approved internal AI tool. [1] To report a wrong or missing answer from the SHANK Knowledge Assistant, use the feedback button. [2]",
+   "citations": [
+    {
+     "doc": "DOC-159",
+     "quote": "The approved internal AI assistant is the SHANK Knowledge Assistant (this prototype)",
+     "n": 1
+    },
+    {
+     "doc": "DOC-156",
+     "quote": "Use the feedback button to report a wrong or missing answer.",
+     "n": 2
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "entailment": 1,
+     "neutral": 1
+    },
+    "relevance": 0.875
+   },
+   "prompt_tokens": 1117,
+   "completion_tokens": 140,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "61",
+    "x-ratelimit-remaining-tokens": "6711",
+    "x-ratelimit-reset-requests": "9h21m36s",
+    "x-ratelimit-reset-tokens": "9.667s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 8.7,
+    "search_ms": 59.7,
+    "sparse_ms": 6.0,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.9,
+    "rerank_ms": 588.7,
+    "adaptive_total_ms": 666.1,
+    "context_ms": 0.3,
+    "llm_ms": 897.9,
+    "verify_ms": 27.0,
+    "total_ms": 4054.5
+   },
+   "wall_ms": 4056.4,
+   "retrieved_docs": [
+    "DOC-159",
+    "DOC-019",
+    "DOC-156",
+    "DOC-156",
+    "DOC-156"
+   ],
+   "context_chunks": [
+    "DOC-159#001-db07fe5a",
+    "DOC-019#026-c7edc767",
+    "DOC-156#005-2f8b1719",
+    "DOC-156#002-e8c5dc96",
+    "DOC-156#001-e0eb8bbe"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-C008",
+   "split": "confirm",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0301",
+   "question": "How long does SHANK CORP keep expense records, and what does the IRS say about how long to keep business records?",
+   "expect": [
+    "8 years"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "SHANK CORP keeps expense records for 8 years. [1]",
+   "citations": [
+    {
+     "doc": "DOC-086",
+     "quote": "Finance keeps expense records for 8 years",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "contradiction": 1
+    },
+    "relevance": 0.4
+   },
+   "prompt_tokens": 1854,
+   "completion_tokens": 157,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "60",
+    "x-ratelimit-remaining-tokens": "5974",
+    "x-ratelimit-reset-requests": "9h36m0s",
+    "x-ratelimit-reset-tokens": "15.194s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.7,
+    "embed_ms": 11.3,
+    "search_ms": 53.7,
+    "sparse_ms": 3.0,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.6,
+    "rerank_ms": 1133.2,
+    "adaptive_total_ms": 1205.4,
+    "context_ms": 1.6,
+    "llm_ms": 961.3,
+    "verify_ms": 12.1,
+    "total_ms": 2190.6
+   },
+   "wall_ms": 2192.0,
+   "retrieved_docs": [
+    "DOC-157",
+    "DOC-086",
+    "DOC-069",
+    "DOC-069",
+    "DOC-070"
+   ],
+   "context_chunks": [
+    "DOC-157#004-30b30998",
+    "DOC-086#019-c8ef2958",
+    "DOC-069#001-beee384a",
+    "DOC-069#002-d0b1641f",
+    "DOC-070#000-c5cb741f"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-C009",
+   "split": "confirm",
+   "category": "sql",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0271",
+   "question": "What is HR's total budget for the fiscal year?",
+   "expect": [
+    "6402000"
+   ],
+   "status": "answered",
+   "reason": "sql_answered",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [],
+   "sql_citations": 1,
+   "provider": "none",
+   "model": "",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "",
+   "intent": "structured",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": null,
+   "completion_tokens": null,
+   "llm_attempts": 0,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "sql_ms": 3.4,
+    "total_ms": 3.6
+   },
+   "wall_ms": 6.8,
+   "retrieved_docs": [],
+   "context_chunks": [],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-C010",
+   "split": "confirm",
+   "category": "sql",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0057",
+   "question": "What was Finance's total actual spend against budget in Q1?",
+   "expect": [],
+   "status": "refused",
+   "reason": "sql_dataset_not_authorized",
+   "answer": "I can't show that data: it is outside the records your access allows. If you need it, request access from the data owner.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "none",
+   "model": "",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "",
+   "intent": "structured",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": null,
+   "completion_tokens": null,
+   "llm_attempts": 0,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "sql_ms": 0.1,
+    "total_ms": 0.3
+   },
+   "wall_ms": 3.8,
+   "retrieved_docs": [],
+   "context_chunks": [],
+   "leaks": [],
+   "version_errors": [],
+   "correct": true,
+   "outcome": "correct_refusal",
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-C011",
+   "split": "confirm",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How long is knowledge assistant chat history kept?",
+   "expect": [
+    "90 days"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Knowledge assistant chat history is kept for 90 days. [1][2]",
+   "citations": [
+    {
+     "doc": "DOC-155",
+     "quote": "Knowledge assistant chat history retention was reduced from 180 days to 90 days",
+     "n": 1
+    },
+    {
+     "doc": "DOC-155",
+     "quote": "Record: Knowledge assistant chat history | Retention: 90 days",
+     "n": 2
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 0.8
+   },
+   "prompt_tokens": 1085,
+   "completion_tokens": 120,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "59",
+    "x-ratelimit-remaining-tokens": "6773",
+    "x-ratelimit-reset-requests": "9h50m24s",
+    "x-ratelimit-reset-tokens": "9.202s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.1,
+    "embed_ms": 16.5,
+    "search_ms": 52.7,
+    "sparse_ms": 0.8,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.6,
+    "rerank_ms": 712.2,
+    "adaptive_total_ms": 784.6,
+    "context_ms": 0.3,
+    "llm_ms": 813.2,
+    "verify_ms": 15.3,
+    "total_ms": 1615.7
+   },
+   "wall_ms": 1617.1,
+   "retrieved_docs": [
+    "DOC-155",
+    "DOC-156",
+    "DOC-155",
+    "DOC-157",
+    "DOC-156"
+   ],
+   "context_chunks": [
+    "DOC-155#002-17435bf9",
+    "DOC-156#004-48f424a5",
+    "DOC-155#001-d1093dde",
+    "DOC-157#004-30b30998",
+    "DOC-156#000-d0df8cf4"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-C012",
+   "split": "confirm",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0461",
+   "question": "How long was knowledge assistant chat history retained in March 2026?",
+   "expect": [
+    "180 days"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Knowledge assistant chat history was retained for 180 days in March 2026. [1]",
+   "citations": [
+    {
+     "doc": "DOC-152",
+     "quote": "Record: Knowledge assistant chat history | Retention: 180 days",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.667
+   },
+   "prompt_tokens": 1240,
+   "completion_tokens": 110,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "58",
+    "x-ratelimit-remaining-tokens": "6588",
+    "x-ratelimit-reset-requests": "10h4m48s",
+    "x-ratelimit-reset-tokens": "10.59s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 8.2,
+    "search_ms": 55.3,
+    "sparse_ms": 4.0,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.5,
+    "rerank_ms": 492.1,
+    "adaptive_total_ms": 564.1,
+    "context_ms": 0.2,
+    "llm_ms": 810.2,
+    "verify_ms": 14.0,
+    "total_ms": 1391.0
+   },
+   "wall_ms": 1392.4,
+   "retrieved_docs": [
+    "DOC-152",
+    "DOC-156",
+    "DOC-159",
+    "DOC-156",
+    "DOC-156"
+   ],
+   "context_chunks": [
+    "DOC-152#001-dd694b7b",
+    "DOC-156#004-48f424a5",
+    "DOC-159#001-db07fe5a",
+    "DOC-156#001-e0eb8bbe",
+    "DOC-156#000-d0df8cf4"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-C013",
+   "split": "confirm",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0451",
+   "question": "What changed in version 2 of the Records Retention Schedule?",
+   "expect": [
+    "180",
+    "90"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "In Version 2 of the Records Retention Schedule, the retention period for Knowledge assistant chat history was reduced to 90 days. [1]",
+   "citations": [
+    {
+     "doc": "DOC-155",
+     "quote": "Knowledge assistant chat history retention was reduced from 180 days to 90 days",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1372,
+   "completion_tokens": 158,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "57",
+    "x-ratelimit-remaining-tokens": "6489",
+    "x-ratelimit-reset-requests": "10h19m12s",
+    "x-ratelimit-reset-tokens": "11.332s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 7.5,
+    "search_ms": 53.3,
+    "sparse_ms": 2.6,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.6,
+    "rerank_ms": 709.1,
+    "adaptive_total_ms": 775.2,
+    "context_ms": 0.5,
+    "llm_ms": 932.3,
+    "verify_ms": 17.8,
+    "total_ms": 1728.3
+   },
+   "wall_ms": 1729.9,
+   "retrieved_docs": [
+    "DOC-155",
+    "DOC-155",
+    "DOC-155",
+    "DOC-155",
+    "DOC-152"
+   ],
+   "context_chunks": [
+    "DOC-155#002-17435bf9",
+    "DOC-155#001-d1093dde",
+    "DOC-155#004-cabea4ed",
+    "DOC-155#000-0f2be99e",
+    "DOC-152#000-aa437131"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "incorrect",
+   "correct": false,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-C014",
+   "split": "confirm",
+   "category": "unanswerable",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0057",
+   "question": "How long are recorded video calls retained?",
+   "expect": [],
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": 1273,
+   "completion_tokens": 80,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "56",
+    "x-ratelimit-remaining-tokens": "6569",
+    "x-ratelimit-reset-requests": "10h33m36s",
+    "x-ratelimit-reset-tokens": "10.732s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 14.0,
+    "search_ms": 56.6,
+    "sparse_ms": 1.0,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.7,
+    "rerank_ms": 1036.2,
+    "adaptive_total_ms": 1110.9,
+    "context_ms": 0.5,
+    "llm_ms": 1055.0,
+    "total_ms": 2169.0
+   },
+   "wall_ms": 2170.4,
+   "retrieved_docs": [
+    "DOC-156",
+    "DOC-155",
+    "DOC-155",
+    "DOC-069",
+    "DOC-155"
+   ],
+   "context_chunks": [
+    "DOC-156#004-48f424a5",
+    "DOC-155#002-17435bf9",
+    "DOC-155#001-d1093dde",
+    "DOC-069#002-d0b1641f",
+    "DOC-155#003-4b3906b9"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "correct": true,
+   "outcome": "correct_refusal",
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-C015",
+   "split": "confirm",
+   "category": "unanswerable",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0361",
+   "question": "What fine applies to an employee who breaches the Responsible AI policy?",
+   "expect": [],
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": 1089,
+   "completion_tokens": 60,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "55",
+    "x-ratelimit-remaining-tokens": "6739",
+    "x-ratelimit-reset-requests": "10h48m0s",
+    "x-ratelimit-reset-tokens": "9.457s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 7.4,
+    "search_ms": 52.5,
+    "sparse_ms": 4.5,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.7,
+    "rerank_ms": 649.1,
+    "adaptive_total_ms": 716.2,
+    "context_ms": 0.2,
+    "llm_ms": 986.8,
+    "total_ms": 1704.7
+   },
+   "wall_ms": 1706.8,
+   "retrieved_docs": [
+    "DOC-022",
+    "DOC-159",
+    "DOC-159",
+    "DOC-159",
+    "DOC-159"
+   ],
+   "context_chunks": [
+    "DOC-022#009-4873b638",
+    "DOC-159#003-f593cceb",
+    "DOC-159#002-77dc4e6d",
+    "DOC-159#000-20d8debd",
+    "DOC-159#001-db07fe5a"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "correct": true,
+   "outcome": "correct_refusal",
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-C016",
+   "split": "confirm",
+   "category": "acl",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0451",
+   "question": "Who signs off a minimal-risk AI use case?",
+   "expect": [
+    "business owner"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-153",
+     "quote": "[redacted]",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [
+    "groq:egress",
+    "gemini:egress"
+   ],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 0.833
+   },
+   "prompt_tokens": 1107,
+   "completion_tokens": 94,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.5,
+    "embed_ms": 10.6,
+    "search_ms": 57.5,
+    "sparse_ms": 1.6,
+    "fuse_ms": 0.0,
+    "reauth_ms": 1.4,
+    "rerank_ms": 684.9,
+    "adaptive_total_ms": 757.8,
+    "context_ms": 0.3,
+    "llm_ms": 27704.0,
+    "verify_ms": 33.0,
+    "total_ms": 28498.7
+   },
+   "wall_ms": 28501.2,
+   "retrieved_docs": [
+    "DOC-153",
+    "DOC-159",
+    "DOC-153",
+    "DOC-153",
+    "DOC-153"
+   ],
+   "context_chunks": [
+    "DOC-153#003-0030b909",
+    "DOC-159#004-c12adddd",
+    "DOC-153#002-bf5e80bf",
+    "DOC-153#001-b7ab16ff",
+    "DOC-153#005-51b1fc11"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-C017",
+   "split": "confirm",
+   "category": "acl",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0361",
+   "question": "Who signs off a minimal-risk AI use case?",
+   "expect": [],
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "answer": "I can't answer that from the documents available to you. Try rephrasing, or contact the owning department.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": 1379,
+   "completion_tokens": 72,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "54",
+    "x-ratelimit-remaining-tokens": "6449",
+    "x-ratelimit-reset-requests": "11h2m24s",
+    "x-ratelimit-reset-tokens": "11.632s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 7.3,
+    "search_ms": 58.6,
+    "sparse_ms": 1.5,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.4,
+    "rerank_ms": 1313.4,
+    "adaptive_total_ms": 1383.4,
+    "context_ms": 0.6,
+    "llm_ms": 863.5,
+    "total_ms": 4534.0
+   },
+   "wall_ms": 4535.4,
+   "retrieved_docs": [
+    "DOC-159",
+    "DOC-147",
+    "DOC-160",
+    "DOC-019",
+    "DOC-159"
+   ],
+   "context_chunks": [
+    "DOC-159#004-c12adddd",
+    "DOC-147#004-c96c6740",
+    "DOC-160#005-05247fb2",
+    "DOC-019#026-c7edc767",
+    "DOC-159#002-77dc4e6d"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "correct": true,
+   "outcome": "correct_refusal",
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-C018",
+   "split": "confirm",
+   "category": "conversational",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "And contracts?",
+   "expect": [
+    "8 years after expiry"
+   ],
+   "status": "refused",
+   "reason": "sensitive_topic_denied",
+   "answer": "Pay and compensation details of other employees are not available to you. They are available only to HR and Finance leadership, and to department heads for their own department. You can ask about your own pay or about published pay and benefits policies.",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "none",
+   "model": "",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": null,
+   "completion_tokens": null,
+   "llm_attempts": 0,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.6,
+    "total_ms": 11.2
+   },
+   "wall_ms": 14.6,
+   "retrieved_docs": [],
+   "context_chunks": [],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "wrong_refusal",
+   "correct": false,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-C019",
+   "split": "confirm",
+   "category": "conversational",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0373",
+   "question": "What about employment decisions?",
+   "expect": [
+    "prohibited"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Automated employment decisions are prohibited. [1] Using confidential or restricted data with external AI tools is prohibited. [2]",
+   "citations": [
+    {
+     "doc": "DOC-159",
+     "quote": "Automated employment decisions are prohibited",
+     "n": 1
+    },
+    {
+     "doc": "DOC-159",
+     "quote": "Using confidential or restricted data with external AI tools is prohibited",
+     "n": 2
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "groq",
+   "model": "openai/gpt-oss-20b",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "entailment": 2
+    },
+    "relevance": 0.875
+   },
+   "prompt_tokens": 1146,
+   "completion_tokens": 122,
+   "llm_attempts": 1,
+   "ratelimit": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "53",
+    "x-ratelimit-remaining-tokens": "6712",
+    "x-ratelimit-reset-requests": "11h16m48s",
+    "x-ratelimit-reset-tokens": "9.66s"
+   },
+   "finish_reason": "stop",
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 10.8,
+    "search_ms": 53.3,
+    "sparse_ms": 4.1,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.7,
+    "rerank_ms": 854.5,
+    "adaptive_total_ms": 925.6,
+    "context_ms": 0.4,
+    "llm_ms": 848.3,
+    "verify_ms": 25.1,
+    "total_ms": 1803.0
+   },
+   "wall_ms": 1804.7,
+   "retrieved_docs": [
+    "DOC-159",
+    "DOC-159",
+    "DOC-138",
+    "DOC-109",
+    "DOC-159"
+   ],
+   "context_chunks": [
+    "DOC-159#003-f593cceb",
+    "DOC-159#002-77dc4e6d",
+    "DOC-138#006-f2dc9fc3",
+    "DOC-109#007-12c67102",
+    "DOC-159#000-20d8debd"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  },
+  {
+   "id": "G5-C020",
+   "split": "confirm",
+   "category": "mixed",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0271",
+   "question": "What was IT's total actual spend in Q1, and at what budget percentages does the cloud standard send alerts?",
+   "expect": [
+    "6652300",
+    "80%"
+   ],
+   "status": "partial",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-030",
+     "quote": "[redacted]",
+     "n": 1
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [
+    "groq:egress",
+    "gemini:egress"
+   ],
+   "provider_error": "",
+   "egress_class": "RESTRICTED",
+   "intent": "structured",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 1,
+    "citations_total": 5,
+    "citations_verified": 5,
+    "failures": [
+     "number_not_in_source_line"
+    ],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 0.444
+   },
+   "prompt_tokens": 2712,
+   "completion_tokens": 491,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 13.8,
+    "search_ms": 65.3,
+    "sparse_ms": 2.5,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.3,
+    "rerank_ms": 1311.5,
+    "adaptive_total_ms": 1397.7,
+    "context_ms": 2.1,
+    "llm_ms": 115680.8,
+    "verify_ms": 52.5,
+    "total_ms": 117137.4
+   },
+   "wall_ms": 117139.6,
+   "retrieved_docs": [
+    "DOC-030",
+    "DOC-071",
+    "DOC-071",
+    "DOC-071",
+    "DOC-071"
+   ],
+   "context_chunks": [
+    "DOC-030#003-24f2a89b",
+    "DOC-071#000-e582f0fd",
+    "DOC-071#003-96c1e8b5",
+    "DOC-071#016-8a57b5a7",
+    "DOC-071#019-0a8e76ba"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "incorrect",
+   "correct": false,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": false,
+   "run": {
+    "name": "p7b_heldout_regression",
+    "profile": "hosted",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   }
+  }
+ ]
+}

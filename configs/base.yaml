@@ -135,7 +135,7 @@ generation:
   model: "qwen2.5:3b-instruct"
   prompt: "answer_v3"               # P7: v2 -> v3 (local 15/20 -> 17/20, Groq 11/12 = 11/12; docs/experiments/p7)
   quote_repair: false               # P7: implemented + tested; 0/2 rescued on dev, +25 s locally -> off
-  claim_prune_ratio: 0.4            # P7D: drop unasked padding claims (< 40 % of the best claim's coverage); 0 of 36 dev multi-claim answers affected
+  claim_prune_ratio: 0.0            # P7D filter OFF (P7B: removed a correct part of a two-part answer, G5-T020); padding is cosmetic
   min_answer_relevance: 0.2         # ADR 0017; calibrated on exp_016 records (blocks 1 wrong + 1 should-refuse, 0 correct lost)
   num_ctx: 4096
   max_tokens: 512

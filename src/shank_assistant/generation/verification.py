@@ -167,6 +167,12 @@ _OCR_NOISE = frozenset("°¦")
 # :", "L4. 1,500") are ignored on both sides. Letters and digits must still match in order, and a
 # period between two digits (a decimal point) is never ignored.
 _OCR_SOFT = frozenset(":|~_`'\u00b4")
+# Phase 7B: hosted models write typographic hyphens ("one\u2011time", non-breaking hyphen) where
+# the source has "-". Quote matching treats every hyphen/dash/minus code point as "-" (1:1, so the
+# offset map is unchanged). Ingestion normalisation is NOT changed (index stays as built).
+_DASH_FOLD = str.maketrans(
+    dict.fromkeys(map(chr, (0x2010, 0x2011, 0x2012, 0x2015, 0x2212, 0xFE63, 0xFF0D)), "-")
+)
 
 
 def _squash(s: str, ocr: bool = False) -> tuple[str, list[int]]:
@@ -176,7 +182,7 @@ def _squash(s: str, ocr: bool = False) -> tuple[str, list[int]]:
     or table cells differently ("(INRper day)L1INR2,000" vs "(INRper day)\\nL1INR2,000"). Every
     other character (digits and punctuation) must match exactly; case is folded (Phase 7C).
     """
-    folded = s.translate(ASCII_PUNCT)
+    folded = s.translate(ASCII_PUNCT).translate(_DASH_FOLD)
     keep = [i for i, ch in enumerate(folded) if not ch.isspace() and ch not in _OCR_NOISE]
     if ocr:
         keep = [i for i in keep if not _ocr_soft(folded, i)]

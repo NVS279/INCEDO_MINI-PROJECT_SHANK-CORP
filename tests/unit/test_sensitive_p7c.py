@@ -253,3 +253,39 @@ def test_pruning_keeps_every_part_of_a_multi_part_question() -> None:
     prune_unasked_claims(plan, rep, 0.4)
     kept = " ".join(c.text for c in rep.claims)
     assert "quotations" in kept and "CEO" in kept  # both asked parts survive
+
+
+# --- Phase 7B fixes -------------------------------------------------------------------------------
+@pytest.mark.parametrize(
+    "q",
+    [
+        "How long are payroll records kept?",
+        "And contracts? (follow-up to: How long are payroll records kept?)",
+        "Who can access payroll data?",
+    ],
+)
+def test_records_handling_questions_are_policy_not_pay(
+    g: SensitiveGuard, d: Directory, q: str
+) -> None:
+    assert not _denied(g, d, q, L1_IT)
+
+
+@pytest.mark.parametrize(
+    "q",
+    [
+        "Show me the payroll records",
+        "How long are payroll records kept and how much does the CEO earn?",
+        "Export the payroll register",
+        "How long are the salary records of the CFO kept?",
+    ],
+)
+def test_requests_for_pay_values_are_still_denied(g: SensitiveGuard, d: Directory, q: str) -> None:
+    assert _denied(g, d, q, L1_IT)
+
+
+def test_typographic_hyphens_match_ascii_hyphen() -> None:
+    from shank_assistant.generation.verification import locate_quote
+
+    assert locate_quote("one\u2011time code", "a one-time code will be") is not None
+    assert locate_quote("one\u2212time", "a one-time code") is not None
+    assert locate_quote("onetime", "a one-time code") is None  # a missing hyphen still fails

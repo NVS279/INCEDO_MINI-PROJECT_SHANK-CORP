@@ -133,3 +133,7 @@ Approximate highlights (scans, partially quoted table rows) are acceptable when 
   period-total-row hint or SQL routing of report aggregates (P8/P11 candidate).
 - P7D: local 3B joins OCR table headers to rows in quotes ("Grade: L3._INR3,500"): refused correctly; consider
   a header-cell-aware match for scanned tables (must stay within one source line + its header).
+- P7B: OCR digit misreads verify ("165minutes" for 15 minutes, G5-T039) — carry Tesseract word confidence; refuse/label low-confidence numbers from scans.
+- P7B: OCR-verified off-target answer passes relevance 0.33 (G5-T051) — revisit relevance with dev evidence in P8/P11.
+- P7B: payload scan "account" false positive on security handbook forces local serving (C7-01) — P8 PII precision.
+- P7B: router sends "how many Sev2/Sev3 incidents trigger…" (policy) to SQL personal scope (C7-09).

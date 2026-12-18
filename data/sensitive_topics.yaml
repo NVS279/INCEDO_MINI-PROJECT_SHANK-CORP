@@ -124,3 +124,9 @@ departments:                             # code -> display name (and words users
   legal: {name: "Legal", words: ['legal']}
   admin: {name: "Administration", words: ['administration', 'admin', 'facilities']}
   executive: {name: "Executive Office", words: ['executive', 'executive office', 'leadership']}
+
+# Phase 7B: questions about how RECORDS are handled (retention, storage, disposal, who may access,
+# format) are policy questions even when they name a sensitive record type ("How long are payroll
+# records kept?"). Applies only to bulk-record wording, and only when no values are requested.
+records_policy: '\b(?:how long|retention|retain(?:ed)?|kept|keep|stored?|archiv\w*|dispos\w*|destroy\w*|delet\w*|purg\w*|who (?:can|may) (?:access|see|view)|access to|format|backed up|backup)\b'
+value_request: '\b(?:show|list|give|send|share|export|download|print|tell me|what (?:are|is|was|were) the (?:salar|pay|amount|figure|number)|how much|amounts?|figures?|totals?|earn\w*|paid|name[sd]?|who (?:earns|gets|got|received))\b'

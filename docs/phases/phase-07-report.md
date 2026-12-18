@@ -417,3 +417,97 @@ and retrieval p95 is above 2 s (Phase 9). Dev gains do **not** establish hybrid 
 - This is correct verification behaviour, and it is not caused by 7A/7C/7D: it happens with the
   version note on or off, and the matching changes only loosen matching.
 - **Open:** local 3B quote fidelity on OCR tables, and the Silver row-selection error.
+
+---
+# Phase 7B: validation of 7A + 7C + 7D (2026-12-18, 16:15–17:35 IST; zero spend)
+**Run A:** frozen code `d2d7ee0`, hybrid production routing, the same command shape as the Phase 7
+held-out run.
+- `p7b_confirm2`: 12 **unseen** cases, labels human-reviewed by the user.
+- `p7b_heldout_regression`: 80 cases. The held-out set is **exposed**, so this is a
+  post-correction regression run, not an unseen benchmark.
+
+Quota used today: Groq 56 req / 84.5k tokens (app cap 80 / 100k); Gemini 5 / 50. RAM: minimum
+available 3.08 GB; Ollama 2.29 GB, Python 1.67 GB.
+
+## Official results (as measured, unchanged)
+| Metric (held-out 80) | Phase 7 (`heldout_p7`) | **Phase 7B** |
+|---|---|---|
+| Overall correct | 63/80 (78.8 %) | **66/80 (82.5 %)** |
+| Answer correct | 50/65 (76.9 %) | 53/65 (81.5 %) |
+| Wrong refusals | 8/65 (12.3 %) | **4/65 (6.2 %)** |
+| Useful-answer coverage | 57/65 (87.7 %) | 61/65 (93.8 %) |
+| Multi-hop | 11/12 | 10/12 |
+| Refusal correct | 13/15 | 13/15 |
+| SQL + mixed | 12/14 | 13/14 |
+| Citation support accuracy | 45/48 (93.8 %) | 49/53 (92.5 %) |
+| Access / egress leaks | 0 | **0** |
+| Scorer "forbidden string" flag | 0 | **1** (G5-T039, see below) |
+| Latency p50 / p95 | 6.7 s / 42.5 s | **4.1 s** / 44.3 s (hosted p50 2.3 s, local p50 37 s) |
+
+**Unseen confirmation (12):** 9/12. Answers 7/10, refusals 2/2, 0 leaks.
+
+| Case | Result | Cause |
+|---|---|---|
+| C7-03 "password length in 2025" | Answered 14 (Version 4) instead of 12 | Local model; version selection |
+| C7-04 "change between versions" | Wrongly refused | Local model |
+| C7-09 Sev2/Sev3 trigger | Wrongly refused | Router sent it to SQL personal-records scope |
+| C7-08 | Partial | |
+
+**G5-T039 flag.**
+- What happened: the user may read DOC-035, nothing left the machine, and no unauthorised
+  retrieval took place.
+- The answer is **wrong**: Tesseract misread "15 minutes" as "165minutes" in the 2024 scanned
+  SLA, and the 7C OCR-tolerant matching now lets that quote verify. In Phase 7 it was refused.
+- It counts under the scorer's leak bucket because "165" is the case's forbidden string. Recorded
+  as is.
+
+## Per-case changes vs Phase 7
+**Gains (8):**
+- T013, T035, T038 (OCR matching), T037, T043, T054, T055, T059, C011.
+
+**Losses (6), with cause:**
+
+| Case | Cause |
+|---|---|
+| T020 | **The 7D padding filter removed a correct part** of a two-part answer |
+| C018 | **The 7C guard blocked** "How long are payroll records kept? → and contracts?" |
+| T002 | The hosted model wrote U+2011 non-breaking hyphens, so quote matching failed |
+| T051 | The OCR quote now verifies; the off-target answer passed the relevance check at 0.33 |
+| C003 | The local quote joined two non-adjacent sentences; correctly rejected |
+| T056 | The answer said "guest Wi-Fi network"; the scorer expects "guest network". Semantically correct (scorer strictness) |
+
+## Fixes (after Run A; general rules, verified on dev; no threshold tuned on held-out)
+1. `generation.claim_prune_ratio` set to **0 (off)**. Padding removal is cosmetic and lost a
+   correct part.
+2. Sensitive guard:
+   - bulk-record wording about **how records are handled** is policy, not pay. Covered: retention,
+     storage, disposal, access, format.
+   - The exemption applies only when no values are requested.
+   - "Show me the payroll records", "… and how much does the CEO earn?" and named people are still
+     denied (`records_policy` / `value_request` in `data/sensitive_topics.yaml`).
+3. Quote matching folds every Unicode hyphen, dash and minus to "-". This is verification-only;
+   ingestion and the index are unchanged.
+
+**Evidence:**
+- Guard decisions on **793 dev questions**: 0 changed.
+- 8 dev replay sets: identical on every metric.
+- Role test 31/31.
+- 401 unit, security and routing tests pass.
+
+**Post-hoc check of the Run A outputs with the fixes, reported separately and not the official
+score:**
+- Offline replay: held-out **68/80** (T002 and T020 recovered); confirmation unchanged at 9/12.
+- One live rerun of C018: "Contracts are retained for 8 years after the contract expires". The
+  scorer expects the string "8 years after expiry", so it is marked incorrect. Assistant's
+  adjudication: correct. T056 is likewise semantically correct.
+- Assistant-adjudicated held-out (not human-approved): about 70/80.
+
+## Open (not fixed; owners)
+- **OCR digit misreads** (T039) and **OCR-verified off-target answers** (T051). Proposed fix:
+  carry Tesseract per-word confidence and refuse or label low-confidence numbers from scans.
+  Owner: P11 or post-core.
+- **Local 3B version selection and comparisons** (C7-03, C7-04). These are served locally
+  because the payload scan flags handbook text as "account"-like (false positive): Phase 8 PII
+  precision work.
+- **Router sends policy "how many incidents trigger…" questions to SQL** (C7-09): P8/P11.
+- **Unseen 9/12 (n=12, wide uncertainty)** remains below the 85 % target.
