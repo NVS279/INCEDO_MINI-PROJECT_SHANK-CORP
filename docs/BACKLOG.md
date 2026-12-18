@@ -129,3 +129,7 @@ Approximate highlights (scans, partially quoted table rows) are acceptable when 
 - Sensitive-topic phrasings: extend `data/sensitive_topics.yaml` from live logs; add a "who reports
   to X" directory lookup.
 - Hosted serving shares the free quota with Phase 7B; run 7B before heavy demo use.
+- P7D: Silver H1 attainment (G5-R062) answered from the wrong row by both local and hosted models; needs a
+  period-total-row hint or SQL routing of report aggregates (P8/P11 candidate).
+- P7D: local 3B joins OCR table headers to rows in quotes ("Grade: L3._INR3,500"): refused correctly; consider
+  a header-cell-aware match for scanned tables (must stay within one source line + its header).

@@ -1,5 +1,5 @@
 # PROJECT STATE (read first each session; keep ≤ 60 lines)
-**Current phase:** 7C (2026-12-18, user-approved plan after live test). Phase 7 = NOT APPROVED;
+**Current phase:** 7D done after 7C (2026-12-18, user-approved plan after live test). Phase 7 = NOT APPROVED;
 7A + 7C done: sensitive-topic guard + "about me" (ADR 0026; role test 11/30 -> 31/31), case/OCR
 tolerant quote matching (version fixtures 14/15), warm local model + hybrid fast path (local
 32-35 s, hosted 3.9-5.3 s). **Next: Phase 7B** (`docs/experiments/p7/PHASE_7B_PLAN.md`) after the
@@ -29,6 +29,7 @@ P7 used Groq 69 req/98,992 tok, Gemini 49, OpenRouter 12 (UTC day 2026-12-17). K
 - Corpus 180 items (178 published + DOC-097/117 quarantined). Eval: FROZEN `data/eval/golden_p5.yaml` (200: dev 120 / test 60 / confirm 20) + the 145 exposed cases as regression suite.
 - P7A: `context.version_notes` on; bare year = calendar range; version refs → compare mode; `generation.think` (qwen3 only).
 - P7C: `guardrails/sensitive.py` + `data/sensitive_topics.yaml` (who may learn what about whom); `generation/profile_answer.py` (about me, directory heads, personalised policy); quote match case-insensitive, OCR glyphs ignored for scans; `generation.serve_keep_alive: 10m` (API).
+- P7D (14:50–15:15 IST, 1 h approved): `generation.claim_prune_ratio: 0.4` drops unasked padding claims (0 change on 8 dev replay sets); stricter answer-level threshold measured and rejected (would cost correct answers, catches none). Live PDF re-run in report; open: Silver H1 attainment row error (G5-R062), local 3B OCR-table quotes. Elapsed total ≈ 13.6 h of 20 h.
 - Verification (ADR 0024 + 7A addendum): claim form, absence claims, numbers, unit-bound, entity/relabel, range, local NLI deberta-v3-xsmall ONNX (contradiction ≥0.8 drops; negation needs entailment ≥0.5). Quote repair, part-coverage note, decomposition: off.
 - Ollama: start manually (RUNBOOK); stopped after runs. Never run `ollama list` first.
 

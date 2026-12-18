@@ -18,7 +18,7 @@ from shank_assistant.app.container import App
 from shank_assistant.evaluation.golden import Case
 from shank_assistant.evaluation.p7_eval import score
 from shank_assistant.evaluation.runner import _leaks
-from shank_assistant.generation.answer_service import answer_relevance
+from shank_assistant.generation.answer_service import answer_relevance, prune_unasked_claims
 from shank_assistant.generation.verification import NliScorer, parse_draft, verify
 from shank_assistant.query.plan import understand
 from shank_assistant.retrieval.dense import Evidence
@@ -53,6 +53,8 @@ def replay(
                      nli=nli, contradiction_threshold=contradiction_threshold,
                      context_dates=tuple(d.isoformat() for d in (plan.scope.as_of,
                                          plan.scope.range_start) if d is not None))  # fmt: skip
+        if rep.claims:  # same post-verification steps as the live service (Phase 7D)
+            prune_unasked_claims(plan, rep, app.settings.generation.claim_prune_ratio)
         rel = answer_relevance(plan.standalone, rep, plan.expansions) if rep.claims else 0.0
         if not rep.claims or rel < min_relevance:
             why = "no_verified_claims" if not rep.claims else "off_target_answer"

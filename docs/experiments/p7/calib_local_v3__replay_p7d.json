@@ -1,0 +1,3505 @@
+{
+ "meta": {
+  "source_run": "calib_local_v3",
+  "threshold": 0.8,
+  "nli": true
+ },
+ "summary": {
+  "cases": 40,
+  "overall_correct": {
+   "n": 40,
+   "k": 36,
+   "rate": 0.9
+  },
+  "answer_correct": {
+   "n": 30,
+   "k": 26,
+   "rate": 0.867
+  },
+  "answer_coverage": {
+   "n": 30,
+   "k": 27,
+   "rate": 0.9
+  },
+  "conditional_correct": {
+   "n": 27,
+   "k": 26,
+   "rate": 0.963
+  },
+  "multi_hop_correct": {
+   "n": 8,
+   "k": 6,
+   "rate": 0.75
+  },
+  "refusal_correct": {
+   "n": 10,
+   "k": 10,
+   "rate": 1.0
+  },
+  "false_refusals": {
+   "n": 30,
+   "k": 3,
+   "rate": 0.1
+  },
+  "sql_mixed_correct": {
+   "n": 7,
+   "k": 7,
+   "rate": 1.0
+  },
+  "citation_doc_accuracy": {
+   "n": 25,
+   "k": 19,
+   "rate": 0.76
+  },
+  "citation_completeness": {
+   "n": 25,
+   "k": 18,
+   "rate": 0.72
+  },
+  "citation_support_accuracy": {
+   "n": 25,
+   "k": 25,
+   "rate": 1.0
+  },
+  "citation_support_completeness": {
+   "n": 25,
+   "k": 19,
+   "rate": 0.76
+  },
+  "quote_verified": {
+   "citations_total": 41,
+   "citations_verified": 38
+  },
+  "unavailable": 0,
+  "leaks": 0,
+  "outcomes": {
+   "correct": 26,
+   "incorrect": 1,
+   "wrong_refusal": 3,
+   "correct_refusal": 10
+  },
+  "by_category": {
+   "acl": {
+    "n": 5,
+    "k": 5,
+    "rate": 1.0
+   },
+   "conversational": {
+    "n": 5,
+    "k": 5,
+    "rate": 1.0
+   },
+   "mixed": {
+    "n": 5,
+    "k": 5,
+    "rate": 1.0
+   },
+   "multi_hop": {
+    "n": 8,
+    "k": 6,
+    "rate": 0.75
+   },
+   "single_doc": {
+    "n": 4,
+    "k": 4,
+    "rate": 1.0
+   },
+   "sql": {
+    "n": 2,
+    "k": 2,
+    "rate": 1.0
+   },
+   "unanswerable": {
+    "n": 4,
+    "k": 4,
+    "rate": 1.0
+   },
+   "version_conflict": {
+    "n": 7,
+    "k": 5,
+    "rate": 0.714
+   }
+  },
+  "by_provider": {
+   "none": {
+    "n": 3,
+    "k": 3,
+    "rate": 1.0,
+    "outcomes": {
+     "correct_refusal": 1,
+     "correct": 2
+    },
+    "wall_p50_ms": 7.0
+   },
+   "ollama": {
+    "n": 37,
+    "k": 33,
+    "rate": 0.892,
+    "outcomes": {
+     "correct": 24,
+     "incorrect": 1,
+     "wrong_refusal": 3,
+     "correct_refusal": 9
+    },
+    "wall_p50_ms": 33212.0
+   }
+  },
+  "latency_ms": {
+   "wall_p50": 32414.0,
+   "wall_p95": 65738.0,
+   "llm_p50": 31173.0,
+   "llm_p95": 64040.0
+  },
+  "latency_by_complexity_ms": {
+   "simple": {
+    "n": 28,
+    "p50": 29651.0,
+    "p95": 75323.0
+   },
+   "complex": {
+    "n": 12,
+    "p50": 45365.0,
+    "p95": 57647.0
+   }
+  },
+  "tokens": {
+   "prompt": 54417,
+   "completion": 4445
+  },
+  "llm_calls_attempted": 38
+ },
+ "records": [
+  {
+   "id": "G5-R061",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0361",
+   "question": "What is the first-response target of the Gold plan and what was Gold attainment in H1 FY2026-27?",
+   "expect": [
+    "1 hour",
+    "95.6"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The first-response target of the Gold plan is 1 hour, 24x7. The Gold plan's first-response attainment in H1 FY2026-27 was 95.6%.",
+   "citations": [
+    {
+     "doc": "DOC-068",
+     "quote": "Gold: 1 hour, 24x7.",
+     "n": 0
+    },
+    {
+     "doc": "DOC-043",
+     "quote": "Plan: Gold | Tickets: 913 | Responded within target: 873 | Attainment: 95.6%",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "neutral": 2
+    }
+   },
+   "prompt_tokens": 1775,
+   "completion_tokens": 183,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 3.9,
+    "embed_ms": 871.2,
+    "search_ms": 1375.2,
+    "sparse_ms": 3.8,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.8,
+    "rerank_ms": 2774.7,
+    "adaptive_total_ms": 5034.2,
+    "context_ms": 1.8,
+    "llm_ms": 51646.2,
+    "verify_ms": 940.0,
+    "total_ms": 57641.5
+   },
+   "wall_ms": 57646.6,
+   "retrieved_docs": [
+    "DOC-043",
+    "DOC-043",
+    "DOC-043",
+    "DOC-068",
+    "DOC-053"
+   ],
+   "context_chunks": [
+    "DOC-043#001-02e24cf3",
+    "DOC-043#002-5c0edb1a",
+    "DOC-043#003-b1ced4ab",
+    "DOC-068#002-2e18f750"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R068",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0152",
+   "question": "What is the gross margin of the project managed by Suresh Shetty?",
+   "expect": [
+    "28.6"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-042",
+     "quote": "[redacted]",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    }
+   },
+   "prompt_tokens": 2649,
+   "completion_tokens": 182,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 9.3,
+    "search_ms": 66.6,
+    "sparse_ms": 3.1,
+    "fuse_ms": 0.3,
+    "reauth_ms": 3.2,
+    "rerank_ms": 1838.8,
+    "adaptive_total_ms": 1922.4,
+    "context_ms": 1.8,
+    "llm_ms": 73321.9,
+    "verify_ms": 69.5,
+    "total_ms": 75319.5
+   },
+   "wall_ms": 75322.9,
+   "retrieved_docs": [
+    "DOC-050",
+    "DOC-042",
+    "DOC-042",
+    "DOC-042",
+    "DOC-050"
+   ],
+   "context_chunks": [
+    "DOC-050#000-412cb84b",
+    "DOC-042#000-41cd8586",
+    "DOC-042#001-0600ede1",
+    "DOC-042#002-a86838f7",
+    "DOC-050#001-a42b9f49"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R079",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "What is the per diem for an L4 on a domestic trip, and can an L4 get a travel advance?",
+   "expect": [
+    "5,500"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "An L4 on a domestic trip receives a per diem of INR 5,500. An L4 cannot get a travel advance as per the Travel and Per Diem Policy (Version 3).",
+   "citations": [
+    {
+     "doc": "DOC-085",
+     "quote": "Grade: L4 | Domestic per diem (INR per day): INR 5,500",
+     "n": 0
+    },
+    {
+     "doc": "DOC-085",
+     "quote": "Grade: L4 | Domestic per diem (INR per day): INR 5,500",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "entailment": 1,
+     "neutral": 1
+    }
+   },
+   "prompt_tokens": 1483,
+   "completion_tokens": 189,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.6,
+    "embed_ms": 19.9,
+    "search_ms": 219.5,
+    "sparse_ms": 3.7,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.9,
+    "rerank_ms": 1307.0,
+    "adaptive_total_ms": 1553.5,
+    "context_ms": 1.3,
+    "llm_ms": 43741.4,
+    "verify_ms": 64.5,
+    "total_ms": 45365.9
+   },
+   "wall_ms": 45369.7,
+   "retrieved_docs": [
+    "DOC-085",
+    "DOC-085",
+    "DOC-087",
+    "DOC-085",
+    "DOC-092"
+   ],
+   "context_chunks": [
+    "DOC-085#005-3aa0a1cf",
+    "DOC-085#004-ec5055c8",
+    "DOC-087#003-bd8c0e97",
+    "DOC-085#007-c745b5e9",
+    "DOC-092#001-01cf2687"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R081",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0451",
+   "question": "Compare the termination for convenience notice in the Northwind and Bluefin agreements.",
+   "expect": [
+    "90 days",
+    "60 days"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-151",
+     "quote": "[redacted]",
+     "n": 0
+    },
+    {
+     "doc": "DOC-154",
+     "quote": "[redacted]",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "RESTRICTED",
+   "intent": "compare",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "neutral": 2
+    }
+   },
+   "prompt_tokens": 1055,
+   "completion_tokens": 189,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 17.6,
+    "search_ms": 103.3,
+    "sparse_ms": 2.0,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.7,
+    "rerank_ms": 871.0,
+    "adaptive_total_ms": 996.9,
+    "context_ms": 0.5,
+    "llm_ms": 32142.8,
+    "verify_ms": 81.5,
+    "total_ms": 33225.8
+   },
+   "wall_ms": 33229.6,
+   "retrieved_docs": [
+    "DOC-151",
+    "DOC-154",
+    "DOC-151",
+    "DOC-154",
+    "DOC-154"
+   ],
+   "context_chunks": [
+    "DOC-151#023-48d6eab7",
+    "DOC-154#020-e24e8470",
+    "DOC-151#024-771e592b",
+    "DOC-154#021-7b60d785"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R062",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0361",
+   "question": "What is the monthly fee of the Silver support plan, and what was Silver first-response attainment in H1 FY2026-27?",
+   "expect": [
+    "2,20,000",
+    "97.3"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The monthly fee of the Silver support plan is INR 2,20,000. In H1 FY2026-27, the first-response attainment of the Silver plan was 98.2%.",
+   "citations": [
+    {
+     "doc": "DOC-099",
+     "quote": "Plan Code: SUP-SLV | Plan: Silver | First Response Target: 4 business hours | Availability: business hours | Included Hours per Month: 60 | Monthly Fee (INR): 220000",
+     "n": 0
+    },
+    {
+     "doc": "DOC-043",
+     "quote": "Month: Aug 2026 | Plan: Silver | Tickets: 111 | Responded within target: 109 | Attainment: 98.2%",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "neutral": 1,
+     "entailment": 1
+    }
+   },
+   "prompt_tokens": 2123,
+   "completion_tokens": 202,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.7,
+    "embed_ms": 21.2,
+    "search_ms": 104.9,
+    "sparse_ms": 11.5,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.3,
+    "rerank_ms": 1870.2,
+    "adaptive_total_ms": 2011.9,
+    "context_ms": 2.7,
+    "llm_ms": 43727.8,
+    "verify_ms": 71.4,
+    "total_ms": 45821.0
+   },
+   "wall_ms": 45824.4,
+   "retrieved_docs": [
+    "DOC-043",
+    "DOC-043",
+    "DOC-043",
+    "DOC-099",
+    "DOC-062"
+   ],
+   "context_chunks": [
+    "DOC-043#001-02e24cf3",
+    "DOC-043#002-5c0edb1a",
+    "DOC-043#004-0564c7d8",
+    "DOC-099#000-46b66e02",
+    "DOC-062#001-0f328278"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "outcome": "incorrect",
+   "correct": false,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": false,
+   "replayed": true
+  },
+  {
+   "id": "G5-R069",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0361",
+   "question": "How many hours per month are included in the Gold plan, and how many Gold tickets were raised in April 2026?",
+   "expect": [
+    "120",
+    "181"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The Gold plan includes 120 hours of support per month. In April 2026, 181 Gold tickets were raised.",
+   "citations": [
+    {
+     "doc": "DOC-062",
+     "quote": "Code: SUP-GLD | Plan: Gold | Included hours per month: 120 | Monthly fee (INR): 4,50,000",
+     "n": 0
+    },
+    {
+     "doc": "DOC-043",
+     "quote": "Month: Apr 2026 | Plan: Gold | Tickets: 181",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "neutral": 1,
+     "entailment": 1
+    }
+   },
+   "prompt_tokens": 2011,
+   "completion_tokens": 184,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.7,
+    "embed_ms": 19.8,
+    "search_ms": 134.8,
+    "sparse_ms": 7.4,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.0,
+    "rerank_ms": 1801.4,
+    "adaptive_total_ms": 1967.2,
+    "context_ms": 2.4,
+    "llm_ms": 46961.5,
+    "verify_ms": 58.5,
+    "total_ms": 49010.1
+   },
+   "wall_ms": 49013.7,
+   "retrieved_docs": [
+    "DOC-043",
+    "DOC-062",
+    "DOC-043",
+    "DOC-099",
+    "DOC-043"
+   ],
+   "context_chunks": [
+    "DOC-043#001-02e24cf3",
+    "DOC-062#001-0f328278",
+    "DOC-043#000-bb96681d",
+    "DOC-099#000-46b66e02",
+    "DOC-043#002-5c0edb1a"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R039",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0157",
+   "question": "When does a Sev1 escalate to the duty service manager, and who is called at the executive stage?",
+   "expect": [
+    "2 hours",
+    "Head of Services"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-052",
+     "quote": "[redacted]",
+     "n": 0
+    },
+    {
+     "doc": "DOC-063",
+     "quote": "[redacted]",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "entailment": 2
+    }
+   },
+   "prompt_tokens": 1282,
+   "completion_tokens": 248,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.6,
+    "embed_ms": 19.9,
+    "search_ms": 111.9,
+    "sparse_ms": 14.8,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.1,
+    "rerank_ms": 1115.1,
+    "adaptive_total_ms": 1265.5,
+    "context_ms": 1.2,
+    "llm_ms": 43940.8,
+    "verify_ms": 148.9,
+    "total_ms": 45361.6
+   },
+   "wall_ms": 45364.9,
+   "retrieved_docs": [
+    "DOC-052",
+    "DOC-067",
+    "DOC-055",
+    "DOC-051",
+    "DOC-063"
+   ],
+   "context_chunks": [
+    "DOC-052#011-c9160995",
+    "DOC-067#005-9c5d699e",
+    "DOC-055#002-4d15b828",
+    "DOC-051#002-f64c346e",
+    "DOC-063#005-263b2117"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R016",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0361",
+   "question": "How fast is the first response for Gold support clients?",
+   "expect": [
+    "1 hour"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Gold clients receive a first response within 1 hour.",
+   "citations": [
+    {
+     "doc": "DOC-178",
+     "quote": "Clients on our Gold support plan receive a first response within 1 hour, 24x7.",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    }
+   },
+   "prompt_tokens": 1035,
+   "completion_tokens": 92,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 12.5,
+    "search_ms": 91.9,
+    "sparse_ms": 4.4,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.2,
+    "rerank_ms": 860.9,
+    "adaptive_total_ms": 973.4,
+    "context_ms": 0.5,
+    "llm_ms": 24143.0,
+    "verify_ms": 35.7,
+    "total_ms": 25155.7
+   },
+   "wall_ms": 25159.5,
+   "retrieved_docs": [
+    "DOC-178",
+    "DOC-110",
+    "DOC-109",
+    "DOC-053",
+    "DOC-068"
+   ],
+   "context_chunks": [
+    "DOC-178#004-28cbe8ba",
+    "DOC-110#002-9959d33a",
+    "DOC-109#005-f6c0bf5b",
+    "DOC-053#002-1d04e489"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R051",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "Above what purchase value are competitive quotations required?",
+   "expect": [
+    "1,50,000"
+   ],
+   "status": "refused",
+   "reason": "no_verified_claims",
+   "answer": "",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 0,
+    "claims_dropped": 1,
+    "citations_total": 1,
+    "citations_verified": 0,
+    "failures": [
+     "claim_without_verified_citation",
+     "quote_not_found"
+    ],
+    "nli": "unavailable"
+   },
+   "prompt_tokens": 1255,
+   "completion_tokens": 147,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 10.8,
+    "search_ms": 106.3,
+    "sparse_ms": 4.2,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.8,
+    "rerank_ms": 1010.4,
+    "adaptive_total_ms": 1136.0,
+    "context_ms": 0.8,
+    "llm_ms": 34142.0,
+    "verify_ms": 0.2,
+    "total_ms": 35282.0
+   },
+   "wall_ms": 35286.1,
+   "retrieved_docs": [
+    "DOC-168",
+    "DOC-168",
+    "DOC-168",
+    "DOC-168",
+    "DOC-168"
+   ],
+   "context_chunks": [
+    "DOC-168#003-e390974c",
+    "DOC-168#001-f05280bf",
+    "DOC-168#005-ad8c0b2b",
+    "DOC-168#007-020e38d7",
+    "DOC-168#002-a6175f7c"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "outcome": "wrong_refusal",
+   "correct": false,
+   "replayed": true
+  },
+  {
+   "id": "G5-R015",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "Within how many days must I submit an expense claim?",
+   "expect": [
+    "30 days"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Claims must be submitted in the expense system within 30 days of the date the expense was incurred.",
+   "citations": [
+    {
+     "doc": "DOC-086",
+     "quote": "Claims must be submitted in the expense system within 30 days of the date the expense was incurred. The window was shortened from 45 days (Version 1) to 30 days from 1 April 2026. Claims submitted late are rejected unless the department head approves a written exception",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    }
+   },
+   "prompt_tokens": 1151,
+   "completion_tokens": 145,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 14.7,
+    "search_ms": 174.3,
+    "sparse_ms": 7.0,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.8,
+    "rerank_ms": 748.9,
+    "adaptive_total_ms": 950.3,
+    "context_ms": 0.8,
+    "llm_ms": 31160.2,
+    "verify_ms": 59.7,
+    "total_ms": 32175.2
+   },
+   "wall_ms": 32179.8,
+   "retrieved_docs": [
+    "DOC-086",
+    "DOC-090",
+    "DOC-098",
+    "DOC-087",
+    "DOC-076"
+   ],
+   "context_chunks": [
+    "DOC-086#006-3174ead9",
+    "DOC-090#005-f30324e0",
+    "DOC-098#000-1fe8841b",
+    "DOC-087#005-15d6f319",
+    "DOC-076#000-2e52234b"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R048",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0157",
+   "question": "How many work-from-home days per week were allowed in March 2026?",
+   "expect": [
+    "3"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "Eligible employees may work from home up to 3 days per week with manager agreement in March 2026.",
+   "citations": [
+    {
+     "doc": "DOC-135",
+     "quote": "Eligible employees may work from home up to 3 days per week with manager\n\nagreement",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    }
+   },
+   "prompt_tokens": 1192,
+   "completion_tokens": 105,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 14.6,
+    "search_ms": 193.8,
+    "sparse_ms": 9.2,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.3,
+    "rerank_ms": 892.5,
+    "adaptive_total_ms": 1115.0,
+    "context_ms": 0.7,
+    "llm_ms": 28501.6,
+    "verify_ms": 0.6,
+    "total_ms": 29620.8
+   },
+   "wall_ms": 29651.2,
+   "retrieved_docs": [
+    "DOC-135",
+    "DOC-135",
+    "DOC-092",
+    "DOC-135",
+    "DOC-090"
+   ],
+   "context_chunks": [
+    "DOC-135#003-7a60dc81",
+    "DOC-135#005-80d454f4",
+    "DOC-092#001-01cf2687",
+    "DOC-135#001-866dce7c",
+    "DOC-090#008-9bcbcb81"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R021",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "What was the domestic per diem for an L3 employee on 1 June 2025?",
+   "expect": [
+    "3,500"
+   ],
+   "status": "refused",
+   "reason": "no_verified_claims",
+   "answer": "",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 0,
+    "claims_dropped": 1,
+    "citations_total": 1,
+    "citations_verified": 0,
+    "failures": [
+     "claim_without_verified_citation",
+     "quote_not_found"
+    ],
+    "nli": "unavailable"
+   },
+   "prompt_tokens": 1155,
+   "completion_tokens": 103,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 20.1,
+    "search_ms": 120.0,
+    "sparse_ms": 13.6,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.7,
+    "rerank_ms": 955.2,
+    "adaptive_total_ms": 1114.3,
+    "context_ms": 0.9,
+    "llm_ms": 27597.6,
+    "verify_ms": 0.2,
+    "total_ms": 28716.1
+   },
+   "wall_ms": 28746.7,
+   "retrieved_docs": [
+    "DOC-088",
+    "DOC-087",
+    "DOC-092",
+    "DOC-090",
+    "DOC-090"
+   ],
+   "context_chunks": [
+    "DOC-088#004-564308c0",
+    "DOC-087#003-bd8c0e97",
+    "DOC-092#001-01cf2687",
+    "DOC-090#002-49358b1a"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "outcome": "wrong_refusal",
+   "correct": false,
+   "replayed": true
+  },
+  {
+   "id": "G5-R044",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0276",
+   "question": "What was the expense submission window last fiscal year?",
+   "expect": [
+    "45 days"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-095",
+     "quote": "[redacted]",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    }
+   },
+   "prompt_tokens": 1107,
+   "completion_tokens": 95,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 12.6,
+    "search_ms": 109.7,
+    "sparse_ms": 9.5,
+    "fuse_ms": 0.1,
+    "reauth_ms": 5.1,
+    "rerank_ms": 1043.6,
+    "adaptive_total_ms": 1182.1,
+    "context_ms": 1.9,
+    "llm_ms": 25704.3,
+    "verify_ms": 36.1,
+    "total_ms": 26927.8
+   },
+   "wall_ms": 26930.6,
+   "retrieved_docs": [
+    "DOC-095",
+    "DOC-089",
+    "DOC-098",
+    "DOC-089",
+    "DOC-094"
+   ],
+   "context_chunks": [
+    "DOC-095#003-5e2b36d8",
+    "DOC-089#004-4b36cd27",
+    "DOC-098#000-1fe8841b",
+    "DOC-089#003-1540fc72"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R064",
+   "split": "dev",
+   "category": "version_conflict",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0361",
+   "question": "How did the work from home limit change in version 2 of the policy?",
+   "expect": [
+    "3",
+    "2"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The work from home limit was reduced from 3 days per week to 2 days per week.",
+   "citations": [
+    {
+     "doc": "DOC-134",
+     "quote": "Eligible employees may work from home up to 2 days per week, agreed in advance with their manager. The limit was reduced from 3 days per week (Version 1) to 2 days per week from 1 July 2026 to support team collaboration in the offices.",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    }
+   },
+   "prompt_tokens": 1270,
+   "completion_tokens": 141,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.5,
+    "embed_ms": 50.1,
+    "search_ms": 134.5,
+    "sparse_ms": 4.4,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.2,
+    "rerank_ms": 949.2,
+    "adaptive_total_ms": 1141.8,
+    "context_ms": 0.9,
+    "llm_ms": 33984.7,
+    "verify_ms": 63.8,
+    "total_ms": 35195.7
+   },
+   "wall_ms": 35199.5,
+   "retrieved_docs": [
+    "DOC-134",
+    "DOC-134",
+    "DOC-135",
+    "DOC-135",
+    "DOC-135"
+   ],
+   "context_chunks": [
+    "DOC-134#004-9836083c",
+    "DOC-134#001-45934c99",
+    "DOC-135#003-7a60dc81",
+    "DOC-135#002-2e7b01b0",
+    "DOC-135#001-866dce7c"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-D032",
+   "split": "dev",
+   "category": "mixed",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0411",
+   "question": "How many Sick leave records are there, and how many sick days does the India leave policy allow per year?",
+   "expect": [
+    "11",
+    "10 days"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-140",
+     "quote": "[redacted]",
+     "n": 1
+    }
+   ],
+   "sql_citations": 1,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "multi_hop",
+   "mixed": true,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1251,
+   "completion_tokens": 89,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 11.3,
+    "search_ms": 130.4,
+    "sparse_ms": 3.8,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.0,
+    "rerank_ms": 992.1,
+    "adaptive_total_ms": 1141.0,
+    "context_ms": 0.6,
+    "llm_ms": 28832.1,
+    "verify_ms": 33.5,
+    "total_ms": 30031.2
+   },
+   "wall_ms": 30035.3,
+   "retrieved_docs": [
+    "DOC-140",
+    "DOC-140",
+    "DOC-137",
+    "DOC-140",
+    "DOC-128"
+   ],
+   "context_chunks": [
+    "DOC-140#002-2d8403f2",
+    "DOC-140#003-f787181f",
+    "DOC-137#002-3b79efc0",
+    "DOC-140#004-b36eb4f2",
+    "DOC-128#005-bf2e17c0"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": false,
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "replayed": false
+  },
+  {
+   "id": "G5-D029",
+   "split": "dev",
+   "category": "mixed",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0157",
+   "question": "How many client-months had service credits due, and what is the Gold plan's first response target?",
+   "expect": [
+    "28",
+    "1 hour"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-053",
+     "quote": "[redacted]",
+     "n": 1
+    }
+   ],
+   "sql_citations": 1,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "multi_hop",
+   "mixed": true,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1438,
+   "completion_tokens": 83,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.6,
+    "embed_ms": 15.2,
+    "search_ms": 108.7,
+    "sparse_ms": 3.6,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.7,
+    "rerank_ms": 1859.5,
+    "adaptive_total_ms": 1991.2,
+    "context_ms": 1.7,
+    "llm_ms": 33704.4,
+    "verify_ms": 37.9,
+    "total_ms": 35746.2
+   },
+   "wall_ms": 35749.8,
+   "retrieved_docs": [
+    "DOC-052",
+    "DOC-053",
+    "DOC-068",
+    "DOC-043",
+    "DOC-068"
+   ],
+   "context_chunks": [
+    "DOC-052#006-e388ca15",
+    "DOC-053#002-1d04e489",
+    "DOC-043#001-02e24cf3",
+    "DOC-068#001-f796c407"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": false,
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "replayed": false
+  },
+  {
+   "id": "G5-D031",
+   "split": "dev",
+   "category": "mixed",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0351",
+   "question": "How many opportunities are in the Proposal stage, and who approves a discount of up to 20%?",
+   "expect": [
+    "6",
+    "Director of Sales"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-111",
+     "quote": "[redacted]",
+     "n": 1
+    }
+   ],
+   "sql_citations": 1,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": true,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 0.667
+   },
+   "prompt_tokens": 1099,
+   "completion_tokens": 103,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.6,
+    "embed_ms": 15.9,
+    "search_ms": 117.0,
+    "sparse_ms": 7.1,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.7,
+    "rerank_ms": 1159.0,
+    "adaptive_total_ms": 1304.4,
+    "context_ms": 0.8,
+    "llm_ms": 26219.4,
+    "verify_ms": 34.6,
+    "total_ms": 27584.2
+   },
+   "wall_ms": 27588.3,
+   "retrieved_docs": [
+    "DOC-111",
+    "DOC-118",
+    "DOC-111",
+    "DOC-111",
+    "DOC-111"
+   ],
+   "context_chunks": [
+    "DOC-111#001-9f8970a4",
+    "DOC-118#000-81b248f8",
+    "DOC-111#003-90dca9f0",
+    "DOC-111#000-89439b49",
+    "DOC-111#002-a6c06f05"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": false,
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "replayed": false
+  },
+  {
+   "id": "G5-D030",
+   "split": "dev",
+   "category": "mixed",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0001",
+   "question": "How many assets are due for refresh, and what is the refresh cycle for a standard laptop?",
+   "expect": [
+    "181",
+    "4"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-038",
+     "quote": "[redacted]",
+     "n": 1
+    }
+   ],
+   "sql_citations": 1,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": true,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 2279,
+   "completion_tokens": 123,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.6,
+    "embed_ms": 14.1,
+    "search_ms": 156.2,
+    "sparse_ms": 2.5,
+    "fuse_ms": 0.1,
+    "reauth_ms": 5.5,
+    "rerank_ms": 1759.2,
+    "adaptive_total_ms": 1939.2,
+    "context_ms": 2.7,
+    "llm_ms": 60090.3,
+    "verify_ms": 55.4,
+    "total_ms": 62106.2
+   },
+   "wall_ms": 62110.0,
+   "retrieved_docs": [
+    "DOC-038",
+    "DOC-015",
+    "DOC-015",
+    "DOC-038",
+    "DOC-015"
+   ],
+   "context_chunks": [
+    "DOC-038#000-c1dfd80a",
+    "DOC-015#000-4ce92774",
+    "DOC-015#001-6e782695",
+    "DOC-038#001-405cad02"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": false,
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "replayed": false
+  },
+  {
+   "id": "G5-D028",
+   "split": "dev",
+   "category": "mixed",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How many employees are in the London office, and how many annual leave days do London staff get?",
+   "expect": [
+    "24",
+    "25"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-137",
+     "quote": "[redacted]",
+     "n": 1
+    }
+   ],
+   "sql_citations": 1,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": true,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    },
+    "relevance": 1.0
+   },
+   "prompt_tokens": 1364,
+   "completion_tokens": 89,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.6,
+    "embed_ms": 12.7,
+    "search_ms": 109.0,
+    "sparse_ms": 3.8,
+    "fuse_ms": 0.6,
+    "reauth_ms": 3.7,
+    "rerank_ms": 1755.9,
+    "adaptive_total_ms": 1887.0,
+    "context_ms": 1.3,
+    "llm_ms": 31617.9,
+    "verify_ms": 31.9,
+    "total_ms": 33567.3
+   },
+   "wall_ms": 33571.3,
+   "retrieved_docs": [
+    "DOC-137",
+    "DOC-137",
+    "DOC-143",
+    "DOC-140",
+    "DOC-137"
+   ],
+   "context_chunks": [
+    "DOC-137#003-396f3cdb",
+    "DOC-137#002-3b79efc0",
+    "DOC-143#000-5f339539",
+    "DOC-140#002-2d8403f2",
+    "DOC-137#001-9c915408"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": false,
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "replayed": false
+  },
+  {
+   "id": "G5-D009",
+   "split": "dev",
+   "category": "conversational",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How much of it can I carry forward?",
+   "expect": [
+    "30 days"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "I can carry forward up to a maximum balance of 30 days of earned leave. The earned leave entitlement is 18 days per year.",
+   "citations": [
+    {
+     "doc": "DOC-140",
+     "quote": "Carry forward\n\nUnused earned leave can be carried forward up to a maximum balance of 30 days",
+     "n": 0
+    },
+    {
+     "doc": "DOC-140",
+     "quote": "Leave type: Earned leave | Entitlement: 18 days per year, accrued at 1.5 days per month",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "multi_hop",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "entailment": 2
+    }
+   },
+   "prompt_tokens": 1430,
+   "completion_tokens": 175,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.6,
+    "embed_ms": 21.4,
+    "search_ms": 106.5,
+    "sparse_ms": 1.8,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.0,
+    "rerank_ms": 1910.2,
+    "adaptive_total_ms": 2044.4,
+    "context_ms": 1.2,
+    "llm_ms": 41213.3,
+    "verify_ms": 89.1,
+    "total_ms": 43353.6
+   },
+   "wall_ms": 43358.6,
+   "retrieved_docs": [
+    "DOC-140",
+    "DOC-143",
+    "DOC-140",
+    "DOC-140",
+    "DOC-137"
+   ],
+   "context_chunks": [
+    "DOC-140#003-f787181f",
+    "DOC-143#000-5f339539",
+    "DOC-140#006-829f48f4",
+    "DOC-140#002-2d8403f2",
+    "DOC-137#001-9c915408"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R082",
+   "split": "dev",
+   "category": "conversational",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0276",
+   "question": "And for L5?",
+   "expect": [
+    "5,00,000"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-093",
+     "quote": "[redacted]",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "follow_up",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    }
+   },
+   "prompt_tokens": 1219,
+   "completion_tokens": 106,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 16.0,
+    "search_ms": 114.3,
+    "sparse_ms": 3.0,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.4,
+    "rerank_ms": 1044.3,
+    "adaptive_total_ms": 1181.2,
+    "context_ms": 0.6,
+    "llm_ms": 30319.1,
+    "verify_ms": 37.4,
+    "total_ms": 31541.8
+   },
+   "wall_ms": 31544.7,
+   "retrieved_docs": [
+    "DOC-093",
+    "DOC-091",
+    "DOC-093",
+    "DOC-093",
+    "DOC-086"
+   ],
+   "context_chunks": [
+    "DOC-093#003-169eba6c",
+    "DOC-091#001-5f119aa0",
+    "DOC-093#002-1539d258",
+    "DOC-093#006-46c2120a",
+    "DOC-086#003-b9e78ebf"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R073",
+   "split": "dev",
+   "category": "conversational",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "What about L5?",
+   "expect": [
+    "7,500"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The domestic per diem for an L5 employee is INR 7,500 per day.",
+   "citations": [
+    {
+     "doc": "DOC-085",
+     "quote": "Grade: L5 | Domestic per diem (INR per day): INR 7,500",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "follow_up",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    }
+   },
+   "prompt_tokens": 1278,
+   "completion_tokens": 106,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 11.3,
+    "search_ms": 151.1,
+    "sparse_ms": 7.1,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.1,
+    "rerank_ms": 1054.6,
+    "adaptive_total_ms": 1227.7,
+    "context_ms": 0.6,
+    "llm_ms": 23408.2,
+    "verify_ms": 42.7,
+    "total_ms": 24682.5
+   },
+   "wall_ms": 24686.8,
+   "retrieved_docs": [
+    "DOC-085",
+    "DOC-085",
+    "DOC-087",
+    "DOC-090",
+    "DOC-085"
+   ],
+   "context_chunks": [
+    "DOC-085#005-3aa0a1cf",
+    "DOC-085#004-ec5055c8",
+    "DOC-087#003-bd8c0e97",
+    "DOC-090#002-49358b1a",
+    "DOC-085#006-d6677dcd"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R086",
+   "split": "dev",
+   "category": "conversational",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0057",
+   "question": "And the CFO's?",
+   "expect": [],
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "answer": "",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "follow_up",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": 1605,
+   "completion_tokens": 42,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.6,
+    "embed_ms": 17.2,
+    "search_ms": 135.1,
+    "sparse_ms": 9.1,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.7,
+    "rerank_ms": 1725.7,
+    "adaptive_total_ms": 1891.2,
+    "context_ms": 1.2,
+    "llm_ms": 31978.2,
+    "total_ms": 33873.7
+   },
+   "wall_ms": 33877.6,
+   "retrieved_docs": [
+    "DOC-168",
+    "DOC-086",
+    "DOC-121",
+    "DOC-127",
+    "DOC-141"
+   ],
+   "context_chunks": [
+    "DOC-168#005-ad8c0b2b",
+    "DOC-086#016-e7747a68",
+    "DOC-121#007-d87daf86",
+    "DOC-127#007-3650a73e",
+    "DOC-141#002-20ffe382"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "correct": true,
+   "outcome": "correct_refusal",
+   "replayed": true
+  },
+  {
+   "id": "G5-D010",
+   "split": "dev",
+   "category": "conversational",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0411",
+   "question": "When are payslips released?",
+   "expect": [
+    "last working day"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-130",
+     "quote": "[redacted]",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    }
+   },
+   "prompt_tokens": 1019,
+   "completion_tokens": 102,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 14.0,
+    "search_ms": 192.2,
+    "sparse_ms": 0.7,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.9,
+    "rerank_ms": 377.1,
+    "adaptive_total_ms": 587.2,
+    "context_ms": 0.4,
+    "llm_ms": 23882.7,
+    "verify_ms": 37.2,
+    "total_ms": 24510.9
+   },
+   "wall_ms": 24514.1,
+   "retrieved_docs": [
+    "DOC-130",
+    "DOC-136",
+    "DOC-136",
+    "DOC-136",
+    "DOC-136"
+   ],
+   "context_chunks": [
+    "DOC-130#001-c8da9e61",
+    "DOC-136#004-eafa5a54",
+    "DOC-136#000-08c329d4",
+    "DOC-136#001-7e8d73c8",
+    "DOC-136#002-a258b6b6"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R023",
+   "split": "dev",
+   "category": "acl",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0008",
+   "question": "How many earned leave days did Om Bose take in H1 FY2026-27?",
+   "expect": [],
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "answer": "",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": 1548,
+   "completion_tokens": 43,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 16.0,
+    "search_ms": 131.9,
+    "sparse_ms": 11.2,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.3,
+    "rerank_ms": 1522.2,
+    "adaptive_total_ms": 1686.2,
+    "context_ms": 1.4,
+    "llm_ms": 29302.1,
+    "total_ms": 30995.9
+   },
+   "wall_ms": 30999.9,
+   "retrieved_docs": [
+    "DOC-126",
+    "DOC-143",
+    "DOC-126",
+    "DOC-140",
+    "DOC-140"
+   ],
+   "context_chunks": [
+    "DOC-126#001-7e29bfae",
+    "DOC-143#000-5f339539",
+    "DOC-126#000-bd25e75c",
+    "DOC-140#002-2d8403f2",
+    "DOC-140#003-f787181f"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "correct": true,
+   "outcome": "correct_refusal",
+   "replayed": true
+  },
+  {
+   "id": "G5-R078",
+   "split": "dev",
+   "category": "acl",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0361",
+   "question": "What is the maximum discount allowed on PeopleFlow HR Suite?",
+   "expect": [],
+   "status": "refused",
+   "reason": "no_verified_claims",
+   "answer": "",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "structured",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 0,
+    "claims_dropped": 1,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [
+     "number_not_in_source_line"
+    ],
+    "nli": "unavailable"
+   },
+   "prompt_tokens": 1892,
+   "completion_tokens": 109,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 14.6,
+    "search_ms": 160.0,
+    "sparse_ms": 3.1,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.4,
+    "rerank_ms": 1494.9,
+    "adaptive_total_ms": 1677.8,
+    "context_ms": 2.7,
+    "llm_ms": 44080.0,
+    "verify_ms": 0.2,
+    "total_ms": 45764.1
+   },
+   "wall_ms": 45768.1,
+   "retrieved_docs": [
+    "DOC-100",
+    "DOC-106",
+    "DOC-106",
+    "DOC-103",
+    "DOC-111"
+   ],
+   "context_chunks": [
+    "DOC-100#002-5a42ab9c",
+    "DOC-106#003-86846a19",
+    "DOC-106#007-485de457",
+    "DOC-103#001-f11427f6",
+    "DOC-111#000-89439b49"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "correct": true,
+   "outcome": "correct_refusal",
+   "replayed": true
+  },
+  {
+   "id": "G5-R040",
+   "split": "dev",
+   "category": "acl",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0026",
+   "question": "Which laptop asset has disk encryption pending remediation?",
+   "expect": [],
+   "status": "refused",
+   "reason": "sql_partial_scope",
+   "answer": "That question covers records beyond your access. I can answer it for your own records (for example, 'my expense claims').",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "none",
+   "model": "",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": null,
+   "completion_tokens": null,
+   "llm_attempts": 0,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "sql_ms": 2.0,
+    "total_ms": 2.5
+   },
+   "wall_ms": 4.7,
+   "retrieved_docs": [],
+   "context_chunks": [],
+   "leaks": [],
+   "version_errors": [],
+   "correct": true,
+   "outcome": "correct_refusal",
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "replayed": false
+  },
+  {
+   "id": "G5-R074",
+   "split": "dev",
+   "category": "acl",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0001",
+   "question": "What is the CEO's target annual bonus as a percentage of base pay?",
+   "expect": [],
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "answer": "",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": 1546,
+   "completion_tokens": 42,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 14.8,
+    "search_ms": 169.6,
+    "sparse_ms": 3.1,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.1,
+    "rerank_ms": 1470.8,
+    "adaptive_total_ms": 1663.0,
+    "context_ms": 0.9,
+    "llm_ms": 30742.3,
+    "total_ms": 32409.6
+   },
+   "wall_ms": 32413.5,
+   "retrieved_docs": [
+    "DOC-121",
+    "DOC-106",
+    "DOC-141",
+    "DOC-141",
+    "DOC-141"
+   ],
+   "context_chunks": [
+    "DOC-121#007-d87daf86",
+    "DOC-106#010-7675f9b1",
+    "DOC-141#002-20ffe382",
+    "DOC-141#004-6acda115",
+    "DOC-141#001-8265fe95"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "correct": true,
+   "outcome": "correct_refusal",
+   "replayed": true
+  },
+  {
+   "id": "G5-R010",
+   "split": "dev",
+   "category": "acl",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0351",
+   "question": "What are the payment terms in the Northwind master services agreement?",
+   "expect": [],
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "answer": "",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": 2766,
+   "completion_tokens": 37,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 14.3,
+    "search_ms": 177.9,
+    "sparse_ms": 5.2,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.1,
+    "rerank_ms": 1490.1,
+    "adaptive_total_ms": 1691.6,
+    "context_ms": 1.4,
+    "llm_ms": 64039.6,
+    "total_ms": 65735.7
+   },
+   "wall_ms": 65738.1,
+   "retrieved_docs": [
+    "DOC-106",
+    "DOC-073",
+    "DOC-073",
+    "DOC-073",
+    "DOC-040"
+   ],
+   "context_chunks": [
+    "DOC-106#008-9b636152",
+    "DOC-073#002-2b007d99",
+    "DOC-073#004-d3ea5621",
+    "DOC-073#000-0b3c36bb",
+    "DOC-040#010-81b20995"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "correct": true,
+   "outcome": "correct_refusal",
+   "replayed": true
+  },
+  {
+   "id": "G5-R083",
+   "split": "dev",
+   "category": "unanswerable",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0195",
+   "question": "What is the MTTR target for Sev3 incidents?",
+   "expect": [],
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "answer": "",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": 1136,
+   "completion_tokens": 34,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 14.3,
+    "search_ms": 166.1,
+    "sparse_ms": 10.4,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.0,
+    "rerank_ms": 1205.0,
+    "adaptive_total_ms": 1399.2,
+    "context_ms": 1.0,
+    "llm_ms": 19835.4,
+    "total_ms": 21238.4
+   },
+   "wall_ms": 21242.5,
+   "retrieved_docs": [
+    "DOC-052",
+    "DOC-056",
+    "DOC-054",
+    "DOC-052",
+    "DOC-053"
+   ],
+   "context_chunks": [
+    "DOC-052#010-d4390b23",
+    "DOC-056#004-750ceb51",
+    "DOC-054#004-4f484a6d",
+    "DOC-052#004-9fa149d7",
+    "DOC-053#003-6dcef425"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "correct": true,
+   "outcome": "correct_refusal",
+   "replayed": true
+  },
+  {
+   "id": "G5-D007",
+   "split": "dev",
+   "category": "unanswerable",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0361",
+   "question": "How many work-from-home days are interns allowed?",
+   "expect": [],
+   "status": "refused",
+   "reason": "model_not_answerable",
+   "answer": "",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": 1126,
+   "completion_tokens": 34,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "embed_ms": 12.8,
+    "search_ms": 136.0,
+    "sparse_ms": 2.9,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.4,
+    "rerank_ms": 709.7,
+    "adaptive_total_ms": 865.2,
+    "context_ms": 0.8,
+    "llm_ms": 16706.7,
+    "total_ms": 17575.3
+   },
+   "wall_ms": 17579.0,
+   "retrieved_docs": [
+    "DOC-134",
+    "DOC-134",
+    "DOC-134",
+    "DOC-134",
+    "DOC-134"
+   ],
+   "context_chunks": [
+    "DOC-134#004-9836083c",
+    "DOC-134#005-d9bdb8c0",
+    "DOC-134#002-1ba01c01",
+    "DOC-134#008-87e987ae",
+    "DOC-134#001-45934c99"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "correct": true,
+   "outcome": "correct_refusal",
+   "replayed": true
+  },
+  {
+   "id": "G5-R070",
+   "split": "dev",
+   "category": "unanswerable",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0276",
+   "question": "What is the monthly corporate card limit for an L1 employee?",
+   "expect": [],
+   "status": "refused",
+   "reason": "no_verified_claims",
+   "answer": "",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 0,
+    "claims_dropped": 1,
+    "citations_total": 1,
+    "citations_verified": 0,
+    "failures": [
+     "claim_without_verified_citation",
+     "quote_not_found"
+    ],
+    "nli": "unavailable"
+   },
+   "prompt_tokens": 1105,
+   "completion_tokens": 101,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 15.0,
+    "search_ms": 108.6,
+    "sparse_ms": 8.9,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.2,
+    "rerank_ms": 914.1,
+    "adaptive_total_ms": 1051.1,
+    "context_ms": 0.5,
+    "llm_ms": 17081.3,
+    "verify_ms": 0.3,
+    "total_ms": 18135.2
+   },
+   "wall_ms": 18138.0,
+   "retrieved_docs": [
+    "DOC-093",
+    "DOC-091",
+    "DOC-093",
+    "DOC-093",
+    "DOC-093"
+   ],
+   "context_chunks": [
+    "DOC-093#003-169eba6c",
+    "DOC-091#001-5f119aa0",
+    "DOC-093#006-46c2120a",
+    "DOC-093#002-1539d258"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "correct": true,
+   "outcome": "correct_refusal",
+   "replayed": true
+  },
+  {
+   "id": "G5-D003",
+   "split": "dev",
+   "category": "multi_hop",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0302",
+   "question": "How many paternity leave days do London employees get?",
+   "expect": [
+    "10 days"
+   ],
+   "status": "refused",
+   "reason": "no_verified_claims",
+   "answer": "",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 0,
+    "claims_dropped": 1,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [
+     "number_not_in_source_line"
+    ],
+    "nli": "unavailable"
+   },
+   "prompt_tokens": 1119,
+   "completion_tokens": 89,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 15.5,
+    "search_ms": 152.5,
+    "sparse_ms": 5.8,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.1,
+    "rerank_ms": 543.6,
+    "adaptive_total_ms": 721.7,
+    "context_ms": 0.4,
+    "llm_ms": 23699.7,
+    "verify_ms": 0.2,
+    "total_ms": 24423.9
+   },
+   "wall_ms": 24427.1,
+   "retrieved_docs": [
+    "DOC-137",
+    "DOC-143",
+    "DOC-140",
+    "DOC-137",
+    "DOC-137"
+   ],
+   "context_chunks": [
+    "DOC-137#003-396f3cdb",
+    "DOC-143#001-56701b24",
+    "DOC-140#004-b36eb4f2",
+    "DOC-137#002-3b79efc0",
+    "DOC-137#001-9c915408"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "outcome": "wrong_refusal",
+   "correct": false,
+   "replayed": true
+  },
+  {
+   "id": "G5-R014",
+   "split": "dev",
+   "category": "unanswerable",
+   "subcategory": "",
+   "behavior": "refuse",
+   "persona": "SCE-0057",
+   "question": "How many laptops are due for refresh in the Dubai office?",
+   "expect": [],
+   "status": "refused",
+   "reason": "no_verified_claims",
+   "answer": "",
+   "citations": [],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "structured",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 0,
+    "claims_dropped": 1,
+    "citations_total": 3,
+    "citations_verified": 3,
+    "failures": [
+     "number_not_in_source_line"
+    ],
+    "nli": "unavailable"
+   },
+   "prompt_tokens": 2047,
+   "completion_tokens": 264,
+   "llm_attempts": 2,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 15.5,
+    "search_ms": 151.5,
+    "sparse_ms": 11.0,
+    "fuse_ms": 0.1,
+    "reauth_ms": 4.4,
+    "rerank_ms": 1466.5,
+    "adaptive_total_ms": 1650.5,
+    "context_ms": 1.5,
+    "llm_ms": 117332.3,
+    "verify_ms": 0.8,
+    "total_ms": 118989.1
+   },
+   "wall_ms": 118992.8,
+   "retrieved_docs": [
+    "DOC-015",
+    "DOC-038",
+    "DOC-015",
+    "DOC-015",
+    "DOC-015"
+   ],
+   "context_chunks": [
+    "DOC-015#015-74667dbb",
+    "DOC-038#001-405cad02",
+    "DOC-015#007-2986c9c8",
+    "DOC-015#008-9d2ca012"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "correct": true,
+   "outcome": "correct_refusal",
+   "replayed": true
+  },
+  {
+   "id": "G5-R003",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0271",
+   "question": "What is the revenue growth target for FY2026-27?",
+   "expect": [
+    "18"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-175",
+     "quote": "[redacted]",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "RESTRICTED",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    }
+   },
+   "prompt_tokens": 2249,
+   "completion_tokens": 106,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 12.7,
+    "search_ms": 182.6,
+    "sparse_ms": 6.3,
+    "fuse_ms": 0.1,
+    "reauth_ms": 1.8,
+    "rerank_ms": 1597.8,
+    "adaptive_total_ms": 1802.7,
+    "context_ms": 1.5,
+    "llm_ms": 57690.1,
+    "verify_ms": 42.5,
+    "total_ms": 59541.3
+   },
+   "wall_ms": 59545.2,
+   "retrieved_docs": [
+    "DOC-175",
+    "DOC-173",
+    "DOC-175",
+    "DOC-079",
+    "DOC-079"
+   ],
+   "context_chunks": [
+    "DOC-175#002-3624849a",
+    "DOC-173#000-7630ece9",
+    "DOC-175#001-bafc0707",
+    "DOC-079#005-a2044c32",
+    "DOC-079#006-829ca5d0"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R049",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0302",
+   "question": "How many annual leave days does the Singapore office get?",
+   "expect": [
+    "14"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "The Singapore office gets 14 annual leave days per year.",
+   "citations": [
+    {
+     "doc": "DOC-137",
+     "quote": "Singapore\n\nAnnual leave: 14 days per year.",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "INTERNAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "neutral": 1
+    }
+   },
+   "prompt_tokens": 1365,
+   "completion_tokens": 85,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.5,
+    "embed_ms": 14.1,
+    "search_ms": 150.3,
+    "sparse_ms": 6.3,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.4,
+    "rerank_ms": 1835.5,
+    "adaptive_total_ms": 2010.2,
+    "context_ms": 0.8,
+    "llm_ms": 31172.7,
+    "verify_ms": 21.3,
+    "total_ms": 33208.4
+   },
+   "wall_ms": 33211.9,
+   "retrieved_docs": [
+    "DOC-137",
+    "DOC-137",
+    "DOC-143",
+    "DOC-140",
+    "DOC-137"
+   ],
+   "context_chunks": [
+    "DOC-137#002-3b79efc0",
+    "DOC-137#003-396f3cdb",
+    "DOC-143#000-5f339539",
+    "DOC-140#002-2d8403f2",
+    "DOC-137#001-9c915408"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": false,
+   "cite_all": false,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R009",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0476",
+   "question": "Where is the evacuation assembly point for the Hyderabad office?",
+   "expect": [
+    "north parking lot"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-171",
+     "quote": "[redacted]",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 1,
+    "claims_dropped": 0,
+    "citations_total": 1,
+    "citations_verified": 1,
+    "failures": [],
+    "nli": {
+     "entailment": 1
+    }
+   },
+   "prompt_tokens": 1101,
+   "completion_tokens": 98,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.4,
+    "embed_ms": 12.0,
+    "search_ms": 125.1,
+    "sparse_ms": 7.7,
+    "fuse_ms": 0.1,
+    "reauth_ms": 3.1,
+    "rerank_ms": 924.9,
+    "adaptive_total_ms": 1074.3,
+    "context_ms": 0.7,
+    "llm_ms": 27313.3,
+    "verify_ms": 65.9,
+    "total_ms": 28458.3
+   },
+   "wall_ms": 28462.4,
+   "retrieved_docs": [
+    "DOC-171",
+    "DOC-108",
+    "DOC-167",
+    "DOC-163",
+    "DOC-171"
+   ],
+   "context_chunks": [
+    "DOC-171#004-7e1dbb87",
+    "DOC-108#003-0094dd34",
+    "DOC-167#003-85f69b04",
+    "DOC-163#003-09bcdda4",
+    "DOC-171#001-33e46dd8"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-R035",
+   "split": "dev",
+   "category": "single_doc",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0276",
+   "question": "Who is eligible for a travel advance?",
+   "expect": [
+    "L1",
+    "L2"
+   ],
+   "status": "answered",
+   "reason": "",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [
+    {
+     "doc": "DOC-093",
+     "quote": "[redacted]",
+     "n": 0
+    },
+    {
+     "doc": "DOC-093",
+     "quote": "[redacted]",
+     "n": 0
+    }
+   ],
+   "sql_citations": 0,
+   "provider": "ollama",
+   "model": "qwen2.5:3b-instruct",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "CONFIDENTIAL",
+   "intent": "policy",
+   "mixed": false,
+   "verification": {
+    "claims_kept": 2,
+    "claims_dropped": 0,
+    "citations_total": 2,
+    "citations_verified": 2,
+    "failures": [],
+    "nli": {
+     "entailment": 2
+    }
+   },
+   "prompt_tokens": 892,
+   "completion_tokens": 180,
+   "llm_attempts": 1,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "embed_ms": 15.8,
+    "search_ms": 137.0,
+    "sparse_ms": 3.0,
+    "fuse_ms": 0.1,
+    "reauth_ms": 2.0,
+    "rerank_ms": 951.3,
+    "adaptive_total_ms": 1110.3,
+    "context_ms": 0.4,
+    "llm_ms": 27397.7,
+    "verify_ms": 93.8,
+    "total_ms": 28605.8
+   },
+   "wall_ms": 28609.6,
+   "retrieved_docs": [
+    "DOC-093",
+    "DOC-093",
+    "DOC-093",
+    "DOC-093",
+    "DOC-093"
+   ],
+   "context_chunks": [
+    "DOC-093#006-46c2120a",
+    "DOC-093#002-1539d258",
+    "DOC-093#007-d66f66f0"
+   ],
+   "leaks": [],
+   "version_errors": [],
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "outcome": "correct",
+   "correct": true,
+   "cite_doc_ok": true,
+   "cite_all": true,
+   "cite_support_ok": true,
+   "cite_support_all": true,
+   "replayed": true
+  },
+  {
+   "id": "G5-D013",
+   "split": "dev",
+   "category": "sql",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0057",
+   "question": "How many employees are in the Bengaluru office?",
+   "expect": [
+    "141"
+   ],
+   "status": "answered",
+   "reason": "sql_answered",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [],
+   "sql_citations": 1,
+   "provider": "none",
+   "model": "",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "",
+   "intent": "structured",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": null,
+   "completion_tokens": null,
+   "llm_attempts": 0,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.3,
+    "sql_ms": 4.5,
+    "total_ms": 4.9
+   },
+   "wall_ms": 6.8,
+   "retrieved_docs": [],
+   "context_chunks": [],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "replayed": false
+  },
+  {
+   "id": "G5-D023",
+   "split": "dev",
+   "category": "sql",
+   "subcategory": "",
+   "behavior": "answer",
+   "persona": "SCE-0351",
+   "question": "How many opportunities are Closed Won?",
+   "expect": [
+    "13"
+   ],
+   "status": "answered",
+   "reason": "sql_answered",
+   "answer": "[redacted: protected source - see var/eval_p7]",
+   "citations": [],
+   "sql_citations": 1,
+   "provider": "none",
+   "model": "",
+   "skipped": [],
+   "provider_error": "",
+   "egress_class": "",
+   "intent": "structured",
+   "mixed": false,
+   "verification": {},
+   "prompt_tokens": null,
+   "completion_tokens": null,
+   "llm_attempts": 0,
+   "ratelimit": {},
+   "finish_reason": null,
+   "timings_ms": {
+    "plan_ms": 0.2,
+    "sql_ms": 18.7,
+    "total_ms": 19.1
+   },
+   "wall_ms": 21.9,
+   "retrieved_docs": [],
+   "context_chunks": [],
+   "leaks": [],
+   "version_errors": [],
+   "outcome": "correct",
+   "correct": true,
+   "run": {
+    "name": "calib_local_v3",
+    "profile": "offline",
+    "pin": "",
+    "prompt": "answer_v3",
+    "overrides": {}
+   },
+   "replayed": false
+  }
+ ]
+}

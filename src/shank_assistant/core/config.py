@@ -281,6 +281,9 @@ class GenerationConfig(_Strict):
     # Answer-relevance check (P1-044): share of the question's key terms that the verified
     # claims + their source lines + cited titles must mention. 0 disables; calibrated in exp_015.
     min_answer_relevance: float = Field(default=0.0, ge=0.0, le=1.0)
+    # Phase 7D: in a multi-claim answer, drop a claim whose cited sources cover less than this
+    # share of the BEST claim's question coverage (unasked padding). 0 disables.
+    claim_prune_ratio: float = Field(default=0.0, ge=0.0, le=1.0)
     # Phase 7: False = a hosted failure yields "unavailable" instead of silently answering with
     # the local model. Used for controlled provider comparisons; production keeps True (local is
     # also the only path for protected evidence, which never reaches a hosted candidate).

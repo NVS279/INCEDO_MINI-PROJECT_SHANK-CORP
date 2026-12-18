@@ -373,3 +373,47 @@ and retrieval p95 is above 2 s (Phase 9). Dev gains do **not** establish hybrid 
   can still pass if it shares key terms.
 - **Free quotas are shared.** Users of the hosted app consume the free quota that Phase 7B also
   needs.
+
+---
+# Phase 7D: answer relevance (2026-12-18, 14:50–15:10, user-approved 1 h; zero spend)
+**Rule set by the user:** ship only what does not lower any measured result.
+
+## Measurement (147 saved dev answers replayed, held-out excluded; `var/rel_analysis.py`)
+- **Stricter answer-level relevance: NOT shipped.**
+  - Every wrong dev answer covered 100 % of the question's key terms. They were wrong values or
+    versions, not off-topic lines.
+  - Correct answers went as low as 40 % (wording differs: "desk occupancy").
+  - Raising the 0.2 threshold would lose correct answers and catch none.
+- **Relative claim pruning: shipped (`generation.claim_prune_ratio: 0.4`).**
+  - In a multi-claim answer, a claim covering < 40 % of the best claim's coverage is dropped.
+    Each claim is scored against its own sub-question, so multi-part answers keep every part.
+  - The answer status is unchanged.
+  - On dev, the weakest correct claim was ≥ 50 % of its best claim (36 multi-claim answers).
+  - The user's padded quotation answer had approval-limit rows at 33 %.
+- **Regression:** all 8 dev replay sets showed identical outcomes, citation counts and all
+  summary metrics (`*__replay_p7d.json`). Role test 31/31. 393 unit, answer-security and routing
+  tests pass.
+
+## Live re-run of the user's PDF questions (hybrid app, 2026-12-18 15:00)
+| Question | User's run (old code) | Now |
+|---|---|---|
+| Silver fee + Silver H1 first-response attainment | 2,20,000 ✓ + **98.6 % ✗** (earlier reported to the user as correct: my error) | 2,20,000 ✓ + **94.6 % ✗**. The source H1 total is 97.3 %: the known G5-R062 entity/row error, unresolved |
+| Competitive-quotation threshold | 1,50,000 + 4 unasked approval rows | **1,50,000 only** (padding removed), 1.7 s |
+| WFH days/week in March 2026 | wrongly refused | **3 days/week ✓** (scanned v1), 3.9 s |
+| L3 domestic per diem on 1 June 2025 | 3,500 ✓ | 3,500 ✓ via Groq (7.5 s) |
+| London headcount + annual leave | ✓ | ✓, 7.3 s |
+| CEO salary (IT L1) | contract limit shown as "Verified" | **role-aware refusal**, instant |
+| Expense claim window | ✓ | ✓, 5.3 s |
+| Gross margin, Suresh's project (confidential, local) | ✓ | ✓, 88 s (local cold start) |
+| What domain / department do I work in | refused / wrong | **Operations**, instant |
+| Who is the CEO | ✓ (org chart) | ✓ directory, instant |
+
+**About the per diem question:**
+- The first live run took 74 s, which means it was served locally. Why it was not hosted is
+  **not established**: the server log was overwritten on restart. A Groq per-minute limit after
+  a burst of 11 questions is likely but unverified. A single rerun was hosted: 3,500 ✓, 7.5 s.
+- Reproduced locally (twice, offline): the 3B quoted "Grade: L3._INR3,500 |", joining the header to the row, which does
+  not exist verbatim, so it was refused.
+- This is correct verification behaviour, and it is not caused by 7A/7C/7D: it happens with the
+  version note on or off, and the matching changes only loosen matching.
+- **Open:** local 3B quote fidelity on OCR tables, and the Silver row-selection error.

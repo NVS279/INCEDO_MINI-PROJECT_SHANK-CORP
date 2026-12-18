@@ -8,6 +8,7 @@ and executive material only via the reporting line or a job role; grade alone is
 from __future__ import annotations
 
 from datetime import date
+from typing import Any
 
 import pytest
 
@@ -200,3 +201,55 @@ def test_process_questions_are_not_personalised(d: Directory) -> None:
     q = "Within how many days must I submit an expense claim?"
     assert personalise(q, me) == (q, "")  # same rule for every grade: no profile appended
     assert "grade L1" in personalise("How many leave days do I get?", me)[0]
+
+
+# --- unasked-claim pruning (Phase 7D) ------------------------------------------------------------
+def _quotation_report(question: str) -> Any:
+    from dataclasses import replace as dc_replace
+
+    from tests.unit.test_verification_metrics import DOC
+
+    from shank_assistant.core.config import load_settings
+    from shank_assistant.generation.verification import AnswerDraft, verify
+    from shank_assistant.indexing.catalog import ChunkRecord
+    from shank_assistant.query.plan import understand
+    from shank_assistant.retrieval.dense import Evidence
+
+    text = (
+        "Competitive written quotations from different vendors are required for any purchase "
+        "with an estimated value above INR 1,50,000.\n\n"
+        "Purchase value (INR): Above 25,00,000 | Approver: CEO\n\n"
+        "Purchase value (INR): Up to 50,000 | Approver: reporting manager"
+    )
+    doc = dc_replace(DOC, title="Procurement and Purchasing Policy (Version 2)")
+    ev = Evidence(ChunkRecord("DOC-1#1", "DOC-085", 1, text, "", {}, 0, len(text), 40, "h", "c"),
+                  doc, 0.9, 1)  # fmt: skip
+    lines = text.split("\n\n")
+    claims = [{"text": ln, "citations": [{"evidence_id": "E1", "quote": ln}]} for ln in lines]
+    draft = AnswerDraft.model_validate({"answerable": True, "claims": claims})
+    plan = understand(question, (), TODAY, load_settings().query)
+    return plan, verify(draft, {"E1": ev}, plan.standalone)
+
+
+def test_unasked_padding_claims_are_pruned_but_never_the_answer() -> None:
+    from shank_assistant.generation.answer_service import prune_unasked_claims
+
+    plan, rep = _quotation_report("Above what purchase value are competitive quotations required?")
+    assert len(rep.claims) == 3
+    assert prune_unasked_claims(plan, rep, 0.4) == 2  # the two approval-limit rows
+    assert len(rep.claims) == 1 and "quotations" in rep.claims[0].text
+    plan, rep = _quotation_report("Above what purchase value are competitive quotations required?")
+    assert prune_unasked_claims(plan, rep, 0.0) == 0  # disabled
+
+
+def test_pruning_keeps_every_part_of_a_multi_part_question() -> None:
+    from shank_assistant.generation.answer_service import prune_unasked_claims
+
+    q = (
+        "Above what value are competitive quotations required, and who approves purchases "
+        "above 25,00,000?"
+    )
+    plan, rep = _quotation_report(q)
+    prune_unasked_claims(plan, rep, 0.4)
+    kept = " ".join(c.text for c in rep.claims)
+    assert "quotations" in kept and "CEO" in kept  # both asked parts survive

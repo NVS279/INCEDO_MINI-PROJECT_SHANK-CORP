@@ -63,6 +63,7 @@ from shank_assistant.generation.verification import (
     PROVISIONAL_LABEL,
     AnswerDraft,
     VerificationReport,
+    VerifiedClaim,
     cited_line,
     parse_draft,
     verify,
@@ -515,6 +516,9 @@ class AnswerService:
         if not report.claims:
             base.reason = "no_verified_claims"
             return base
+        pruned = prune_unasked_claims(plan, report, self.s.generation.claim_prune_ratio)
+        if pruned:
+            base.verification["claims_pruned"] = pruned
         rel = answer_relevance(question, report, plan.expansions)
         base.verification["relevance"] = round(rel, 3)
         if rel < self.s.generation.min_answer_relevance:
@@ -764,6 +768,37 @@ def answer_relevance(
             parts += [cited_line(c), c.evidence.doc.title, c.evidence.chunk.section_path]
     have = {t[:5] for t in keyword_terms(" ".join(parts))}
     return sum(t[:5] in have for t in terms) / len(terms)
+
+
+def claim_relevance(plan: QueryPlan, claim: VerifiedClaim) -> float:
+    """Best share of key terms of the question (or of one of its sub-questions) found in the
+    claim's cited source lines, titles and sections (+ glossary expansions)."""
+    parts = list(plan.expansions)
+    for c in claim.citations:
+        parts += [cited_line(c), c.evidence.doc.title, c.evidence.chunk.section_path]
+    have = {t[:5] for t in keyword_terms(" ".join(parts))}
+    best = 0.0
+    for q in (plan.standalone, *plan.subqueries):
+        terms = key_terms(q)
+        share = 1.0 if not terms else sum(t[:5] in have for t in terms) / len(terms)
+        best = max(best, share)
+    return best
+
+
+def prune_unasked_claims(plan: QueryPlan, report: VerificationReport, ratio: float) -> int:
+    """Phase 7D: drop verified claims that answer something NOT asked (a correct, quoted but
+    unrequested approval-limit table appended to a quotation-threshold answer). Relative to the
+    best claim, so a multi-part answer keeps every part (each is scored against its own
+    sub-question). Never empties an answer. Returns the number of claims removed; the answer
+    status is unchanged because nothing that was asked is lost."""
+    if ratio <= 0 or len(report.claims) < 2:
+        return 0
+    scores = [claim_relevance(plan, cl) for cl in report.claims]
+    top = max(scores)
+    keep = [cl for cl, sc in zip(report.claims, scores, strict=True) if sc >= ratio * top]
+    removed = len(report.claims) - len(keep)
+    report.claims = keep
+    return removed
 
 
 def _summary(r: VerificationReport) -> dict[str, Any]:

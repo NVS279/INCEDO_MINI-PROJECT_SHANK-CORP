@@ -66,7 +66,8 @@ _POLICY = re.compile(
 # Process questions ("within how many days must I submit a claim?") are the same for everyone.
 _GRADED = re.compile(
     r"\b(?:per diem|allowance\w*|leave|entitle\w*|hotel|travel class|class of travel|flight class|"
-    r"mobile|phone|laptop|internet|wfh|work from home|remote work|holiday\w*|reimbursement limit)\b",
+    r"mobile|phone|laptop|internet|wfh|work from home|remote work|holiday\w*|"
+    r"reimbursement limit)\b",
     re.I,
 )
 _HAS_GRADE = re.compile(r"\bl[1-5]\b", re.I)
