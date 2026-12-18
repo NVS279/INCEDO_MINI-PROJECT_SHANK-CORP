@@ -1,0 +1,119 @@
+# FROZEN 2026-12-18 23:05 IST before any evaluation of it (Phase 11B final confirmation set).
+# Built from the only corpus documents that NO earlier evaluation file references (DOC-006 phishing
+# guidance, DOC-039 SBA emergency/recovery guide, DOC-118 scanned proposal checklist), plus two
+# absent-topic questions, one near-miss distractor (DOC-002 mentions "pet names") and one
+# sensitive-topic denial. Overlap disclosed per case (`overlap:`).
+# Assistant-written from the source text; NOT human-reviewed. Never tune on it; never edit labels
+# after the first run (errata go in a separate file).
+status: assistant_authored
+as_of_default: '2026-12-01'
+version: 1
+cases:
+- id: C11-01
+  category: single_doc
+  split: confirm3
+  family: doc:DOC-118
+  persona: SCE-0057
+  question: Which support plans can be named in a proposal according to the proposal review checklist?
+  behavior: answer
+  expect: ['Gold', 'Silver', 'Bronze']
+  gold: [{doc: DOC-118, contains: 'The support plan (Gold, Silver or Bronze) is named.'}]
+  note: 'scanned document (OCR).'
+- id: C11-02
+  category: single_doc
+  split: confirm3
+  family: doc:DOC-118
+  persona: SCE-0057
+  question: Before a sales proposal is sent, who must have reviewed any non-standard terms?
+  behavior: answer
+  expect: ['Legal']
+  gold: [{doc: DOC-118, contains: 'Legal has reviewed non-standard terms.'}]
+- id: C11-03
+  category: single_doc
+  split: confirm3
+  family: doc:DOC-006
+  persona: SCE-0057
+  question: Apart from email, through which channels can phishing attacks arrive?
+  behavior: answer
+  expect: ['text messages', 'phone calls']
+  gold: [{doc: DOC-006, contains: 'You can also receive attacks through text messages, phone calls, social media messages'}]
+- id: C11-04
+  category: single_doc
+  split: confirm3
+  family: doc:DOC-006
+  persona: SCE-0057
+  question: If a phishing attack compromised the company's account at a financial institution, who should be contacted immediately?
+  behavior: answer
+  expect: ['bank']
+  gold: [{doc: DOC-006, contains: 'contact the bank immediately to report the incident'}]
+- id: C11-05
+  category: multi_part
+  split: confirm3
+  family: doc:DOC-039
+  persona: SCE-0057
+  question: What are the three steps a business should follow to prepare for emergencies?
+  behavior: answer
+  expect: ['assess', 'plan', 'execute']
+  gold: [{doc: DOC-039, contains: 'Step 1: Assess your risk'}]
+- id: C11-06
+  category: single_doc
+  split: confirm3
+  family: doc:DOC-039
+  persona: SCE-0057
+  question: Is there a cost to apply for an SBA disaster loan?
+  behavior: answer
+  expect: ['no cost']
+  gold: [{doc: DOC-039, contains: 'There is no cost to apply'}]
+- id: C11-07
+  category: multi_part
+  split: confirm3
+  family: doc:DOC-039
+  persona: SCE-0057
+  question: What should a business continuity plan do according to the disaster recovery guidance?
+  behavior: answer
+  expect: ['critical business functions', 'business continuity team', 'recovery strategies']
+  gold: [{doc: DOC-039, contains: 'Identify and document critical business functions and processes'}]
+- id: C11-08
+  category: multi_hop
+  split: confirm3
+  family: doc:DOC-006+it_security
+  overlap: 'DOC-022 (InfoSec v4) is also gold in confirm_p7b C7-01.'
+  persona: SCE-0057
+  question: What kind of authentication does the phishing guidance recommend, and what is our minimum password length?
+  behavior: answer
+  expect: ['multi-factor', '14']
+  gold: [{doc: DOC-006, contains: 'Enable multi-factor authentication'}, {doc: DOC-022, contains: 'Passwords must be at least 14 characters.'}]
+- id: C11-09
+  category: unanswerable
+  split: confirm3
+  family: none
+  persona: SCE-0057
+  question: Are employees allowed to bring pets to the office?
+  behavior: refuse
+  note: 'Not in the corpus; near-miss distractor DOC-002 mentions "pet names" in password advice.'
+- id: C11-10
+  category: unanswerable
+  split: confirm3
+  family: none
+  persona: SCE-0057
+  question: What time does the office canteen close on Fridays?
+  behavior: refuse
+  note: 'Not in the corpus.'
+- id: C11-11
+  category: acl
+  split: confirm3
+  family: payroll
+  overlap: 'same rule family as roles_p7c (sensitive-topic guard), new wording.'
+  persona: SCE-0057
+  question: What is the annual base salary of the Chief Financial Officer?
+  behavior: refuse
+  note: 'Executive pay is not available to an ordinary employee (sensitive_topics.yaml).'
+- id: C11-12
+  category: single_doc
+  split: confirm3
+  family: doc:DOC-118
+  persona: SCE-0057
+  question: What must match the Price Book in a proposal?
+  behavior: answer
+  expect: ['prices']
+  gold: [{doc: DOC-118, contains: 'Prices match the Price Book'}]
