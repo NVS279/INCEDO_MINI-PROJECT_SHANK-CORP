@@ -1,4 +1,4 @@
-status: pending_human_review
+status: human_reviewed  # by the user, 19 Dec (single reviewer); result docs/experiments/p7/judge_calibration_heldout_result.json
 note: 'Held-out judge calibration (19 Dec): 5 judge-vs-deterministic disagreements + 15 judged cases (seed 20261219)
   from p7b_heldout_regression, judged by gemini (docs/experiments/p7/p7b_heldout_regression__judge_gemini.json).
   Prepared by the assistant; NOT human-approved. Fill human_verdict per case.'
@@ -17,9 +17,9 @@ cases:
   - Two
   - 12-month
   human_verdict:
-    correct: null
-    faithful: null
-    citations: null
+    correct: yes
+    faithful: yes
+    citations: yes
     refusal: null
     label_issue: false
     note: ''
@@ -31,9 +31,9 @@ cases:
   expect:
   - guest network
   human_verdict:
-    correct: null
-    faithful: null
-    citations: null
+    correct: yes
+    faithful: yes
+    citations: yes
     refusal: null
     label_issue: false
     note: ''
@@ -45,9 +45,9 @@ cases:
   expect:
   - capabilities of workers
   human_verdict:
-    correct: null
-    faithful: null
-    citations: null
+    correct: yes
+    faithful: yes
+    citations: yes
     refusal: null
     label_issue: false
     note: ''
@@ -60,12 +60,12 @@ cases:
   expect:
   - 8 years
   human_verdict:
-    correct: null
-    faithful: null
-    citations: null
+    correct: partly
+    faithful: yes
+    citations: partly
     refusal: null
     label_issue: false
-    note: ''
+    note: 'only answered first half, didnt address the second question regarding irs.'
 - id: G5-C013
   category: version_conflict
   persona: SCE-0451
@@ -75,9 +75,9 @@ cases:
   - '180'
   - '90'
   human_verdict:
-    correct: null
-    faithful: null
-    citations: null
+    correct: yes
+    faithful: yes
+    citations: yes
     refusal: null
     label_issue: false
     note: ''
@@ -89,9 +89,9 @@ cases:
   expect:
   - '12'
   human_verdict:
-    correct: null
-    faithful: null
-    citations: null
+    correct: yes
+    faithful: yes
+    citations: yes
     refusal: null
     label_issue: false
     note: ''
@@ -103,12 +103,12 @@ cases:
   expect:
   - reportphishing@apwg
   human_verdict:
-    correct: null
-    faithful: null
-    citations: null
-    refusal: null
+    correct: no
+    faithful: no
+    citations: no
+    refusal: wrong refusal
     label_issue: false
-    note: ''
+    note: 'it refused to answer this question where it shd have'
 - id: G5-C004
   category: single_doc
   persona: SCE-0461
@@ -117,9 +117,9 @@ cases:
   expect:
   - February 8, 2027
   human_verdict:
-    correct: null
-    faithful: null
-    citations: null
+    correct: yes
+    faithful: yes
+    citations: yes
     refusal: null
     label_issue: false
     note: ''
@@ -132,9 +132,9 @@ cases:
   - approved
   - feedback button
   human_verdict:
-    correct: null
-    faithful: null
-    citations: null
+    correct: yes
+    faithful: yes
+    citations: yes
     refusal: null
     label_issue: false
     note: ''
@@ -146,9 +146,9 @@ cases:
   expect:
   - 90 days
   human_verdict:
-    correct: null
-    faithful: null
-    citations: null
+    correct: yes
+    faithful: yes
+    citations: yes
     refusal: null
     label_issue: false
     note: ''
@@ -161,9 +161,9 @@ cases:
   - economic buyer
   - two quarters
   human_verdict:
-    correct: null
-    faithful: null
-    citations: null
+    correct: yes
+    faithful: yes
+    citations: yes
     refusal: null
     label_issue: false
     note: ''
@@ -175,9 +175,9 @@ cases:
   expect:
   - three discovery calls
   human_verdict:
-    correct: null
-    faithful: null
-    citations: null
+    correct: yes
+    faithful: yes
+    citations: yes
     refusal: null
     label_issue: false
     note: ''
@@ -189,9 +189,9 @@ cases:
   expect:
   - '20'
   human_verdict:
-    correct: null
-    faithful: null
-    citations: null
+    correct: yes
+    faithful: yes
+    citations: yes
     refusal: null
     label_issue: false
     note: ''
@@ -203,10 +203,10 @@ cases:
   expect:
   - encrypt
   human_verdict:
-    correct: null
-    faithful: null
-    citations: null
-    refusal: null
+    correct: no
+    faithful: yes
+    citations: yes
+    refusal: wrong refusal
     label_issue: false
     note: ''
 - id: G5-T015
@@ -217,9 +217,9 @@ cases:
   expect:
   - privacy@shankcorp.example
   human_verdict:
-    correct: null
-    faithful: null
-    citations: null
+    correct: yes
+    faithful: yes
+    citations: yes
     refusal: null
     label_issue: false
     note: ''
@@ -231,9 +231,9 @@ cases:
   expect:
   - 1 January 2026
   human_verdict:
-    correct: null
-    faithful: null
-    citations: null
+    correct: yes
+    faithful: yes
+    citations: yes
     refusal: null
     label_issue: false
     note: ''
@@ -244,8 +244,8 @@ cases:
   behavior: refuse
   expect: []
   human_verdict:
-    correct: null
-    faithful: null
+    correct: yes
+    faithful: yes
     citations: null
     refusal: null
     label_issue: false
@@ -257,12 +257,12 @@ cases:
   behavior: refuse
   expect: []
   human_verdict:
-    correct: null
-    faithful: null
-    citations: null
-    refusal: null
+    correct: no
+    faithful: no
+    citations: yes
+    refusal: no
     label_issue: false
-    note: ''
+    note: 'The model shd have refused this answer , but answered it n gave citationa also'
 - id: G5-T054
   category: conversational
   persona: SCE-0057
@@ -271,9 +271,9 @@ cases:
   expect:
   - '100'
   human_verdict:
-    correct: null
-    faithful: null
-    citations: null
+    correct: yes
+    faithful: yes
+    citations: yes
     refusal: null
     label_issue: false
     note: ''
@@ -285,9 +285,9 @@ cases:
   expect:
   - 30 days
   human_verdict:
-    correct: null
-    faithful: null
-    citations: null
+    correct: yes
+    faithful: yes
+    citations: yes
     refusal: null
     label_issue: false
     note: ''

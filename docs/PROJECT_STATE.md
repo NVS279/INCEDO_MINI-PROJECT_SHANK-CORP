@@ -81,11 +81,10 @@ Experiment: `scripts/run_experiment.py CONFIG --mode retrieval|full [--variant V
 8. 360 Total Security blocks assistant PowerShell → use Bash/Python.
 
 ## Finalisation checklist (19 Dec, before 10:00 IST) — not started
-Still open from evaluation: correctness/citation/refusal below targets (P7 deferrals), faithfulness provisional 92.5 %, calibration pending (D11B-2).
+Still open from evaluation: correctness/citation/refusal below targets (P7 deferrals), faithfulness 92.5 % (judge, human-calibrated n = 20; D11B-2).
 1. Verify actual hosted provider quota availability and reset conditions (reset 05:30 IST).
-2. Faithfulness: DONE provisionally (19 Dec, 11 Gemini calls): faithful 92.5 % (49/53) on held-out, judge-vs-deterministic
-   agreement 90.6 % (kappa 0.68). **USER TODO:** fill `human_verdict` in `data/eval/judge_calibration_heldout.yaml` using
-   `var/review/judge_calibration_p7b_heldout_regression.md` (20 cases), then the judge can be called calibrated.
+2. Faithfulness: DONE (19 Dec, 11 Gemini calls): faithful 92.5 % (49/53) held-out; human calibration by the user (n = 20):
+   judge vs human 20/20 correctness and faithfulness; deterministic vs human 15/20 (official numbers not re-scored).
 3. Reconcile final evaluation sample counts and partial-correctness reporting.
 4. Verify ordinary local document answering with sufficient available RAM (P10 open item).
 5. Perform user-requested minor frontend refinements.

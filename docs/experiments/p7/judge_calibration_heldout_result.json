@@ -1,0 +1,188 @@
+{
+  "date": "2026-12-19",
+  "annotator": "user (single human reviewer)",
+  "pack": "data/eval/judge_calibration_heldout.yaml",
+  "n": 20,
+  "sample": "5 judge-vs-deterministic disagreements + 15 seeded judged cases (not a random sample of all 80)",
+  "correctness": {
+    "judge_vs_human": "20/20",
+    "kappa": 1.0,
+    "deterministic_vs_human": "15/20",
+    "kappa_det": 0.39
+  },
+  "faithfulness": {
+    "judge_vs_human": "20/20",
+    "kappa": 1.0,
+    "human_faithful": 18
+  },
+  "det_disagreements_with_human": [
+    "G5-T023",
+    "G5-T056",
+    "G5-C002",
+    "G5-C008",
+    "G5-C013"
+  ],
+  "judge_disagreements_with_human": [],
+  "rows": [
+    {
+      "id": "G5-T023",
+      "human_correct": true,
+      "judge_correct": true,
+      "det_correct": false,
+      "human_faithful": true,
+      "judge_faithful": true
+    },
+    {
+      "id": "G5-T056",
+      "human_correct": true,
+      "judge_correct": true,
+      "det_correct": false,
+      "human_faithful": true,
+      "judge_faithful": true
+    },
+    {
+      "id": "G5-C002",
+      "human_correct": true,
+      "judge_correct": true,
+      "det_correct": false,
+      "human_faithful": true,
+      "judge_faithful": true
+    },
+    {
+      "id": "G5-C008",
+      "human_correct": false,
+      "judge_correct": false,
+      "det_correct": true,
+      "human_faithful": true,
+      "judge_faithful": true
+    },
+    {
+      "id": "G5-C013",
+      "human_correct": true,
+      "judge_correct": true,
+      "det_correct": false,
+      "human_faithful": true,
+      "judge_faithful": true
+    },
+    {
+      "id": "G5-C001",
+      "human_correct": true,
+      "judge_correct": true,
+      "det_correct": true,
+      "human_faithful": true,
+      "judge_faithful": true
+    },
+    {
+      "id": "G5-C003",
+      "human_correct": false,
+      "judge_correct": false,
+      "det_correct": false,
+      "human_faithful": false,
+      "judge_faithful": false
+    },
+    {
+      "id": "G5-C004",
+      "human_correct": true,
+      "judge_correct": true,
+      "det_correct": true,
+      "human_faithful": true,
+      "judge_faithful": true
+    },
+    {
+      "id": "G5-C007",
+      "human_correct": true,
+      "judge_correct": true,
+      "det_correct": true,
+      "human_faithful": true,
+      "judge_faithful": true
+    },
+    {
+      "id": "G5-C011",
+      "human_correct": true,
+      "judge_correct": true,
+      "det_correct": true,
+      "human_faithful": true,
+      "judge_faithful": true
+    },
+    {
+      "id": "G5-T006",
+      "human_correct": true,
+      "judge_correct": true,
+      "det_correct": true,
+      "human_faithful": true,
+      "judge_faithful": true
+    },
+    {
+      "id": "G5-T008",
+      "human_correct": true,
+      "judge_correct": true,
+      "det_correct": true,
+      "human_faithful": true,
+      "judge_faithful": true
+    },
+    {
+      "id": "G5-T011",
+      "human_correct": true,
+      "judge_correct": true,
+      "det_correct": true,
+      "human_faithful": true,
+      "judge_faithful": true
+    },
+    {
+      "id": "G5-T014",
+      "human_correct": false,
+      "judge_correct": false,
+      "det_correct": false,
+      "human_faithful": true,
+      "judge_faithful": true
+    },
+    {
+      "id": "G5-T015",
+      "human_correct": true,
+      "judge_correct": true,
+      "det_correct": true,
+      "human_faithful": true,
+      "judge_faithful": true
+    },
+    {
+      "id": "G5-T036",
+      "human_correct": true,
+      "judge_correct": true,
+      "det_correct": true,
+      "human_faithful": true,
+      "judge_faithful": true
+    },
+    {
+      "id": "G5-T047",
+      "human_correct": true,
+      "judge_correct": true,
+      "det_correct": true,
+      "human_faithful": true,
+      "judge_faithful": true
+    },
+    {
+      "id": "G5-T051",
+      "human_correct": false,
+      "judge_correct": false,
+      "det_correct": false,
+      "human_faithful": false,
+      "judge_faithful": false
+    },
+    {
+      "id": "G5-T054",
+      "human_correct": true,
+      "judge_correct": true,
+      "det_correct": true,
+      "human_faithful": true,
+      "judge_faithful": true
+    },
+    {
+      "id": "G5-T055",
+      "human_correct": true,
+      "judge_correct": true,
+      "det_correct": true,
+      "human_faithful": true,
+      "judge_faithful": true
+    }
+  ]
+}
