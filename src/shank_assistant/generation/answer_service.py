@@ -354,7 +354,8 @@ class AnswerService:
             return AnswerResult(rid, "info", answer_profile(fields, me, self.directory, dept),
                                 label=PROFILE_LABEL, reason="self_profile",
                                 route={"intent": "profile", "fields": fields})  # fmt: skip
-        head_dept = head_lookup(q, self.guard.dept_words) if not history else None
+        own = me.department if me is not None else None
+        head_dept = head_lookup(q, self.guard.dept_words, own) if not history else None
         head = self.directory.department_head(head_dept, today) if head_dept else None
         if head is not None and head_dept is not None:
             text = answer_head(head, self.guard.department_name(head_dept))

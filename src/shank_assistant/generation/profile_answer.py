@@ -32,6 +32,14 @@ _HEAD_OF = re.compile(
     r"(?:\s+(?:department|dept|team|function))?\s*\??\s*$",
     re.I,
 )
+# "Who is the head of/in my department?", "who heads my dept?", "who is my department head?" -> the
+# asker's OWN department (server-side identity only). Not "team": a team lead is not the head.
+_MY_HEAD = re.compile(
+    r"^\s*(?:who\s+(?:is|'s)\s+(?:the\s+)?(?:head|leader|director)\s+(?:of|in|for)\s+my\s+"
+    r"(?:department|dept)|who\s+heads\s+my\s+(?:department|dept)|who\s+(?:is|'s)\s+my\s+"
+    r"(?:department|dept)\s+head)\s*\??\s*$",
+    re.I,
+)
 _CXO = re.compile(
     r"^\s*who\s+(?:is|'s)\s+(?:the|our)\s+(ceo|cfo|chro|chief executive officer|"
     r"chief financial officer|chief human resources officer)\s*(?:of [\w ]+)?\??\s*$",
@@ -133,8 +141,13 @@ def personalise(question: str, me: Person) -> tuple[str, str]:
     return f"{body} for a grade {me.grade} employee based in the {city} ({me.office}) office?", note
 
 
-def head_lookup(question: str, dept_words: dict[str, list[str]]) -> str | None:
-    """Department code for "who is the head of X?" / "who is the CEO?", else None."""
+def head_lookup(
+    question: str, dept_words: dict[str, list[str]], own_dept: str | None = None
+) -> str | None:
+    """Department code for "who is the head of X?" / "who is the CEO?", else None.
+    `own_dept`: the asker's department from the directory, used only for "my department"."""
+    if own_dept and _MY_HEAD.match(question):
+        return own_dept
     m = _CXO.match(question)
     if m:
         return _CXO_DEPT[m.group(1).lower()]

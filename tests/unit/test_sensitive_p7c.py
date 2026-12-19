@@ -164,6 +164,17 @@ def test_head_lookup_is_a_directory_fact(d: Directory, g: SensitiveGuard) -> Non
     assert head is not None and head.full_name == "Lakshmi Sharma"
 
 
+def test_head_lookup_my_department_uses_own_department_only(g: SensitiveGuard) -> None:
+    w = g.dept_words
+    for q in ("who is the head in my department", "Who is the head of my department?",
+              "who heads my dept?", "Who is my department head?"):  # fmt: skip
+        assert head_lookup(q, w, "operations") == "operations", q
+    assert head_lookup("who is the head in my department", w) is None  # no identity: no shortcut
+    assert head_lookup("Who is the head of my team?", w, "operations") is None  # team lead != head
+    assert head_lookup("Who is the head of the Finance department?", w, "operations") == "finance"
+    assert head_lookup("Who is the head of procurement approvals?", w, "operations") is None
+
+
 # --- quote matching (Phase 7C) ---------------------------------------------------------------
 def test_quote_match_ignores_case_but_not_words_or_digits() -> None:
     from shank_assistant.generation.verification import locate_quote
