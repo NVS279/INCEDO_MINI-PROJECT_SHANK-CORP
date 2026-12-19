@@ -12,6 +12,10 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.13" }
       - run: python scripts/tasks.py setup
+      # Tesseract OCR reads the scanned test documents (e.g. DOC-088, the superseded policy version).
+      - run: |
+          choco install tesseract -y --no-progress
+          Add-Content $env:GITHUB_PATH "C:\Program Files\Tesseract-OCR"
       # Synthetic data is git-ignored (regenerated deterministically): build it before the tests.
       - run: python scripts/tasks.py seed
       - run: python scripts/tasks.py corpus
