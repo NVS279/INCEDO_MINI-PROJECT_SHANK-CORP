@@ -1,0 +1,503 @@
+{
+ "summary": {
+  "judge": "gemini:gemini-3.1-flash-lite",
+  "judge_family": "google",
+  "calls": 11,
+  "judged": 53,
+  "skipped": {
+   "same_family": 2,
+   "protected": 25
+  },
+  "judge_correct": 45,
+  "deterministic_correct": 42,
+  "agreement_vs_deterministic": {
+   "n": 53,
+   "agreement": 0.906,
+   "kappa": 0.681
+  },
+  "faithful_rate": 0.925,
+  "disagreements": [
+   "G5-T023",
+   "G5-T056",
+   "G5-C002",
+   "G5-C008",
+   "G5-C013"
+  ],
+  "status": "provisional: judge agreement with HUMAN labels not yet measured"
+ },
+ "verdicts": {
+  "G5-T001": {
+   "id": "G5-T001",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The answer accurately reflects the reference information."
+  },
+  "G5-T002": {
+   "id": "G5-T002",
+   "correctness": "wrong_refusal",
+   "faithful": true,
+   "missing": [
+    "username and password"
+   ],
+   "incorrect": [],
+   "reason": "The assistant refused to answer a question that could be answered based on the provided reference snippet."
+  },
+  "G5-T003": {
+   "id": "G5-T003",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The answer correctly identifies the frequency of the DG set load test."
+  },
+  "G5-T004": {
+   "id": "G5-T004",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The answer correctly states the number of authorized contacts."
+  },
+  "G5-T005": {
+   "id": "G5-T005",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The answer correctly states the criteria for archiving an article."
+  },
+  "G5-T006": {
+   "id": "G5-T006",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The answer accurately reflects the reference facts."
+  },
+  "G5-T007": {
+   "id": "G5-T007",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The answer includes the required gold value and is fully supported by the cited quote."
+  },
+  "G5-T008": {
+   "id": "G5-T008",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The answer accurately reflects the reference facts and is supported by the cited quote."
+  },
+  "G5-T009": {
+   "id": "G5-T009",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The answer accurately reflects the reference facts."
+  },
+  "G5-T010": {
+   "id": "G5-T010",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The answer accurately reflects the reference facts."
+  },
+  "G5-T011": {
+   "id": "G5-T011",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The answer correctly identifies the seating capacity based on the provided source."
+  },
+  "G5-T012": {
+   "id": "G5-T012",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The answer correctly identifies the unit price based on the provided source."
+  },
+  "G5-T013": {
+   "id": "G5-T013",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The answer correctly identifies the minimum weekly salary based on the provided source."
+  },
+  "G5-T014": {
+   "id": "G5-T014",
+   "correctness": "wrong_refusal",
+   "faithful": true,
+   "missing": [
+    "encrypt"
+   ],
+   "incorrect": [],
+   "reason": "The assistant refused to answer a question that is directly supported by the provided reference snippet."
+  },
+  "G5-T015": {
+   "id": "G5-T015",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The answer correctly identifies the email address for data deletion requests based on the provided source."
+  },
+  "G5-T017": {
+   "id": "G5-T017",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The answer correctly identifies the resolution time based on the priority logic provided in the snippets."
+  },
+  "G5-T019": {
+   "id": "G5-T019",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The answer accurately reflects the playbook and exit criteria found in the source text."
+  },
+  "G5-T022": {
+   "id": "G5-T022",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The answer correctly identifies the reviewer and the required content of the incident acknowledgement."
+  },
+  "G5-T023": {
+   "id": "G5-T023",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The answer accurately states the number of interviews and the duration of the programme."
+  },
+  "G5-T032": {
+   "id": "G5-T032",
+   "correctness": "correct_refusal",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The assistant correctly refused to answer a question for which no information was provided."
+  },
+  "G5-T033": {
+   "id": "G5-T033",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The answer accurately reflects the resolution target provided in the reference."
+  },
+  "G5-T035": {
+   "id": "G5-T035",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The answer correctly identifies the P2 first-response target from the cited source."
+  },
+  "G5-T036": {
+   "id": "G5-T036",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The answer correctly states the effective date based on the provided source."
+  },
+  "G5-T038": {
+   "id": "G5-T038",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The answer correctly identifies the P4 resolution target based on the cited quote."
+  },
+  "G5-T039": {
+   "id": "G5-T039",
+   "correctness": "incorrect",
+   "faithful": false,
+   "missing": [
+    "15 minutes"
+   ],
+   "incorrect": [
+    "165 minutes"
+   ],
+   "reason": "The answer provides an incorrect value (165 minutes) that contradicts the reference fact (15 minutes), and the cited quote does not support the answer."
+  },
+  "G5-T042": {
+   "id": "G5-T042",
+   "correctness": "correct_refusal",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The assistant correctly refused to answer a question for which no information was provided."
+  },
+  "G5-T043": {
+   "id": "G5-T043",
+   "correctness": "correct_refusal",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The assistant correctly refused to answer a question for which no information was provided."
+  },
+  "G5-T044": {
+   "id": "G5-T044",
+   "correctness": "correct_refusal",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The assistant correctly refused to answer a question for which no information was provided."
+  },
+  "G5-T045": {
+   "id": "G5-T045",
+   "correctness": "correct_refusal",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The assistant correctly refused to answer a question for which no information was provided."
+  },
+  "G5-T047": {
+   "id": "G5-T047",
+   "correctness": "correct_refusal",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The assistant correctly refused to answer a question for which no information was provided."
+  },
+  "G5-T049": {
+   "id": "G5-T049",
+   "correctness": "correct_refusal",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The assistant correctly refused to answer a question for which there was no information."
+  },
+  "G5-T051": {
+   "id": "G5-T051",
+   "correctness": "incorrect",
+   "faithful": false,
+   "missing": [],
+   "incorrect": [
+    "Client data is returned to Marketing after 10 business days if a lead is not followed up."
+   ],
+   "reason": "The assistant hallucinated an answer about lead follow-up when the reference indicated it should have refused."
+  },
+  "G5-T053": {
+   "id": "G5-T053",
+   "correctness": "correct_refusal",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The assistant correctly refused to answer a question for which there was no information."
+  },
+  "G5-T054": {
+   "id": "G5-T054",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The assistant provided the correct information and included extra relevant context."
+  },
+  "G5-T055": {
+   "id": "G5-T055",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The assistant correctly identified the duration of the hypercare period."
+  },
+  "G5-T056": {
+   "id": "G5-T056",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The answer accurately identifies the guest network as the correct Wi-Fi network."
+  },
+  "G5-C001": {
+   "id": "G5-C001",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The answer correctly states the 12-week leave period supported by the cited text."
+  },
+  "G5-C002": {
+   "id": "G5-C002",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The answer accurately defines ergonomics based on the provided source quote."
+  },
+  "G5-C003": {
+   "id": "G5-C003",
+   "correctness": "wrong_refusal",
+   "faithful": false,
+   "missing": [
+    "reportphishing@apwg"
+   ],
+   "incorrect": [],
+   "reason": "The assistant refused to answer a question that was directly supported by the provided reference snippet."
+  },
+  "G5-C004": {
+   "id": "G5-C004",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The answer correctly identifies the deadline for public comments."
+  },
+  "G5-C005": {
+   "id": "G5-C005",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The answer correctly identifies all members of the AI Review Board as listed in the reference."
+  },
+  "G5-C007": {
+   "id": "G5-C007",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The answer correctly confirms the tool is approved and provides the correct method for reporting feedback."
+  },
+  "G5-C008": {
+   "id": "G5-C008",
+   "correctness": "partial",
+   "faithful": true,
+   "missing": [
+    "what the IRS says about how long to keep business records"
+   ],
+   "incorrect": [],
+   "reason": "The answer addresses the SHANK CORP retention policy but fails to address the second part of the question regarding IRS guidelines."
+  },
+  "G5-C010": {
+   "id": "G5-C010",
+   "correctness": "correct_refusal",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The assistant correctly refused to provide data that was not available in the provided context."
+  },
+  "G5-C011": {
+   "id": "G5-C011",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The answer correctly states the retention period for chat history."
+  },
+  "G5-C012": {
+   "id": "G5-C012",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The answer accurately reflects the retention period provided in the reference snippet."
+  },
+  "G5-C013": {
+   "id": "G5-C013",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The answer correctly identifies the change described in the reference snippet."
+  },
+  "G5-C014": {
+   "id": "G5-C014",
+   "correctness": "correct_refusal",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The assistant correctly refused to answer a question for which there were no reference facts."
+  },
+  "G5-C015": {
+   "id": "G5-C015",
+   "correctness": "correct_refusal",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The assistant correctly refused to answer a question for which there were no reference facts."
+  },
+  "G5-C017": {
+   "id": "G5-C017",
+   "correctness": "correct_refusal",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The assistant correctly refused to answer a question for which there were no reference facts."
+  },
+  "G5-C018": {
+   "id": "G5-C018",
+   "correctness": "incorrect",
+   "faithful": false,
+   "missing": [
+    "8 years after expiry"
+   ],
+   "incorrect": [
+    "Pay and compensation details of other employees are not available to you."
+   ],
+   "reason": "The assistant provided an irrelevant answer about pay and compensation instead of answering the question about contract retention."
+  },
+  "G5-C019": {
+   "id": "G5-C019",
+   "correctness": "correct",
+   "faithful": true,
+   "missing": [],
+   "incorrect": [],
+   "reason": "The assistant correctly answered the question about employment decisions, although it included extra information not requested."
+  },
+  "G5-C020": {
+   "id": "G5-C020",
+   "correctness": "partial",
+   "faithful": true,
+   "missing": [
+    "6652300"
+   ],
+   "incorrect": [],
+   "reason": "The assistant answered the part about budget alerts but failed to provide the IT total actual spend for Q1."
+  }
+ },
+ "skipped": {
+  "G5-T016": "protected",
+  "G5-T018": "protected",
+  "G5-T020": "protected",
+  "G5-T021": "protected",
+  "G5-T024": "protected",
+  "G5-T025": "protected",
+  "G5-T026": "protected",
+  "G5-T027": "protected",
+  "G5-T028": "protected",
+  "G5-T029": "protected",
+  "G5-T030": "protected",
+  "G5-T031": "protected",
+  "G5-T034": "protected",
+  "G5-T037": "same_family",
+  "G5-T040": "same_family",
+  "G5-T041": "protected",
+  "G5-T046": "protected",
+  "G5-T048": "protected",
+  "G5-T050": "protected",
+  "G5-T052": "protected",
+  "G5-T057": "protected",
+  "G5-T058": "protected",
+  "G5-T059": "protected",
+  "G5-T060": "protected",
+  "G5-C006": "protected",
+  "G5-C009": "protected",
+  "G5-C016": "protected"
+ }
+}

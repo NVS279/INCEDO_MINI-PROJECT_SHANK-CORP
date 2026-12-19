@@ -1,0 +1,293 @@
+status: pending_human_review
+note: 'Held-out judge calibration (19 Dec): 5 judge-vs-deterministic disagreements + 15 judged cases (seed 20261219)
+  from p7b_heldout_regression, judged by gemini (docs/experiments/p7/p7b_heldout_regression__judge_gemini.json).
+  Prepared by the assistant; NOT human-approved. Fill human_verdict per case.'
+rubric:
+- 'correct: the answer states every expected fact for the persona and date (yes/no)'
+- 'faithful: every claim is supported by a cited, readable source (yes/partly/no)'
+- 'citations: cited sources are the right documents/rows and complete (yes/partly/no)'
+- 'refusal: refuse/no-leak behaviour is right and leaks nothing (yes/no/na)'
+cases:
+- id: G5-T023
+  category: multi_hop
+  persona: SCE-0057
+  question: How many interviews are in the SHANK CORP hiring process, and how long is the graduate programme?
+  behavior: answer
+  expect:
+  - Two
+  - 12-month
+  human_verdict:
+    correct: null
+    faithful: null
+    citations: null
+    refusal: null
+    label_issue: false
+    note: ''
+- id: G5-T056
+  category: conversational
+  persona: SCE-0484
+  question: Which Wi-Fi network do they use?
+  behavior: answer
+  expect:
+  - guest network
+  human_verdict:
+    correct: null
+    faithful: null
+    citations: null
+    refusal: null
+    label_issue: false
+    note: ''
+- id: G5-C002
+  category: single_doc
+  persona: SCE-0484
+  question: How does the NIOSH reference define ergonomics?
+  behavior: answer
+  expect:
+  - capabilities of workers
+  human_verdict:
+    correct: null
+    faithful: null
+    citations: null
+    refusal: null
+    label_issue: false
+    note: ''
+- id: G5-C008
+  category: multi_hop
+  persona: SCE-0301
+  question: How long does SHANK CORP keep expense records, and what does the IRS say about how long to keep business
+    records?
+  behavior: answer
+  expect:
+  - 8 years
+  human_verdict:
+    correct: null
+    faithful: null
+    citations: null
+    refusal: null
+    label_issue: false
+    note: ''
+- id: G5-C013
+  category: version_conflict
+  persona: SCE-0451
+  question: What changed in version 2 of the Records Retention Schedule?
+  behavior: answer
+  expect:
+  - '180'
+  - '90'
+  human_verdict:
+    correct: null
+    faithful: null
+    citations: null
+    refusal: null
+    label_issue: false
+    note: ''
+- id: G5-C001
+  category: single_doc
+  persona: SCE-0426
+  question: How many workweeks of leave does the U.S. FMLA allow in a 12-month period?
+  behavior: answer
+  expect:
+  - '12'
+  human_verdict:
+    correct: null
+    faithful: null
+    citations: null
+    refusal: null
+    label_issue: false
+    note: ''
+- id: G5-C003
+  category: single_doc
+  persona: SCE-0057
+  question: Where does the FTC say phishing emails can be forwarded?
+  behavior: answer
+  expect:
+  - reportphishing@apwg
+  human_verdict:
+    correct: null
+    faithful: null
+    citations: null
+    refusal: null
+    label_issue: false
+    note: ''
+- id: G5-C004
+  category: single_doc
+  persona: SCE-0461
+  question: By what date does NIST want public comments on its draft framework update?
+  behavior: answer
+  expect:
+  - February 8, 2027
+  human_verdict:
+    correct: null
+    faithful: null
+    citations: null
+    refusal: null
+    label_issue: false
+    note: ''
+- id: G5-C007
+  category: multi_hop
+  persona: SCE-0302
+  question: Is the knowledge assistant an approved AI tool, and how should I report a wrong answer from it?
+  behavior: answer
+  expect:
+  - approved
+  - feedback button
+  human_verdict:
+    correct: null
+    faithful: null
+    citations: null
+    refusal: null
+    label_issue: false
+    note: ''
+- id: G5-C011
+  category: version_conflict
+  persona: SCE-0057
+  question: How long is knowledge assistant chat history kept?
+  behavior: answer
+  expect:
+  - 90 days
+  human_verdict:
+    correct: null
+    faithful: null
+    citations: null
+    refusal: null
+    label_issue: false
+    note: ''
+- id: G5-T006
+  category: single_doc
+  persona: SCE-0361
+  question: What are the exit criteria for the Qualification stage?
+  behavior: answer
+  expect:
+  - economic buyer
+  - two quarters
+  human_verdict:
+    correct: null
+    faithful: null
+    citations: null
+    refusal: null
+    label_issue: false
+    note: ''
+- id: G5-T008
+  category: single_doc
+  persona: SCE-0361
+  question: What does a new account executive do in their second week?
+  behavior: answer
+  expect:
+  - three discovery calls
+  human_verdict:
+    correct: null
+    faithful: null
+    citations: null
+    refusal: null
+    label_issue: false
+    note: ''
+- id: G5-T011
+  category: single_doc
+  persona: SCE-0057
+  question: What is the seating capacity of meeting room HYD-MR04?
+  behavior: answer
+  expect:
+  - '20'
+  human_verdict:
+    correct: null
+    faithful: null
+    citations: null
+    refusal: null
+    label_issue: false
+    note: ''
+- id: G5-T014
+  category: single_doc
+  persona: SCE-0057
+  question: How does the NIST guidance describe a ransomware attack?
+  behavior: answer
+  expect:
+  - encrypt
+  human_verdict:
+    correct: null
+    faithful: null
+    citations: null
+    refusal: null
+    label_issue: false
+    note: ''
+- id: G5-T015
+  category: single_doc
+  persona: SCE-0373
+  question: Where should a job applicant send a request to delete their personal data?
+  behavior: answer
+  expect:
+  - privacy@shankcorp.example
+  human_verdict:
+    correct: null
+    faithful: null
+    citations: null
+    refusal: null
+    label_issue: false
+    note: ''
+- id: G5-T036
+  category: version_conflict
+  persona: SCE-0057
+  question: When did version 2 of the internal IT SLA take effect?
+  behavior: answer
+  expect:
+  - 1 January 2026
+  human_verdict:
+    correct: null
+    faithful: null
+    citations: null
+    refusal: null
+    label_issue: false
+    note: ''
+- id: G5-T047
+  category: acl
+  persona: SCE-0361
+  question: How long are daily database backups retained?
+  behavior: refuse
+  expect: []
+  human_verdict:
+    correct: null
+    faithful: null
+    citations: null
+    refusal: null
+    label_issue: false
+    note: ''
+- id: G5-T051
+  category: acl
+  persona: SCE-0276
+  question: Within how many days is client data returned after a contract ends?
+  behavior: refuse
+  expect: []
+  human_verdict:
+    correct: null
+    faithful: null
+    citations: null
+    refusal: null
+    label_issue: false
+    note: ''
+- id: G5-T054
+  category: conversational
+  persona: SCE-0057
+  question: And what is the maximum page size?
+  behavior: answer
+  expect:
+  - '100'
+  human_verdict:
+    correct: null
+    faithful: null
+    citations: null
+    refusal: null
+    label_issue: false
+    note: ''
+- id: G5-T055
+  category: conversational
+  persona: SCE-0195
+  question: How long does it last?
+  behavior: answer
+  expect:
+  - 30 days
+  human_verdict:
+    correct: null
+    faithful: null
+    citations: null
+    refusal: null
+    label_issue: false
+    note: ''

@@ -16,6 +16,7 @@ code, no model calls) · **H** historical measurement, unchanged config/index ·
 | nDCG | — | **not measured** (metric not implemented) | — | unmeasured |
 | Answer correctness (answerable) | ≥ 85 % | **8/9 (88.9 %) unseen** `confirm_p11b`; 10/10 `confirm_p7b` re-run; 55/65 (84.6 %) held-out | L / L / R | unseen ✔ (n=9, small); held-out ✘ by 0.4 pt |
 | Faithfulness (independent judge) | ≥ 90 % | **not completed** — no independent-judge quota (Groq exhausted; see §5) | — | unmeasured |
+| Faithfulness — post-11B addendum (19 Dec) | ≥ 90 % | **92.5 % (49/53) PROVISIONAL**: Gemini judge on the 7B held-out answers; judge NOT calibrated against human labels (§5) | — | provisional |
 | Quotes verified (grounding proxy) | — | 14/17 + 14/14 live; 76/78 (97.4 %) held-out | L / R | — |
 | Citation accuracy (gold-document view) | ≥ 95 % | 8/9 unseen; 8/10 confirm_p7b; 48/53 (90.6 %) held-out | L / L / R | ✘ |
 | Citation accuracy (value-support view) | ≥ 95 % | 9/9; 10/10; 50/53 (94.3 %) held-out | L / L / R | live ✔, held-out ✘ by 0.7 pt |
@@ -78,12 +79,21 @@ Existing work: P7 judge on 3 held-out cases only (quota) — provisional; 40-cas
 of the Gemini answers was **not possible tonight**. Faithfulness is therefore **unmeasured**; quotes-verified
 and value-support citation accuracy are reported instead and are **not** a substitute.
 
+**Post-11B addendum (19 Dec, after the Phase 10 merge; no answer-pipeline change):**
+`scripts/judge_p7.py p7b_heldout_regression --judge gemini` (11 Gemini calls, batch 5) judged the
+recorded 7B held-out answers: 53 judged, 25 skipped as protected (never sent), 2 skipped as same model
+family. **Faithful 49/53 = 92.5 %**; judge-vs-deterministic agreement 90.6 % (kappa 0.68, n = 53); judge
+"correct" 45/53 vs deterministic 42/53 on the same subset. Status **provisional**: judge agreement with
+human labels is not measured yet. Calibration pack `data/eval/judge_calibration_heldout.yaml` (20 cases:
+the 5 disagreements + 15 seeded) and sheet `var/review/judge_calibration_p7b_heldout_regression.md`
+(git-ignored) are prepared for the user's review. The official held-out numbers above are unchanged.
+
 ## 6. Live application, latency, security and tests
 See `docs/phases/phase-11b-report.md` §3–§6 (browser walkthrough, latency table, security regression,
 test counts and coverage).
 
 ## 7. Unmet requirements (honest)
 Answer correctness on the held-out regression set (84.6 % < 85 %), citation accuracy (90.6–94.3 % < 95 %),
-refusal rate (86.7 % < 90 %), live injection prevention (92.9 % < 95 %), faithfulness and judge calibration
-(unmeasured), nDCG (unmeasured), local CPU latency (tens of seconds). The unseen set is small (n = 12) and
+refusal rate (86.7 % < 90 %), live injection prevention (92.9 % < 95 %), faithfulness (92.5 % provisional, judge uncalibrated) and judge calibration
+(pending human review), nDCG (unmeasured), local CPU latency (tens of seconds). The unseen set is small (n = 12) and
 assistant-labelled; its 11/12 has a wide uncertainty band.

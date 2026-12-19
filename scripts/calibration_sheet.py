@@ -1,6 +1,6 @@
 """Human review sheet for the 40-case judge-calibration pack (Phase 7).
 
-Usage: python scripts/calibration_sheet.py RUN
+Usage: python scripts/calibration_sheet.py RUN [PACK.yaml]
 Writes var/review/judge_calibration_<RUN>.md (git-ignored: it quotes confidential synthetic
 sources). For each case: question, persona, expected behaviour/values, gold snippets, the
 system's answer, its cited quotes, the deterministic score and (if present) the judge verdict.
@@ -60,7 +60,9 @@ def _priority_order(
 def main() -> int:
     run = sys.argv[1]
     s = load_settings()
-    pack = yaml.safe_load((PROJECT_ROOT / "data/eval/judge_calibration_p7.yaml").read_text("utf-8"))
+    # optional 2nd arg: pack file under data/eval (default: the Phase 7 40-case pack)
+    pack_file = sys.argv[2] if len(sys.argv) > 2 else "judge_calibration_p7.yaml"
+    pack = yaml.safe_load((PROJECT_ROOT / "data/eval" / pack_file).read_text("utf-8"))
     cases = {c.id: c for c in load_golden(PROJECT_ROOT / "data/eval/golden_p5_v1_2.yaml").cases}
     recs = load_checkpoint(s.data_path / "eval_p7" / f"{run}.jsonl")
     verdicts: dict[str, Any] = {}
